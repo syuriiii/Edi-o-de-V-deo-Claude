@@ -316,3 +316,8 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 - `fontes/`: Montserrat Light, Bold e ExtraBold (OFL).
 - `assets/logo.png`: logo oficial RB (PNG branco, fundo transparente). `assets/logo_provisoria.png` é só reserva.
 - `decupagem-pro/`: a skill de decupagem que você enviou (sem alterações).
+
+## B-roll (fotos/vídeos da cliente)
+- `scripts/broll.py` **antes** do `legendar.py` (legenda, destaques, logo e leak ficam por cima). Tela cheia, assenta devagar (Ken Burns suave), fusão de 0,2 s; itens colados viram sequência com fusão cruzada.
+- **Só no trecho em que a fala cita o que a imagem mostra** (massagem → "Temos massagens…"; cílios → "opções de cílios delicados… volumoso"; pés → "unhas dos pés lindas e bem cuidadas" / "Venha preparar os seus pés"). Nunca misturar b-roll de um vídeo no outro. 1,2–2,8 s por item, sem atravessar troca de cenário.
+- Final de palavra com som fraco (o "s" de "líquidos") pode ser comido pelo snap: no `cortes.json` use `"fim_exato": true` no clipe e confira transcrevendo só aquele trecho.

@@ -17,6 +17,7 @@ cortes.json:
     {"frase": "F010", "de": 2, "ate": 14},                        # só palavras 2..14 (inclusive)
     {"frase": "F011", "pular": [[4, 6]]},                         # frase sem as palavras 4..6
     {"arq": 0, "ini": 83.20, "fim": 88.75},                       # tempo manual (s)
+    {"arq": 0, "ini": 1.0, "fim": 5.2, "fim_exato": true},        # sem snap no fim (não come "s" final)
     ...
   ]
 }
@@ -79,7 +80,8 @@ def resolver(clipes, F):
             ref = next(f for f in F["frases"] if f["arq"] == arq)
             ws = [w for w in todas[arq] if w["ini"] >= c["ini"] - 0.05 and w["fim"] <= c["fim"] + 0.05]
             res.append({"arq": arq, "arquivo": ref["arquivo"], "audio": ref["audio"], "ini": c["ini"],
-                        "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual")})
+                        "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual"),
+                        "fim_exato": c.get("fim_exato", False)})
     return res, todas
 
 
@@ -97,6 +99,8 @@ def refinar(clipes, todas, cfg):
         # aperta até a fala real (Whisper às vezes deixa silêncio dentro da 1ª/última palavra)
         s = au.inicio_fala(s, w0["fim"] if w0 else c["fim"]) - cfg["pad_ini"]
         e = au.fim_fala(e, w1["ini"] if w1 else c["ini"]) + cfg["pad_fim"]
+        if c.get("fim_exato"):   # final com som fraco (ex.: "s" de "líquidos") que o snap cortaria
+            e = c["fim"]
         s = max(s, prev_fim + 0.02, 0)
         e = min(e, prox_ini - 0.02, au.dur)
         if e - s < 0.15:
