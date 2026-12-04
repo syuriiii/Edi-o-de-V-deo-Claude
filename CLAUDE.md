@@ -1,0 +1,11 @@
+# Edição de vídeos — Studio RB
+
+- Vídeos da cliente Studio RB (estúdio de beleza): use a skill **`estilo-rb`** (`.claude/skills/estilo-rb/`).
+  Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+- Começo de cada conversa: `bash instalar.sh` (ffmpeg, Whisper, DeepFilterNet).
+- Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
+- Trabalhe fora do repositório (ex.: `~/projetos/<nome>/`): vídeos, áudios e renders **nunca** vão para o Git.
+- Quando a cliente aprovar uma mudança de estilo, atualize o `MANUAL.md`/scripts da skill aqui e faça commit e push,
+  para a próxima conversa já sair com o padrão novo.
+- Regras fixas: "estúdio" se escreve sempre **Studio** ("Studio RB" / "STUDIO RB"); cor = conversão padrão, sem LUT;
+  música -15 dB com ducking leve, começando cheia no 1º quadro; ~1 s de respiro no final.

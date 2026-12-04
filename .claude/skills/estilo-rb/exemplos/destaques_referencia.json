@@ -1,0 +1,54 @@
+{
+ "correcoes": {
+  "dessa black": "nessa black",
+  "agente": "agende",
+  "pra depois": "para depois",
+  "em um escalda pés": "e um escalda-pés",
+  "escalda pés": "escalda-pés",
+  "Mas, a atenção": "Mas, atenção",
+  "depois.": "depois"
+ },
+ "destaques": [
+  {
+   "de": 2.04,
+   "ate": 4.3,
+   "layout": "pequena_grande",
+   "linhas": [
+    "nos descontos que liberamos",
+    "NESSA BLACK"
+   ],
+   "centro_y": 1298
+  },
+  {
+   "de": 7.58,
+   "ate": 9.7,
+   "layout": "pequena_grande",
+   "linhas": [
+    "você ainda ganha",
+    "UM ENVELOPE",
+    "PREMIADO"
+   ],
+   "centro_y": 1237
+  },
+  {
+   "de": 12.56,
+   "ate": 13.88,
+   "layout": "grande_pequena",
+   "linhas": [
+    "essa é",
+    "A ÚLTIMA SEMANA"
+   ],
+   "centro_y": 1123
+  },
+  {
+   "de": 17.08,
+   "ate": 18.44,
+   "layout": "grande_direita",
+   "linhas": [
+    "e agende",
+    "o seu horário"
+   ],
+   "centro_y": 1127
+  }
+ ]
+}
