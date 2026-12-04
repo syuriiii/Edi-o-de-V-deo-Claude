@@ -5,6 +5,7 @@ description: Estilo de edição do Studio RB (estúdio de beleza). Edita Reels/T
 
 # Edição Reels RB
 
+0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa).
 1. Leia `MANUAL.md` inteiro antes de começar: ele tem as medidas, as regras dos destaques e o fluxo.
 2. Decupe com a skill `decupagem-pro/` (leia `decupagem-pro/SKILL.md` e `decupagem-pro/references/manual_decupagem.md`).
    Preset Reels: `--max-pausa 0.30 --respiro 0.12 --zoom 1.10`, `--formato vertical`, **sem `--legendas`**.
