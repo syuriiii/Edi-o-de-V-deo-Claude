@@ -321,3 +321,8 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 - `scripts/broll.py` **antes** do `legendar.py` (legenda, destaques, logo e leak ficam por cima). Tela cheia, assenta devagar (Ken Burns suave), fusão de 0,2 s; itens colados viram sequência com fusão cruzada.
 - **Só no trecho em que a fala cita o que a imagem mostra** (massagem → "Temos massagens…"; cílios → "opções de cílios delicados… volumoso"; pés → "unhas dos pés lindas e bem cuidadas" / "Venha preparar os seus pés"). Nunca misturar b-roll de um vídeo no outro. 1,2–2,8 s por item, sem atravessar troca de cenário.
 - Final de palavra com som fraco (o "s" de "líquidos") pode ser comido pelo snap: no `cortes.json` use `"fim_exato": true` no clipe e confira transcrevendo só aquele trecho.
+
+## Reel de procedimento (sem roteiro falado)
+- Quando os brutos são só o procedimento com conversa de bastidor: `scripts/montar.py montagem.json` junta trechos com velocidade própria (montagem 1,4–1,5×), áudio original só nas falas úteis da profissional (o resto mudo, a trilha cobre) e foto final com Ken Burns para o CTA.
+- Estrutura: gancho visual forte (o momento mais "satisfatório") com destaque-pergunta → fala explicando a técnica → montagem do passo a passo → fala de benefício/mito → resultado ("olha a diferença") → foto + "STUDIO RB".
+- Fotos HEIC do iPhone: `pillow-heif` (`ImageOps.exif_transpose`) para jpg.
