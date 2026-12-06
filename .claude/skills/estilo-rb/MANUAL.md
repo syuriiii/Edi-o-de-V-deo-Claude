@@ -326,3 +326,13 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 - Quando os brutos são só o procedimento com conversa de bastidor: `scripts/montar.py montagem.json` junta trechos com velocidade própria (montagem 1,4–1,5×), áudio original só nas falas úteis da profissional (o resto mudo, a trilha cobre) e foto final com Ken Burns para o CTA.
 - Estrutura: gancho visual forte (o momento mais "satisfatório") com destaque-pergunta → fala explicando a técnica → montagem do passo a passo → fala de benefício/mito → resultado ("olha a diferença") → foto + "STUDIO RB".
 - Fotos HEIC do iPhone: `pillow-heif` (`ImageOps.exif_transpose`) para jpg.
+
+## Versão "só música" (sem fala nem texto)
+- `scripts/montagem_musical.py cenas.json --saida var/base.mp4 --bpm <bpm da trilha>`: cada cena dura 4 batidas, zoom lento alternando, transições suaves (fade, smoothleft, smoothup, dissolve; fadewhite para a foto final). Depois `legendar.py` com transcrição e destaques vazios + `--musica`: entra a logo RB e a trilha. Bom quando as falas do material são ruins.
+
+## Pele laranja/vermelha em um take
+- `scripts/pele_suave.py sdr/IMG.mp4 --saida sdr_fix/IMG.mp4 --forca 0.7` (forte) / `0.85` (leve): reduz saturação só nos tons de pele e puxa o matiz para o natural. Só nos takes que precisam e só se a cliente pedir; guarde o original em `sdr_original/`.
+
+## Legenda: palavra sozinha
+- Se a transcrição puser a 1ª palavra de um take antes do corte (ex.: "E" de "E o cuidado…"), a legenda mostra a palavra sozinha. Ajuste o `ini` dela no `decupado.json` para depois do corte.
+- B-roll de vídeo/foto deve ir até a troca de take + 0,2 s (a fusão de saída revela o take seguinte, sem piscar o anterior).

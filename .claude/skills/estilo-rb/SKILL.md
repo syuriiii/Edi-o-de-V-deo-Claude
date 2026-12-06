@@ -1,11 +1,10 @@
 ---
-name: estilo-rb
-description: Estilo de edição do Studio RB (estúdio de beleza). Edita Reels/TikTok 9:16 no padrão visual RB (logo RB fixa embaixo, legenda normal em Montserrat Light e destaques em Montserrat ExtraBold com 2 linhas coladas). Use quando o usuário mandar vídeo bruto (arquivo ou link do Google Drive) para editar "no padrão", "igual ao vídeo de referência", "com as legendas RB" ou "do jeito do manual".
+name: edicao-reels-rb
+description: Edita Reels/TikTok 9:16 no padrão visual RB (logo RB fixa embaixo, legenda normal em Montserrat Light e destaques em Montserrat ExtraBold com 2 linhas coladas). Use quando o usuário mandar vídeo bruto (arquivo ou link do Google Drive) para editar "no padrão", "igual ao vídeo de referência", "com as legendas RB" ou "do jeito do manual".
 ---
 
 # Edição Reels RB
 
-0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa).
 1. Leia `MANUAL.md` inteiro antes de começar: ele tem as medidas, as regras dos destaques e o fluxo.
 2. Decupe com a skill `decupagem-pro/` (leia `decupagem-pro/SKILL.md` e `decupagem-pro/references/manual_decupagem.md`).
    Preset Reels: `--max-pausa 0.30 --respiro 0.12 --zoom 1.10`, `--formato vertical`, **sem `--legendas`**.
