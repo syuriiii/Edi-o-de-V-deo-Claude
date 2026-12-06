@@ -3,6 +3,8 @@
 - Vídeos da cliente Studio RB (estúdio de beleza): use a skill **`estilo-rb`** (`.claude/skills/estilo-rb/`).
   Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
 - Vídeos do Serenari Spa: use a skill **`estilo-serenari`** (`.claude/skills/estilo-serenari/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+- Vídeos da Dra. Ingrid Villarraso: use a skill **`estilo-ingrid-villarraso`** (`.claude/skills/estilo-ingrid-villarraso/`).
+  Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
 - Começo de cada conversa: `bash instalar.sh` (ffmpeg, Whisper, DeepFilterNet).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - Trabalhe fora do repositório (ex.: `~/projetos/<nome>/`): vídeos, áudios e renders **nunca** vão para o Git.

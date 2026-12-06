@@ -1,0 +1,15 @@
+{
+ "_nota": "Destaques aprovados do vídeo de referência (Lips Day). Tempos no vídeo decupado: de = início da 1ª palavra do destaque, ate = fim da última palavra. f: C = Creato Display ExtraBold, G = Apple Garamond Bold Italic.",
+ "correcoes": {"Histories": "stories", "lipsday": "Lips Day", "Lipsday": "Lips Day"},
+ "destaques": [
+  {"de": 0.44, "ate": 2.12, "linhas": [{"f": "C", "txt": "Uma notícia triste"}, {"f": "G", "txt": "pra te dar"}]},
+  {"de": 2.24, "ate": 3.76, "linhas": [{"f": "C", "txt": "mas que me deixa"}, {"f": "G", "txt": "muito feliz"}]},
+  {"de": 6.42, "ate": 7.38, "linhas": [{"f": "G", "txt": "se esgotaram"}]},
+  {"de": 10.14, "ate": 11.44, "linhas": [{"f": "G", "txt": "Confiou"}, {"f": "C", "txt": "no meu trabalho"}]},
+  {"de": 14.52, "ate": 15.92, "linhas": [{"f": "C", "txt": "A melhor"}, {"f": "G", "txt": "do ano"}]},
+  {"de": 16.96, "ate": 18.24, "linhas": [{"f": "C", "txt": "Contagem"}, {"f": "C", "txt": "regressiva"}]},
+  {"de": 22.22, "ate": 24.06, "linhas": [{"f": "C", "txt": "5 e 6"}, {"f": "G", "txt": "de dezembro"}]},
+  {"de": 24.62, "ate": 25.36, "linhas": [{"f": "C", "txt": "Ficou"}, {"f": "G", "txt": "de fora"}]},
+  {"de": 27.56, "ate": 28.44, "linhas": [{"f": "G", "txt": "nos meus stories"}], "segura": 0.6}
+ ]
+}
