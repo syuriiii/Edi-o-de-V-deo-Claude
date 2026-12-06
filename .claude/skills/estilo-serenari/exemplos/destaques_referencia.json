@@ -1,0 +1,47 @@
+{
+ "_leia": "Modelo do trabalho/destaques.json. Destaques do vídeo de teste aprovado pela cliente (v2). topo/base = palavras faladas em sequência; fala_topo/fala_base quando o texto mostrado difere do falado.",
+ "correcoes": {
+  "escalda-pés": "escalda pés",
+  "estressos": "estresses"
+ },
+ "destaques": [
+  {
+   "topo": "Ao trabalho",
+   "base": "o ano inteiro",
+   "largura": 0.62,
+   "pos": "baixo-esq"
+  },
+  {
+   "topo": "Agora é",
+   "base": "hora de relaxar",
+   "largura": 0.8,
+   "pos": "baixo-centro"
+  },
+  {
+   "topo": "Nossa sala",
+   "base": "exclusiva",
+   "largura": 0.6,
+   "pos": "baixo-dir"
+  },
+  {
+   "topo": "Noventa minutos",
+   "fala_topo": "90 minutos",
+   "base": "de massagem",
+   "largura": 0.7,
+   "pos": "baixo-esq"
+  },
+  {
+   "topo": "Nosso exclusivo",
+   "base": "ofurô",
+   "largura": 0.56,
+   "pos": "baixo-centro"
+  },
+  {
+   "topo": "Reservar um tempo",
+   "base": "para você",
+   "largura": 0.66,
+   "pos": "baixo-centro",
+   "segura": 0.9
+  }
+ ]
+}
