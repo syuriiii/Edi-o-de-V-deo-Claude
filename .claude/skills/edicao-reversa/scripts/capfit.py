@@ -27,4 +27,4 @@ for lh in [54,57,60,63]:
         for cy in [b["cy"]-2,b["cy"],b["cy"]+2]:
           p=dict(b); p.update(lh=lh,size=size,track=tr,cy=cy); s=score(p)
           if s>best[0]: best=(s,dict(TX.CAP)); print(best,flush=True)
-json.dump(best[1],open(os.path.expanduser("~/projetos/video2/txt/cap_fit.json"),"w"))
+json.dump(best[1],open((os.environ.get("PROJ",os.path.expanduser("~/projetos/video2"))+"/txt/cap_fit.json"),"w"))

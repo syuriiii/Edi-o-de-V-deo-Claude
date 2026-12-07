@@ -2,7 +2,7 @@ import sys,json,os
 sys.argv=["x"]
 exec(open(""+__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"final.py")+"").read().split('if __name__=="__main__":')[0])
 from PIL import Image,ImageDraw,ImageFont
-FD=os.path.expanduser("~/projetos/video2/fonts/")
+FD=(os.environ.get("PROJ",os.path.expanduser("~/projetos/video2"))+"/fonts/")
 def line_alpha(txt,font,size,track,cy,scale=0.5):
     f=ImageFont.truetype(FD+font,int(size*scale))
     widths=[f.getlength(c) for c in txt]; W=sum(widths)+track*scale*(len(txt)-1)
@@ -51,4 +51,4 @@ for k,(i,t1,t2) in HL.items():
                 if s2>bt[0]: bt=(s2,font,size2,tr2,cy2)
     res[k]={"frame":i,"top":[t1]+list(bt[1:]),"bot":[t2]+list(best[1:]),"cover":float((A2|line_alpha(t1,*bt[1:]))[Ms].mean())}
     print(k,res[k],flush=True)
-json.dump(res,open(os.path.expanduser("~/projetos/video2/txt/hl_fit.json"),"w"),ensure_ascii=False,default=float)
+json.dump(res,open((os.environ.get("PROJ",os.path.expanduser("~/projetos/video2"))+"/txt/hl_fit.json"),"w"),ensure_ascii=False,default=float)

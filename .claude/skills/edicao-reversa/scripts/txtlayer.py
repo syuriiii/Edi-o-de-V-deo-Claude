@@ -1,7 +1,7 @@
 # Recreated text layers (captions in Jost/Futura-like, highlights Arimo + Playfair Display Italic)
 import json,os,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
-P=os.path.expanduser("~/projetos/video2"); FD=P+"/fonts/"
+P=os.environ.get("PROJ",os.path.expanduser("~/projetos/video2")); FD=P+"/fonts/"
 EV=json.load(open(P+"/txt/events.json"))
 HLFIT=json.load(open(P+"/txt/hl_fit.json"))
 HL_START={"Essa aprendizagem":3137,"Restaurante|da leitura":4586,"Restaurante|da matemática":5077,"Uma leitura fluida":6116,"Detetive":6967,"Aprende e compreende":8345}
