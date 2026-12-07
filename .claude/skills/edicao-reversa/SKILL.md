@@ -29,11 +29,17 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
 7. **`final.py`** (modelo: Lídia, vídeo 2): monta a timeline final, compõe e codifica. Composição:
    `out = B' + g·((E − C) + m·(C − B'))`, em que E = editado, C = quadro limpo, B' = quadro limpo espelhado,
    m = máscara das artes, g = região perto das artes. Fora das artes sai **só** B' (sem resíduo).
-   - **Nada borrado atrás de legenda/destaque.** Nunca some o resíduo `E − C` com máscara suave em volta do texto
-     (mistura o fundo original com o espelhado e vira um borrão). Fora das artes sai **só** `B'`.
-     Textos brancos (legendas e destaques) são **recriados**: pega só o contorno exato da letra do editado (é a
-     própria fonte, ex.: Futura), redesenha a letra em branco puro e a sombra como um escurecimento suave sobre `B'`.
-     Papel e cartões sólidos: preencher buracos da máscara (fechamento 61×61 só em componentes grandes).
+   - **Textos são RECRIADOS com as fontes, nunca copiados do editado** (copiar deixa borrão/halo, a cliente reprovou).
+     Fluxo: `ocr_run.py` (RapidOCR a cada 6 quadros, faixa das legendas) → lista de eventos conferida com a
+     transcrição do Whisper (acentos e pontuação) e com uma folha de contato → `txt/events.json` (início/fim no quadro
+     exato pelo pico de mudança na faixa) → no render o texto original é **apagado** (máscara = texto redesenhado
+     dilatado; lá dentro sai só o quadro limpo espelhado `B'`) e o texto novo é desenhado por `txtlayer.py`.
+     `hlfit.py`/`capfit.py` ajustam tamanho/posição/espaçamento contra o editado (IoU da máscara branca).
+     Lídia: legenda Jost 56 / peso 380 / tracking 0,5 / centro y 1453 / entrelinha 54 (Futura-like);
+     destaque = linha de cima Arimo 500 ~66 (y 1270) + linha de baixo **Playfair Display Italic 800** 125, tracking −8
+     (y 1328), sombra dx2 dy4 blur8 0,85, entrada de 9 quadros (fade + blur + sobe), saída seca.
+     Fontes: baixar via `fonts.googleapis.com/css2?family=...` (o GitHub pode estar bloqueado).
+   - Papel e cartões sólidos: preencher buracos da máscara (fechamento 61×61 só em componentes grandes).
    - Máscara: diferença robusta (dilate/erode 3×3), agrupamento de componentes ≥500 px, e **rejeita manchas
      coloridas pequenas** (reflexo azul de óculos não é arte).
    - Fotos e b-rolls em janelinha: tire da posição original e cole na posição **espelhada** (acompanha o gesto da

@@ -1,10 +1,13 @@
-import sys,json,glob
+import sys,json,glob,os
 sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from planner2 import *
 from render2 import overlay_mask
 import caption as capm
+import txtlayer as TX
 PLAN={}
-import os; DBG=os.environ.get('DBG')
+TEXTBOX={int(k):v for k,v in json.load(open(f'{P}/textboxes.json')).items()} if os.path.exists(f'{P}/textboxes.json') else {}
+import os
+DBG=os.environ.get('DBG')
 for f in glob.glob(f"{P}/plan*.json"):
     PLAN.update({int(k):v for k,v in json.load(open(f)).items()})
 a2=json.load(open(f"{P}/a2.json"))
@@ -130,39 +133,14 @@ def compose_ed(R,i,E):
     t=np.minimum(t,1-core)
     t=np.where(g[...,0]>0.01,t,1.0)[...,None]
     out=Bm+g*(Ef+t*(Bm-Cp)-Bm)
-    # ---- recreate white text layers (captions/highlights): exact glyph shape, clean white + redrawn shadow
-    mb2=(m>0.5).astype(np.uint8)
-    grp=cv2.dilate(mb2,np.ones((15,15),np.uint8))
-    n2,lab2,st2,_=cv2.connectedComponentsWithStats(grp,8)
-    if n2>1:
-        LE=Ef.mean(2); LC=Cp.mean(2); chE=Ef.max(2)-Ef.min(2)
-        cnt=np.bincount(lab2.ravel(),weights=mb2.ravel(),minlength=n2)
-        chs=np.bincount(lab2.ravel(),weights=(chE*mb2).ravel(),minlength=n2)/np.maximum(cnt,1)
-        brt=np.bincount(lab2.ravel(),weights=(LE*mb2).ravel(),minlength=n2)/np.maximum(cnt,1)
-        wh=((LE>200)&(chE<45)&(mb2>0)).astype(np.float64)
-        wfr=np.bincount(lab2.ravel(),weights=wh.ravel(),minlength=n2)/np.maximum(cnt,1)
-        ok=[j for j in range(1,n2) if cnt[j]<60000 and wfr[j]>0.15]
-        if DBG: print("comp",[(j,int(cnt[j]),round(float(wfr[j]),2),round(float(chs[j]),1)) for j in range(1,n2)])
-        if ok:
-            T=np.isin(lab2,ok)
-            Tr=cv2.dilate(T.astype(np.uint8),np.ones((21,21),np.uint8)).astype(bool)
-            # glyph alpha (luminance only -> no colour fringe)
-            shr=np.clip(1-LE/np.maximum(LC,1),0,1)
-            raw_a=np.clip((LE-LC)/np.maximum(250-LC,8),0,1)
-            gly=(raw_a>0.35)&(chE<40)&Tr
-            # shadow: smooth darkening measured outside glyphs, filled under glyphs
-            wgt=(Tr&~cv2.dilate(gly.astype(np.uint8),np.ones((3,3),np.uint8)).astype(bool)).astype(np.float32)
-            num=cv2.GaussianBlur(shr*wgt,(0,0),3); den=cv2.GaussianBlur(wgt,(0,0),3)
-            sh=np.where(den>0.05,num/np.maximum(den,1e-3),0)
-            sh=np.where(sh<0.04,0,sh)*cv2.GaussianBlur(Tr.astype(np.float32),(0,0),4)
-            sh=np.clip(sh,0,0.85)
-            bg=Cp*(1-sh[...,None]); Lb=bg.mean(2)
-            a=np.clip((LE-Lb)/np.maximum(250-Lb,8),0,1)
-            a=np.clip((a-0.08)/0.84,0,1)*Tr*cv2.dilate((m>0.3).astype(np.uint8),np.ones((3,3),np.uint8))
-            a=cv2.GaussianBlur(a.astype(np.float32),(3,3),0.6)
-            txt=Bm*(1-sh[...,None]); txt=txt*(1-a[...,None])+250*a[...,None]
-            w=cv2.GaussianBlur(Tr.astype(np.float32),(0,0),2)[...,None]
-            out=out*(1-w)+txt*w
+    # ---- remove ORIGINAL text completely (redrawn later with the fonts)
+    rm=TX.removal(i)
+    if rm is not None:
+        mb=(m>0.5).astype(np.uint8); n_,lab_,st_,_=cv2.connectedComponentsWithStats(mb,8)
+        bigc=np.isin(lab_,[j for j in range(1,n_) if st_[j,4]>60000]).astype(np.uint8)
+        keep=cv2.erode(bigc,np.ones((15,15),np.uint8))
+        wq=cv2.GaussianBlur((rm*(1-keep)).astype(np.float32),(0,0),3)[...,None]
+        out=out*(1-wq)+Bm*wq
     # if target!=Cp, the formula should use target for background: out = m*E_overlay... approximate:
     for (x,y,w,h),a in shifts:
         nx=W-x-w
@@ -189,9 +167,19 @@ def short_noplate(i):
 def mirror_fallback(i,E):
     if short_noplate(i):
         sm=E[::8,::8]; dark=(sm.max(2)<110).mean()
-        if dark<0.02: return finish(i,E.astype(np.float32))  # paper-only frame: keep paper as in original
-        return finish(i,E[:,::-1].astype(np.float32))
+        img=E if dark<0.02 else np.ascontiguousarray(E[:,::-1])
+        rm=TX.removal(i)
+        if rm is not None:
+            if dark>=0.02: rm=np.ascontiguousarray(rm[:,::-1])
+            img=cv2.inpaint(img,rm,5,cv2.INPAINT_TELEA)
+        return finish(i,img.astype(np.float32))
+    rm=TX.removal(i)
+    if rm is not None: return cv2.inpaint(E,rm,5,cv2.INPAINT_TELEA)
     return E
+def with_text(i,img):
+    L=TX.layers(i)
+    if L is None: return img
+    return np.clip(TX.draw(img,L[0],L[1]),0,255).astype(np.uint8)
 if __name__=="__main__":
     T=timeline(); a,b=int(sys.argv[1]),int(sys.argv[2]); out=sys.argv[3]
     b=min(b,len(T))
@@ -205,7 +193,7 @@ if __name__=="__main__":
             j2=j
             while j2<b and T[j2][0]=="ed" and T[j2][1]==T[j][1]+(j2-j): j2+=1
             for n,E in enumerate(ed_frames(T[j][1],j2-j)):
-                i=T[j][1]+n; p.stdin.write(compose_ed(R,i,E).tobytes())
+                i=T[j][1]+n; p.stdin.write(with_text(i,compose_ed(R,i,E)).tobytes())
             j=j2
         else:
             _,f,rt,lt=T[j]; o=cta_frame(R,f,rt,lt); o=finish(-1,o.astype(np.float32)); p.stdin.write(o.tobytes()); j+=1
