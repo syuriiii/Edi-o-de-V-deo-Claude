@@ -29,6 +29,11 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
 7. **`final.py`** (modelo: Lídia, vídeo 2): monta a timeline final, compõe e codifica. Composição:
    `out = B' + g·((E − C) + m·(C − B'))`, em que E = editado, C = quadro limpo, B' = quadro limpo espelhado,
    m = máscara das artes, g = região perto das artes. Fora das artes sai **só** B' (sem resíduo).
+   - **Nada borrado atrás de legenda/destaque.** Nunca some o resíduo `E − C` com máscara suave em volta do texto
+     (mistura o fundo original com o espelhado e vira um borrão). Fora das artes sai **só** `B'`.
+     Textos brancos (legendas e destaques) são **recriados**: pega só o contorno exato da letra do editado (é a
+     própria fonte, ex.: Futura), redesenha a letra em branco puro e a sombra como um escurecimento suave sobre `B'`.
+     Papel e cartões sólidos: preencher buracos da máscara (fechamento 61×61 só em componentes grandes).
    - Máscara: diferença robusta (dilate/erode 3×3), agrupamento de componentes ≥500 px, e **rejeita manchas
      coloridas pequenas** (reflexo azul de óculos não é arte).
    - Fotos e b-rolls em janelinha: tire da posição original e cole na posição **espelhada** (acompanha o gesto da

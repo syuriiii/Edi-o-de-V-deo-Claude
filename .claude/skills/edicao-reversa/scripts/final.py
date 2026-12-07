@@ -4,6 +4,7 @@ from planner2 import *
 from render2 import overlay_mask
 import caption as capm
 PLAN={}
+import os; DBG=os.environ.get('DBG')
 for f in glob.glob(f"{P}/plan*.json"):
     PLAN.update({int(k):v for k,v in json.load(open(f)).items()})
 a2=json.load(open(f"{P}/a2.json"))
@@ -107,10 +108,61 @@ def compose_ed(R,i,E):
             x,y,w,h=d["rect"]; m[y-3:y+h+3,x-3:x+w+3]=0; shifts.append((d["rect"],a))
     if 6600<=i<BAF_END+2:
         x,y,w,h=BAF_RECT; m[y-3:y+h+3,x-3:x+w+3]=0
+    # fill holes inside large solid overlays (paper same tone as background)
+    mb=(m>0.5).astype(np.uint8); n_,lab_,st_,_=cv2.connectedComponentsWithStats(mb,8)
+    big=np.isin(lab_,[j for j in range(1,n_) if st_[j,4]>20000]).astype(np.uint8)
+    if big.any():
+        cl=cv2.morphologyEx(cv2.copyMakeBorder(big,40,40,40,40,cv2.BORDER_REPLICATE),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(61,61)))[40:-40,40:-40]
+        m=np.maximum(m,cv2.GaussianBlur(cl.astype(np.float32),(5,5),0))
     m3=m[...,None]; Bm=target[:,::-1]
     g=cv2.dilate((m>0.02).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32)
     g=cv2.GaussianBlur(g,(5,5),0)[...,None]
-    out=Bm+g*((Ef-Cp)+m3*(Cp-Bm))
+    # physical alpha: overlay = white-ish layer (text/paper) or dark layer (shadow) over the plate
+    Le=Ef.mean(2); Lc=Cp.mean(2)
+    tb=np.clip((255-Ef)/(255-Cp+1e-3),0,1)   # transparency if brighter (white layer)
+    td=np.clip(Ef/(Cp+1e-3),0,1)             # transparency if darker (shadow layer)
+    tc=np.where(Ef>=Cp,tb,td)
+    tp=np.median(tc,2); spread=tc.max(2)-tc.min(2)
+    small=np.abs(Ef-Cp).max(2)<8
+    t=np.where(spread>0.25,1-m,tp); t=np.where(small,1.0,t)
+    core=cv2.erode((m>0.5).astype(np.uint8),np.ones((9,9),np.uint8))
+    core=cv2.GaussianBlur(cv2.dilate(core,np.ones((5,5),np.uint8)).astype(np.float32),(7,7),0)
+    t=np.minimum(t,1-core)
+    t=np.where(g[...,0]>0.01,t,1.0)[...,None]
+    out=Bm+g*(Ef+t*(Bm-Cp)-Bm)
+    # ---- recreate white text layers (captions/highlights): exact glyph shape, clean white + redrawn shadow
+    mb2=(m>0.5).astype(np.uint8)
+    grp=cv2.dilate(mb2,np.ones((15,15),np.uint8))
+    n2,lab2,st2,_=cv2.connectedComponentsWithStats(grp,8)
+    if n2>1:
+        LE=Ef.mean(2); LC=Cp.mean(2); chE=Ef.max(2)-Ef.min(2)
+        cnt=np.bincount(lab2.ravel(),weights=mb2.ravel(),minlength=n2)
+        chs=np.bincount(lab2.ravel(),weights=(chE*mb2).ravel(),minlength=n2)/np.maximum(cnt,1)
+        brt=np.bincount(lab2.ravel(),weights=(LE*mb2).ravel(),minlength=n2)/np.maximum(cnt,1)
+        wh=((LE>200)&(chE<45)&(mb2>0)).astype(np.float64)
+        wfr=np.bincount(lab2.ravel(),weights=wh.ravel(),minlength=n2)/np.maximum(cnt,1)
+        ok=[j for j in range(1,n2) if cnt[j]<60000 and wfr[j]>0.15]
+        if DBG: print("comp",[(j,int(cnt[j]),round(float(wfr[j]),2),round(float(chs[j]),1)) for j in range(1,n2)])
+        if ok:
+            T=np.isin(lab2,ok)
+            Tr=cv2.dilate(T.astype(np.uint8),np.ones((21,21),np.uint8)).astype(bool)
+            # glyph alpha (luminance only -> no colour fringe)
+            shr=np.clip(1-LE/np.maximum(LC,1),0,1)
+            raw_a=np.clip((LE-LC)/np.maximum(250-LC,8),0,1)
+            gly=(raw_a>0.35)&(chE<40)&Tr
+            # shadow: smooth darkening measured outside glyphs, filled under glyphs
+            wgt=(Tr&~cv2.dilate(gly.astype(np.uint8),np.ones((3,3),np.uint8)).astype(bool)).astype(np.float32)
+            num=cv2.GaussianBlur(shr*wgt,(0,0),3); den=cv2.GaussianBlur(wgt,(0,0),3)
+            sh=np.where(den>0.05,num/np.maximum(den,1e-3),0)
+            sh=np.where(sh<0.04,0,sh)*cv2.GaussianBlur(Tr.astype(np.float32),(0,0),4)
+            sh=np.clip(sh,0,0.85)
+            bg=Cp*(1-sh[...,None]); Lb=bg.mean(2)
+            a=np.clip((LE-Lb)/np.maximum(250-Lb,8),0,1)
+            a=np.clip((a-0.08)/0.84,0,1)*Tr*cv2.dilate((m>0.3).astype(np.uint8),np.ones((3,3),np.uint8))
+            a=cv2.GaussianBlur(a.astype(np.float32),(3,3),0.6)
+            txt=Bm*(1-sh[...,None]); txt=txt*(1-a[...,None])+250*a[...,None]
+            w=cv2.GaussianBlur(Tr.astype(np.float32),(0,0),2)[...,None]
+            out=out*(1-w)+txt*w
     # if target!=Cp, the formula should use target for background: out = m*E_overlay... approximate:
     for (x,y,w,h),a in shifts:
         nx=W-x-w
