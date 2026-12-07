@@ -65,7 +65,7 @@ def load_bafo():
         vid.append(fit(fr))
     BAFO=dict(f3=fit(f3c),f1=fit(f1c),f2=fit(f2c),vid=vid); return BAFO
 # schedule in edited frame index: (start,end,src)
-BAF_SEQ=[(6609,6661,"f3"),(6684,6744,"vid"),(6744,6792,"f1"),(6792,6838,"f2")]
+BAF_SEQ=[(6609,6661,"f3"),(6700,6752,"vid"),(6752,6796,"f1"),(6796,6838,"f2")]
 def bafo_content(i):
     b=load_bafo()
     for k,(s,e,src) in enumerate(BAF_SEQ):
@@ -76,7 +76,7 @@ def bafo_content(i):
                 p=BAF_SEQ[k-1][2]; pim=b["vid"][-1] if p=="vid" else b[p]; t=(i-s)/8; img=img*t+pim*(1-t)
             # alpha
             if s==6609: a=min(1.0,(i-6609)/16)
-            elif s==6684: a=min(1.0,(i-6684)/12)
+            elif s==6700: a=min(1.0,(i-6700)/12)
             else: a=1.0
             if i>=e-12 and (k==len(BAF_SEQ)-1): a=min(a,(e-i)/12)
             return img,a
@@ -131,11 +131,14 @@ def short_noplate(i):
         for j in range(NED+1):
             if j<NED and not PLAN.get(j): run.append(j)
             else:
-                if 0<len(run)<=30: _SHORT.update(run)
+                if 0<len(run)<=45: _SHORT.update(run)
                 run=[]
     return i in _SHORT
 def mirror_fallback(i,E):
-    if short_noplate(i): return finish(i,E[:,::-1].astype(np.float32))
+    if short_noplate(i):
+        sm=E[::8,::8]; dark=(sm.max(2)<110).mean()
+        if dark<0.02: return finish(i,E.astype(np.float32))  # paper-only frame: keep paper as in original
+        return finish(i,E[:,::-1].astype(np.float32))
     return E
 if __name__=="__main__":
     T=timeline(); a,b=int(sys.argv[1]),int(sys.argv[2]); out=sys.argv[3]

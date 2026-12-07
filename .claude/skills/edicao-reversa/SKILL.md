@@ -33,8 +33,12 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
      coloridas pequenas** (reflexo azul de óculos não é arte).
    - Fotos e b-rolls em janelinha: tire da posição original e cole na posição **espelhada** (acompanha o gesto da
      pessoa), com a mesma opacidade do fade (`alpha_sched`).
-   - Cartões cheios e cartão final: copia o editado como está. Transição curta sem correspondência (papel rasgado
-     com zoom): `hflip(E)`.
+   - Cartões cheios e cartão final: copia o editado como está.
+   - **Transições de papel rasgado** (senão "trava"/pisca entre cenas): antes do `final.py`, rode **`fixplan.py`**, que
+     reconhece por ORB a cena que aparece pela abertura do papel (cortes vizinhos ±1,3 s) e grava `planfix.json`
+     (lido junto com os `plan*.json`). Assim o papel fica igual ao original e a pessoa sai espelhada durante a transição.
+     Quadros que continuam sem correspondência em trechos ≤45 quadros: só papel branco → `E` (papel normal);
+     com pessoa → `hflip(E)`. Nunca deixe sair `E` sem espelhar com a pessoa aparecendo.
    - Trechos novos (take trocado): quadro limpo espelhado + legenda redesenhada com `caption.py`.
 8. **`audio.py`**: Demucs (`htdemucs_ft`, `--two-stems vocals`) separa voz e música do editado. Fora das alterações
    usa a mixagem original; em fala nova, a voz é bruto → DeepFilterNet → FIR ajustado à voz do editado
