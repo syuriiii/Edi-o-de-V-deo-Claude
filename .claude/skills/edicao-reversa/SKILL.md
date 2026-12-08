@@ -113,3 +113,31 @@ colorido atrás, cantoneiras, zoom lento ~0,88→1) + logo final. Fluxo:
 - Memória: nunca carregue o vídeo inteiro em int64; amostre os pixels (o container tem ~15 GB).
 - Palavras repetidas: transcreva os brutos (`trraw.py`) e procure takes alternativos antes de cortar.
 - Espelhar inverte o que está escrito na cena (camiseta, livros); avise a cliente. Legendas e artes ficam normais.
+
+## Vídeo com cartões ilustrados + papel (modelo: Lídia, Vídeo 3) — `rebuild_illustrated.py` + Remotion
+Edição = fala (narração contínua) + cartões ilustrados (desenho de giz de cera em cartão arredondado, círculo ou
+polaroide; título em **Sniglet 800** colorido, às vezes com linha de cima em **Jost 400**) + papel rasgado do pacote
+da cliente + destaques + logo final.
+1. Janelas: `scan.json` (fração branca → papel; semelhança com o quadro do meio → cartões). Logo = início do trecho fixo.
+2. **`card_illustrations.py`**: 1º quadro do cartão = fundo vazio (`plate_*.png`); ilustração = diferença para o último
+   quadro, sem a faixa do título (y<1150; o "Maravilhado" precisa de y<1105) e sem borda de 24 px → `ill_*.npz` (cor + alfa)
+   e a caixa da ilustração (`cards.json`).
+3. **Motions no Remotion** (`scripts/remotion_cards/`, pedido da cliente): `npm i remotion@4 @remotion/cli@4
+   @remotion/renderer@4 react@18 react-dom@18`; PNG com alfa das ilustrações + fundos + fontes em `public/`;
+   `mkspec.py` gera `spec_base.json` (caixa da ilustração, posição de cada letra calculada com a mesma fonte no PIL,
+   tipo de motion). Texto em **SVG** (`<text>` por letra na linha de base; com CSS a letra sai cortada).
+   Render: `render_all.sh` com `--browser-executable=/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`.
+   - Cartões originais: mesmo motion da referência (ilustração aparece com fade + leve zoom aos 4–16 q; título digitado
+     2 q/letra, cada letra sobe 6 px; polaroide: faixa pêssego cresce da esquerda).
+   - Cartões novos: variar (ilustração `pop`/`drop`/`spin`/`rise`/`jump`/`wipe`; título `bounce`/`words`/`slide`/`type`),
+     flutuar de leve e brilhinhos na cor do título.
+4. `rebuild_illustrated.py` lê os mp4 do Remotion (`card-<início>.mp4`; antes do início = cartão vazio, depois = último
+   quadro), fala espelhada pelos `plan*.json`, mix de 18 q em toda troca (inclusive entrar/sair de cartão), papel do
+   pacote por cima (corte seco para o papel; cortes escondidos no papel não viram mix), textos novos.
+5. Legendas e destaques: OCR + `text_bands.py` (mudança na faixa → início/fim exatos). Vídeo 3: legenda Jost 400
+   59 px, centro y 1474; destaque com a linha de cima **maior** (Arimo 500 104, tracking −1, y 1148) e Playfair Italic 800
+   90 embaixo (+83 px). Ajustar medindo largura e linhas no editado (o ajuste por máscara erra com fundo claro).
+- Pedido "mostrar menos a pessoa sentada / mais ilustrações": cartões novos (2–4 s) reaproveitando as ilustrações, em
+  frases que combinam, com título tirado da fala; o cartão cobre legenda e destaque daquele trecho. Se acabar perto de
+  um papel, o cartão vai até o papel.
+- Espelhar inverte o texto da camiseta (ex.: "PROFESSORA"): avisar a cliente.
