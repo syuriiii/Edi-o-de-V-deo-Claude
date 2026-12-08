@@ -72,7 +72,7 @@ class Planner:
         t=i/60; res=[]
         for si,sg in enumerate(segs):
             if si not in s.T or not (sg["t0"]-0.55<=t<=sg["t1"]+0.55): continue
-            A=getA(s.T,si,i); x=(t+sg["d"])*24
+            A=getA(s.T,si,i); x=(t+sg["d"])*RF
             best=None
             for k in sorted({int(np.floor(x)),int(np.ceil(x)),int(np.floor(x))-1,int(np.ceil(x))+1}):
                 fr=s.R.get(sg["f"],k)

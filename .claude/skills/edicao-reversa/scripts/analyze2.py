@@ -42,13 +42,13 @@ if __name__=="__main__":
     for si in which:
         if str(si) in res: continue
         s=segs[si]
-        kk=int((s["t0"]+0.5+s["d"])*24); tr=trim_for(s["f"],kk)
+        kk=int((s["t0"]+0.5+s["d"])*RF); tr=trim_for(s["f"],kk)
         if tr is None or not os.path.exists(tr[0]): print("skip",si); continue
-        a=max(0,int((s["t0"]-0.5)*60)); b=min(11104,int((s["t1"]+0.5)*60))
+        a=max(0,int((s["t0"]-0.5)*60)); b=min(NED,int((s["t1"]+0.5)*60))
         rec=[]; prev=None; t0=time.time()
         for j,E in enumerate(ed_frames(a,b-a)):
             if j%6: continue
-            i=a+j; t=i/60; kc=int(np.floor((t+s["d"])*24+1e-6))
+            i=a+j; t=i/60; kc=int(np.floor((t+s["d"])*RF+1e-6))
             r=est(R,E,s["f"],kc,prev)
             if r is None: continue
             r["i"]=i; rec.append(r)

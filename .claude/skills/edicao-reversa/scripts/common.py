@@ -1,5 +1,7 @@
 import json,os,cv2,numpy as np,glob,subprocess
 P=os.environ.get("PROJ",os.path.expanduser("~/projetos/video2"))
+RF=float(os.environ.get("RAWFPS","24"))  # fps dos trims (60 = trims normalizados com fps=60)
+NED=int(os.environ.get("NED","11104"))
 segs=json.load(open(f"{P}/segs.json"))
 jobs=json.load(open(f"{P}/trim_jobs.json"))
 def trim_for(f,k):
