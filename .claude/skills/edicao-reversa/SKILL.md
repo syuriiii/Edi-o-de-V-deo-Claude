@@ -148,3 +148,21 @@ da cliente + destaques + logo final.
   frases que combinam, com título tirado da fala; o cartão cobre legenda e destaque daquele trecho. Se acabar perto de
   um papel, o cartão vai até o papel.
 - Espelhar inverte o texto da camiseta (ex.: "PROFESSORA"): avisar a cliente.
+
+## Espelhar só os trechos da pessoa sozinha (modelo: Lídia, "Feedback") — `scripts/feedback/`
+Pedido típico: "espelhar quando apareço sozinha falando; com as crianças/convidados mantém o original".
+- **Achar o bruto certo sem baixar a pasta toda**: as pastas do Drive misturam brutos de vários vídeos. Câmera Canon
+  (MVI_*.MOV, 1920×1080 24p, SDR, **gravada de lado**) → folha de contato de cada bruto (`fps=1/8,tile`) e conferir
+  quem aparece; a transcrição (faster-whisper `small`) confirma a fala. Atenção à ordem das folhas ao juntar várias.
+  O áudio do editado (microfone + música) casa mal com o da câmera: use a fala/visual, não só `match.py`.
+- Bruto de lado: `transpose=2,scale=1440:2560` (sem conversão HDR) → `sdr/<n>.mp4`.
+- `sc_match2.py`: por trecho, afim (ORB) + deslocamento do bruto (busca ±5 s pelo menor erro). Zoom animado do CapCut:
+  medir a afim a cada 2 quadros e interpolar (linear ou tabela suavizada).
+- `fbr.py`: só as janelas da pessoa são reconstruídas (bruto espelhado + cor polinomial + legendas novas + papel do
+  pacote + mix de 18 q nos cortes); o resto (crianças, cartões, foto final, logo) entra do editado sem mudança, juntado
+  com `trim`/`concat` num único encode (crf 12). Conferir o número de quadros (igual ao editado).
+- Foto de b-roll em faixa no topo (borda esfumada): copiar só a parte **opaca** (até y≈600) e fazer o próprio esfumado
+  (600→720) por cima da pessoa espelhada — copiar a borda original deixa "fantasma" do fundo sem espelhar.
+- Rasgo de papel: escolher o clipe do pacote por IoU da máscara branca nos quadros de abertura e **reajustar a
+  velocidade** para a abertura durar o mesmo que no editado (senão sobram pedaços de papel na tela).
+- Legenda desse vídeo: Jost 58 / peso 380 / tracking 0,3, linha de base y 1488 (2 linhas: 1459 e 1517), sombra dx2 dy3 blur6.
