@@ -148,6 +148,10 @@ da cliente + destaques + logo final.
   frases que combinam, com título tirado da fala; o cartão cobre legenda e destaque daquele trecho. Se acabar perto de
   um papel, o cartão vai até o papel.
 - Espelhar inverte o texto da camiseta (ex.: "PROFESSORA"): avisar a cliente.
+- **Saída de cartão para a fala: papel do pacote, não mix** (cliente reprovou o "fantasma" do cartão sobre a pessoa).
+  O cartão fica até perto da próxima fala; o papel abre ~60 % quando a fala começa (no `v3.py`: fim do cartão +
+  entrada em `TEAR_WHITE`/`PACK`). Correção pontual sem re-renderizar tudo: renderizar entre dois quadros-chave do
+  arquivo HQ e juntar com `concat -c copy` (mesmos parâmetros do x264).
 
 ## Espelhar só os trechos da pessoa sozinha (modelo: Lídia, "Feedback") — `scripts/feedback/`
 Pedido típico: "espelhar quando apareço sozinha falando; com as crianças/convidados mantém o original".
