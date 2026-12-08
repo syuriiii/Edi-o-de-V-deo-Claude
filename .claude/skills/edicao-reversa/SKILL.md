@@ -82,6 +82,25 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
   pistas", "as estratégias também precisam", "reconhecerem", "essa proposta … ganha vida".
 - Legendas: pop de 6 quadros (escala 0,86→1 + fade); destaques: fade + blur + sobe (9 quadros).
 
+## Vídeo com cartões de fotos (sem papel) — modelo: Lídia, "Minha história" (`rebuild_cards.py`)
+Edição = takes falando (narração contínua) + cartões brancos com fotos em polaroide (1 ou 2 fotos, retângulo
+colorido atrás, cantoneiras, zoom lento ~0,88→1) + logo final. Fluxo:
+1. `scan_cuts.py` (diferença de quadros + % de branco) → `cards.json` (janelas dos cartões; último = logo).
+2. Brutos com fps misto (24 e 30): `RAWFPS=60 JOBS=4 conv_trim.py` (trims normalizados a 60 fps; k = quadro da
+   timeline de 60). Depois `analyze2.py` (3 processos com listas de segmentos) → `a2.json`, `colorfit2.py`,
+   `plan_run.py` (pula os cartões).
+3. Cartões: `card_motion.py` (ECC por quadro contra o último quadro → `cardmo.json`); `card_plates.py` monta o
+   cartão LIMPO na escala do último quadro, trocando cada pixel coberto por texto (caixas do OCR + faixa dos
+   destaques) pelo mesmo ponto de outro quadro alinhado; sobra mínima → último quadro / inpaint.
+4. Trocar foto do cliente: a polaroide é levemente girada → `photo_quad.fit_lines` (retas das bordas visíveis,
+   ajuste robusto) e `warpPerspective` da foto nova (cover); respeitar a ordem (polaroide de baixo fica por cima:
+   repor a moldura dela). Exemplo: `replace_photo_example.py`.
+5. `rebuild_cards.py`: talk = bruto espelhado (transformação suavizada por trecho, preserva zoom animado);
+   cartão = placa limpa com o zoom linear do original (sem espelhar); logo = copiado; TODA troca (take↔take,
+   take↔cartão, →logo) = combinar 18 q (smoothstep), trocas próximas viram um mix só. Textos novos por cima:
+   legenda Jost 55/peso 400/cy 1615 (pop 6 q); destaque Arimo500 66 (y_top) + PlayfairI800 128 (y_top+67),
+   fade+blur+sobe 9 q. Áudio = o do editado (timeline igual). Conferir com `test_frames.py` (FR=...).
+
 ## Legenda no estilo CapCut "padrão" (fonte Futura-like)
 - Fonte **Jost** (Google Fonts, variável). Calibrada: tamanho 51, peso ~420, tracking 3,2 px, topo y=1424 (1080×1920),
   sombra dx2 dy3 blur6 opacidade 0,9, branca, centralizada, troca seca (sem animação).
