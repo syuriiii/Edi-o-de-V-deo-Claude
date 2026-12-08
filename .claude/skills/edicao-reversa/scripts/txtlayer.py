@@ -39,6 +39,7 @@ def layers(i):
     if not ev: return None
     s,e,t,k=ev
     if t not in _cache:
+        if len(_cache)>3: _cache.pop(next(iter(_cache)))
         if k=="c":
             a=cap_alpha(t); sh=shadow(a,CAP["dx"],CAP["dy"],CAP["blur"],CAP["op"]); _cache[t]=(a,None,sh)
         else:
@@ -84,5 +85,6 @@ def layers_anim(i):
 _cc={}
 def draw_caption(img,txt,r):
     if txt not in _cc:
+        if len(_cc)>3: _cc.pop(next(iter(_cc)))
         a=cap_alpha(txt); _cc[txt]=(a,shadow(a,CAP["dx"],CAP["dy"],CAP["blur"],CAP["op"]))
     a,sh=_pop(*_cc[txt],r,CAP["cy"]); return draw(img,a,sh)

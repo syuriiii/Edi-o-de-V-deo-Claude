@@ -25,7 +25,7 @@ def timeline():
     return T
 T=timeline()
 A_CTA=np.median(np.array([r["A"] for r in a2["45"] if r["cc"]>0.97 and "A" in r]),0)
-CAPS_CTA=[(0.0,0.48,"E segue"),(0.48,1.08,"o meu perfil"),(1.08,2.02,"porque eu vou mostrar"),(2.02,3.74,"como essa proposta"),(3.74,4.68,"sai do material"),(4.68,5.42,"e ganham vida"),(5.42,99,"nas minhas aulas")]
+CAPS_CTA=[(0.0,0.48,"E segue"),(0.48,1.08,"o meu perfil"),(1.08,2.02,"porque eu vou mostrar"),(2.02,3.74,"como essa proposta"),(3.74,4.68,"sai do material"),(4.68,5.42,"e ganha vida"),(5.42,99,"nas minhas aulas")]
 # ---------------- windows ----------------
 CARDS={"sond":(1038,1165,"Sondagem","pedagógica",(170,70,25)),"fon":(2006,2182,"Método","fônico",(170,70,25)),
        "peach":(8131,8263,"Do lúdico","para o papel",(110,55,90)),"av":(9114,9222,"Os avanços","de cada aluno",(80,95,20))}
@@ -255,6 +255,67 @@ def pack_frame(n,f):
     if n not in _pk: _pk[n]=np.load(PK+f"p{n}.npy",mmap_mode="r")
     A_=_pk[n]; f=min(max(f,0),len(A_)-1); i0=int(f); i1=min(i0+1,len(A_)-1); w=f-i0
     return A_[i0].astype(np.float32)*(1-w)+A_[i1].astype(np.float32)*w
+# ---------------- smooth "mix" between scenes (replaces hard cuts and the old short/jittery dissolves) ----------------
+MIX_D=18
+def _desc(t):
+    x=T[t]
+    if x[0]=="cta": return ("cta",x[1],x[2]*24.0,None)
+    ps=PLAN.get(x[1])
+    if not ps: return None
+    if len(ps)==2: return "D"
+    e,si,k,Am=ps[0]; return ("ed",segs[si]["f"],float(k),Am)
+def _special(t):
+    for s0,e0 in json.load(open(P+"/tear_windows.json")):
+        if s0-MIX_D<=t<e0+MIX_D: return True
+    x=T[t]
+    if x[0]=="ed":
+        for n,(a,b,*_) in CARDS.items():
+            if a-MIX_D<=x[1]<b+MIX_D: return True
+        if x[1]>=END_ED-2: return True
+    return False
+def _build_mix():
+    D=[_desc(t) for t in range(len(T))]; regs=[]
+    t=1
+    while t<len(T):
+        if D[t]=="D":
+            r=t
+            while t<len(T) and D[t]=="D": t+=1
+            regs.append([r,t-r]); continue
+        if D[t] and D[t-1] and D[t-1]!="D" and (D[t][1]!=D[t-1][1] or abs(D[t][2]-D[t-1][2])>3): regs.append([t,0])
+        t+=1
+    # merge regions closer than one mix length
+    mg=[]
+    for r,n in regs:
+        if mg and r-(mg[-1][0]+mg[-1][1])<MIX_D: mg[-1][1]=r+n-mg[-1][0]
+        else: mg.append([r,n])
+    M={}
+    for r,n in mg:
+        L=D[r-1] if r-1>=0 else None; Rr=D[r+n] if r+n<len(T) else None
+        if not(L and Rr and L!="D" and Rr!="D") or _special(r): continue
+        c=r+n/2.0; half=max(MIX_D,n+6)/2.0
+        for tt in range(int(round(c-half)),int(round(c+half))):
+            p=(tt-(c-half)+0.5)/(2*half); w=p*p*(3-2*p)
+            M[tt]=(L,r-1,Rr,r+n,min(1,max(0,w)))
+    return M
+def _plate_at(d,tref,t):
+    kind,f,k0,Am=d
+    kf=k0+(t-tref)*0.4
+    if kind=="cta":
+        fr=None
+        for kk in range(int(np.floor(kf)),int(np.floor(k0))-1 if t>tref else int(np.floor(k0))+1,-1 if t>tref else 1):
+            fr=R.get(f,kk)
+            if fr is not None: break
+        if fr is None: fr=R.get(f,int(np.floor(k0)))
+        return plate(fr,A_CTA)[:,::-1]
+    step=-1 if t>tref else 1
+    kk=int(round(kf))
+    while True:
+        fr=R.get(f,kk)
+        if fr is not None or kk==int(k0): break
+        kk+=step
+    if fr is None: fr=R.get(f,int(k0))
+    return plate(fr,np.array(Am))[:,::-1]
+MIX=_build_mix()
 # ---------------- frame assembly ----------------
 def scene_ed(i,E):
     for n,(s,e,*_) in CARDS.items():
@@ -277,7 +338,7 @@ def render_t(t,E_of):
         if s0<=t<we:
             f=t_open+(t-r0)*24/60
             fr=pack_frame(pk,f)
-            a=np.clip((fr-30)/50.0,0,1)
+            a=np.clip((fr-55)/95.0,0,1)**0.8
             if a.min()>0.999:
                 return np.repeat(fr[...,None],3,2).astype(np.float32),None
             srcx=T[t]
@@ -290,6 +351,11 @@ def render_t(t,E_of):
             out=B*(1-a[...,None])+fr[...,None].astype(np.float32)*a[...,None]
             showtxt=f>=t_open+0.6*(t_end-t_open)
             return out,(srcx[1] if (srcx[0]=="ed" and showtxt) else None)
+    if t in MIX:
+        L,tl,Rr,tr,w=MIX[t]
+        out=(_plate_at(L,tl,t)*(1-w)+_plate_at(Rr,tr,t)*w).astype(np.float32)
+        if src[0]=="ed": draw_inserts(src[1],out); return out,src[1]
+        return out,None
     if src[0]=="cta": return cta_base(src),None
     i=src[1]; E=E_of(i); x=scene_ed(i,E)
     if isinstance(x,tuple):
@@ -336,8 +402,8 @@ def main(a,b,out):
             state["gen"]=ed_frames(max(0,i),NED-max(0,i)); state["pos"]=max(0,i)
         while state["pos"]<=i:
             fr=next(state["gen"]); cache[state["pos"]]=fr; state["pos"]+=1
-            if len(cache)>400:
-                for kk in sorted(cache)[:100]: del cache[kk]
+            if len(cache)>90:
+                for kk in sorted(cache)[:30]: del cache[kk]
         return cache[i]
     for t in range(a,b):
         img,ed_i=render_t(t,E_of)

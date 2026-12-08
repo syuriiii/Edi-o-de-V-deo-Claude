@@ -15,3 +15,8 @@
 - Vídeos da TAC Saúde e Seguros (TAC Corretora): use a skill **`estilo-tac`** (`.claude/skills/estilo-tac/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da TAC (as de cima são da RB): marca sempre **TAC**; "?" em toda pergunta; cor = conversão padrão, sem LUT;
   música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
+- **Edição reversa / refazer vídeo a partir de referência** (cliente manda link dos brutos + vídeo de referência):
+  use a skill **`edicao-reversa`** e **RECONSTRUA** o vídeo sobre os brutos (`rebuild.py`). A referência serve só para
+  aprender cortes, tempos, zoom e textos; nunca componha em cima dela. Textos (legendas e destaques) sempre novos, com
+  animação; transição de papel = pacote da cliente; troca entre cenas = "combinar" suave (mix de ~0,3 s), nada travado;
+  aplique só as alterações pedidas e **revise o português** das legendas (ex.: "desvenda", concordância).

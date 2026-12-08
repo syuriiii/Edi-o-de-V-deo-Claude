@@ -75,6 +75,11 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
   desenha, ilustração "pop", texto digitado (Jost em cima, Montserrat 900 colorido embaixo).
 - B-roll em janelinha: conteúdo recortado do trecho opaco; entra com pop (ease-out-back), borda branca
   arredondada e sombra; sai com fade. Sempre **dentro da cena** (fica por baixo do papel).
+- Troca entre cenas: **"combinar" suave** — todo corte seco e todo dissolve do editado vira um mix único de
+  18 quadros (smoothstep), com as duas cenas andando (bruto estendido para frente/trás); cadeias de trocas rápidas
+  viram um mix só (`_build_mix`). Nunca usar o peso estimado do editado (treme).
+- Revisar o português das legendas contra a fala (Whisper) e a gramática: ex. "desvém das pistas" → "desvenda as
+  pistas", "as estratégias também precisam", "reconhecerem", "essa proposta … ganha vida".
 - Legendas: pop de 6 quadros (escala 0,86→1 + fade); destaques: fade + blur + sobe (9 quadros).
 
 ## Legenda no estilo CapCut "padrão" (fonte Futura-like)

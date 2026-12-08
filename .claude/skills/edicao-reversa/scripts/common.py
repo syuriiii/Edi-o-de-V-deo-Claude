@@ -16,18 +16,21 @@ class Reader:
         if key in s.cache: return s.cache[key]
         c=s.caps.get(path)
         if c is None or c[1]>k-k0 or k-k0-c[1]>40:
+            if c is not None: c[0].release()
+            if len(s.caps)>4:
+                for pp in list(s.caps)[:len(s.caps)-4]: s.caps[pp][0].release(); del s.caps[pp]
             cap=cv2.VideoCapture(path); cap.set(cv2.CAP_PROP_POS_FRAMES,k-k0); c=[cap,k-k0]; s.caps[path]=c
         cap=c[0]
         while c[1]<=k-k0:
             ok,fr=cap.read()
             if not ok: return None
             s.cache[(path,c[1])]=fr; c[1]+=1
-        if len(s.cache)>60:
-            for kk in list(s.cache)[:len(s.cache)-60]: del s.cache[kk]
+        if len(s.cache)>24:
+            for kk in list(s.cache)[:len(s.cache)-24]: del s.cache[kk]
         return s.cache.get(key)
 def ed_frames(start=0,n=None,path=f"{P}/editado/editado.mp4"):
     cmd=["ffmpeg","-v","error","-ss",f"{start/60:.6f}","-i",path]+(["-frames:v",str(n)] if n else [])+["-f","rawvideo","-pix_fmt","bgr24","-"]
-    p=subprocess.Popen(cmd,stdout=subprocess.PIPE,bufsize=10**8)
+    p=subprocess.Popen(cmd,stdout=subprocess.PIPE,bufsize=10**7)
     sz=1080*1920*3
     while True:
         b=p.stdout.read(sz)
