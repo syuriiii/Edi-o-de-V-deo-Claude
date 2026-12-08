@@ -330,7 +330,7 @@ if __name__=="__main__":
         for i in range(a,b,max(1,int(os.environ.get("STEP","1")))):
             cv2.imwrite(f"{P}/t/f_{i}.jpg",render(i))
         sys.exit()
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","60","-i","-","-c:v","libx264","-crf","15","-preset","medium","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709",out],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","60","-i","-","-c:v","libx264","-crf","12","-preset","slow","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709",out],stdin=subprocess.PIPE)
     for i in range(a,b):
         p.stdin.write(render(i).tobytes())
         if i%300==0: print(i,flush=True)

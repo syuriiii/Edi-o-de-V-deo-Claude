@@ -186,7 +186,7 @@ def render(i):
 if __name__=="__main__":
     a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
     if a<0: print(len(CUTS),CUTS); print(MIXW); sys.exit()
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","60","-i","-","-c:v","libx264","-crf","15","-preset","medium","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709",out],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","60","-i","-","-c:v","libx264","-crf","12","-preset","slow","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709",out],stdin=subprocess.PIPE)
     for i in range(a,b):
         p.stdin.write(render(i).tobytes())
         if i%300==0: print(i,flush=True)

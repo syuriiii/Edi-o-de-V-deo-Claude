@@ -4,18 +4,38 @@ from common import *
 from render2 import seg_transforms,getA,lowerr,overlay_mask
 from ecc import ecc_refine
 import color as col
-LUT=None
+LUT=None; LUT256=None
+SHARP=float(os.environ.get("SHARP","0.3"))   # nitidez leve para igualar a referência (CapCut/iPhone)
+def _lut256():
+    """65^3 -> 256^3 por interpolação trilinear (sem degraus de cor/manchas)."""
+    global LUT256
+    if LUT256 is None:
+        c=f"{P}/lut256.npy"
+        if os.path.exists(c): LUT256=np.load(c)
+        else:
+            L65=np.load(f"{P}/lut65.npy").astype(np.float32)
+            g=np.arange(256,dtype=np.float32)*64/255; i0=np.minimum(np.floor(g).astype(int),63); fr=g-i0
+            def ex(L,ax):
+                sh=[1,1,1,1]; sh[ax]=256
+                return np.take(L,i0,axis=ax)*(1-fr.reshape(sh))+np.take(L,i0+1,axis=ax)*fr.reshape(sh)
+            LUT256=np.clip(np.round(ex(ex(ex(L65,0),1),2)),0,255).astype(np.uint8); np.save(c,LUT256)
+    return LUT256
 def apply_color(img):
     global LUT
     if LUT is None:
         p=f"{P}/lut65.npy"
         LUT=np.load(p) if os.path.exists(p) else False
-        if LUT is False: LUT=None; return col.apply(img,np.load(f"{P}/colorC.npy"))
+    if LUT is False: return col.apply(img,np.load(f"{P}/colorC.npy"))
     q=(img.astype(np.uint16)*64+127)//255
     return LUT[q[...,0],q[...,1],q[...,2]]
+def apply_color_hq(img):
+    if not os.path.exists(f"{P}/lut65.npy"): return col.apply(img,np.load(f"{P}/colorC.npy")).astype(np.float32)
+    L=_lut256(); return L[img[...,0],img[...,1],img[...,2]].astype(np.float32)
 def plate(fr,A):
     w=cv2.warpAffine(fr,A,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-    return apply_color(w)
+    o=apply_color_hq(w)
+    if SHARP>0: o=np.clip(o+SHARP*(o-cv2.GaussianBlur(o,(0,0),1.0)),0,255)
+    return o
 def plate_small_err(fr,A,E):
     # fast error at quarter res
     A4=A.copy(); A4[:, :]*=0.25

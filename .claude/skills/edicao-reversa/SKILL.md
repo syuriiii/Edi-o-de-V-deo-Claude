@@ -62,6 +62,13 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
    (`vfit2.py`), com nível casado e limitador. A música segue contínua (o pulo fica escondido num corte).
 9. Mux: `ffmpeg -i video.mp4 -i final_audio.wav -c:v copy -c:a aac -b:a 256k -shortest`.
 
+## Qualidade da imagem (cliente reclamou: "manchinhas" e imagem mole)
+- **Nunca** aplicar a LUT 65³ por vizinho mais próximo (só 65 níveis por canal = degraus/manchas na pele e na parede).
+  `planner2.plate()` agora usa `lut256.npy` (65³ expandida por interpolação trilinear, gerada sozinha na 1ª vez).
+- Nitidez leve depois da cor (`SHARP`, unsharp σ=1): calibrar com `calib.py` (variância do Laplaciano no rosto,
+  nosso/referência ≈ 1). Lídia: Vídeo 3 e Minha história 0,3; Vídeo 2 0,6.
+- Codificação final: x264 `-crf 12 -preset slow`, partes juntadas com `-c:v copy` (nunca recodificar de novo).
+
 ## Reconstrução (`rebuild.py`)
 - Base: `plate()` do bruto (PLAN de `plan0-2.json`), espelhado; dissolves = mistura de 2 brutos. Quadro sem plano →
   bruto vizinho extrapolado (`nearest_plate`).
