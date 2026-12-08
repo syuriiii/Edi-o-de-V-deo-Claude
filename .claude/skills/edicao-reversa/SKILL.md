@@ -170,3 +170,13 @@ Pedido típico: "espelhar quando apareço sozinha falando; com as crianças/conv
 - Rasgo de papel: escolher o clipe do pacote por IoU da máscara branca nos quadros de abertura e **reajustar a
   velocidade** para a abertura durar o mesmo que no editado (senão sobram pedaços de papel na tela).
 - Legenda desse vídeo: Jost 58 / peso 380 / tracking 0,3, linha de base y 1488 (2 linhas: 1459 e 1517), sombra dx2 dy3 blur6.
+
+## Intercalar fotos (b-roll) num depoimento já editado (modelo: Lídia, "Feedback da mãe") — `scripts/broll_fotos/`
+Pedido: "intercalar o depoimento com fotos/vídeos da filha (leitura, conquistas)". Não precisa do bruto: a pessoa não muda.
+- Escolher momentos pela fala (OCR das legendas do vídeo inteiro) **sem destaque nem cartão na tela**, ~4–6 s cada, foto
+  que combina com a frase (medalha de leitura em "dela poder ler… cardápio", certificado em "foram atingidos? superou").
+- Visual (`photo.py`): fundo = a própria foto desfocada (σ 38) e escurecida (×0,62); cartão com borda branca e cantos
+  arredondados (largura 720, centro y 725, termina antes da legenda), entra com pop (ease-out-back) e leve giro, zoom lento.
+- Transição: **empurrar (slide)**, nunca fade cruzado com a pessoa (cliente reprovou "fantasma"). Foto→foto também slide.
+- Legenda redesenhada por cima só com a foto inteira na tela (mesmo estilo calibrado: Jost 58/380/tracking 1, base 1488).
+- Só as janelas das fotos são renderizadas; o resto entra do editado (trim/concat, um encode crf 12). Conferir quadros.
