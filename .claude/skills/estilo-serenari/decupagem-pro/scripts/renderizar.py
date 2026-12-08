@@ -279,7 +279,15 @@ def main():
     tmp = tempfile.mkdtemp(prefix="decup_")
     preset, crf = ("ultrafast", 26) if a.rascunho else ("medium", 18)
 
-    zoom_atual, lista = 1.0, []
+    # SINCRONIA: cada pedaço tem um número INTEIRO de quadros, e o áudio é montado amostra por amostra
+    # a partir do original com exatamente essa duração. A imagem é juntada sem recomprimir e o áudio entra
+    # inteiro de uma vez (sem AAC por pedaço: o "enchimento" do AAC em cada pedaço somava atraso, que
+    # chegava a mais de 1 s num vídeo de 4–5 min com dezenas de cortes).
+    import numpy as np
+    import wave
+    SR = 48000
+    fps_f = float(fps)
+    zoom_atual, lista, audios = 1.0, [], []
     for i, s in enumerate(segs):
         # alterna zoom só em jump cut (mesmo arquivo, sequencial); troca de arquivo = plano novo
         if i > 0 and a.zoom > 1 and s["arq"] == segs[i - 1]["arq"]:
@@ -287,22 +295,37 @@ def main():
         elif i > 0:
             zoom_atual = 1.0
         s["zoom"] = zoom_atual
-        d = s["fim"] - s["ini"]
-        fade = min(0.015, d / 4)
+        nq = max(1, int(round((s["fim"] - s["ini"]) * fps_f)))   # quadros inteiros
+        s["fim"] = round(s["ini"] + nq / fps_f, 6)
+        d = nq / fps_f
         out = os.path.join(tmp, f"{i:04d}.mp4")
-        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s['ini']:.3f}", "-i", s["arquivo"], "-t", f"{d:.3f}",
-             "-vf", filtro_video(W, H, zoom_atual, fps, a.centro_x, a.centro_y),
-             "-af", f"aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d={fade},"
-                    f"afade=t=out:st={max(0, d - fade):.3f}:d={fade}",
-             "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-c:a", "aac", "-b:a", "192k",
-             "-video_track_timescale", "90000", out])
+        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s['ini']:.4f}", "-i", s["arquivo"], "-frames:v", str(nq),
+             "-vf", filtro_video(W, H, zoom_atual, fps, a.centro_x, a.centro_y), "-an",
+             "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-video_track_timescale", "90000", out])
         lista.append(out)
+        # áudio do pedaço: exatamente d segundos (n amostras), com micro-fade (sem estalo)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{s['ini']:.4f}", "-i", s["arquivo"], "-t", f"{d + 0.05:.4f}",
+                            "-vn", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        pcm = np.frombuffer(r, np.float32).reshape(-1, 2)
+        n = int(round(d * SR))
+        pcm = np.pad(pcm, ((0, max(0, n - len(pcm))), (0, 0)))[:n].copy()
+        f = max(1, min(int(0.015 * SR), n // 4))
+        pcm[:f] *= np.linspace(0, 1, f)[:, None]
+        pcm[-f:] *= np.linspace(1, 0, f)[:, None]
+        audios.append(pcm)
         print(f"  seg {i + 1}/{len(segs)}  arq{s['arq']} {s['ini']:.2f}–{s['fim']:.2f}  zoom {zoom_atual}", flush=True)
 
     lst = os.path.join(tmp, "lista.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in lista))
-    juntado = os.path.join(tmp, "juntado.mp4")
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", juntado])
+    so_video = os.path.join(tmp, "so_video.mp4")
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", so_video])
+    wav = os.path.join(tmp, "audio.wav")
+    with wave.open(wav, "w") as wf:
+        wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
+        wf.writeframes((np.clip(np.concatenate(audios), -1, 1) * 32767).astype(np.int16).tobytes())
+    juntado = os.path.join(tmp, "juntado.mkv")
+    run(["ffmpeg", "-y", "-v", "error", "-i", so_video, "-i", wav, "-map", "0:v", "-map", "1:a",
+         "-c:v", "copy", "-c:a", "pcm_s16le", juntado])
 
     base = os.path.splitext(a.saida)[0]
     legendas(segs, W, H, base + ".ass", base + ".srt")
