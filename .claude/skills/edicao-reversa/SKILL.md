@@ -5,6 +5,12 @@ description: Edição reversa — refaz um vídeo JÁ EDITADO (exportado do CapC
 
 # Edição reversa (vídeo editado + brutos → mesma edição com alterações)
 
+> **REGRA DA CLIENTE (aprovada): RECONSTRUIR, nunca compor em cima do editado.** O editado serve só de
+> referência (tempos, qual bruto/quadro, zoom, textos). O quadro final é feito **só** com: brutos espelhados +
+> textos novos (fontes, animação) + transições do pacote de papel da cliente + artes limpas (ilustração dos cartões,
+> conteúdo dos b-rolls). Nada de pixel do editado por cima (gera borrão, papel bugado, foto por cima da transição).
+> Script: **`rebuild.py`** (substitui o `final.py`).
+
 Ideia: o vídeo editado é o **mestre** (tempo, áudio, legendas, artes). Para cada quadro, achamos o bruto
 e o quadro exato que o originou, alinhamos (zoom/posição) e casamos a cor. A diferença entre o editado e
 esse "quadro limpo" são as camadas gráficas (legendas, destaques, cartões, papel rasgado, fotos). Com isso dá
@@ -55,6 +61,21 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
    usa a mixagem original; em fala nova, a voz é bruto → DeepFilterNet → FIR ajustado à voz do editado
    (`vfit2.py`), com nível casado e limitador. A música segue contínua (o pulo fica escondido num corte).
 9. Mux: `ffmpeg -i video.mp4 -i final_audio.wav -c:v copy -c:a aac -b:a 256k -shortest`.
+
+## Reconstrução (`rebuild.py`)
+- Base: `plate()` do bruto (PLAN de `plan0-2.json`), espelhado; dissolves = mistura de 2 brutos. Quadro sem plano →
+  bruto vizinho extrapolado (`nearest_plate`).
+- Transição de papel: pacote "Epic Paper Rip Overlay Pack" da cliente (zip no Drive, 4K 16:9, papel branco sobre
+  **preto = transparente**). Recorte central 1215×2160 → 1080×1920, guardado em cinza (`papel_dl/npy/pNN.npy`).
+  Alpha = clip((Y−30)/50). Corte seco para o papel no início da janela; a abertura do pacote (`t_open`) cai em
+  `fim−12` quadros; por baixo entra a cena nova (bruto + b-roll); legenda só depois de 60 % aberto. SFX: já está na
+  mixagem original nos mesmos tempos.
+- Cartões: 1º quadro do cartão no editado = caderno vazio (fundo limpo); ilustração e sublinhado = diferença
+  para o último quadro (`mkassets.py`). Animação nova: cartão entra (zoom 1,06→1 + fusão 8 q), sublinhado
+  desenha, ilustração "pop", texto digitado (Jost em cima, Montserrat 900 colorido embaixo).
+- B-roll em janelinha: conteúdo recortado do trecho opaco; entra com pop (ease-out-back), borda branca
+  arredondada e sombra; sai com fade. Sempre **dentro da cena** (fica por baixo do papel).
+- Legendas: pop de 6 quadros (escala 0,86→1 + fade); destaques: fade + blur + sobe (9 quadros).
 
 ## Legenda no estilo CapCut "padrão" (fonte Futura-like)
 - Fonte **Jost** (Google Fonts, variável). Calibrada: tamanho 51, peso ~420, tracking 3,2 px, topo y=1424 (1080×1920),

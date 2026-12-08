@@ -69,3 +69,20 @@ def removal(i):
         L=layers(j)
         if L is not None: m=L[2] if m is None else np.maximum(m,L[2])
     return m
+# ---- caption pop animation (new): scale 0.86->1 (ease-out-back) + fade, 6 frames
+def _pop(al,sh,r,cy):
+    if r>=6: return al,sh
+    p=(r+1)/6; s=1+2.2*(p-1)**3+1.2*(p-1)**2; s=0.86+0.14*s; f=min(1,p*1.7)
+    M=cv2.getRotationMatrix2D((540,cy),0,s)
+    return cv2.warpAffine(al,M,(1080,1920))*f, cv2.warpAffine(sh,M,(1080,1920))*f
+def layers_anim(i):
+    ev=event_at(i)
+    if not ev: return None
+    L=layers(i)
+    if ev[3]=="c": al,sh=_pop(L[0],L[1],i-ev[0],CAP["cy"]); return al,sh,L[2]
+    return L
+_cc={}
+def draw_caption(img,txt,r):
+    if txt not in _cc:
+        a=cap_alpha(txt); _cc[txt]=(a,shadow(a,CAP["dx"],CAP["dy"],CAP["blur"],CAP["op"]))
+    a,sh=_pop(*_cc[txt],r,CAP["cy"]); return draw(img,a,sh)
