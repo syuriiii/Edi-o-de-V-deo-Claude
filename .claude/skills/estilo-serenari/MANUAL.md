@@ -60,11 +60,11 @@ Cuidados aprendidos:
 | Cima | **Creato Display ExtraBold** (conferida por medição: espessura e largura batem com a referência) | frase normal ("Nossa sala") | maiúscula = **50%** da de baixo |
 | Baixo | **Bebas Neue** | CAIXA ALTA ("EXCLUSIVA") | pela largura: 45–85% da tela (máx. 15% da altura) |
 
-- **Sombra em camadas (efeito 3D, pedido da cliente):** a linha de cima fica um pouco **por cima** da de baixo
-  (invade 16% da própria altura) e projeta sombra suave **sobre** ela. Parece uma camada em cima da outra, mas a de
-  baixo continua legível. A linha de baixo tem a própria sombra no vídeo.
-- **Acentos sempre visíveis:** se a palavra de baixo tem acento (VOCÊ, OFURÔ, É), o espaço abre só o suficiente para
-  o acento aparecer.
+- **Linhas alinhadas, com um respiro entre elas (pedido da cliente, vídeo da premiação):** NÃO sobrepor uma linha na
+  outra. Espaço = 30% da altura da linha de cima (`dest_espaco`), o que também livra as pernas de "p", "g" e "ç".
+  Sombra suave 3D continua (a de cima projeta sombra leve para baixo). A linha de baixo tem a própria sombra no vídeo.
+- **Acentos sempre visíveis:** se a palavra de baixo tem acento (VOCÊ, OFURÔ, É), o espaço aumenta o suficiente para
+  o acento aparecer inteiro.
 - **Animação** (a cliente pediu "animação bem complexa e bonita", não a cópia literal da referência):
   - Cima: cada palavra **sobe de trás de uma máscara**, em sequência (0,07 s entre palavras, 0,34 s de subida).
     Começa quando a fala dela começa.
@@ -202,6 +202,11 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 8. **Efeitos sonoros sempre** que tiver legenda destaque.
 9. (Correção técnica) Acento do "VOCÊ" sumia embaixo da linha de cima → espaço abre quando há acento.
 10. (Correção técnica) Legenda chegou a ter 4 palavras → limite rígido de 3.
+11. Vídeo da premiação: "por que uma letra está em cima da outra?" → destaque com as duas linhas **separadas e alinhadas**
+    (não sobrepostas). Também pediu: abertura sem cortes (plano contínuo), zoom para esconder fio no chão, tirar barulho
+    de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
+12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
+    levemente a cor da conversão padrão).
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas

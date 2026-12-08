@@ -42,6 +42,12 @@ CREATO = os.path.join(FONTES, "CreatoDisplay-ExtraBold.otf")
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 S = W / 720.0  # medidas tiradas da referência em 720x1280
+# Cor: a ida e volta YUV<->RGB (para desenhar as legendas) precisa da matriz BT.709 explícita.
+# Sem isso o ffmpeg usa BT.601 num dos lados e a cor da conversão padrão desvia (brilho/verde).
+DEC_709 = ["-vf", "scale=in_color_matrix=bt709:in_range=tv"]
+ENC_709 = ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+TAG_709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
 
 # ------------------------------------------------------------------ ESTILO (medido na referência)
 ESTILO = {
@@ -56,7 +62,8 @@ ESTILO = {
     "leg_max_palavras": 3, "leg_max_chars": 16,
     # destaque
     "dest_topo_razao": 0.50,      # altura da maiúscula do topo / da base
-    "dest_sobrepoe": 0.16,        # quanto a linha de cima invade a de baixo (fração da maiúscula de cima)
+    "dest_espaco": 0.30,          # espaço entre as linhas (fração da maiúscula de cima). A cliente pediu linhas
+                                  # alinhadas com um pouco de distância, NÃO uma por cima da outra (antes: -0.16)
     "dest_negrito_base": 0.006,
     "dest_palavra": 0.07, "dest_sobe": 0.34,      # topo: atraso entre palavras / duração da subida
     "dest_cascata": 0.24, "dest_letra": 0.42,     # base: espalhamento das letras / duração de cada letra
@@ -300,10 +307,10 @@ class Destaque:
                 palavra += 1
             else:
                 self.gl_t[k]["palavra"] = palavra; k += 1
-        self.gap = -self.cap_t * E["dest_sobrepoe"]   # negativo = linha de cima por cima da de baixo
+        self.gap = self.cap_t * E["dest_espaco"]       # positivo: linhas separadas, alinhadas
         if any(c in "ÁÉÍÓÚÂÊÔÃÕÀ" for c in base_txt):
             # acento da linha de baixo não pode sumir embaixo da de cima: só encosta de leve nele
-            self.gap = 0.20 * self.cap_b - 0.08 * self.cap_t
+            self.gap = max(self.gap, 0.27 * self.cap_b + 0.06 * self.cap_t)
         bw = max(self.lw_b, self.lw_t)
         bh = self.cap_t + self.gap + self.cap_b
         self.bw, self.bh = bw, bh
@@ -536,7 +543,7 @@ class TransicaoPacote:
         arq = os.path.join(TRANSICOES, item["nome"] + ".mp4")
         if not os.path.exists(arq):
             raise SystemExit(f"falta {arq}: rode scripts/preparar_transicoes.py (baixa o pacote do Drive)")
-        r = subprocess.run(["ffmpeg", "-v", "error", "-i", arq, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", arq] + DEC_709 + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                            capture_output=True, check=True)
         fr = np.frombuffer(r.stdout, np.uint8)
         self.frames = fr[: len(fr) // (W * H * 3) * W * H * 3].reshape(-1, H, W, 3)
@@ -627,7 +634,7 @@ def main():
     base = os.path.join(tmp, "base.mp4")
     run(["ffmpeg", "-y", "-v", "error", "-i", a.video, "-vf",
          f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,fps={FPS},format=yuv420p",
-         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-an", base])
+         "-c:v", "libx264", "-preset", "fast", "-crf", "14"] + TAG_709 + ["-an", base])
     dur = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", base]))
 
     # ---- destaques e legenda
@@ -675,8 +682,8 @@ def main():
     if a.so_frames:
         for ts in a.so_frames.split(","):
             t = float(ts)
-            r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", base, "-frames:v", "1",
-                                "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+            r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", base, "-frames:v", "1"] + DEC_709 +
+                               ["-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
             fr = np.frombuffer(r.stdout, np.uint8).reshape(H, W, 3)
             out = f"{base_nome}_t{ts}.png"
             Image.fromarray(compor(fr, t)).save(out)
@@ -686,11 +693,11 @@ def main():
     # ---- quadro a quadro (vídeo sem áudio)
     print("renderizando...", flush=True)
     vid = os.path.join(tmp, "video.mp4")
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", base, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", base] + DEC_709 + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-                            "-pix_fmt", "yuv420p", vid], stdin=subprocess.PIPE)
+                            "-r", str(FPS), "-i", "-"] + ENC_709 + ["-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                            vid], stdin=subprocess.PIPE)
     for k in range(int(round(dur * FPS))):
         b = dec.stdout.read(W * H * 3)
         if len(b) < W * H * 3:
