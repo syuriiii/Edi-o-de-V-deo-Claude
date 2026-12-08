@@ -81,6 +81,9 @@ Trabalhe em `~/projetos/<nome>/` (variável `PROJ`), nunca no repositório. Past
 - Revisar o português das legendas contra a fala (Whisper) e a gramática: ex. "desvém das pistas" → "desvenda as
   pistas", "as estratégias também precisam", "reconhecerem", "essa proposta … ganha vida".
 - Legendas: pop de 6 quadros (escala 0,86→1 + fade); destaques: fade + blur + sobe (9 quadros).
+- **Destaque nunca pode cortar nas pontas** (cliente reprovou): o conjunto (as 2 linhas) é reduzido junto, na mesma
+  proporção, até a linha mais larga caber em 900 px (margem ≥ 90 px de cada lado) — `HL_MAXW` no `rebuild_cards.py`.
+  Conferir todo destaque longo antes de entregar. Correção pontual: `splice_windows.py` (re-renderiza só as janelas).
 
 ## Vídeo com cartões de fotos (sem papel) — modelo: Lídia, "Minha história" (`rebuild_cards.py`)
 Edição = takes falando (narração contínua) + cartões brancos com fotos em polaroide (1 ou 2 fotos, retângulo

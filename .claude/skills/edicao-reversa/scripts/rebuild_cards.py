@@ -143,13 +143,18 @@ def cap_layers(t):
         a=np.array(im).astype(np.float32)/255; _tc[t]=(a,shadow(a,CAP["dx"],CAP["dy"],CAP["blur"],CAP["op"]))
     return _tc[t]
 HLS=dict(top=("Arimo500.ttf",66,-2,3),bot=("PlayfairI800.ttf",128,-7.5,67))
+HL_MAXW=900   # largura máxima do conjunto (margem >= 90 px de cada lado)
 def hl_layers(t,ytop):
     key=(t,ytop)
     if key not in _tc:
         if len(_tc)>6: _tc.pop(next(iter(_tc)))
-        t1,t2=t.split("|"); out=[]
-        for txt,(fn,sz,tr,dy) in ((t1,HLS["top"]),(t2,HLS["bot"])):
-            f=ImageFont.truetype(FD+fn,sz); im=Image.new("L",(1080,1920),0); _line(ImageDraw.Draw(im),txt,f,tr,540,ytop+dy)
+        t1,t2=t.split("|")
+        def width(fn,sz,tr,txt):
+            f=ImageFont.truetype(FD+fn,sz); return sum(f.getlength(c) for c in txt)+tr*(len(txt)-1)
+        wmax=max(width(*HLS["top"][:3],t1),width(*HLS["bot"][:3],t2)); k=min(1.0,HL_MAXW/wmax)
+        out=[]; cy1=ytop+HLS["top"][3]+(1-k)*30
+        for txt,(fn,sz,tr,dy),cy in ((t1,HLS["top"],cy1),(t2,HLS["bot"],cy1+(HLS["bot"][3]-HLS["top"][3])*k)):
+            f=ImageFont.truetype(FD+fn,max(8,round(sz*k))); im=Image.new("L",(1080,1920),0); _line(ImageDraw.Draw(im),txt,f,tr*k,540,cy)
             out.append(np.array(im).astype(np.float32)/255)
         _tc[key]=tuple(out)
     return _tc[key]
