@@ -1,0 +1,255 @@
+[
+ {
+  "id": "goldrush_sozinho",
+  "filme_cena": "Em Busca do Ouro (The Gold Rush, 1925) - Chaplin espera sozinho na festa de Ano-Novo",
+  "emocao": "solidão/frustração",
+  "categorias": [
+   "Solidão",
+   "Frustração",
+   "Fracasso"
+  ],
+  "palavras_chave": [
+   "ninguém veio",
+   "esperar",
+   "vazio",
+   "sem clientes",
+   "sozinho"
+  ],
+  "fonte": "https://archive.org/download/the-gold-rush-film-1925/The-Gold-Rush-1925.mp4",
+  "inicio_s": 3282.4,
+  "duracao_s": 5.6,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "480p/360p (upscale p/ 1080x960 com unsharp)",
+  "permissao": "Domínio público (EUA, 1925); item com licenseurl Public Domain Mark",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "seven_noivas",
+  "filme_cena": "Seven Chances (1925) - multidão de noivas correndo atrás do Buster Keaton",
+  "emocao": "atração/multidão/humor",
+  "categorias": [
+   "Humor",
+   "Ambição",
+   "Sucesso"
+  ],
+  "palavras_chave": [
+   "multidão",
+   "atrair",
+   "demanda",
+   "leads",
+   "correndo atrás"
+  ],
+  "fonte": "https://archive.org/download/seven-chances-keaton-1925-high-quality-1080p-wnfl-tnu-8cb-a/Seven_Chances_Keaton_1925_High_Quality_1080p-WnflTNU8cbA.mp4",
+  "inicio_s": 2451.0,
+  "duracao_s": 3.3,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "1080p",
+  "permissao": "Domínio público (EUA, 1925)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "selling_cliente",
+  "filme_cena": "Selling as a Career (1953) - vendedor atendendo cliente na loja",
+  "emocao": "venda/atendimento",
+  "categorias": [
+   "Trabalho",
+   "Dinheiro"
+  ],
+  "palavras_chave": [
+   "vendedor",
+   "cliente",
+   "atendimento",
+   "loja",
+   "venda"
+  ],
+  "fonte": "https://archive.org/download/selling_as_a_career/selling_as_a_career_edit.mp4",
+  "inicio_s": 420.0,
+  "duracao_s": 6.0,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "SD",
+  "permissao": "Prelinger Archives (filme institucional de 1953, domínio público / uso livre)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "seven_rejeitado",
+  "filme_cena": "Seven Chances (1925) - mulheres riem da proposta do Keaton",
+  "emocao": "rejeição/constrangimento",
+  "categorias": [
+   "Constrangimento",
+   "Fracasso",
+   "Humor"
+  ],
+  "palavras_chave": [
+   "rir de",
+   "rejeição",
+   "não",
+   "objeção",
+   "levar fora"
+  ],
+  "fonte": "https://archive.org/download/seven-chances-keaton-1925-high-quality-1080p-wnfl-tnu-8cb-a/Seven_Chances_Keaton_1925_High_Quality_1080p-WnflTNU8cbA.mp4",
+  "inicio_s": 1000.3,
+  "duracao_s": 8.0,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "1080p",
+  "permissao": "Domínio público (EUA, 1925)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "metropolis_moloch",
+  "filme_cena": "Metropolis (1927) - a máquina Moloch engolindo operários",
+  "emocao": "sistema travado/opressão",
+  "categorias": [
+   "Trabalho",
+   "Conflito",
+   "Medo"
+  ],
+  "palavras_chave": [
+   "máquina",
+   "sistema",
+   "engrenagem",
+   "engolir",
+   "fábrica",
+   "processo"
+  ],
+  "fonte": "https://archive.org/download/Metropolis1927EnglishVersion/Metropolis_1927_English_Version.mp4",
+  "inicio_s": 886.0,
+  "duracao_s": 3.0,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "480p/360p (upscale p/ 1080x960 com unsharp)",
+  "permissao": "Domínio público nos EUA (1927, desde 2023)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "freeway_fluindo",
+  "filme_cena": "Freeway Driving (1959) - freeway de LA fluindo",
+  "emocao": "fluxo",
+  "categorias": [
+   "Sucesso",
+   "Trabalho"
+  ],
+  "palavras_chave": [
+   "fluxo",
+   "avenida",
+   "escala",
+   "crescer"
+  ],
+  "fonte": "https://archive.org/download/202248_Freeway_Driving/202248_Freeway_Driving_master.intros.mp4",
+  "inicio_s": 91.5,
+  "duracao_s": 4.8,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "SD",
+  "permissao": "Prelinger Archives (1959, domínio público)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "freeway_travado",
+  "filme_cena": "Rush Hour Space Age (1960s) - freeway congestionado",
+  "emocao": "travamento",
+  "categorias": [
+   "Frustração",
+   "Ansiedade"
+  ],
+  "palavras_chave": [
+   "trânsito",
+   "engarrafamento",
+   "travar",
+   "gargalo"
+  ],
+  "fonte": "https://archive.org/download/0493RushHourSpaceAge/0493_Rush_Hour_Space_Age.mp4",
+  "inicio_s": 190.0,
+  "duracao_s": 8.0,
+  "offset_util_s": 2.0,
+  "resolucao_origem": "SD",
+  "permissao": "Prelinger Archives (anos 60, domínio público)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "safety_relogio",
+  "filme_cena": "O Homem Mosca (Safety Last!, 1923) - Harold Lloyd pendurado no relógio",
+  "emocao": "travado/tensão",
+  "categorias": [
+   "Ansiedade",
+   "Medo",
+   "Superação"
+  ],
+  "palavras_chave": [
+   "pendurado",
+   "prazo",
+   "tempo",
+   "limite",
+   "travado",
+   "risco"
+  ],
+  "fonte": "https://archive.org/download/SafetyLastHaroldLloyd1923.FullMovieexcellentQuality./Safety%20Last%20-%20Harold%20Lloyd%201923.%20Full%20movie%2Cexcellent%20quality..mp4",
+  "inicio_s": 3889.0,
+  "duracao_s": 4.2,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "480p/360p (upscale p/ 1080x960 com unsharp)",
+  "permissao": "Domínio público (EUA, 1923)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "freeway_volta",
+  "filme_cena": "Freeway Driving (1959) - trânsito voltando a andar",
+  "emocao": "alívio/fluxo",
+  "categorias": [
+   "Superação",
+   "Sucesso"
+  ],
+  "palavras_chave": [
+   "voltar a andar",
+   "destravar",
+   "fluir"
+  ],
+  "fonte": "https://archive.org/download/202248_Freeway_Driving/202248_Freeway_Driving_master.intros.mp4",
+  "inicio_s": 53.5,
+  "duracao_s": 3.0,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "SD",
+  "permissao": "Prelinger Archives (1959, domínio público)",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ },
+ {
+  "id": "twotars_culpa",
+  "filme_cena": "Two Tars (1928) - O Gordo e o Magro discutindo e apontando no engarrafamento",
+  "emocao": "culpa/conflito/humor",
+  "categorias": [
+   "Conflito",
+   "Humor",
+   "Frustração"
+  ],
+  "palavras_chave": [
+   "culpa",
+   "discussão",
+   "briga",
+   "apontar o dedo"
+  ],
+  "fonte": "https://archive.org/download/TwoTars/Two%20Tars.mp4",
+  "inicio_s": 719.3,
+  "duracao_s": 6.0,
+  "offset_util_s": 0.0,
+  "resolucao_origem": "480p/360p (upscale p/ 1080x960 com unsharp)",
+  "permissao": "Domínio público (EUA, 1928); item com licenseurl Public Domain Mark",
+  "usado_em": [
+   "React Decup (Matheus Uchôa) 2026-12"
+  ]
+ }
+]

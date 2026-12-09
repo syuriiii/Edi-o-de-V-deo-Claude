@@ -1,0 +1,206 @@
+{
+ "_leia": "Layout muda SÓ nos cortes do bruto (ou >=0,7 s longe deles). full: zoom z0->z1 (punch = troca instantânea); split: filme em cima (1080x960) + falante embaixo. bw = preto e branco. Tempos dos cortes = quadro exato do corte /30 - 0,002 (medido por diferença entre quadros).",
+ "hook_fim": 24.598,
+ "cortes_bruto": [
+  24.6,
+  27.0,
+  32.1333,
+  37.4,
+  40.3667,
+  45.0333,
+  46.8,
+  52.1333,
+  53.9667,
+  57.3667,
+  61.3333,
+  67.7333,
+  72.1,
+  75.9667,
+  77.0,
+  83.3,
+  88.5,
+  90.7333
+ ],
+ "segs": [
+  {
+   "a": 24.598,
+   "b": 26.998,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.06
+  },
+  {
+   "a": 26.998,
+   "b": 28.54,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.02
+  },
+  {
+   "a": 28.54,
+   "b": 29.72,
+   "tipo": "full",
+   "z0": 1.18,
+   "z1": 1.2
+  },
+  {
+   "a": 29.72,
+   "b": 32.1313,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.05
+  },
+  {
+   "a": 32.1313,
+   "b": 37.398,
+   "tipo": "split",
+   "clip": "goldrush_sozinho",
+   "off": 0.0
+  },
+  {
+   "a": 37.398,
+   "b": 40.3647,
+   "tipo": "split",
+   "clip": "seven_noivas",
+   "off": 0.0
+  },
+  {
+   "a": 40.3647,
+   "b": 45.0313,
+   "tipo": "full",
+   "z0": 1.04,
+   "z1": 1.16,
+   "bw": true
+  },
+  {
+   "a": 45.0313,
+   "b": 46.798,
+   "tipo": "full",
+   "z0": 1.1,
+   "z1": 1.1
+  },
+  {
+   "a": 46.798,
+   "b": 52.1313,
+   "tipo": "split",
+   "clip": "selling_cliente",
+   "off": 0.0
+  },
+  {
+   "a": 52.1313,
+   "b": 53.9647,
+   "tipo": "full",
+   "z0": 1.16,
+   "z1": 1.2
+  },
+  {
+   "a": 53.9647,
+   "b": 57.3647,
+   "tipo": "split",
+   "clip": "seven_rejeitado",
+   "off": 0.0
+  },
+  {
+   "a": 57.3647,
+   "b": 61.3313,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.09
+  },
+  {
+   "a": 61.3313,
+   "b": 65.2,
+   "tipo": "full",
+   "z0": 1.14,
+   "z1": 1.02
+  },
+  {
+   "a": 65.2,
+   "b": 67.7313,
+   "tipo": "split",
+   "clip": "metropolis_moloch",
+   "off": 0.0
+  },
+  {
+   "a": 67.7313,
+   "b": 72.098,
+   "tipo": "split",
+   "clip": "freeway_fluindo",
+   "off": 0.0
+  },
+  {
+   "a": 72.098,
+   "b": 75.9647,
+   "tipo": "split",
+   "clip": "freeway_travado",
+   "off": 2.0
+  },
+  {
+   "a": 75.9647,
+   "b": 76.998,
+   "tipo": "full",
+   "z0": 1.22,
+   "z1": 1.25
+  },
+  {
+   "a": 76.998,
+   "b": 80.74,
+   "tipo": "split",
+   "clip": "safety_relogio",
+   "off": 0.0
+  },
+  {
+   "a": 80.74,
+   "b": 83.298,
+   "tipo": "split",
+   "clip": "freeway_volta",
+   "off": 0.0
+  },
+  {
+   "a": 83.298,
+   "b": 86.18,
+   "tipo": "split",
+   "clip": "twotars_culpa",
+   "off": 0.0
+  },
+  {
+   "a": 86.18,
+   "b": 88.498,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.1
+  },
+  {
+   "a": 88.498,
+   "b": 90.7313,
+   "tipo": "full",
+   "z0": 1.06,
+   "z1": 1.06
+  },
+  {
+   "a": 90.7313,
+   "b": 99.0,
+   "tipo": "full",
+   "z0": 1.0,
+   "z1": 1.08
+  }
+ ],
+ "correcoes": {
+  "24.84": "Júlia",
+  "29.08": "vendendo,",
+  "29.72": "a",
+  "34.90": "gente.",
+  "43.20": "ou",
+  "50.98": "sentido.",
+  "57.48": "contornar",
+  "57.52": null,
+  "57.64": null,
+  "61.00": "caixa.",
+  "62.42": "livro",
+  "63.16": "A",
+  "63.36": "Meta,",
+  "64.58": "Goldratt,",
+  "94.72": "Uchôa",
+  "94.96": "que é"
+ }
+}
