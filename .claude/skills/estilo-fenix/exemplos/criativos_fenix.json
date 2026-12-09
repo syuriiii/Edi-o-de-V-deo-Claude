@@ -1,0 +1,1118 @@
+[
+ {
+  "name": "Criativo 03 - Hook3 Corpo3 CTA4",
+  "clips": [
+   "Hook 3",
+   "Corpo 3",
+   "CTA 4"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 3",
+    "top": "sem abandonar o",
+    "main": "seu emprego"
+   },
+   {
+    "clip": "Corpo 3",
+    "top": "meus primeiros",
+    "main": "milhões"
+   },
+   {
+    "clip": "CTA 4",
+    "top": "se isso fosse",
+    "main": "de graça"
+   },
+   {
+    "clip": "CTA 4",
+    "top": "hoje é o seu dia",
+    "main": "de sorte"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Hook 3",
+    "at": "uma única comissão",
+    "layout": "full",
+    "print": "0011",
+    "dur": 2.8
+   },
+   {
+    "clip": "Hook 3",
+    "at": "paga comissões muito altas",
+    "layout": "split",
+    "print": "0013",
+    "dur": 2.8
+   },
+   {
+    "clip": "Corpo 3",
+    "at": "comissões como essa daqui",
+    "layout": "split",
+    "print": "0016",
+    "dur": 2.5
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Corpo 3",
+    "at": "se uma empresa vende produto",
+    "scene": "CommissionSplit",
+    "cues": [
+     "empresa",
+     "2"
+    ],
+    "dur": 7.5
+   },
+   {
+    "clip": "CTA 4",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "conhecimento",
+     "caixa"
+    ],
+    "props": {
+     "labels": [
+      "conhecimento",
+      "caixa"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "Criativo 05 - Hook5 Corpo3 CTA3",
+  "clips": [
+   "Hook 5",
+   "Corpo 3",
+   "CTA 3"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 5",
+    "top": "isso é uma grande",
+    "main": "burrice"
+   },
+   {
+    "clip": "Hook 5",
+    "top": "com uma",
+    "main": "única venda"
+   },
+   {
+    "clip": "Corpo 3",
+    "top": "produto de",
+    "main": "5 mil reais"
+   },
+   {
+    "clip": "Corpo 3",
+    "top": "meus primeiros",
+    "main": "milhões"
+   },
+   {
+    "clip": "CTA 3",
+    "top": "um diagnóstico",
+    "main": "personalizado"
+   },
+   {
+    "clip": "CTA 3",
+    "top": "esse diagnóstico",
+    "main": "gratuito"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Corpo 3",
+    "at": "comissões como essa daqui",
+    "layout": "split",
+    "print": "0013",
+    "dur": 2.5
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Hook 5",
+    "at": "precisa fazer 100 vendas",
+    "scene": "CoinsVsOne",
+    "cues": [
+     "fazer",
+     "única"
+    ]
+   },
+   {
+    "clip": "Corpo 3",
+    "at": "se uma empresa vende produto",
+    "scene": "CommissionSplit",
+    "cues": [
+     "empresa",
+     "2"
+    ],
+    "dur": 7.5
+   },
+   {
+    "clip": "CTA 3",
+    "at": "para o seu tempo",
+    "scene": "Checklist",
+    "cues": [
+     "para",
+     "tempo",
+     "recurso",
+     "caixa"
+    ],
+    "props": {
+     "labels": [
+      "tempo",
+      "recurso",
+      "caixa"
+     ],
+     "title": "diagnóstico"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Criativo 08 - Hook6 Corpo1 CTA1",
+  "clips": [
+   "Hook 6",
+   "Corpo 1",
+   "CTA 1"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 6",
+    "top": "uma única",
+    "main": "venda"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "criar o seu",
+    "main": "próprio produto"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "um copiar",
+    "main": "e colar"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "imagina",
+    "main": "dobrar o salário"
+   },
+   {
+    "clip": "CTA 1",
+    "top": "o primeiro passo",
+    "main": "de graça"
+   },
+   {
+    "clip": "CTA 1",
+    "top": "um plano de ação",
+    "main": "personalizado"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "inventar tudo",
+    "main": "do zero"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Hook 6",
+    "at": "milhares de reais",
+    "layout": "full",
+    "print": "0016",
+    "dur": 3.2
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "pagam milhares de reais",
+    "layout": "split",
+    "print": "0013",
+    "dur": 3.0
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Corpo 1",
+    "at": "não precisa criar o seu próprio produto",
+    "scene": "NoBarriers",
+    "cues": [
+     "produto",
+     "conteúdo",
+     "anúncio"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "eles têm processos",
+    "scene": "CopyPaste",
+    "cues": [
+     "processos",
+     "copiar"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "imagina dobrar o salário",
+    "scene": "DoubleSalary",
+    "cues": [
+     "imagina",
+     "salário"
+    ]
+   },
+   {
+    "clip": "CTA 1",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "tempo",
+     "recurso",
+     "conhecimento"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "CE01 - Corrida do Ouro",
+  "clips": [
+   "Independente 1",
+   "Independente 1 - CTA"
+  ],
+  "displays": [
+   {
+    "clip": "Independente 1",
+    "top": "durante a",
+    "main": "corrida do ouro"
+   },
+   {
+    "clip": "Independente 1",
+    "top": "vendendo",
+    "main": "as pás"
+   },
+   {
+    "clip": "Independente 1",
+    "top": "a capacidade de",
+    "main": "escala"
+   },
+   {
+    "clip": "Independente 1 - CTA",
+    "top": "essa reunião",
+    "main": "de graça"
+   },
+   {
+    "clip": "Independente 1",
+    "top": "acontece a mesma coisa",
+    "main": "na internet"
+   },
+   {
+    "clip": "Independente 1",
+    "top": "que eu fiz",
+    "main": "milhões de reais"
+   },
+   {
+    "clip": "Independente 1",
+    "top": "conhecimento em",
+    "main": "nenhuma dessas áreas"
+   }
+  ],
+  "prints": [],
+  "brolls": [
+   {
+    "clip": "Independente 1",
+    "at": "milhares de pessoas procuravam",
+    "scene": "GoldRush",
+    "cues": [
+     "milhares",
+     "vendendo"
+    ],
+    "dur": 4.6
+   },
+   {
+    "clip": "Independente 1",
+    "at": "drop",
+    "scene": "Markets",
+    "cues": [
+     "drop",
+     "info",
+     "investimentos",
+     "cripto"
+    ]
+   },
+   {
+    "clip": "Independente 1",
+    "at": "margem muito maior",
+    "scene": "ScaleChart",
+    "cues": [
+     "margem",
+     "escala"
+    ]
+   },
+   {
+    "clip": "Independente 1 - CTA",
+    "at": "plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "você",
+     "conhecimento",
+     "caixa"
+    ],
+    "props": {
+     "labels": [
+      "pra você",
+      "conhecimento",
+      "caixa atual"
+     ]
+    }
+   },
+   {
+    "clip": "Independente 1",
+    "at": "mas sabe quem realmente",
+    "scene": "Teacher",
+    "cues": [
+     "ensina"
+    ]
+   },
+   {
+    "clip": "Independente 1",
+    "at": "eu já vendi",
+    "scene": "Niches",
+    "cues": [
+     "calistenia",
+     "musculação",
+     "investimentos",
+     "mulas",
+     "desenvolvimento",
+     "produtividade",
+     "sedução"
+    ]
+   },
+   {
+    "clip": "Independente 1",
+    "at": "eu simplesmente fiz parcerias",
+    "scene": "Partnership",
+    "cues": [
+     "parcerias"
+    ]
+   },
+   {
+    "clip": "Independente 1 - CTA",
+    "at": "a minha mentoria",
+    "scene": "Months12",
+    "cues": [
+     "mentoria",
+     "primeira"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "CE02 - 500 mil contra zero",
+  "clips": [
+   "Independente 2"
+  ],
+  "displays": [
+   {
+    "clip": "Independente 2",
+    "top": "nunca conseguiu",
+    "main": "nada"
+   },
+   {
+    "clip": "Independente 2",
+    "top": "uma estratégia",
+    "main": "genérica"
+   },
+   {
+    "clip": "Independente 2",
+    "top": "um diagnóstico",
+    "main": "gratuito"
+   },
+   {
+    "clip": "Independente 2",
+    "top": "um planejamento",
+    "main": "personalizado"
+   }
+  ],
+  "prints": [],
+  "behind": [
+   {
+    "clip": "Independente 2",
+    "at": "meio milhão",
+    "image": "<PROJ>/.../dash_500k.png",
+    "box": [
+     225,
+     309,
+     342,
+     330
+    ],
+    "dur": 1.95
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Independente 2",
+    "at": "tentou por meses",
+    "scene": "FlatZero",
+    "cues": [
+     "tentou",
+     "nada"
+    ]
+   },
+   {
+    "clip": "Independente 2",
+    "at": "plano de ação construído",
+    "scene": "CustomVsGeneric",
+    "cues": [
+     "construído",
+     "genérica"
+    ]
+   },
+   {
+    "clip": "Independente 2",
+    "at": "como se o médico",
+    "scene": "DoctorRx",
+    "cues": [
+     "médico",
+     "diagnóstico"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Criativo 01 - Hook1 Corpo1 CTA1",
+  "clips": [
+   "Hook 1",
+   "Corpo 1",
+   "CTA 1"
+  ],
+  "displays": [
+   {
+    "clip": "Corpo 1",
+    "top": "inventar tudo",
+    "main": "do zero"
+   },
+   {
+    "clip": "CTA 1",
+    "top": "o primeiro passo",
+    "main": "de graça"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "enquanto está no seu",
+    "main": "trabalho atual"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Hook 1",
+    "at": "única comissão",
+    "layout": "full",
+    "print": "0011",
+    "dur": 3.0
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "pagam milhares de reais",
+    "layout": "split",
+    "print": "0016",
+    "dur": 2.8
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Corpo 1",
+    "at": "não precisa criar o seu próprio produto",
+    "scene": "NoBarriers",
+    "cues": [
+     "produto",
+     "conteúdo",
+     "anúncio"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "eles têm processos",
+    "scene": "CopyPaste",
+    "cues": [
+     "processos",
+     "copiar"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "imagina dobrar o salário",
+    "scene": "DoubleSalary",
+    "cues": [
+     "imagina",
+     "salário"
+    ]
+   },
+   {
+    "clip": "CTA 1",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "tempo",
+     "recurso",
+     "conhecimento"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Criativo 02 - Hook2 Corpo1 CTA3",
+  "clips": [
+   "Hook 2",
+   "Corpo 1",
+   "CTA 3"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 2",
+    "top": "investindo poucas",
+    "main": "horas na semana"
+   },
+   {
+    "clip": "Hook 2",
+    "top": "menos de",
+    "main": "força bruta"
+   },
+   {
+    "clip": "Hook 2",
+    "top": "a oportunidade",
+    "main": "certa"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "inventar tudo",
+    "main": "do zero"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "enquanto está no seu",
+    "main": "trabalho atual"
+   },
+   {
+    "clip": "CTA 3",
+    "top": "esse diagnóstico",
+    "main": "gratuito"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Corpo 1",
+    "at": "pagam milhares de reais",
+    "layout": "split",
+    "print": "0011",
+    "dur": 2.8
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Corpo 1",
+    "at": "não precisa criar o seu próprio produto",
+    "scene": "NoBarriers",
+    "cues": [
+     "produto",
+     "conteúdo",
+     "anúncio"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "eles têm processos",
+    "scene": "CopyPaste",
+    "cues": [
+     "processos",
+     "copiar"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "imagina dobrar o salário",
+    "scene": "DoubleSalary",
+    "cues": [
+     "imagina",
+     "salário"
+    ]
+   },
+   {
+    "clip": "CTA 3",
+    "at": "o médico não receita",
+    "scene": "DoctorRx",
+    "cues": [
+     "médico",
+     "diagnóstico"
+    ],
+    "dur": 2.6
+   },
+   {
+    "clip": "CTA 3",
+    "at": "para o seu tempo",
+    "scene": "Checklist",
+    "cues": [
+     "para",
+     "tempo",
+     "recurso",
+     "caixa"
+    ],
+    "props": {
+     "labels": [
+      "tempo",
+      "recurso",
+      "caixa"
+     ],
+     "title": "diagnóstico"
+    }
+   }
+  ],
+  "behind": [
+   {
+    "clip": "Hook 2",
+    "at": "segundo o dieese",
+    "image": "<PROJ>/.../dieese_behind.png",
+    "box": [
+     444,
+     228,
+     678,
+     294
+    ],
+    "dur": 4.9
+   }
+  ]
+ },
+ {
+  "name": "Criativo 04 - Hook4 Corpo2 CTA1",
+  "clips": [
+   "Hook 4",
+   "Corpo 2",
+   "Corpo 2 - Parte 2",
+   "CTA 1"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 4",
+    "top": "e você também",
+    "main": "pode fazer isso"
+   },
+   {
+    "clip": "Corpo 2 - Parte 2",
+    "top": "com 3",
+    "main": "horas livres"
+   },
+   {
+    "clip": "Corpo 2 - Parte 2",
+    "top": "pra quem tem",
+    "main": "10 mil reais"
+   },
+   {
+    "clip": "CTA 1",
+    "top": "o primeiro passo",
+    "main": "de graça"
+   }
+  ],
+  "behind": [
+   {
+    "clip": "Hook 4",
+    "at": "tá vendo essa venda",
+    "image": "<PROJ>/.../0011_notif.png",
+    "box": [
+     675,
+     565,
+     905,
+     610
+    ],
+    "dur": 3.3
+   }
+  ],
+  "prints": [],
+  "brolls": [
+   {
+    "clip": "Hook 4",
+    "at": "segui uma metodologia",
+    "scene": "CopyPaste",
+    "cues": [
+     "metodologia",
+     "copiei"
+    ]
+   },
+   {
+    "clip": "CTA 1",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "tempo",
+     "recurso",
+     "conhecimento"
+    ]
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse aluno aqui",
+    "scene": "Student",
+    "cues": [
+     "esse",
+     "dígitos"
+    ],
+    "props": {
+     "proof": "people/tavares_proof2.jpg",
+     "fw": 640,
+     "fh": 1245,
+     "chip": "+8 dígitos",
+     "profile": "people/tavares_profile_b.jpg",
+     "pw": 1080,
+     "ph": 427
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse outro aqui fez",
+    "scene": "Student",
+    "cues": [
+     "outro",
+     "500"
+    ],
+    "props": {
+     "proof": "people/germano_proof.jpg",
+     "fw": 738,
+     "fh": 1070,
+     "chip": "R$ 500 mil no 1º mês",
+     "profile": "people/germano_profile_b.jpg",
+     "pw": 1080,
+     "ph": 369
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse aqui conseguiu",
+    "scene": "Student",
+    "cues": [
+     "esse",
+     "única"
+    ],
+    "props": {
+     "proof": "people/andre_proof2.jpg",
+     "fw": 258,
+     "fh": 545,
+     "chip": "R$ 5 mil em 1 venda",
+     "zoom": [
+      78,
+      410,
+      145,
+      428
+     ],
+     "profile": "people/andre_profile_b.jpg",
+     "pw": 1080,
+     "ph": 416
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "já esse outro",
+    "scene": "Student",
+    "cues": [
+     "já",
+     "fez",
+     "única"
+    ],
+    "props": {
+     "proof": "people/eduardo_proof_b.jpg",
+     "fw": 636,
+     "fh": 938,
+     "chip": "R$ 3,4 milhões",
+     "chip2": "1 venda = R$ 3 mil",
+     "proof2": "people/sale_3k.jpg",
+     "f2w": 690,
+     "f2h": 99,
+     "box2": [
+      278,
+      57,
+      435,
+      85
+     ],
+     "profile": "people/eduardo_profile_b.jpg",
+     "pw": 1080,
+     "ph": 451
+    },
+    "full": true
+   }
+  ]
+ },
+ {
+  "name": "Criativo 06 - Hook9 Corpo2 CTA4",
+  "clips": [
+   "Hook 9",
+   "Corpo 2",
+   "Corpo 2 - Parte 2",
+   "CTA 4"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 9",
+    "top": "produtos de",
+    "main": "alto valor"
+   },
+   {
+    "clip": "Hook 9",
+    "top": "os meus",
+    "main": "milhões"
+   },
+   {
+    "clip": "Corpo 2 - Parte 2",
+    "top": "com 3",
+    "main": "horas livres"
+   },
+   {
+    "clip": "Corpo 2 - Parte 2",
+    "top": "pra quem tem",
+    "main": "10 mil reais"
+   },
+   {
+    "clip": "CTA 4",
+    "top": "se isso fosse",
+    "main": "de graça"
+   },
+   {
+    "clip": "CTA 4",
+    "top": "hoje é o seu dia",
+    "main": "de sorte"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Hook 9",
+    "at": "e ganhar comissões",
+    "layout": "split",
+    "print": "0019",
+    "dur": 2.8
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Hook 9",
+    "at": "o corretor pode ganhar",
+    "scene": "HouseBroker",
+    "cues": [
+     "corretor",
+     "terreno",
+     "construiu",
+     "obra"
+    ],
+    "dur": 8.6
+   },
+   {
+    "clip": "CTA 4",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "conhecimento",
+     "caixa"
+    ],
+    "props": {
+     "labels": [
+      "conhecimento",
+      "caixa"
+     ]
+    }
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse aluno aqui",
+    "scene": "Student",
+    "cues": [
+     "esse",
+     "dígitos"
+    ],
+    "props": {
+     "proof": "people/tavares_proof2.jpg",
+     "fw": 640,
+     "fh": 1245,
+     "chip": "+8 dígitos",
+     "profile": "people/tavares_profile_b.jpg",
+     "pw": 1080,
+     "ph": 427
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse outro aqui fez",
+    "scene": "Student",
+    "cues": [
+     "outro",
+     "500"
+    ],
+    "props": {
+     "proof": "people/germano_proof.jpg",
+     "fw": 738,
+     "fh": 1070,
+     "chip": "R$ 500 mil no 1º mês",
+     "profile": "people/germano_profile_b.jpg",
+     "pw": 1080,
+     "ph": 369
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "esse aqui conseguiu",
+    "scene": "Student",
+    "cues": [
+     "esse",
+     "única"
+    ],
+    "props": {
+     "proof": "people/andre_proof2.jpg",
+     "fw": 258,
+     "fh": 545,
+     "chip": "R$ 5 mil em 1 venda",
+     "zoom": [
+      78,
+      410,
+      145,
+      428
+     ],
+     "profile": "people/andre_profile_b.jpg",
+     "pw": 1080,
+     "ph": 416
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 2",
+    "at": "já esse outro",
+    "scene": "Student",
+    "cues": [
+     "já",
+     "fez",
+     "única"
+    ],
+    "props": {
+     "proof": "people/eduardo_proof_b.jpg",
+     "fw": 636,
+     "fh": 938,
+     "chip": "R$ 3,4 milhões",
+     "chip2": "1 venda = R$ 3 mil",
+     "proof2": "people/sale_3k.jpg",
+     "f2w": 690,
+     "f2h": 99,
+     "box2": [
+      278,
+      57,
+      435,
+      85
+     ],
+     "profile": "people/eduardo_profile_b.jpg",
+     "pw": 1080,
+     "ph": 451
+    },
+    "full": true
+   }
+  ]
+ },
+ {
+  "name": "Criativo 07 - Hook11 Corpo1 CTA1",
+  "clips": [
+   "Hook 11",
+   "Corpo 1",
+   "CTA 1"
+  ],
+  "displays": [
+   {
+    "clip": "Hook 11",
+    "top": "o instagram",
+    "main": "nem era dele"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "inventar tudo",
+    "main": "do zero"
+   },
+   {
+    "clip": "Corpo 1",
+    "top": "enquanto está no seu",
+    "main": "trabalho atual"
+   },
+   {
+    "clip": "CTA 1",
+    "top": "o primeiro passo",
+    "main": "de graça"
+   },
+   {
+    "clip": "Hook 11",
+    "top": "milhares de",
+    "main": "seguidores"
+   }
+  ],
+  "prints": [
+   {
+    "clip": "Corpo 1",
+    "at": "pagam milhares de reais",
+    "layout": "split",
+    "print": "0013",
+    "dur": 2.8
+   }
+  ],
+  "brolls": [
+   {
+    "clip": "Hook 11",
+    "at": "como que o meu mentorado",
+    "scene": "ProfileHero",
+    "cues": [
+     "mentorado",
+     "perfil",
+     "milhão"
+    ],
+    "dur": 5.2,
+    "props": {
+     "avatar": "people/andre_avatar.jpg"
+    },
+    "full": true
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "não precisa criar o seu próprio produto",
+    "scene": "NoBarriers",
+    "cues": [
+     "produto",
+     "conteúdo",
+     "anúncio"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "eles têm processos",
+    "scene": "CopyPaste",
+    "cues": [
+     "processos",
+     "copiar"
+    ]
+   },
+   {
+    "clip": "Corpo 1",
+    "at": "imagina dobrar o salário",
+    "scene": "DoubleSalary",
+    "cues": [
+     "imagina",
+     "salário"
+    ]
+   },
+   {
+    "clip": "CTA 1",
+    "at": "um plano de ação personalizado",
+    "scene": "Checklist",
+    "cues": [
+     "plano",
+     "tempo",
+     "recurso",
+     "conhecimento"
+    ]
+   }
+  ]
+ }
+]

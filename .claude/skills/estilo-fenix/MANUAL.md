@@ -1,0 +1,115 @@
+# Manual de Edição — Criativos Mentoria Fênix
+
+Regras consolidadas a partir dos pedidos do cliente. Valem para todos os criativos.
+
+## 1. Escopo e seleção
+- Seguir o **Briefing de montagem** (ordem Hook + Corpo + CTA) e o compilado de criativos aprovados.
+- **Pular**: criativos 01 e 02 (já feitos), 03, e qualquer criativo que cite **pessoa específica pelo nome** ou peça foto/prova de aluno (ex.: "mostrar Tavares", Germano, André Kenji, Eduardo Girardi, mentorado do Hook 11) → hoje: 04, 06, 07.
+- Fazer apenas os que não dependem de material de terceiros: **05, 08, CE01, CE02**.
+- Para economizar, refazer só o que mudou.
+
+## 2. Decupagem (cortar sem dó)
+O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
+- **Fala que começou errada → corta.** Se ele inicia a frase, trava e recomeça, fica **só a versão natural** (a última, completa).
+- **Repetições** ("E comecei a ganhar… E comecei a ganhar dinheiro") → remove a primeira.
+- **Travadas / hesitações** no meio da frase → corta.
+- **Silêncios do nada** (pausa e depois volta a falar) → corta. Pausa máxima entre frases ≈ 0,1 s.
+- **Nunca cortar o finalzinho da palavra**: manter ~0,08 s depois do fim da fala e ~0,05 s antes do início.
+- Respiração/estalo isolado sem palavra → corta.
+- Frase duplicada entre peças (ex.: fim do Independente 1 = início do CTA dele) → manter só uma.
+- Em cortes maiores, alternar leve zoom (100% ↔ 112%) para esconder o pulo.
+- **Não basta pegar as falas da transcrição** — o transcritor "conserta" o recomeço e esconde o erro. Sempre fazer a **análise minuciosa**:
+  1. dividir o clipe em trechos de fala pelas micro-pausas;
+  2. transcrever **cada trecho isoladamente**;
+  3. comparar trecho com o seguinte: se um trecho é o começo do próximo (recomeço), uma reformulação da mesma ideia, termina truncado, ou repete palavras → **corta**;
+  4. trecho sem fala / nível baixo (respiração, ruído, "obrigado" alucinado) → **corta**;
+  5. em caso de dúvida de texto, comparar as leituras possíveis no áudio e usar a que bate com o roteiro.
+- **Retakes dentro da frase (o erro nº 1 a eliminar)**: o Whisper esconde repetições ("foi usando, foi usando" vira um só). Por isso, **sempre** passar o áudio também por um reconhecedor **acústico verbatim** (wav2vec2 português, CTC), que transcreve exatamente o que foi dito, com repetições, palavras erradas e gaguejadas. Ler **fala por fala** procurando:
+  - recomeço da mesma frase ("e se você… se você", "você sabia… você sabia", "não ganharia que ele… não ganharia");
+  - palavra errada corrigida na hora ("motivos de… modelos de negócio");
+  - gaguejada/sílaba solta ("sem co-… considerar", "e foi exap-… e foi usando");
+  - frase reformulada logo em seguida.
+- **Como cortar o retake**: cortar do **início da tentativa errada** até o **início da tentativa boa** (normalmente na mesma palavra em que ele recomeça), mantendo a tentativa boa inteira. Se a fala não flui de jeito nenhum, remover a frase inteira — liberdade total para cortar.
+- **Transições — em TODO corte, sempre variadas e NATURAIS** (nunca corte seco que pareça bug, nunca a mesma repetida, nada "tremido"). Rodízio:
+  - **Desfoque (blur-in)**: a cena entra desfocada e ganha nitidez em ~0,3 s — mesma linguagem da animação do texto;
+  - **Zoom seco**: corte direto para um enquadramento mais fechado (~118%), sem animação;
+  - **Flash branco**: clarão branco rápido que revela a cena (~0,18 s);
+  - **Zoom in**: aproximação lenta e contínua ao longo do plano (~8%);
+  - **Push**: entra a ~110% e assenta devagar (~0,4 s).
+  Na passagem Hook → Corpo → CTA: **desfoque** ou **flash branco**. O enquadramento alterna (100% ↔ 110%) a cada corte.
+  - **NÃO usar lens flare** (o cliente achou feio), nem slide/zoom out exagerados.
+- Pausas < 0,15 s dentro da frase (ex.: fechamento do "p" em "as pás") são naturais → **não cortar**.
+- **Conferência final obrigatória** (em todos os clipes e no vídeo final): detector de ruído de impacto + detector de estalos + verbatim no clipe **já cortado** com o detector automático de repetição (palavras/sequências parecidas a menos de 3 s uma da outra) e de pausas > 0,2 s. Só monta quando o relatório sair limpo.
+- Registrar as decisões de corte por clipe (trechos removidos e motivo).
+
+## 3. Legenda normal
+- Fonte **Creato Display** (atenção: é Creato, não Clash) peso normal/Medium, **branca**, sem cor de destaque (nada de amarelo).
+- **Sem contorno/traço.** Apenas **sombra suave**: fina, bem difusa e translúcida (nunca uma "auréola" grossa). Tem que parecer luz natural, como na referência.
+- 1 a 3 palavras por vez, centralizada, na altura do peito (abaixo do rosto, acima da área de UI do Reels).
+- Letras levemente juntas (tracking negativo).
+- Entrada sutil (fade/escala leve), sem efeitos chamativos.
+- Corrigir erros de transcrição (ex.: "maturinha" → mentoria, "copiário colado" → copiar e colar).
+
+## 4. Legenda de destaque (referência: "na cabeça / das pessoas")
+- Usar nos **momentos-chave** da fala, não em todos.
+- **Texto = as próprias palavras faladas**, quebradas em duas linhas: linha de cima menor (contexto), linha de baixo grande (palavra-chave).
+- **Mesma família, pesos contrastantes — nunca o mesmo peso nas duas linhas**:
+  - linha de cima: **Creato Display Regular** (peso leve), menor;
+  - linha de baixo: **Creato Display ExtraBold**.
+- **Branca**, sem amarelo, sem traço/contorno.
+- **Palavras bem juntinhas** (tracking negativo forte) e **linhas encostadas** — a de cima quase tocando a de baixo, mas com espaço visível entre as palavras.
+- Proporção aproximada: linha de cima ≈ 55–60% do tamanho da de baixo.
+- **Sombra suave** em ambas — fina, difusa, translúcida (a de cima continua legível mesmo encostada).
+- Centralizada, num enquadramento limpo (sobre o peito, sem cobrir o rosto).
+- **Animação (rápida e elaborada, letra por letra)** — cada letra é um elemento independente:
+  - **placa de sombra suave** (retângulo preto bem desfocado e translúcido) surge atrás das duas linhas para destacar do fundo;
+  - linha de cima: entra **palavra por palavra**, subindo e saindo do desfoque (≈75 ms entre palavras);
+  - linha de baixo: entra **no tempo exato da palavra-chave** com **flip 3D letra a letra** (cada letra gira do plano para frente, sobe e ganha foco, em cascata de ~30 ms);
+  - saída em cascata: letras somem com desfoque (~150 ms);
+  - tempo mínimo de tela da palavra-chave ≈1,2 s;
+  - espaço entre palavras visível nas duas linhas (nada de "umdiagnóstico").
+- Enquanto o destaque está na tela, a legenda normal some.
+- O destaque **nunca** se sobrepõe a uma print: termina antes de a print entrar.
+
+## 5. Prints de resultado (b-roll) — manter como aprovado
+- **REGRA DO CLIENTE: print de COMISSÃO só quando ele fala "comissão"** (ex.: "única comissão", "pagam milhares de reais em comissão", "comissões como essa"). Falou de milhões/faturamento/médico/etc. sem "comissão" → **sem print de comissão**.
+- **Print específica de resultado** (ex.: painel de R$ 503 mil do aluno) só no momento exato em que ele cita aquele valor ("meio milhão"). Formato premium: **print atrás dele** — pessoa recortada por IA (segmentação), cenário desfocado/escurecido com tom violeta, print como telão inclinado atrás da cabeça com brilho, círculo vermelho no valor, ele na frente. Recortar dados pessoais (nome, telefone) da print.
+- **Onde sai a print, entra a "magia"**: b-roll animado em **estilo desenho** (Remotion + traço à mão rough.js) ilustrando exatamente o que ele fala, na metade de cima (tela dividida), sincronizado palavra a palavra. Identidade: fundo preto-azulado com textura, traço branco, destaque laranja-fogo (fênix), violeta (luz do cenário), texto Creato Display. Biblioteca pronta de cenas: NoBarriers (sem produto/conteúdo/anúncio), CopyPaste, DoubleSalary, Checklist (plano de ação/diagnóstico), FlatZero (R$ 0), CustomVsGeneric, DoctorRx (médico/diagnóstico), CoinsVsOne (100 vendas × 1 venda), CommissionSplit (R$5 mil → R$2 mil você), GoldRush (corrida do ouro/pás), Markets (drop/info/invest./cripto), Teacher, ScaleChart (margem/escala), Partnership.
+- Destaque de texto que começaria durante uma animação é removido; se começa antes, termina antes dela. Eventos nunca se sobrepõem.
+- Só entram **quando a fala é sobre resultado/comissão/dinheiro** e faz sentido no momento.
+- Escolher **os melhores resultados (maior valor)**: R$ 40.000 (WA0016), R$ 22.656 (WA0013), R$ 15.000 (WA0011), R$ 12.586 + várias vendas (WA0019), R$ 9.000 (WA0020).
+- Motion orgânico que prova que é print real:
+  1. a **print inteira** entra (cantos arredondados + sombra);
+  2. **zoom suave** até a notificação;
+  3. **círculo vermelho desenhado à mão** em volta do valor.
+- **Variar** entre **tela cheia** (print sobre o vídeo desfocado) e **tela dividida** (print em cima, apresentador embaixo).
+- Enquanto a print está na tela: **desfoque suave atrás da legenda**.
+- **Não usar** prints com dados de terceiros (CPF, nomes, fotos de outras pessoas): WA0018, WA0007, WA0014 (LinkedIn), WA0017 (Uber).
+- Duração ~2,5–3 s; evitar que avance muito sobre a frase seguinte.
+
+- **Alunos citados pelo nome** (cena Student, tela cheia): perfil do Instagram original desce com mola → prova do resultado entra inclinada com brilho → selo laranja com o resultado no momento em que ele fala. **Mentorado em destaque** (ProfileHero): foto com anel do Instagram desenhado, contador de seguidores + círculo à mão, selo do resultado. **Fonte oficial** (ex.: DIEESE): página real do documento em alta resolução, zoom no valor + círculo.
+
+## 6. Som e entrega
+- **Conferência de legenda obrigatória: nenhuma palavra sem legenda.** Cruzar cada palavra falada com as legendas/destaques; pedaço curto de legenda se junta ao vizinho, nunca é descartado (só é omitido se a palavra já estiver no destaque).
+- **Limpeza de voz com IA (DeepFilterNet3)** em todos os clipes já decupados: remove o zumbido/ar-condicionado/ruído de sala da gravação mantendo o brilho da voz. Usar **redução limitada a ~25 dB** (não total): limpeza total deixa as pausas em silêncio digital e a palavra seguinte entra "seca", soando como estalo. A duração não muda, então legenda/prints/transições continuam sincronizados.
+- **Ordem obrigatória**: decupar → renderizar → **limpar com IA** → **só então reparar estalos** (a IA realça o resto de um estalo reparado antes).
+- Voz em alta qualidade: filtro de graves suave abaixo de 70 Hz, normalização −14 LUFS, AAC 256 kbps.
+- **Sem efeitos sonoros** por enquanto (nada de whoosh/pop) — só a voz.
+- Detector de estalos: considerar só picos fortes **e** grandes em valor absoluto; em áudio limpo, início de consoante ("p", "c") depois de pausa gera razão alta mas pico pequeno — não é estalo.
+- **Ruídos de impacto** ("som de panela", batida na mesa, toque no microfone): rodar o detector de ruído de impacto (ataque brusco nos agudos, bem acima do nível da voz, com decaimento longo ~0,3 s) em todos os clipes. Ruído entre palavras → **cortar** o trecho (do fim da palavra até o fim do decaimento). Não confundir com consoante ("p", "t", "c", "s"): consoante dura ~0,1 s e cai dentro da palavra.
+- **Estalos**: verificar o áudio inteiro atrás de cliques (estalo de boca/lapela, "track"). Detectar picos curtos que fogem muito do nível local e **reparar cirurgicamente** (reconstruir ~3 ms + suavizar em volta), sem mexer na fala. Conferir de novo no vídeo final.
+- **Não usar "pop"/tique sintético** nem whoosh.
+- Áudio normalizado em −14 LUFS.
+- Formato 1080×1920 (9:16), H.264, 29,97 fps.
+
+- **Antes de emendar os clipes, padronizar o mesmo formato de áudio** (PCM 24 bits, 48 kHz, estéreo); misturar 16 e 24 bits transforma a voz em ruído.
+
+## Revisões aprovadas pelo cliente (dez/2026)
+- **Alunos**: mostrar o perfil do Instagram (foto, posts, seguidores, bio), mas **embaçar o nome de exibição e o @** — e qualquer nome em prints (ex.: cabeçalho de conversa). Não remover a foto.
+- **Cenas de alunos em sequência**: emendadas (a próxima entra por cima da anterior), **sem o apresentador aparecer por milissegundos** entre uma e outra e sem fade-out entre elas.
+- **"Uma única venda"**: a prova tem que ser uma venda única (até ~R$ 5 mil); se a prova do aluno for faturamento total, mantém ela e adiciona embaixo uma notificação de venda única circulada.
+- **Zoom no valor** quando a prova tem o número pequeno (ex.: notificação de R$ 5.000,00 do André).
+- **Mentorado em destaque (Hook 11)**: sem o @; print só da área de seguidores do perfil, circulada, quando ele fala dos seguidores.
+- **Notícia/fonte oficial (DIEESE)**: atrás dele no começo (recorte por IA), com círculo no valor.
+- **Criativo independente longo**: precisa de dinamismo — animação em quase toda frase com ideia visual (nichos, parceria, calendário de 12 meses, professor), destaques nos picos.
+- Conferência final também inclui: **nenhuma legenda aparecendo junto com outra**.

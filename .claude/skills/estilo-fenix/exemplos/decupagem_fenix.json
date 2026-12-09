@@ -1,0 +1,327 @@
+{
+ "_doc": "Manual decisions from phrase-level analysis. drop = phrase indexes removed (false starts, restarts, noise). cuts = extra [start,end] source ranges removed. text = subtitle text override per phrase index. Phrases with no text or level < -24 dB are dropped automatically.",
+ "Hook 5": {
+  "drop": [
+   3
+  ],
+  "text": {
+   "0": "Se você tá tentando ganhar dinheiro com a internet vendendo produtos de 100, 300 ou até menos de 100 reais, isso é uma grande burrice.",
+   "4": "Porque enquanto tem muita gente que precisa fazer 100 vendas pra ganhar 2 mil reais,",
+   "5": "existem modelos de negócio que com uma única venda, tu já pode ganhar 2 mil",
+   "6": "ou mais."
+  },
+  "cuts": [
+   [
+    17.06,
+    17.59
+   ],
+   [
+    10.11,
+    10.45
+   ]
+  ]
+ },
+ "Corpo 3": {
+  "drop": [],
+  "text": {
+   "2": "ou te dar 2, 3 mil reais pra você ajudar ela a fechar isso?",
+   "4": "Sem você, ele não venderia aqueles 2 mil reais.",
+   "5": "Não ganharia aqueles 3 mil reais.",
+   "3": "E eu sei que pode parecer até muito dinheiro pra uma comissão só.",
+   "6": "E foi usando esta lógica"
+  },
+  "cuts": [
+   [
+    9.81,
+    10.95
+   ],
+   [
+    16.38,
+    17.57
+   ],
+   [
+    19.29,
+    20.35
+   ]
+  ]
+ },
+ "CTA 3": {
+  "drop": [
+   5
+  ],
+  "text": {
+   "6": "pra você começar a ganhar dinheiro de verdade na internet,",
+   "7": "clica no botão aqui embaixo, se inscreve",
+   "8": "e atenda quando a gente entrar em contato."
+  }
+ },
+ "Hook 6": {
+  "drop": [],
+  "text": {
+   "3": "Mas era um dinheiro que não faria tanta diferença, talvez um dinheiro que nem",
+   "5": "Ou investiu em tráfego para fazer.",
+   "0": "Provavelmente você já fez uma venda no digital."
+  },
+  "cuts": [
+   [
+    0.03,
+    1.4
+   ]
+  ]
+ },
+ "Corpo 1": {
+  "drop": [
+   9
+  ],
+  "text": {
+   "4": "E o mais legal é que você não precisa inventar tudo do zero.",
+   "6": "É como se fosse um copiar e colar.",
+   "7": "E o melhor de tudo é que você pode realizar essa atividade"
+  }
+ },
+ "CTA 1": {
+  "drop": [],
+  "text": {
+   "1": "A minha mentoria tem 12 meses, mas a parte mais importante dela é o começo, onde a gente cria um plano de ação personalizado",
+   "6": "Aplica e atenda quando o nosso time entrar em contato."
+  }
+ },
+ "Independente 1": {
+  "drop": [
+   0,
+   5,
+   6,
+   10,
+   12,
+   16,
+   20,
+   25
+  ],
+  "text": {
+   "2": "Porque enquanto milhares de pessoas procuravam ouro, ele enriquecia vendendo as",
+   "3": "pás.",
+   "24": "E comecei a ganhar dinheiro ajudando essas pessoas a vender."
+  },
+  "cuts": [
+   [
+    58.06,
+    59.37
+   ]
+  ]
+ },
+ "Independente 1 - CTA": {
+  "drop": [],
+  "cuts": [
+   [
+    12.62,
+    13.6
+   ]
+  ],
+  "text": {
+   "1": "A minha mentoria são 12 meses, só que a parte mais importante dela é a primeira reunião.",
+   "3": "E eu quero te dar essa reunião de graça.",
+   "5": "Se inscrever e atender quando o meu time entrar em contato."
+  }
+ },
+ "Independente 2": {
+  "drop": [],
+  "text": {
+   "4": "simplesmente seguiu uma estratégia genérica que tenta funcionar pra todo mundo, mas acaba funcionando pra ninguém.",
+   "15": "E atende quando o nosso time entrar em contato.",
+   "5": "Porque sem considerar o seu caixa, o seu conhecimento, o seu tempo que você tem pra investir,"
+  },
+  "cuts": [
+   [
+    18.71,
+    18.87
+   ]
+  ]
+ },
+ "_retakes_found_by_verbatim": {
+  "Corpo 3": [
+   "que pode parecer, e o sim / que pode parecer",
+   "não ganharia que ele s- / não ganharia",
+   "e foi exap- / e foi usando"
+  ],
+  "Hook 6": [
+   "provavelmente você já fez alguma / provavelmente você já fez uma venda"
+  ],
+  "Hook 5": [
+   "motivos de / modelos de negócio"
+  ],
+  "Independente 1": [
+   "e comecei a ganhar / e comecei a ganhar dinheiro"
+  ],
+  "Independente 2": [
+   "sem co- / considerar"
+  ]
+ },
+ "_noises_removed": {
+  "Hook 5": "impacto metálico (\"panela\") 10.14-10.42s logo após \"imagina\""
+ },
+ "Hook 1": {
+  "drop": [],
+  "text": {
+   "0": "Imagina embolsar aí uma única comissão",
+   "1": "o que você leva mais de 30 dias pra receber."
+  }
+ },
+ "Hook 2": {
+  "drop": [
+   5,
+   6,
+   7,
+   11,
+   12,
+   13
+  ],
+  "text": {
+   "0": "Segundo o DIEESE,",
+   "1": "o salário mínimo necessário no Brasil pra você viver tranquilo",
+   "2": "é de 8 mil reais.",
+   "3": "E aí você pensa: eu não ganho isso, como que eu vou ganhar isso sendo que eu trabalho o dia inteiro?",
+   "4": "Da onde eu vou tirar tempo pra encontrar uma nova renda?",
+   "8": "Mas e se eu te falar que existe uma forma de você ganhar dinheiro com a internet",
+   "9": "investindo poucas horas na semana",
+   "10": "e sem precisar arranjar um outro emprego.",
+   "14": "Porque ganhar mais dinheiro depende menos de força bruta",
+   "15": "e mais de encontrar a oportunidade certa."
+  }
+ },
+ "Hook 3": {
+  "drop": [
+   5
+  ],
+  "cuts": [
+   [
+    0.29,
+    1.35
+   ],
+   [
+    6.51,
+    7.15
+   ],
+   [
+    26.2,
+    99
+   ]
+  ],
+  "text": {
+   "0": "Se você trabalha 8 horas por dia, quanto você precisa pra dobrar o seu salário?",
+   "1": "16?",
+   "2": "Mas agora imagina você receber uma única comissão",
+   "3": "o mesmo valor do seu salário.",
+   "4": "E de um produto que nem é seu.",
+   "6": "Existe um modelo de negócio que paga comissões muito altas.",
+   "7": "Comissões essas que podem ser o valor que você ganha por mês.",
+   "8": "E o melhor de tudo é que você pode fazer exatamente esse modelo sem abandonar o seu emprego."
+  }
+ },
+ "Hook 4": {
+  "drop": [],
+  "text": {
+   "0": "Tá vendo essa venda aqui?",
+   "1": "Eu recebi 50% do valor dela.",
+   "2": "E sabe o que eu fiz pra receber essa comissão?",
+   "3": "Basicamente, segui uma metodologia e um passo a passo.",
+   "4": "Copiei e colei.",
+   "5": "E você também pode fazer isso."
+  }
+ },
+ "Hook 9": {
+  "drop": [
+   9
+  ],
+  "text": {
+   "0": "Se você sabe que o corretor pode ganhar mais de 20 mil reais vendendo uma casa que nem é dele,",
+   "1": "ou seja,",
+   "2": "ele não comprou terreno, ele não construiu, ele não teve dor de cabeça com a obra.",
+   "3": "Mas ele foi lá, vendeu e ganhou uma comissão muito alta pra isso.",
+   "4": "Esse modelo na internet",
+   "5": "não vende casa.",
+   "6": "Mas se você pegar produtos de alto valor, de 5, 10 mil reais,",
+   "7": "e ganhar comissões de 2, 3, 5 mil reais por venda.",
+   "8": "E foi exatamente com esse modelo que eu fiz os meus milhões."
+  }
+ },
+ "Hook 11": {
+  "drop": [
+   0,
+   1,
+   8,
+   9
+  ],
+  "cuts": [
+   [
+    13.09,
+    13.81
+   ],
+   [
+    20.15,
+    21.22
+   ],
+   [
+    11.08,
+    11.18
+   ],
+   [
+    18.49,
+    18.67
+   ]
+  ],
+  "text": {
+   "2": "Como que o meu mentorado fez 1 milhão de reais com um perfil com menos de 2.500 seguidores?",
+   "3": "E o mais absurdo:",
+   "4": "o Instagram nem era dele.",
+   "5": "E ele nem aparecia.",
+   "6": "Enquanto muita gente acha que precisa de milhares de seguidores pra ganhar dinheiro,",
+   "7": "ele conseguiu faturar 1 milhão mesmo sem ter perfil no Instagram.",
+   "10": "E o mais interessante é que você pode aprender a fazer exatamente isso."
+  }
+ },
+ "Corpo 2": {
+  "drop": [],
+  "text": {
+   "0": "Esse aluno aqui,",
+   "1": "mais de 8 dígitos em faturamento.",
+   "2": "Esse outro aqui fez 500 mil no primeiro mês dele.",
+   "3": "Esse aqui conseguiu isso em uma única venda.",
+   "4": "Já esse outro fez isso daqui, uma única venda também.",
+   "5": "E sabe o que todos eles têm em comum?",
+   "6": "Todos eles seguiram o mesmo modelo de negócio.",
+   "7": "Mas sabe o que eles têm de diferente?",
+   "8": "Um tinha mais tempo, outro tinha menos tempo, um tinha mais caixa, outro menos caixa."
+  }
+ },
+ "Corpo 2 - Parte 2": {
+  "drop": [
+   3,
+   4,
+   5
+  ],
+  "text": {
+   "0": "Porque o que funciona pra alguém com 3 horas livres",
+   "1": "é diferente do que funciona pra quem tem uma.",
+   "2": "Pra quem tem mil reais de caixa ou pra quem tem 10 mil reais de caixa.",
+   "6": "Então, o primeiro passo é entender como aplicar o modelo de negócio dentro da sua realidade.",
+   "7": "E é exatamente isso que a gente faz aqui dentro."
+  }
+ },
+ "CTA 4": {
+  "drop": [
+   0,
+   6
+  ],
+  "text": {
+   "1": "Se você pudesse sentar por uma hora com alguém que já fez milhões na internet,",
+   "2": "o que você perguntaria?",
+   "3": "E melhor: ao invés de responder suas perguntas, se ele criasse um plano de ação personalizado pra você fazer o mesmo,",
+   "4": "baseado no seu conhecimento, no seu caixa,",
+   "5": "e melhor de tudo, se isso fosse de graça.",
+   "7": "Então, hoje é o seu dia de sorte.",
+   "8": "Clica no botão aqui abaixo,",
+   "9": "aplica",
+   "10": "e atenda quando o meu time entrar em contato com você."
+  }
+ }
+}
