@@ -177,12 +177,15 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 
 - Exemplos completos: `remotion/src/Edit.tsx` (Natal, que é o template) e `exemplos/Edit_tiago.tsx` (institucional).
 
-## 7. Imagens de apoio / B-roll (Magnific) ⚠️
+## 7. Imagens de apoio / B-roll ⚠️
 
 - Use em alguns momentos (2 a 4 por vídeo), nunca no vídeo todo.
 - Têm que mostrar **exatamente o que está sendo falado**.
-  - `scripts/broll_search.py plan.json pasta/` gera folhas de candidatos. **Olhe as folhas e escolha pelo que aparece na imagem**, não pelo título.
-  - Baixe só a escolhida com `scripts/broll_fetch.py`: o download gasta créditos.
+  - **Fonte do B-roll: material enviado pelo cliente ou por você** (arquivo, pasta ou link do Drive). A busca/download no
+    Magnific foi removida (não funcionava). Peça os clipes junto com o bruto: "manda também imagens de X e Y".
+  - Prepare cada um com `scripts/broll_preparar.py <arquivo|pasta|link> <segundos> public/broll/b1.mp4 [--in 1.0] [--lut grade.cube]`:
+    vídeo é cortado no tempo certo (1920 px, sem áudio, 30 fps); foto vira vídeo com zoom lento. Pasta: `--escolher N`.
+  - Escolha pelo que **aparece na imagem**, não pelo nome do arquivo.
 - Exemplos aprovados:
 
 | Fala | Imagem |
@@ -232,7 +235,6 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
   - História ou institucional: corporativa inspiradora (ex.: "Deep Roots", id 5990).
   - Promoção ou Black Friday: corporativa mais animada (ex.: "Connected Minds", id 3172).
   - Tema específico: liberdade para escolher. Natal: "Heartfelt Holidays" (id 3093).
-  - A Magnific não acha "christmas": busque "holiday".
   - Baixe com `scripts/audio_search.py music "<termo>" --get <id> --out public/sfx/musica.mp3`.
   - A trilha não fica no Git.
 - Loudness final: cerca de -14 LUFS.
@@ -247,14 +249,13 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 - No Edit.tsx, a assinatura entra em `BASE_END - 1`, logo depois do CTA. A legenda já sumiu no CTA.
 - Não há respiro de fala depois do CTA: "Fale com a TAC no link da bio." termina e corta para a assinatura.
 
-## 10. API Magnific (correções das ferramentas)
+## 10. API Magnific (só música e efeitos: `audio_search.py`, `sons_magnific.py`)
 
 | Busca | Parâmetro | Observação |
 |---|---|---|
 | Efeitos sonoros e música | **`q=`** | `term=` é ignorado e devolve sempre os mesmos resultados |
-| Vídeos | **`term=`** | |
 
-- `/download` devolve `download_url` (nos vídeos, `data.url`). Baixe só o que vai para o vídeo final.
+- `/download` devolve `download_url`. Baixe só o que vai para o vídeo final.
 - A autenticação é feita pelo proxy do ambiente. Não precisa de chave.
 - Para pastas do Drive, use `gdown.download_folder(url, output)`. A opção `remaining_ok` não existe mais.
 

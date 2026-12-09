@@ -5,6 +5,10 @@ description: Estilo de edição dos criativos (anúncios 9:16) da Mentoria Fêni
 
 # Criativos: Mentoria Fênix (Igor Kadooka)
 
+> **Fluxo rápido:** a Fênix tem pipeline próprio (abaixo). Ao terminar cada criativo, rode a conferência automática da skill
+> `fluxo-rapido`: `python3 .claude/skills/fluxo-rapido/scripts/editar.py conferir --cliente fenix --projeto <pasta> --video <criativo.mp4>`
+> (volume, grafia e, quando houver decupagem no padrão, sincronia e fala x legenda). B-roll aqui é desenho no Remotion (sem Magnific).
+
 Leia o `MANUAL.md` inteiro antes de começar: ele tem todas as regras aprovadas pelo cliente.
 Exemplos reais de configuração: `exemplos/criativos_fenix.json` (10 criativos) e `exemplos/decupagem_fenix.json`
 (decisões de corte de cada clipe).

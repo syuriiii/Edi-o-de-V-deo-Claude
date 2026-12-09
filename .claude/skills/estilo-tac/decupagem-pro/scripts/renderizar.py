@@ -18,6 +18,7 @@ cortes.json:
     {"frase": "F011", "pular": [[4, 6]]},                         # frase sem as palavras 4..6
     {"arq": 0, "ini": 83.20, "fim": 88.75},                       # tempo manual (s)
     {"arq": 0, "ini": 1.0, "fim": 5.2, "fim_exato": true},        # sem snap no fim (não come "s" final)
+    {"arq": 0, "ini": 1.0, "fim": 5.2, "exato": true},            # sem snap nem compressão (cortes já precisos)
     ...
   ]
 }
@@ -81,7 +82,7 @@ def resolver(clipes, F):
             ws = [w for w in todas[arq] if w["ini"] >= c["ini"] - 0.05 and w["fim"] <= c["fim"] + 0.05]
             res.append({"arq": arq, "arquivo": ref["arquivo"], "audio": ref["audio"], "ini": c["ini"],
                         "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual"),
-                        "fim_exato": c.get("fim_exato", False)})
+                        "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False)})
     return res, todas
 
 
@@ -89,6 +90,10 @@ def refinar(clipes, todas, cfg):
     """Snap em silêncio + padding + compressão de pausas → segmentos finais."""
     segs = []
     for c in clipes:
+        if c.get("exato"):   # trecho já calculado com precisão (ex.: editar.py cortes-auto): entra como está
+            segs.append({"arq": c["arq"], "arquivo": c["arquivo"], "ini": round(c["ini"], 3), "fim": round(c["fim"], 3),
+                         "palavras": c["palavras"], "nota": c["nota"]})
+            continue
         au = Audio.get(c["audio"])
         lista = todas[c["arq"]]
         prev_fim = max([w["fim"] for w in lista if w["fim"] <= c["ini"] + 0.01 and w not in c["palavras"]] or [0])

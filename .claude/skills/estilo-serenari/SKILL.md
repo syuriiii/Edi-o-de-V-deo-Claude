@@ -5,6 +5,10 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
 
 # Edição Reels Serenari Spa
 
+> **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente serenari`:
+> `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
+> finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.
+
 0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa). Transições: `python3 scripts/preparar_transicoes.py`
    (baixa o pacote da cliente do Drive; vídeos não ficam no Git).
 1. Leia `MANUAL.md` inteiro antes de começar: ele tem as medidas, as preferências da cliente e o fluxo.

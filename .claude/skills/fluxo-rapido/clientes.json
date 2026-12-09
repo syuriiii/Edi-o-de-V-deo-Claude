@@ -1,0 +1,117 @@
+{
+ "_leia": "Configuração por cliente do editar.py. 'grafia' = troca de palavra na legenda (chave = como o Whisper escreve, minúsculas, sem pontuação). 'proibido' = textos que nunca podem aparecer na legenda final (conferir avisa). 'final' = comando do render final; {R}=scripts do cliente, {A}=assets do cliente, {video} {palavras} {destaques} {voz} {relatorio} {saida} {musica} {extra} são preenchidos pelo editar.py.",
+ "rb": {
+  "skill": "estilo-rb",
+  "decupagem": [
+   "--max-pausa",
+   "0.30",
+   "--respiro",
+   "0.12",
+   "--zoom",
+   "1.10"
+  ],
+  "respiro_final": 1.0,
+  "grafia": {
+   "estúdio": "Studio",
+   "r&b": "RB",
+   "arb": "RB",
+   "pra": "para",
+   "tá": "está",
+   "agente": "agende"
+  },
+  "proibido": [
+   "Estúdio RB",
+   "ESTÚDIO RB",
+   "R&B"
+  ],
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --sons {A}/sons --saida {saida} {musica} {extra}"
+ },
+ "serenari": {
+  "skill": "estilo-serenari",
+  "decupagem": [
+   "--max-pausa",
+   "0.30",
+   "--respiro",
+   "0.12",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 1.0,
+  "grafia": {
+   "serenário": "Serenari",
+   "serenario": "Serenari",
+   "escalda-pés": "escalda pés",
+   "estressos": "estresses",
+   "j": "Jota"
+  },
+  "proibido": [
+   "serenário",
+   "Serenário",
+   "SERENÁRIO"
+  ],
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --saida {saida} {musica} {extra}"
+ },
+ "ingrid": {
+  "skill": "estilo-ingrid-villarraso",
+  "decupagem": [
+   "--max-pausa",
+   "0.30",
+   "--respiro",
+   "0.12",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 0.5,
+  "grafia": {
+   "lipsday": "Lips Day",
+   "villaraso": "Villarraso",
+   "vilarraso": "Villarraso",
+   "stores": "stories"
+  },
+  "proibido": [
+   "Lipsday",
+   "Lips day",
+   "Dra Ingrid"
+  ],
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --relatorio {relatorio} --voz {voz} --saida {saida} {musica} {extra}"
+ },
+ "tac": {
+  "skill": "estilo-tac",
+  "decupagem": [
+   "--max-pausa",
+   "0.25",
+   "--respiro",
+   "0.10",
+   "--zoom",
+   "1.08"
+  ],
+  "respiro_final": 0.5,
+  "grafia": {
+   "taki": "TAC",
+   "tac": "TAC",
+   "taque": "TAC"
+  },
+  "proibido": [
+   "Taki",
+   "Tac "
+  ],
+  "final": null,
+  "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir."
+ },
+ "fenix": {
+  "skill": "estilo-fenix",
+  "decupagem": [],
+  "respiro_final": 0.3,
+  "grafia": {
+   "kadoka": "Kadooka",
+   "cadooka": "Kadooka",
+   "fenix": "Fênix"
+  },
+  "proibido": [
+   "Kadoka",
+   "Fenix "
+  ],
+  "final": null,
+  "final_nota": "Fênix: pipeline próprio (analyze.py → verbatim → render_cut.py → build.py, ver SKILL.md da Fênix; o áudio dela já é PCM, sem atraso). No fim rode: editar.py conferir --cliente fenix --projeto <pasta> --video <criativo.mp4>."
+ }
+}

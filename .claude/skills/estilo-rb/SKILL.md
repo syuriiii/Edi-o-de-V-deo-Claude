@@ -5,6 +5,10 @@ description: Estilo de edição da Studio RB (estúdio de beleza; "skill da Stud
 
 # Edição Reels RB
 
+> **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente rb`:
+> `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
+> finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.
+
 0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa).
 1. Leia `MANUAL.md` inteiro antes de começar: ele tem as medidas, as regras dos destaques e o fluxo.
 2. Decupe com a skill `decupagem-pro/` (leia `decupagem-pro/SKILL.md` e `decupagem-pro/references/manual_decupagem.md`).

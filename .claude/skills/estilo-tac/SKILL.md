@@ -1,9 +1,13 @@
 ---
 name: estilo-tac
-description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de saúde; "skill da TAC", "vídeo da TAC", "vídeo da TAC Saúde"). Edita Reels 9:16 no padrão TAC — legenda estilo CapCut em Staatliches com caixinha roxa #502382, poucos motions explicativos roxo/branco (Bebas Neue + Inter), B-roll do Magnific que mostra exatamente o que é falado, efeito sonoro em todo motion, música corporativa e assinatura TAC no final. Use quando pedirem vídeo da TAC, mandarem bruto do corretor da TAC (arquivo ou link do Drive) ou falarem em "padrão TAC".
+description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de saúde; "skill da TAC", "vídeo da TAC", "vídeo da TAC Saúde"). Edita Reels 9:16 no padrão TAC — legenda estilo CapCut em Staatliches com caixinha roxa #502382, poucos motions explicativos roxo/branco (Bebas Neue + Inter), B-roll (clipes/fotos enviados pelo cliente ou por você) que mostra exatamente o que é falado, efeito sonoro em todo motion, música corporativa e assinatura TAC no final. Use quando pedirem vídeo da TAC, mandarem bruto do corretor da TAC (arquivo ou link do Drive) ou falarem em "padrão TAC".
 ---
 
 # Edição Reels TAC Saúde e Seguros
+
+> **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente tac`:
+> `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
+> TAC: o final é no Remotion (passos abaixo); depois `editar.py conferir --video <final>`. Os passos abaixo continuam valendo como referência e para casos especiais.
 
 0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa). Trabalhe FORA do repo (`~/projetos/<nome>/`).
 1. Leia `MANUAL.md` inteiro antes de começar. Regras com ⚠️ vieram de correções do cliente: nunca quebrar.
@@ -17,8 +21,8 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
    corte e a saída DENTRO da take, longe de corte).
 5. Motions + B-roll + música + SFX + assinatura: `bash scripts/preparar_remotion.sh ~/projetos/<nome>/edit`, edite
    `src/Edit.tsx` (template = vídeo de Natal aprovado; outros cards em `Scenes*.tsx`) e renderize
-   `npx remotion render src/index.ts Edit out/edit.mp4`. B-roll: `scripts/broll_search.py` (olhar as folhas!) e
-   `scripts/broll_fetch.py`; trilha: `scripts/audio_search.py music "corporate ..."`.
+   `npx remotion render src/index.ts Edit out/edit.mp4`. B-roll: `scripts/broll_preparar.py <arquivo|pasta|link do Drive>
+   <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: `scripts/audio_search.py music "corporate ..."`.
 6. Legenda por último: `scripts/legendar.py out/edit.mp4 --palavras ... --sem-legenda <motions>,<final>-99 --so-frames ...`,
    olhe os PNGs, depois rode sem `--so-frames`.
 7. Checklist do MANUAL §11 e transcrição do vídeo final antes de entregar. Grafia: sempre **TAC** (nunca "Taki"/"Tac"), "?" em toda pergunta.

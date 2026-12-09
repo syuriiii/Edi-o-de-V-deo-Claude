@@ -5,6 +5,10 @@ description: Estilo de edição da Dra. Ingrid Villarraso (@dra.ingridvillarraso
 
 # Edição Reels: Dra. Ingrid Villarraso
 
+> **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente ingrid`:
+> `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
+> finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.
+
 0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa). Trabalhe fora do repo
    (ex.: `~/projetos/ingrid-<tema>/`): vídeos, áudios e renders **nunca** vão para o Git.
 1. Leia o `MANUAL.md` inteiro antes de começar. Ele tem as medidas, as animações, as regras dos destaques, o fluxo com os comandos e o checklist.

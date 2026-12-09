@@ -3,8 +3,9 @@
 Skills de edição de Reels do Studio RB para o Claude Code.
 
 - `.claude/skills/estilo-rb/`: estilo completo (manual, scripts, logo, fontes, sons, decupagem).
-- `.claude/skills/estilo-tac/`: estilo da TAC Saúde e Seguros (legenda CapCut roxa, motions Remotion, B-roll Magnific, assinatura TAC).
+- `.claude/skills/estilo-tac/`: estilo da TAC Saúde e Seguros (legenda CapCut roxa, motions Remotion, B-roll enviado pelo cliente, assinatura TAC).
 - `.claude/skills/estilo-serenari/`: estilo do Serenari Spa (legenda CapCut com caixinha verde, destaques cascata 3D, SFX, transições do pacote da cliente).
+- `.claude/skills/fluxo-rapido/`: comando único `editar.py` (preparar, cortes-auto, decupar, finalizar, conferir) usado por todos os clientes.
 - `.claude/skills/conversao-hdr/`: conversão HDR do iPhone → SDR com cor natural.
 - `.claude/skills/estilo-fenix/`: criativos da Mentoria Fênix (Igor Kadooka): Hook+Corpo+CTA, decupagem sem retake, motion em desenho (Remotion), prints de comissão, alunos com nome embaçado.
 - `.claude/skills/estilo-ingrid-villarraso/`: estilo da Dra. Ingrid Villarraso (Creato + Apple Garamond, sombra 3D, transições Film Leader).
