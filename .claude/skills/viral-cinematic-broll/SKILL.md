@@ -37,6 +37,14 @@ python3 -I $S/folha_remota.py "<url mp4>" 3300 4300 36 f.jpg   # folha de contat
 python3 -I $S/baixar_trechos.py plano.json broll/               # baixa só os trechos → 1080x960, 30fps, sem áudio
 python3 $S/compor_split.py bruto.mp4 words.json timeline.json broll/ CreatoDisplay-Bold.otf out/final.mp4 [--so-frames 30,45]
 ```
+Descoberta no YouTube (sem baixar o vídeo): `pip install -U yt-dlp`, depois
+`yt-dlp "ytsearch8:<filme> <ano> <momento> scene" --flat-playlist --print "%(id)s | %(duration)s | %(channel)s | %(title)s"`
+e, para cronometrar a cena pela fala, `yt-dlp --skip-download --write-auto-subs --sub-langs "en.*" --sub-format vtt <url>`.
+Download pelo YouTube só de vídeo com licença Creative Commons (`--match-filter "license~='Creative Commons'"`) ou com permissão.
+Repositórios públicos (clone via git; a página web do GitHub dá 403 daqui, o `git clone` funciona):
+- `jvogan/yt-agent`: busca, catálogo SQLite e recorte de clipes sobre o yt-dlp (`uv tool install git+https://github.com/jvogan/yt-agent`).
+- `bradautomates/claude-video` (skill `/watch`): vídeo → quadros com tempo + transcrição, para analisar cena de arquivo do cliente
+  ou de fonte autorizada (`python3 skills/watch/scripts/watch.py <url|arquivo>`, engine local).
 `plano.json`: `[{id, src, in, dur, filme, emocao, fala}]`. `timeline.json`: modelo em `biblioteca/exemplo_timeline.json`.
 Transcrição por palavra: faster-whisper (passe o áudio como array numpy de um WAV 16k; o `av` fixado pelo instalar.sh
 quebra `transcribe(arquivo)`). Para trechos duvidosos, rode o `large-v3` com `initial_prompt` contendo os nomes próprios.
@@ -65,7 +73,13 @@ Ajuste `in`/`off` para o trecho útil (o `off` pula o começo do clipe dentro do
 - Legenda: **Creato Display Bold 67 px** (1080p), branca, contorno escuro fino (3 px, alfa ~0,6) + sombra suave
   (blur 7, deslocamento 3 px, alfa ~0,47), 1–3 palavras por bloco (≤16 caracteres), pontuação da fala mantida.
   Posição: na emenda do split (y=962) e a ~64% da altura na tela cheia (y=1235). Sem animação de entrada.
-- Cor: conversão padrão, sem LUT. Áudio original intacto.
+- Cor: conversão padrão, sem LUT. Voz original intacta.
+- Música (quando o cliente mandar): começa **no estouro do refrão** já no 1º quadro, ~15 dB abaixo da voz
+  (`volume≈-21dB` para uma faixa masterizada), ducking leve (`sidechaincompress threshold=0.02 ratio=3`), `alimiter 0.93`,
+  fade de 1,5 s no fim. Se a música acabar antes do vídeo, emende o refrão de novo numa quebra da própria música,
+  cortando dentro do silêncio (meça o RMS a cada 50 ms) e entrando na "puxada" que antecede o refrão.
+  Antes, confira se o bruto já tem trilha (piso nas pausas ≈ -40 dB = só voz).
+  Correção de música não exige renderizar a imagem: `-map 0:v -c:v copy` + nova mixagem.
 
 ## 7. Biblioteca permanente
 `biblioteca/catalogo.json`: cada cena com filme/cena, emoção, categorias (Motivação, Disciplina, Frustração, Dinheiro, Sucesso,
