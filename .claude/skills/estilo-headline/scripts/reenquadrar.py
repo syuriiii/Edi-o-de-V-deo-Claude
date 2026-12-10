@@ -11,6 +11,7 @@ Uso: python3 reenquadrar.py entrada.mp4 saida.mp4 [--zoom 1.0] [--alvo-x 0.5,0.4
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 
@@ -52,7 +53,7 @@ def detectar(f, w, h, amostra_fps=3.0):
     return out
 
 
-def trilha(dets, fixo=None, fps_a=3.0):
+def trilha(dets, fixo=None, fps_a=3.0, planos=None):
     """x/y da cabeça e altura do orador por amostra. Orador ausente > 1 s → enquadra os ouvintes (plano aberto)."""
     n = len(dets)
     if fixo is not None:
@@ -83,23 +84,38 @@ def trilha(dets, fixo=None, fps_a=3.0):
             k = e
         else:
             k += 1
-    for a, padrao in ((xs, 0.5), (ys, 0.2), (hs, 9.0)):
-        ok = ~np.isnan(a)
-        if not ok.any():
-            a[:] = padrao
-        else:
-            a[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), a[ok])
-    med = lambda a: np.array([np.median(a[max(0, i - 3):i + 4]) for i in range(n)])  # noqa: E731
-    return med(xs), med(ys), med(hs)
+    # cada plano (entre dois cortes) é tratado sozinho: nada de interpolar/suavizar atravessando um corte
+    planos = np.zeros(n, int) if planos is None else np.asarray(planos)
+    for pl in np.unique(planos):
+        m = np.flatnonzero(planos == pl)
+        for a, padrao in ((xs, np.nanmedian(xs) if (~np.isnan(xs)).any() else 0.5), (ys, 0.2), (hs, 9.0)):
+            seg = a[m]; ok = ~np.isnan(seg)
+            if not ok.any():
+                seg[:] = padrao
+            else:
+                seg[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), seg[ok])
+            a[m] = [np.median(seg[max(0, i - 3):i + 4]) for i in range(len(seg))]
+    return xs, ys, hs
 
 
-def camera(alvo, fps_amostra, fps, n_frames, zona=0.06, vel_max=0.35):
-    """câmera virtual: só anda quando o alvo sai da zona morta; velocidade limitada (fração da largura/s)."""
+def camera(alvo, fps_amostra, fps, n_frames, zona=0.06, vel_max=0.35, cortes_f=()):
+    """câmera virtual: só anda quando o alvo sai da zona morta; velocidade limitada (fração da largura/s).
+    Em cada corte (cortes_f = quadros) ela pula direto para o alvo do plano novo."""
     t_a = np.arange(len(alvo)) / fps_amostra
     t_f = np.arange(n_frames) / fps
     a = np.interp(t_f, t_a, alvo)
+    # alvo do plano = amostras do próprio plano (sem misturar com o plano anterior na interpolação)
+    bordas = [0] + sorted(int(q) for q in cortes_f if 0 < q < n_frames) + [n_frames]
+    for b0, b1 in zip(bordas[:-1], bordas[1:]):
+        dentro = [k for k in range(len(alvo)) if b0 <= t_a[k] * fps < b1]
+        if dentro:
+            a[b0:b1] = np.interp(t_f[b0:b1], t_a[dentro], alvo[dentro])
+    reinicio = set(bordas[1:-1])
     c = np.empty(n_frames); c[0] = a[0]; v = 0.0
     for i in range(1, n_frames):
+        if i in reinicio:
+            c[i] = a[i]; v = 0.0
+            continue
         erro = a[i] - c[i - 1]
         desejo = 0.0 if abs(erro) < zona else (erro - np.sign(erro) * zona) * 2.5
         desejo = np.clip(desejo, -vel_max, vel_max)
@@ -112,19 +128,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("entrada"); ap.add_argument("saida")
     ap.add_argument("--zoom", type=float, default=1.0); ap.add_argument("--fixo", type=float)
+    ap.add_argument("--cortes", default="", help="tempos dos cortes (s, separados por vírgula): a câmera recomeça em cada um")
     a = ap.parse_args()
     w, h, fps, d = info(a.entrada)
     n = int(round(d * fps))
-    dets = detectar(a.entrada, w, h)
-    xs, ys, hs = trilha(dets, a.fixo)
+    cache = a.saida + ".dets.json"          # detecção é a parte lenta: guarda para refazer só o enquadramento
+    if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(a.entrada):
+        dets = [[tuple(p) for p in q] for q in json.load(open(cache))]
+    else:
+        dets = detectar(a.entrada, w, h)
+        json.dump([[list(map(float, p)) for p in q] for q in dets], open(cache, "w"))
+    cortes = [float(x) for x in a.cortes.split(",") if x.strip()]
+    planos = [sum(1 for c in cortes if c <= k / 3.0) for k in range(len(dets))]
+    cf = [round(c * fps) for c in cortes]
+    xs, ys, hs = trilha(dets, a.fixo, planos=planos)
     ch_max = int(h / a.zoom)
     if int(ch_max * W_OUT / H_OUT) > w:
         sys.exit("vídeo estreito demais para reenquadrar")
     # zoom adaptativo: orador ocupa ~75% da altura do recorte; no máximo 1,45x além do --zoom
     alvo_ch = np.clip(hs * h / 0.75, ch_max / 1.45, ch_max)
-    cx = camera(xs, 3.0, fps, n)
-    cy = camera(ys, 3.0, fps, n, zona=0.05, vel_max=0.2)
-    chs = camera(alvo_ch / h, 3.0, fps, n, zona=0.04, vel_max=0.15) * h
+    cx = camera(xs, 3.0, fps, n, cortes_f=cf)
+    cy = camera(ys, 3.0, fps, n, zona=0.05, vel_max=0.2, cortes_f=cf)
+    chs = camera(alvo_ch / h, 3.0, fps, n, zona=0.04, vel_max=0.15, cortes_f=cf) * h
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.entrada, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W_OUT}x{H_OUT}",

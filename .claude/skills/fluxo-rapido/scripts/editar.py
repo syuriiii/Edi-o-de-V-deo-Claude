@@ -217,21 +217,32 @@ def mapear(P, C, segs, saida_json):
     por_arq = {}
     for f in F["frases"]:
         por_arq.setdefault(f["arq"], []).extend(f["palavras"])
-    out, t, vistos = [], 0.0, set()
-    for s in segs:
+    def sobre(w, x):   # palavra com duração ~0 no Whisper vale como 0,05 s
+        return min(max(w["fim"], w["ini"] + 0.05), x["fim"]) - max(w["ini"], x["ini"])
+
+    def vizinho(a, b):   # trechos seguidos no vídeo E contínuos na gravação (o renderizador só tirou uma pausa)
+        return a["arq"] == b["arq"] and -0.05 <= (b["ini"] - a["fim"] if b["ini"] >= a["ini"] else a["ini"] - b["fim"]) < 1.0
+
+    out, t = [], 0.0
+    for k_s, s in enumerate(segs):
         d = s["fim"] - s["ini"]
+        viz = [segs[q] for q in (k_s - 1, k_s + 1) if 0 <= q < len(segs) and vizinho(s, segs[q])]
         ws = sorted(por_arq.get(s["arq"], []), key=lambda w: w["ini"])
         for k, w in enumerate(ws):
-            # o Whisper costuma marcar o início da palavra antes do som real (depois de pausa): o corte tira esse
-            # silêncio e a palavra continua no áudio → conta se ela termina dentro do trecho
-            dentro = s["ini"] - 0.02 <= w["ini"] < s["fim"] or (
-                s["ini"] - 0.35 <= w["ini"] < s["ini"] and w["fim"] > s["ini"] + 0.06)
-            if dentro and (s["arq"], w["ini"], w["w"]) not in vistos:
-                vistos.add((s["arq"], w["ini"], w["w"]))
-                prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
-                fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
-                out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),
-                            "fim": round(t + fim - s["ini"], 3), "orig": round(w["ini"], 3), "arq": s["arq"]})
+            # o Whisper erra o tempo das palavras nas emendas (adianta/atrasa ~0,2 s): cada palavra vai para o trecho
+            # com que mais se sobrepõe entre ele e os vizinhos contínuos; sem vizinho, precisa de 40% dela dentro
+            # (senão é palavra de fora do corte — "MAS MAS ELE" — ou some palavra que está no áudio)
+            o = sobre(w, s); dw = max(w["fim"] - w["ini"], 0.05)
+            if o <= 0:
+                continue
+            if viz and any(sobre(w, v) > o for v in viz):
+                continue
+            if o / dw < (0.15 if any(sobre(w, v) > 0 for v in viz) else 0.4):
+                continue
+            prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
+            fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
+            out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),
+                        "fim": round(t + max(fim - s["ini"], 0.05), 3), "orig": round(w["ini"], 3), "arq": s["arq"]})
         t += d
     g = {k.lower(): v for k, v in C.get("grafia", {}).items()}
     for w in out:

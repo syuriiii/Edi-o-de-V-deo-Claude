@@ -177,8 +177,13 @@ def main():
     if int(wh[0]) > int(wh[1]):
         rq = os.path.splitext(a.video)[0] + "_9x16.mp4"
         if not os.path.exists(rq) or os.path.getmtime(rq) < os.path.getmtime(a.video):
-            sh(["python3", os.path.join(AQUI, "reenquadrar.py"), a.video, rq, "--zoom", str(D.get("zoom", 1.0))]
-               + (["--fixo", str(D["fixo_x"])] if "fixo_x" in D else []))
+            rel = os.path.join(os.path.dirname(a.video), "decupado_relatorio.json")
+            cortes, t = [], 0.0
+            if os.path.exists(rel):   # a câmera virtual recomeça em cada corte da decupagem
+                for s_ in json.load(open(rel))["segmentos_detalhe"][:-1]:
+                    t += s_["fim"] - s_["ini"]; cortes.append(f"{t:.3f}")
+            sh(["python3", os.path.join(AQUI, "reenquadrar.py"), a.video, rq, "--zoom", str(D.get("zoom", 1.0)),
+                "--cortes", ",".join(cortes)] + (["--fixo", str(D["fixo_x"])] if "fixo_x" in D else []))
         a.video = rq
     T = dur(a.video) / vel
     topo_cor, topo_pb = painel_topo(a.video, D["print"], D.get("print_y", 0.30), pasta)
