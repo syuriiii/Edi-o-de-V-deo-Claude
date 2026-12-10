@@ -36,9 +36,11 @@ FONTE = os.path.join(FONTES, "BebasNeue-Regular.ttf")
 W, H = 1080, 1920
 TOP_H = 684                 # painel de cima (35,6% — medido na referência)
 BOT_H = H - TOP_H
-VERMELHO = (243, 1, 2)      # caixa da headline (#F30102, medido)
-HL_PX = 54                  # tamanho da headline
-HL_PAD_X, HL_PAD_Y, HL_GAP = 38, 39, 4
+VERMELHO = (234, 38, 28)    # caixa da headline (vermelho quente da referência)
+HL_PX = 52                  # tamanho da headline
+HL_PESO = 1                 # contorno da própria cor = letra mais encorpada (como na referência)
+HL_RAIO = 14                # cantos arredondados da caixa
+HL_PAD_X, HL_PAD_Y, HL_GAP = 42, 42, 27
 HL_BASE = 738               # base da caixa (passa ~54 px do painel de cima, como na referência)
 LEG_PX = 60                 # legenda
 LEG_Y = 1447                # centro da legenda (75% da altura)
@@ -75,25 +77,50 @@ def painel_topo(video, t, cy, pasta):
 
 
 def headline_png(texto, pasta):
+    """caixa vermelha de cantos arredondados + Bebas Neue branca encorpada com sombrinha (aprovado dez/2026)."""
+    from PIL import ImageFilter
     f = ImageFont.truetype(FONTE, HL_PX)
     linhas = [x.strip().upper() for x in texto.split("|") if x.strip()]
-    asc, desc = f.getmetrics()
     caixas = [f.getbbox(l) for l in linhas]
     lw = max(b[2] - b[0] for b in caixas)
-    cap = caixas[0][3] - caixas[0][1]                 # altura das maiúsculas (sem acento)
-    alt_linha = cap + HL_GAP + 14
+    cap = f.getbbox("H")[3] - f.getbbox("H")[1]       # altura das maiúsculas (sem acento)
+    passo = cap + HL_GAP                              # base a base
     bw = lw + 2 * HL_PAD_X
-    bh = HL_PAD_Y * 2 + alt_linha * len(linhas) - (HL_GAP + 14) + 8
+    bh = HL_PAD_Y * 2 + cap + passo * (len(linhas) - 1)
     x0 = (W - bw) // 2; y0 = HL_BASE - bh
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=6, fill=VERMELHO + (255,))
-    y = y0 + HL_PAD_Y + 4
-    for l, b in zip(linhas, caixas):
-        tw = b[2] - b[0]
-        d.text(((W - tw) // 2 - b[0], y - caixas[0][1]), l, font=f, fill=(255, 255, 255, 255))
-        y += alt_linha
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=HL_RAIO, fill=VERMELHO + (255,))
+    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dt, ds = ImageDraw.Draw(txt), ImageDraw.Draw(sombra)
+    topo_h = f.getbbox("H")[1]
+    for k, (l, b) in enumerate(zip(linhas, caixas)):
+        x = (W - (b[2] - b[0])) // 2 - b[0]; y = y0 + HL_PAD_Y + k * passo - topo_h
+        dt.text((x, y), l, font=f, fill=(255, 255, 255, 255), stroke_width=HL_PESO, stroke_fill=(255, 255, 255, 255))
+        ds.text((x + 2, y + 3), l, font=f, fill=(60, 0, 0, 170), stroke_width=HL_PESO, stroke_fill=(60, 0, 0, 170))
+    im = Image.alpha_composite(im, sombra.filter(ImageFilter.GaussianBlur(3.5)))
+    im = Image.alpha_composite(im, txt)
     out = os.path.join(pasta, "headline.png"); im.save(out)
     return out
+
+
+def corrigir(palavras, correcoes):
+    """troca sequências de palavras da legenda (ex.: "no Macau" → "numa call"), mantendo os tempos."""
+    norm = lambda x: re.sub(r"[^\wÀ-ÿ]", "", x).lower()  # noqa: E731
+    for de, para in (correcoes or {}).items():
+        a, b = de.split(), para.split()
+        i = 0
+        while i <= len(palavras) - len(a):
+            if [norm(w["w"]) for w in palavras[i:i + len(a)]] == [norm(x) for x in a]:
+                pont = re.sub(r"^.*?([.,!?;:]*)$", r"\1", palavras[i + len(a) - 1]["w"])
+                ini, fim = palavras[i]["ini"], palavras[i + len(a) - 1]["fim"]
+                passo = (fim - ini) / len(b)
+                novos = [{"w": x + (pont if k == len(b) - 1 else ""), "ini": ini + k * passo, "fim": ini + (k + 1) * passo}
+                         for k, x in enumerate(b)]
+                palavras[i:i + len(a)] = novos
+                i += len(b)
+            else:
+                i += 1
+    return palavras
 
 
 def blocos(palavras, vel, t_max):
@@ -156,7 +183,8 @@ def main():
     T = dur(a.video) / vel
     topo_cor, topo_pb = painel_topo(a.video, D["print"], D.get("print_y", 0.30), pasta)
     hl = headline_png(D["headline"], pasta)
-    leg = ass(blocos(json.load(open(a.transcricao))["palavras"], vel, T), pasta)
+    pal = corrigir(json.load(open(a.transcricao))["palavras"], D.get("correcoes"))
+    leg = ass(blocos(pal, vel, T), pasta)
     voz = a.voz if a.voz and os.path.exists(a.voz) else a.video
     vy = D.get("video_y", 0.45)
     total = T + RESPIRO
@@ -174,7 +202,7 @@ def main():
     entradas = ["-i", a.video, "-i", voz, "-loop", "1", "-i", topo_pb, "-loop", "1", "-i", topo_cor, "-loop", "1", "-i", hl]
     if a.musica:
         db = D.get("musica_db", -17)
-        entradas += ["-stream_loop", "-1", "-i", a.musica]
+        entradas += ["-stream_loop", "-1", "-ss", f"{D.get('musica_ini', 0)}", "-i", a.musica]
         fc += (f";[5:a]aformat=channel_layouts=stereo:sample_rates=48000,volume={db}dB,"
                f"afade=t=out:st={max(total - 1.2, 0):.3f}:d=1.2[mus];"
                "[voz]asplit[v1][v2];"
