@@ -40,6 +40,7 @@ import subprocess
 import tempfile
 
 import numpy as np
+from icones3d import montar_icones  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -215,7 +216,7 @@ def montar_destaques(D, palavras, dur):
         prov.append((sp, tl, float(sp["ate"]) + sp.get("segura", 0.45)))
     out = []
     for j, (sp, tl, tf) in enumerate(prov):
-        tf = max(tf, tl[-1] + 0.9)
+        tf = float(sp["sai"]) if "sai" in sp else max(tf, tl[-1] + 0.9)   # "sai": saída manual
         if j + 1 < len(prov):
             tf = min(tf, prov[j + 1][1][0] - 0.04)
         out.append(Destaque(sp, tl, min(tf, dur - 0.05), seed=j))
@@ -359,7 +360,10 @@ def quadro(fr, t, a, ctx):
     for dz in ctx["destaques"]:
         for m in dz.camadas(t):           # cada linha projeta sombra sobre a anterior
             compor(fr, m, CAIXA_Y0, SOMBRA_3D)
-    if not any(d.t_ini - 0.02 <= t <= d.t_fim + 0.02 for d in ctx["destaques"]):
+    for ic in ctx.get("icones", []):     # ícones 3D (icones3d.py)
+        ic.compor(fr, t)
+    if not any(d.t_ini - 0.02 <= t <= d.t_fim + 0.02 for d in ctx["destaques"]) and \
+            not any(ic.ativo(t) for ic in ctx.get("icones", [])):
         for ini, fim, txt in ctx["legendas"]:
             if ini <= t < fim:
                 m = ctx["leg_cache"].get(txt)
@@ -409,7 +413,8 @@ def main():
                                 a.video], capture_output=True, text=True).stdout.strip())
     destaques = montar_destaques(D, palavras, dur)
     ctx = {"destaques": destaques, "legendas": legendas(palavras, destaques, D.get("correcoes", {}), dur),
-           "cortes": cortes_do_relatorio(a.relatorio), "dur": dur, "leg_cache": {}}
+           "cortes": cortes_do_relatorio(a.relatorio), "dur": dur, "leg_cache": {},
+           "icones": montar_icones(D)}
     if a.logo:
         im = Image.open(a.logo).convert("RGBA")
         ctx["logo"] = im.resize((LOGO_LARGURA, round(LOGO_LARGURA * im.height / im.width)), Image.LANCZOS)
@@ -463,7 +468,12 @@ def main():
         prox += 1
     else:
         af += "[sc]anullsink;"
-    for k, (arq, t0, db) in enumerate(plano_sfx(destaques, D.get("destaques", []), palavras, a.sons, a.sfx_db)):
+    sfx = plano_sfx(destaques, D.get("destaques", []), palavras, a.sons, a.sfx_db)
+    for ic in ctx["icones"]:            # todo motion com som: pop-whoosh na entrada de cada ícone
+        f = os.path.join(a.sons, ic.spec.get("som", "pop_whoosh") + ".mp3")
+        if os.path.exists(f):
+            sfx.append((f, ic.t0, a.sfx_db + ic.spec.get("db", -1)))
+    for k, (arq, t0, db) in enumerate(sfx):
         cmd += ["-i", arq]
         ms = max(0, int(t0 * 1000))
         af += f"[{prox}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},volume={db}dB[s{k}];"

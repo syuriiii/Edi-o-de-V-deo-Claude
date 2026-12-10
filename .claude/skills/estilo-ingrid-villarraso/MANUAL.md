@@ -109,6 +109,13 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 ## 10. B-roll, tela dividida e tela cheia
 - **Só quando a cliente pedir.** Use `scripts/broll.py`, com imagens do Magnific (`sons_magnific.py` / API Magnific) ou dela.
 
+### 10.1 Ícones 3D (motion de apps/ferramentas)
+- Quando ela cita apps/ferramentas (ex.: "Claude, ChatGPT, Muse"), dá para colocar **ícones 3D animados** (`scripts/icones3d.py`, chamado pelo `legendar.py`).
+  No `destaques.json`: `"icones": [{"nome": "Claude", "glifo": "claude.png", "fundo": ["#F7F1E8", "#E8DCCB"], "cor": "#D97757", "t": 19.26, "sai": 21.2}, ...]`
+  (`glifo` em `assets/icones/`, ou `"texto": "M"` para letra). `t` = início da palavra no áudio −0,06 s (meça na energia da voz, não só no Whisper).
+- Tile de app com espessura, brilho e sombra realista; entra girando 75°→0 no eixo Y com pop (0,45 s), flutua, sai encolhendo (0,28 s). Lado a lado, centralizados em y≈1210. Pop-whoosh na entrada de cada um. A legenda normal some enquanto houver ícone.
+- Se um destaque anterior ainda estiver na tela, use `"sai": <s>` nele para sair antes do 1º ícone.
+
 ## 11. Grafia e regras da cliente
 - **"Dra. Ingrid Villarraso"**, **"Lips Day"** (duas palavras, L e D maiúsculos), **"stories"** em minúsculo (o Whisper escreve "Histories", então corrija).
 - Datas com algarismos: "5 e 6 de dezembro".
