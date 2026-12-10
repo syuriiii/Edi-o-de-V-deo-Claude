@@ -403,6 +403,8 @@ def main():
     ap.add_argument("--sfx-db", type=float, default=-6)
     ap.add_argument("--fade-final", type=float, default=0.35, help="fade do áudio no respiro final (s)")
     ap.add_argument("--so-frames", help="tempos separados por vírgula: só gera PNGs de conferência")
+    ap.add_argument("--crf", type=int, default=17, help="qualidade do vídeo final (menor = melhor)")
+    ap.add_argument("--audio-kbps", type=int, default=192)
     ap.add_argument("--fundo-preto", action="store_true", help="teste: só textos/transições sobre preto + áudio")
     a = ap.parse_args()
 
@@ -433,7 +435,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="iv_")
     vid = os.path.join(tmp, "video.mp4")
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow" if a.crf < 17 else "medium", "-crf", str(a.crf),
                             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-colorspace", "bt709", vid], stdin=subprocess.PIPE)
     leak = ler_quadros(a.leak) if a.leak else None
@@ -489,7 +491,7 @@ def main():
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
            f"loudnorm=I=-14:TP=-2:LRA=11,afade=t=out:st={max(0, dur - a.fade_final):.3f}:d={a.fade_final},"
            f"alimiter=limit=0.82:level=false[a]")
-    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", f"{a.audio_kbps}k",
             "-t", f"{dur:.3f}", "-movflags", "+faststart", a.saida]
     subprocess.run(cmd, check=True)
     rel = {"destaques": [{"linhas": [(l.f, l.txt) for l in d.linhas], "ini": round(d.t_ini, 2),

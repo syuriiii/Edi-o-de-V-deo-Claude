@@ -243,7 +243,8 @@ def cmd_decupar(a):
     trab = os.path.join(P, "trabalho"); fin = os.path.join(P, "final"); os.makedirs(fin, exist_ok=True)
     dec = os.path.join(fin, "decupado.mp4")
     sh(["python3", os.path.join(D, "renderizar.py"), os.path.join(trab, "cortes.json"), "--frases",
-        os.path.join(trab, "frases.json"), "--saida", dec, "--formato", "vertical"] + C["decupagem"])
+        os.path.join(trab, "frases.json"), "--saida", dec, "--formato", "vertical"] + C["decupagem"]
+       + (["--crf", str(a.crf)] if getattr(a, "crf", None) else []))
     rel = json.load(open(os.path.join(fin, "decupado_relatorio.json")))["segmentos_detalhe"]
     # 1) nenhuma palavra que devia ficar foi cortada pelo renderizador
     cortes = json.load(open(os.path.join(trab, "cortes.json")))["clipes"]
@@ -428,7 +429,7 @@ def main():
     p = sub.add_parser("cortes-auto"); p.add_argument("--inicio", type=float, default=0.0)
     p.add_argument("--excluir", default=""); p.add_argument("--manter", default="")
     p.add_argument("--max-pausa", type=float, default=0.25)
-    sub.add_parser("decupar")
+    p = sub.add_parser("decupar"); p.add_argument("--crf", type=int, help="qualidade do decupado (10 = máxima)")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
     p = sub.add_parser("conferir"); p.add_argument("--video"); p.add_argument("--offset", type=float, default=0.0)

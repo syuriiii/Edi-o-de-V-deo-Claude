@@ -7,7 +7,7 @@ Uso no destaques.json (tempos no vídeo decupado):
      "t": 19.26, "sai": 21.30, "x": 270},
     {"nome": "Muse", "texto": "M", "fundo": ["#8B5CF6", "#EC4899"], "cor": "#FFFFFF", "t": 20.10, "sai": 21.40}
   ]
-  glifo = PNG (silhueta; a cor vem de "cor") em assets/icones/ ou caminho; "texto" = letra no lugar do glifo.
+  glifo = PNG (silhueta; a cor vem de "cor", ou "cor": "original" para manter as cores do PNG) em assets/icones/ ou caminho; "texto" = letra no lugar do glifo.
   Entrada (0,45 s): gira de 75° no eixo Y até 0 com pop (escala com leve overshoot), sobe 60 px e aparece.
   Durante: flutua ±6 px e balança ±6° em 3D. Saída (0,28 s): encolhe, gira e some.
   O som de entrada (pop_whoosh) entra no plano de SFX do legendar.py. A legenda normal some enquanto há ícone.
@@ -66,7 +66,8 @@ def montar_tile(spec):
     face.putalpha(forma)
 
     # glifo
-    cor = _cor(spec.get("cor", "#FFFFFF"))
+    original = spec.get("cor") == "original"          # "cor": "original" mantém as cores do PNG
+    cor = (255, 255, 255) if original else _cor(spec.get("cor", "#FFFFFF"))
     lado_g = int(TILE * spec.get("escala_glifo", 0.56))
     if spec.get("glifo"):
         p = spec["glifo"] if os.path.isabs(spec["glifo"]) else os.path.join(PASTA_ICONES, spec["glifo"])
@@ -75,14 +76,19 @@ def montar_tile(spec):
         f = lado_g / max(gl.size)
         gl = gl.resize((max(1, round(gl.width * f)), max(1, round(gl.height * f))), Image.LANCZOS)
         a = gl.split()[3]
+        gl_rgb = gl if original else None
     else:
+        gl_rgb = None
         fonte = ImageFont.truetype(FONTE_LETRA, int(lado_g * 1.15))
         tx = spec.get("texto", spec["nome"][:1])
         bb = fonte.getbbox(tx)
         a = Image.new("L", (bb[2] - bb[0] + 4, bb[3] - bb[1] + 4), 0)
         ImageDraw.Draw(a).text((2 - bb[0], 2 - bb[1]), tx, font=fonte, fill=255)
-    gimg = Image.new("RGBA", a.size, cor + (0,))
-    gimg.putalpha(a)
+    if gl_rgb is not None:
+        gimg = gl_rgb
+    else:
+        gimg = Image.new("RGBA", a.size, cor + (0,))
+        gimg.putalpha(a)
     sombra_g = Image.new("RGBA", a.size, (0, 0, 0, 0))
     sombra_g.putalpha(a.point(lambda v: int(v * .22)))
     pos = ((TILE - a.width) // 2, (TILE - a.height) // 2)

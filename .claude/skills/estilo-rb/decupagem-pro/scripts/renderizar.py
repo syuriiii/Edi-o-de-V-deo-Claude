@@ -267,6 +267,7 @@ def main():
     ap.add_argument("--pad-fim", type=float, default=0.10, help="folga depois da última palavra")
     ap.add_argument("--loudnorm", type=float, default=-14.0, help="LUFS alvo (0 desliga)")
     ap.add_argument("--rascunho", action="store_true", help="meia resolução e encode rápido para revisar")
+    ap.add_argument("--crf", type=int, default=18, help="qualidade do encode (menor = melhor; 10 = máxima)")
     a = ap.parse_args()
 
     D = json.load(open(a.cortes))
@@ -282,7 +283,7 @@ def main():
     W, H = alvo(a.formato, w, h, a.rascunho)
     os.makedirs(os.path.dirname(os.path.abspath(a.saida)), exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="decup_")
-    preset, crf = ("ultrafast", 26) if a.rascunho else ("medium", 18)
+    preset, crf = ("ultrafast", 26) if a.rascunho else (("slow" if a.crf < 18 else "medium"), a.crf)
 
     # SINCRONIA: cada pedaço tem um número INTEIRO de quadros, e o áudio é montado amostra por amostra
     # a partir do original com exatamente essa duração. A imagem é juntada sem recomprimir e o áudio entra
