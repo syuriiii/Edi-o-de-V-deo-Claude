@@ -217,12 +217,17 @@ def mapear(P, C, segs, saida_json):
     por_arq = {}
     for f in F["frases"]:
         por_arq.setdefault(f["arq"], []).extend(f["palavras"])
-    out, t = [], 0.0
+    out, t, vistos = [], 0.0, set()
     for s in segs:
         d = s["fim"] - s["ini"]
         ws = sorted(por_arq.get(s["arq"], []), key=lambda w: w["ini"])
         for k, w in enumerate(ws):
-            if s["ini"] - 0.02 <= w["ini"] < s["fim"]:
+            # o Whisper costuma marcar o início da palavra antes do som real (depois de pausa): o corte tira esse
+            # silêncio e a palavra continua no áudio → conta se ela termina dentro do trecho
+            dentro = s["ini"] - 0.02 <= w["ini"] < s["fim"] or (
+                s["ini"] - 0.35 <= w["ini"] < s["ini"] and w["fim"] > s["ini"] + 0.06)
+            if dentro and (s["arq"], w["ini"], w["w"]) not in vistos:
+                vistos.add((s["arq"], w["ini"], w["w"]))
                 prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
                 fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
                 out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),
@@ -250,6 +255,14 @@ def cmd_decupar(a):
     F = json.load(open(os.path.join(trab, "frases.json")))
     por_id = {f["id"]: f for f in F["frases"]}
     perdidas = []
+    sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4"))); cache = {}
+
+    def audio_de(arq):
+        if arq not in cache:
+            r = subprocess.run(["ffmpeg", "-v", "error", "-i", sdr[arq], "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                               capture_output=True).stdout
+            cache[arq] = np.frombuffer(r, np.float32)
+        return cache[arq]
     for c in cortes:
         if "frase" in c:
             f = por_id[c["frase"]]; ws = f["palavras"][c.get("de", 0):c.get("ate", len(f["palavras"]) - 1) + 1]
@@ -260,8 +273,18 @@ def cmd_decupar(a):
             arq = c["arq"]
             ws = [w for f in F["frases"] if f["arq"] == arq for w in f["palavras"] if c["ini"] <= w["ini"] < c["fim"]]
         for w in ws:
-            if not any(s["arq"] == arq and s["ini"] - 0.03 <= w["ini"] <= s["fim"] - 0.05 for s in rel):
-                perdidas.append(w)
+            if any(s["arq"] == arq and s["ini"] - 0.03 <= w["ini"] <= s["fim"] - 0.05 for s in rel):
+                continue
+            # o Whisper marca o início cedo depois de pausa: se o trecho tirado antes da palavra é silêncio, ela está inteira
+            nx = [s for s in rel if s["arq"] == arq and w["ini"] < s["ini"] <= w["ini"] + 0.35]
+            if nx:
+                au = audio_de(arq)
+                def db(t0, t1):
+                    x = au[int(t0 * 16000):int(t1 * 16000)]
+                    return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9) if len(x) else 0
+                if db(w["ini"], nx[0]["ini"]) < db(nx[0]["ini"], nx[0]["ini"] + 0.4) - 12:
+                    continue
+            perdidas.append(w)
     # 2) palavras na linha do tempo editada + texto para escolher destaques
     pal = os.path.join(trab, "final", "palavras.json"); os.makedirs(os.path.dirname(pal), exist_ok=True)
     ws = mapear(P, C, rel, pal)

@@ -117,6 +117,8 @@
  "headline": {
   "skill": "estilo-headline",
   "decupagem": [
+   "--formato",
+   "original",
    "--max-pausa",
    "0.20",
    "--respiro",

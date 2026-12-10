@@ -143,6 +143,15 @@ def main():
         sys.exit("velocidade fora do padrão (1,0–1,3; o padrão é 1,2)")
     G = D["gancho_fim"] / vel
     pasta = tempfile.mkdtemp(prefix="headline_")
+    # bruto horizontal: câmera virtual seguindo o orador (cache ao lado do decupado)
+    wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                         "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout.strip().split(",")
+    if int(wh[0]) > int(wh[1]):
+        rq = os.path.splitext(a.video)[0] + "_9x16.mp4"
+        if not os.path.exists(rq) or os.path.getmtime(rq) < os.path.getmtime(a.video):
+            sh(["python3", os.path.join(AQUI, "reenquadrar.py"), a.video, rq, "--zoom", str(D.get("zoom", 1.0))]
+               + (["--fixo", str(D["fixo_x"])] if "fixo_x" in D else []))
+        a.video = rq
     T = dur(a.video) / vel
     topo_cor, topo_pb = painel_topo(a.video, D["print"], D.get("print_y", 0.30), pasta)
     hl = headline_png(D["headline"], pasta)

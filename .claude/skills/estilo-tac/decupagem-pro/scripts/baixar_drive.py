@@ -6,6 +6,7 @@ Uso:
 """
 import argparse
 import os
+import re
 import sys
 
 import gdown
@@ -23,7 +24,10 @@ def main():
             if "/folders/" in link:
                 r = gdown.download_folder(url=link, output=a.saida, quiet=False)
             else:
-                r = gdown.download(url=link, output=a.saida + os.sep, quiet=False, fuzzy=True)
+                m = re.search(r"/d/([\w-]+)|[?&]id=([\w-]+)", link)
+                fid = (m.group(1) or m.group(2)) if m else None
+                r = gdown.download(id=fid, output=a.saida + os.sep, quiet=False) if fid else \
+                    gdown.download(url=link, output=a.saida + os.sep, quiet=False)
             if not r:
                 falhas.append(link)
         except Exception as e:  # noqa: BLE001
