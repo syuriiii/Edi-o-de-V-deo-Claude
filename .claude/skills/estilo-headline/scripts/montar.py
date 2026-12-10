@@ -105,7 +105,8 @@ def blocos(palavras, vel, t_max):
         prox = ws[i + 1] if i + 1 < len(ws) else None
         txt = " ".join(x["w"].strip() for x in cur)
         fecha = (prox is None or len(cur) >= 3 or re.search(r"[.,!?;:]$", w["w"].strip())
-                 or prox["ini"] - w["fim"] > 0.30 or len(txt) + len(prox["w"]) > 16)
+                 or prox["ini"] - w["fim"] > 0.30 or len(txt) + len(prox["w"]) > 16
+                 or (prox["w"].strip()[:1].isupper() and prox["w"].strip() not in ("Eu", "São", "Paulo")))
         if fecha:
             ini = cur[0]["ini"] / vel
             fim = (prox["ini"] / vel) if prox else min(cur[-1]["fim"] / vel + 0.3, t_max)
