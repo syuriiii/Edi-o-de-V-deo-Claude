@@ -88,6 +88,9 @@ def trilha(dets, fixo=None, fps_a=3.0, planos=None):
     planos = np.zeros(n, int) if planos is None else np.asarray(planos)
     for pl in np.unique(planos):
         m = np.flatnonzero(planos == pl)
+        if np.isnan(xs[m]).mean() > 0.5:   # orador fora do quadro na maior parte do plano → contraplano nos ouvintes
+            ouv = [p[0] for q in m for p in dets[q] if p[2] < 0.6]   # quem está sentado
+            xs[m] = float(np.mean(ouv)) if ouv else 0.5; ys[m] = 0.0; hs[m] = 9.0
         for a, padrao in ((xs, np.nanmedian(xs) if (~np.isnan(xs)).any() else 0.5), (ys, 0.2), (hs, 9.0)):
             seg = a[m]; ok = ~np.isnan(seg)
             if not ok.any():

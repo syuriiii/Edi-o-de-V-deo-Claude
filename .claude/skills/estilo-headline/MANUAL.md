@@ -55,7 +55,7 @@ Fontes do padrão: brief no WhatsApp (09/12/2026), áudio de 1:17 e o vídeo de 
 - O `montar.py` reenquadra sozinho (`scripts/reenquadrar.py`): detector de pessoas (torchvision) acha o **orador = quem
   está em pé** (cabeça mais alta e corpo maior) e uma câmera virtual segue ele com zona morta e movimento suave.
 - **Zoom adaptativo**: orador longe → aproxima até 1,45x; perto → abre. `"zoom"` no destaques.json aumenta o zoom base.
-- Orador fora do quadro > 1 s (o cinegrafista não acompanhou) → enquadra os ouvintes, nunca o quadro branco vazio.
+- Orador fora do quadro > 1 s, ou na maior parte de um plano (o cinegrafista não acompanhou) → contraplano nos ouvintes, nunca o quadro branco vazio. A câmera recomeça a cada corte da decupagem.
 - Plano parado/1 pessoa: `"fixo_x": 0.5` trava o recorte. O resultado fica em cache (`decupado_9x16.mp4`); apague para refazer.
 - Confira a folha de contato do `decupado_9x16.mp4` antes do render: ele perdeu o orador em algum trecho?
 
