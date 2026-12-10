@@ -370,8 +370,11 @@ def cmd_conferir(a):
     L.append(f"- {'OK' if v_ok else 'ALERTA'} volume: {lufs:.1f} LUFS, pico {peak:.1f} dB (alvo -14 LUFS, pico ≤ -1)")
     L.append(f"- duração: {tempo(dur(video))}")
     # sincronia
+    vel = C.get("velocidade", 1.0)   # cliente com vídeo acelerado: sincronia medida no decupado
     try:
-        res = sincronia(P, video, a.offset)
+        res = sincronia(P, video if vel == 1.0 else os.path.join(P, "final", "decupado.mp4"), a.offset if vel == 1.0 else 0.0)
+        if vel != 1.0:
+            L.append(f"- vídeo final acelerado {vel}x (som e imagem no mesmo filtro); sincronia abaixo medida no decupado")
         if res:
             pior = max(abs(r[1]) for r in res); lim = max(60, 1.5 * res[0][2])
             s_ok = pior <= lim; ok &= s_ok
@@ -397,7 +400,7 @@ def cmd_conferir(a):
             if tag != "delete" or i2 - i1 < 3:
                 continue
             # o Whisper às vezes pula trechos numa transcrição longa: reouve SÓ esse trecho, isolado
-            t0 = max(0, PW[i1]["ini"] + a.offset - 0.6); t1 = PW[i2 - 1]["fim"] + a.offset + 0.6
+            t0 = max(0, PW[i1]["ini"] / vel + a.offset - 0.6); t1 = PW[i2 - 1]["fim"] / vel + a.offset + 0.6
             sg, _ = m.transcribe(audio[int(t0 * 16000):int(t1 * 16000)], language="pt", vad_filter=False,
                                  condition_on_previous_text=False)
             iso = [norm(x) for q in sg for x in q.text.split() if norm(x)]
