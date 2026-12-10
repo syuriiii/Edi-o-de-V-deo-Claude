@@ -30,7 +30,7 @@ Fontes do padrão: brief no WhatsApp (09/12/2026), áudio de 1:17 e o vídeo de 
 - O Whisper esconde recomeços. Em dúvida, rode o verbatim (wav2vec2) da skill da Fênix no trecho.
 
 ## 2b. Português da legenda
-- O Whisper erra nomes e termos: confira a legenda inteira antes de entregar ("no Macau" era **"numa call"**).
+- O Whisper erra nomes e termos: confira a legenda inteira antes de entregar ("no Macau" era **"numa call"**; "Govê" é **Gouvea** — já na grafia do cliente `headline`).
 - Correção pontual: `"correcoes": {"no Macau": "numa call"}` no destaques.json (troca a sequência e mantém os tempos).
 - Nome próprio duvidoso: transcreva o trecho isolado e, se continuar em dúvida, pergunte ao cliente.
 

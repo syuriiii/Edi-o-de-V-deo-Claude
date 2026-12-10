@@ -128,7 +128,12 @@
   ],
   "respiro_final": 0.5,
   "velocidade": 1.2,
-  "grafia": {},
+  "grafia": {
+   "govê": "Gouvea",
+   "gové": "Gouvea",
+   "govéa": "Gouvea",
+   "gouveia": "Gouvea"
+  },
   "proibido": [],
   "final": "python3 {R}/montar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --saida {saida} {musica} {extra}"
  }
