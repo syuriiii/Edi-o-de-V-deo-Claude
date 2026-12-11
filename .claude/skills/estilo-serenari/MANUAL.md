@@ -76,6 +76,9 @@ Cuidados aprendidos:
   para não encostar na legenda). **Varie lado e tamanho** de um destaque para o outro, para não ficar na cara da pessoa e
   ficar bem diagramado: `baixo-esq`, `baixo-centro`, `baixo-dir`, `corpo-esq`, `corpo-centro`, `corpo-dir`, `pe-centro`.
   Com `"pos": "auto"` o script detecta o rosto, foge dele e não repete o lugar anterior.
+- **Posição livre** `"pos": "al:x:y"` (`al` = `c`|`e`|`d`; x e y em fração da tela, y = centro do bloco), para
+  compor no espaço vazio do take (parede de plantas, madeira do ofurô). Use em vídeo de **locução por cima de takes**
+  (sem pessoa falando): olhe o quadro de cada destaque e nunca ponha letra branca sobre fundo branco (cama, toalha).
 - **Quando usar:** um destaque a cada 3–5 s, na palavra-chave (benefício, produto, CTA). Na referência:
   "Agora / É HORA DE RELAXAR", "Nossa sala / EXCLUSIVA", "Noventa minutos / DE MASSAGEM",
   "Nosso exclusivo / OFURÔ", "Reservar um tempo / PARA VOCÊ".
@@ -205,6 +208,10 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 11. Vídeo da premiação: "por que uma letra está em cima da outra?" → destaque com as duas linhas **separadas e alinhadas**
     (não sobrepostas). Também pediu: abertura sem cortes (plano contínuo), zoom para esconder fio no chão, tirar barulho
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
+13. Vídeo do ofurô (locução de áudio por baixo dos takes): transição "Combinar" (dissolve de 0,35 s) entre todos os
+    takes + 3–4 do pacote nas viradas de assunto; take casado com o que a locução fala; retake da locução cortado;
+    destaque na melhor composição de cada take (posição livre). (Correção técnica) palavra falada logo depois de
+    um destaque sumia da legenda durante a saída dele → agora só as palavras do próprio destaque saem da legenda.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 
