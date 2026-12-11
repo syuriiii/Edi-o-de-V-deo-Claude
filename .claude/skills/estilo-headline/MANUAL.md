@@ -64,7 +64,8 @@ Fontes do padrão: brief no WhatsApp (09/12/2026), áudio de 1:17 e o vídeo de 
   sempre numa pausa entre palavras, nunca no gancho nem nos 2 s finais (`agenda_ouvintes` no `montar.py`;
   `"ouvintes": true` padrão, `false` desliga, ou lista `[[a, b], ...]` em tempos do decupado).
 - Mentorados = pessoas **sentadas à esquerda do orador** (fora quem está atrás do vidro/recostado do outro lado);
-  o recorte pega o grupo com folga. Se no bruto eles não aparecem naquele momento, o contraplano é cancelado.
+  detectados pela cabeça baixa (sentados: topo > 40% da altura). Quando só 1 aparece (o outro fica atrás do monitor),
+  o recorte estende para a esquerda para pegar os dois. O recorte pega o grupo com folga. Se no bruto eles não aparecem naquele momento, o contraplano é cancelado.
 - **Print de cima aberta** (`"print_largo": true`): quadro original 16:9 onde aparecem **orador e mentorados juntos**,
   ninguém atrás da caixa da headline. Ajuste com `"print_x"` (centro horizontal) e `"print_y"`. Escolha numa folha de
   contato do `decupado.mp4` recortada em 1080×684.

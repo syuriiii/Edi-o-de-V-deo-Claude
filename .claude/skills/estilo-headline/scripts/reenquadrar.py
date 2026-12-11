@@ -102,12 +102,17 @@ def trilha(dets, fixo=None, fps_a=3.0, planos=None):
 
 
 def mentorados(dets, xs, k):
-    """pessoas sentadas à esquerda do orador (quem está na mesa assistindo) na amostra k → (centro_x, topo_y, largura)."""
-    ps = [p for p in dets[k] if p[2] < 0.62 and p[1] > 0.25 and p[0] < xs[k] - 0.08]
+    """pessoas SENTADAS à esquerda do orador (cabeça na altura de quem está sentado; fora quem está em pé atrás do
+    vidro) na amostra k → (centro_x, topo_y, largura). Quem está meio escondido atrás do monitor nem sempre é
+    detectado: com uma pessoa só, o recorte se estende para o lado esquerdo dela (onde fica o colega de mesa)."""
+    ps = [p for p in dets[k] if p[2] < 0.62 and p[1] > 0.40 and p[0] < xs[k] - 0.08]
     if not ps:
         return None
-    ps = sorted(ps, key=lambda p: -p[2])[:2]          # os dois maiores (mais perto da câmera)
-    x0 = min(p[0] - 0.06 for p in ps); x1 = max(p[0] + 0.06 for p in ps)
+    ps = sorted(ps, key=lambda p: -p[2])[:2]
+    if len(ps) == 1:
+        x0, x1 = ps[0][0] - 0.30, ps[0][0] + 0.12
+    else:
+        x0 = min(p[0] - 0.12 for p in ps); x1 = max(p[0] + 0.12 for p in ps)
     return (x0 + x1) / 2, min(p[1] for p in ps), x1 - x0
 
 
