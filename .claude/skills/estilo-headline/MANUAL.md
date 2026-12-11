@@ -59,6 +59,16 @@ Fontes do padrão: brief no WhatsApp (09/12/2026), áudio de 1:17 e o vídeo de 
 - Plano parado/1 pessoa: `"fixo_x": 0.5` trava o recorte. O resultado fica em cache (`decupado_9x16.mp4`); apague para refazer.
 - Confira a folha de contato do `decupado_9x16.mp4` antes do render: ele perdeu o orador em algum trecho?
 
+## 4c. Orador + mentorados (pedido do cliente, dez/2026)
+- **Painel de baixo alterna** entre o orador e os **mentorados na mesa** assistindo: ~5 s nele, ~2 s neles, corte seco
+  sempre numa pausa entre palavras, nunca no gancho nem nos 2 s finais (`agenda_ouvintes` no `montar.py`;
+  `"ouvintes": true` padrão, `false` desliga, ou lista `[[a, b], ...]` em tempos do decupado).
+- Mentorados = pessoas **sentadas à esquerda do orador** (fora quem está atrás do vidro/recostado do outro lado);
+  o recorte pega o grupo com folga. Se no bruto eles não aparecem naquele momento, o contraplano é cancelado.
+- **Print de cima aberta** (`"print_largo": true`): quadro original 16:9 onde aparecem **orador e mentorados juntos**,
+  ninguém atrás da caixa da headline. Ajuste com `"print_x"` (centro horizontal) e `"print_y"`. Escolha numa folha de
+  contato do `decupado.mp4` recortada em 1080×684.
+
 ## 5. Velocidade, som e entrega
 - Acelerar **1,2x** (1,3x no máximo), som e imagem juntos.
 - Música **viral e dinâmica** da pasta do cliente (Drive "músicas virais", baixada em `~/projetos/musicas/`):

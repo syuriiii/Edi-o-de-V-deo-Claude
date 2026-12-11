@@ -25,8 +25,8 @@ Leia o `MANUAL.md` inteiro antes de editar (é curto). A edição é simples: o 
 5. `trabalho/destaques.json` (tempos do **decupado**, do `falas.txt`) — ver `exemplos/destaques.json`:
    `headline` (2 linhas, "|" quebra), `print` (quadro do melhor take para a print de cima), `gancho_fim`
    (fim do gancho = fim do P&B; pegue no `decupado_relatorio.json`: fim do 1º trecho do gancho), opcionais `print_y`, `video_y`, `velocidade` (1,2 padrão; 1,3 máx.), `musica_db`.
-6. Bruto horizontal: o `montar.py` reenquadra seguindo o orador (MANUAL §4b). Escolha a `print` numa folha de
-   contato do `final/decupado_9x16.mp4` (rosto de frente, boca fechada, gesto forte).
+6. Bruto horizontal: o `montar.py` reenquadra seguindo o orador e **alterna com os mentorados na mesa** (MANUAL §4b/§4c).
+   Print de cima **aberta** (`"print_largo": true`): quadro do `final/decupado.mp4` com orador + mentorados juntos.
 7. Música: pasta de músicas virais do cliente (Drive `1aECBwgsGlCtfJVlOVUfD_y4QxhMHjq4j`) →
    `~/projetos/musicas/` (gdown `download_folder`). `python3 .claude/skills/estilo-headline/scripts/musica.py ~/projetos/musicas`
    dá o ponto viral de cada uma; escolha pelo clima e ponha `"musica_ini"` e `"musica_db"` no destaques.json.

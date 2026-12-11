@@ -58,19 +58,19 @@ def dur(f):
     return float(r or 0)
 
 
-def cobrir(img, w, h, cy):
-    """escala para cobrir w×h e recorta com o centro vertical em cy (0..1)."""
+def cobrir(img, w, h, cy, cx=0.5):
+    """escala para cobrir w×h e recorta com o centro em (cx, cy) (0..1)."""
     s = max(w / img.width, h / img.height)
     img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
-    x = (img.width - w) // 2
+    x = int(min(max(cx * img.width - w / 2, 0), img.width - w))
     y = int(min(max(cy * img.height - h / 2, 0), img.height - h))
     return img.crop((x, y, x + w, y + h))
 
 
-def painel_topo(video, t, cy, pasta):
+def painel_topo(video, t, cy, pasta, cx=0.5):
     png = os.path.join(pasta, "print_raw.png")
     sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", video, "-frames:v", "1", png])
-    top = cobrir(Image.open(png).convert("RGB"), W, TOP_H, cy)
+    top = cobrir(Image.open(png).convert("RGB"), W, TOP_H, cy, cx)
     cor = os.path.join(pasta, "topo_cor.png"); pb = os.path.join(pasta, "topo_pb.png")
     top.save(cor); top.convert("L").convert("RGB").save(pb)
     return cor, pb
@@ -123,6 +123,28 @@ def corrigir(palavras, correcoes):
     return palavras
 
 
+def agenda_ouvintes(palavras, gancho_fim, total, modo=True, fala=5.0, corte=2.0):
+    """contraplanos nos mentorados: ~5 s no orador, ~2 s neles, sempre começando/terminando numa pausa entre palavras.
+    Nunca no gancho nem nos 2 s finais. modo: True (automático), False (sem) ou lista [[a, b], ...] (tempos do decupado)."""
+    if modo is False:
+        return []
+    if isinstance(modo, list):
+        return [tuple(x) for x in modo]
+    ws = [w for w in palavras if re.sub(r"\W", "", w["w"])]
+    pausas = [ws[i]["ini"] - 0.03 for i in range(1, len(ws)) if ws[i]["ini"] - ws[i - 1]["fim"] >= 0.06]
+    out, t = [], gancho_fim + 3.0
+    while True:
+        a = next((p for p in pausas if p >= t), None)
+        if a is None or a > total - 2.0 - corte:
+            break
+        b = next((p for p in pausas if a + corte * 0.8 <= p <= a + corte * 1.4), a + corte)
+        if b > total - 2.0:
+            break
+        out.append((round(a, 2), round(b, 2)))
+        t = b + fala
+    return out
+
+
 def blocos(palavras, vel, t_max):
     """agrupa 1–3 palavras por legenda (quebra em pontuação, pausa ou > 16 caracteres)."""
     ws = [w for w in palavras if re.sub(r"\W", "", w["w"])]
@@ -172,23 +194,33 @@ def main():
     G = D["gancho_fim"] / vel
     pasta = tempfile.mkdtemp(prefix="headline_")
     # bruto horizontal: câmera virtual seguindo o orador (cache ao lado do decupado)
+    original = a.video
+    pal = corrigir(json.load(open(a.transcricao))["palavras"], D.get("correcoes"))
     wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                          "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout.strip().split(",")
     if int(wh[0]) > int(wh[1]):
         rq = os.path.splitext(a.video)[0] + "_9x16.mp4"
-        if not os.path.exists(rq) or os.path.getmtime(rq) < os.path.getmtime(a.video):
-            rel = os.path.join(os.path.dirname(a.video), "decupado_relatorio.json")
-            cortes, t = [], 0.0
-            if os.path.exists(rel):   # a câmera virtual recomeça em cada corte da decupagem
-                for s_ in json.load(open(rel))["segmentos_detalhe"][:-1]:
-                    t += s_["fim"] - s_["ini"]; cortes.append(f"{t:.3f}")
-            sh(["python3", os.path.join(AQUI, "reenquadrar.py"), a.video, rq, "--zoom", str(D.get("zoom", 1.0)),
-                "--cortes", ",".join(cortes)] + (["--fixo", str(D["fixo_x"])] if "fixo_x" in D else []))
+        rel = os.path.join(os.path.dirname(a.video), "decupado_relatorio.json")
+        cortes, t = [], 0.0
+        if os.path.exists(rel):   # a câmera virtual recomeça em cada corte da decupagem
+            for s_ in json.load(open(rel))["segmentos_detalhe"][:-1]:
+                t += s_["fim"] - s_["ini"]; cortes.append(f"{t:.3f}")
+        ouv = agenda_ouvintes(pal, D["gancho_fim"], dur(a.video), D.get("ouvintes", True))
+        args = ["--zoom", str(D.get("zoom", 1.0)), "--cortes", ",".join(cortes),
+                "--ouvintes", ",".join(f"{x:.2f}-{y:.2f}" for x, y in ouv)] + (
+               ["--fixo", str(D["fixo_x"])] if "fixo_x" in D else [])
+        assin = rq + ".args"
+        if (not os.path.exists(rq) or os.path.getmtime(rq) < os.path.getmtime(a.video)
+                or not os.path.exists(assin) or open(assin).read() != " ".join(args)):
+            sh(["python3", os.path.join(AQUI, "reenquadrar.py"), a.video, rq] + args)
+            open(assin, "w").write(" ".join(args))
         a.video = rq
     T = dur(a.video) / vel
-    topo_cor, topo_pb = painel_topo(a.video, D["print"], D.get("print_y", 0.30), pasta)
+    if D.get("print_largo"):   # print aberta: orador + mentorados no mesmo quadro (quadro original 16:9)
+        topo_cor, topo_pb = painel_topo(original, D["print"], D.get("print_y", 0.5), pasta, D.get("print_x", 0.5))
+    else:
+        topo_cor, topo_pb = painel_topo(a.video, D["print"], D.get("print_y", 0.30), pasta)
     hl = headline_png(D["headline"], pasta)
-    pal = corrigir(json.load(open(a.transcricao))["palavras"], D.get("correcoes"))
     leg = ass(blocos(pal, vel, T), pasta)
     voz = a.voz if a.voz and os.path.exists(a.voz) else a.video
     vy = D.get("video_y", 0.45)

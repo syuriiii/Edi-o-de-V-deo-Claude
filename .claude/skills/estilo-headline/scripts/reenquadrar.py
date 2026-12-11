@@ -101,6 +101,33 @@ def trilha(dets, fixo=None, fps_a=3.0, planos=None):
     return xs, ys, hs
 
 
+def mentorados(dets, xs, k):
+    """pessoas sentadas à esquerda do orador (quem está na mesa assistindo) na amostra k → (centro_x, topo_y, largura)."""
+    ps = [p for p in dets[k] if p[2] < 0.62 and p[1] > 0.25 and p[0] < xs[k] - 0.08]
+    if not ps:
+        return None
+    ps = sorted(ps, key=lambda p: -p[2])[:2]          # os dois maiores (mais perto da câmera)
+    x0 = min(p[0] - 0.06 for p in ps); x1 = max(p[0] + 0.06 for p in ps)
+    return (x0 + x1) / 2, min(p[1] for p in ps), x1 - x0
+
+
+def aplicar_ouvintes(dets, xs, ys, hs, intervalos, w, h, fps_a=3.0):
+    """troca o alvo para os mentorados dentro de cada intervalo (s); devolve os intervalos que deram certo."""
+    feitos = []
+    for a, b in intervalos:
+        ks = [k for k in range(len(dets)) if a <= k / fps_a < b]
+        grupos = [g for g in (mentorados(dets, xs, k) for k in ks) if g]
+        if not ks or len(grupos) < 0.6 * len(ks):     # mentorados não aparecem no bruto aqui → fica no orador
+            continue
+        cx = float(np.median([g[0] for g in grupos])); top = float(np.median([g[1] for g in grupos]))
+        larg = float(np.median([g[2] for g in grupos]))
+        ch = np.clip(larg * w / (W_OUT / H_OUT) * 1.15, h / 1.45, h)   # cabe o grupo com folga
+        for k in ks:
+            xs[k] = cx; ys[k] = top - 0.05; hs[k] = ch * 0.75 / h       # hs → altura do recorte (ver alvo_ch)
+        feitos.append((a, b))
+    return feitos
+
+
 def camera(alvo, fps_amostra, fps, n_frames, zona=0.06, vel_max=0.35, cortes_f=()):
     """câmera virtual: só anda quando o alvo sai da zona morta; velocidade limitada (fração da largura/s).
     Em cada corte (cortes_f = quadros) ela pula direto para o alvo do plano novo."""
@@ -132,6 +159,7 @@ def main():
     ap.add_argument("entrada"); ap.add_argument("saida")
     ap.add_argument("--zoom", type=float, default=1.0); ap.add_argument("--fixo", type=float)
     ap.add_argument("--cortes", default="", help="tempos dos cortes (s, separados por vírgula): a câmera recomeça em cada um")
+    ap.add_argument("--ouvintes", default="", help="intervalos a-b (s) para cortar para os mentorados na mesa")
     a = ap.parse_args()
     w, h, fps, d = info(a.entrada)
     n = int(round(d * fps))
@@ -145,6 +173,12 @@ def main():
     planos = [sum(1 for c in cortes if c <= k / 3.0) for k in range(len(dets))]
     cf = [round(c * fps) for c in cortes]
     xs, ys, hs = trilha(dets, a.fixo, planos=planos)
+    pedidos = [tuple(map(float, x.split("-"))) for x in a.ouvintes.split(",") if "-" in x]
+    feitos = aplicar_ouvintes(dets, xs, ys, hs, pedidos, w, h)
+    if pedidos:
+        print("contraplanos nos mentorados:", ", ".join(f"{x:.1f}-{y:.1f}" for x, y in feitos) or "nenhum",
+              f"({len(pedidos) - len(feitos)} cancelados: mentorados fora do quadro)")
+    cf = sorted(set(cf + [round(t * fps) for ab in feitos for t in ab]))
     ch_max = int(h / a.zoom)
     if int(ch_max * W_OUT / H_OUT) > w:
         sys.exit("vídeo estreito demais para reenquadrar")

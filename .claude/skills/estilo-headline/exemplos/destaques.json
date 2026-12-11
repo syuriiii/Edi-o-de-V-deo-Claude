@@ -2,12 +2,15 @@
  "headline": "SHOPPING NO FIM DE SEMANA|É COISA DE POBRE",
  "print": 8.0,
  "gancho_fim": 2.8,
- "print_y": 0.3,
+ "print_y": 0.5,
  "video_y": 0.45,
  "velocidade": 1.2,
  "musica_db": -18,
  "musica_ini": 15.0,
  "correcoes": {
   "no Macau": "numa call"
- }
+ },
+ "print_largo": true,
+ "print_x": 0.5,
+ "ouvintes": true
 }
