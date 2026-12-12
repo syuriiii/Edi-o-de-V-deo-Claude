@@ -112,8 +112,8 @@ Cuidados aprendidos:
 `legendar.py` (igual à RB): passa-alta 80 Hz, -1,5 dB em 250 Hz, +2 dB em 3,2 kHz, compressor 2,5:1. Master -14 LUFS / -2 dBTP.
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
-- Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- Instrumental, **sem voz cantada**, **lo-fi** (preferência da cliente: batida leve com swing, Rhodes/piano, ~75–90 bpm).
+- **-11 dB** (`--musica-db -11`, pedido da cliente; antes -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
@@ -207,6 +207,14 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
+13. Vídeo de Natal (voucher): **sem silencinho antes da fala** em cada take (começar ~0,05 s antes da voz, sem comer a
+    palavra; medir o início real da voz, não confiar só no tempo do Whisper). **Produto na mão (voucher etc.): sem
+    destaque por cima**, só a legenda de baixo, para o produto aparecer. **Música lo-fi** (bateria leve com swing,
+    Rhodes, baixo, vinil) e **mais alta: `--musica-db -11`** (o -15 ficou baixo para ela).
+14. Voz de fundo (alguém fora do quadro soprando o texto): sai sempre. Identificar pelo tom (voz de outra pessoa) e
+    conferir a boca parada nos quadros; se a frase só existe na voz de fundo, a frase inteira sai.
+15. (Correção técnica) Legenda: só as palavras escritas no destaque saem da legenda de baixo; a fala logo antes/depois
+    do destaque sempre aparece (antes "Você relaxa", "que", "pra ela também" ficavam sem legenda).
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas
