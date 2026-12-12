@@ -8,3 +8,6 @@ brutos/
 sdr/
 final/
 trabalho/
+
+# Entregas de vídeo (renders/legendas) nunca vão para o Git
+entregas/
