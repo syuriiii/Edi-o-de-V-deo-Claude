@@ -172,7 +172,11 @@ class Legendas:
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
+            # só move se a próxima fala vem logo em seguida (sem pausa nem destaque no meio):
+            # senão o conectivo aparece antes da hora, colado em palavras ditas segundos depois
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
+                    h[0]["ini"] - g[-1]["fim"] <= 0.40 and \
+                    not any(g[-1]["fim"] - 0.02 <= b0 <= h[0]["ini"] for b0, b1 in bloqueios) and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
