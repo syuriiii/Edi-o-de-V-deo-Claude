@@ -1,11 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, Freeze, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
-import { FPS, END, DUR, SEGS, ZOOM, CAPS, HLS, FULLS, CARDS, Side, Z } from "./plan";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
+import { FPS, SEGS, ZOOM, CAPS, HLS, IGS, SPLITS, TRANS, Side, Z } from "./plan";
 import { FACES } from "./faces";
 
 const W = 1080, H = 1920;
-const RED = "#E31414";
-const HL_COLOR = "#FFFFFF"; // destaques brancos (pedido da cliente, v2); vermelho só nas telas brancas/cards
+const HL_COLOR = "#FFFFFF"; // destaques brancos (pedido da cliente, v2)
 const FONT = "Creato Display";
 const T = { cap: 40, hl: 56, full: 138, label: 48, tag: 40, trackCap: -0.02, trackHl: -0.04 };
 // margem de segurança: nenhum texto passa daqui, nunca
@@ -110,7 +109,7 @@ const Talking: React.FC<{ t: number; children?: React.ReactNode }> = ({ t, child
   const v = <OffthreadVideo src={staticFile("decupado.mp4")} muted style={{ width: W, height: H }} />;
   return (
     <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: `${ox}px ${oy}px` }}>
-      {t >= END - 0.05 ? <Freeze frame={Math.floor((END - 0.05) * FPS)}>{v}</Freeze> : v}
+      {v}
       {children}
     </AbsoluteFill>
   );
@@ -149,76 +148,130 @@ const HlLayer: React.FC<{ t: number }> = ({ t }) => (
   </>
 );
 
-const FullLayer: React.FC<{ t: number }> = ({ t }) => {
-  const f = FULLS.find((f) => t >= f.t0 && t < f.t1);
-  if (!f) return null;
-  const k = (t - f.t0) / (f.t1 - f.t0);
+
+// ---------------------------------------------------------------- destaque estilo Ingrid (Creato ExtraBold + Garamond Bold Italic)
+const IG_SHADOW = "0 2px 1.8px rgba(0,0,0,.38), 2px 6px 5px rgba(0,0,0,.34), 4px 13px 12px rgba(0,0,0,.32), 6px 22px 24px rgba(0,0,0,.26)";
+const IGF = {
+  C: { fam: '"Creato Display"', weight: 800, style: "normal", size: 87, min: 470, lh: 0.80, mt: 0 },
+  G: { fam: '"Apple Garamond"', weight: 700, style: "italic", size: 117, min: 450, lh: 0.80, mt: -10 },
+};
+const measureF = (txt: string, f: typeof IGF.C, size: number) => {
+  if (!_ctx) _ctx = document.createElement("canvas").getContext("2d");
+  _ctx!.font = `${f.style} ${f.weight} ${size}px ${f.fam}`;
+  return _ctx!.measureText(txt).width * (1 - 0.01);
+};
+const rnd = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const IgLayer: React.FC<{ t: number }> = ({ t }) => {
+  const i = IGS.findIndex((g) => t >= g.t0 && t < g.t1);
+  if (i < 0) return null;
+  const g = IGS[i];
+  const z0 = zoomAt(g.t0); const { ox, oy } = originAt(g.t0);
+  // centro do bloco: x = meio da tela, y ≈ 1250 (abaixo dela) no começo do destaque
+  const cx = ox + (540 - ox) / z0, cy = oy + (1250 - oy) / z0;
+  const out = interpolate(t, [g.t1 - 0.1, g.t1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill style={{ background: "#fff", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ transform: `scale(${1 + 0.06 * k})`, textAlign: "center", fontFamily: FONT, fontWeight: 500,
-        fontSize: T.full, letterSpacing: `${T.trackHl}em`, color: RED, lineHeight: 0.88,
-        textShadow: "0 0 40px rgba(227,20,20,.14), 0 10px 30px rgba(0,0,0,.05)" }}>
-        {f.lines.map((l, i) => {
-          const p = pop(t, l.t);
-          return <div key={i} style={{ opacity: t >= l.t ? p.opacity : 0, transform: `scale(${p.scale})` }}>{l.text}</div>;
-        })}
+    <div style={{ position: "absolute", left: cx - 600, width: 1200, top: cy, transform: "translateY(-50%)", opacity: out,
+      display: "flex", flexDirection: "column", alignItems: "center" }}>
+      {g.lines.map((l, j) => {
+        const f = IGF[l.f];
+        let size = f.size; const w = measureF(l.text, f, size);
+        if (w < f.min) size = Math.min(f.size * 1.5, size * f.min / w);
+        if (measureF(l.text, f, size) > 980) size = size * 980 / measureF(l.text, f, size);
+        size = size / z0;
+        const base: React.CSSProperties = { fontFamily: f.fam, fontWeight: f.weight, fontStyle: f.style as any, fontSize: size,
+          lineHeight: `${size * f.lh}px`, letterSpacing: "-0.01em", color: "#fff", whiteSpace: "nowrap", textShadow: IG_SHADOW,
+          marginTop: j ? f.mt / z0 : 0, position: "relative", zIndex: j };
+        if (t < l.t) return <div key={j} style={{ ...base, opacity: 0 }}>{l.text}</div>;
+        if (l.f === "C") {
+          // letras surgem uma a uma em ordem aleatória (atraso 0–0,30 s, fade 0,10 s)
+          return (
+            <div key={j} style={base}>
+              {[...l.text].map((ch, k) => {
+                const d = rnd(i * 100 + j * 31 + k) * 0.3;
+                const o = interpolate(t - l.t, [d, d + 0.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+                return <span key={k} style={{ opacity: o }}>{ch}</span>;
+              })}
+            </div>
+          );
+        }
+        // Garamond: vem do desfoque, de baixo para cima
+        const k = Easing.out(Easing.cubic)(Math.min(1, (t - l.t) / 0.42));
+        const o = Math.min(1, (t - l.t) / 0.25);
+        return <div key={j} style={{ ...base, opacity: o, filter: `blur(${9 * (1 - k)}px)`,
+          transform: `translateY(${55 * (1 - k) / z0}px) scale(${1.1 - 0.1 * k})` }}>{l.text}</div>;
+      })}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- tela dividida: foto(s) em cima, quem fala embaixo
+const SplitLayer: React.FC<{ t: number; s: (typeof SPLITS)[number] }> = ({ t, s }) => {
+  const HH = H / 2;
+  const f = faceAt(s.t0 + 0.1); const fcy = (f.y0 + f.y1) / 2;
+  const k = (t - s.t0) / (s.t1 - s.t0);
+  const vz = 1.22 + 0.04 * Easing.inOut(Easing.sin)(k);
+  const top = Math.min(0, Math.max(-(H - HH), -(fcy - HH * 0.42)));
+  const label = [...s.labels].reverse().find((l) => t >= l.t);
+  const n = s.imgs.length; const cw = W / n;
+  const tagStyle: React.CSSProperties = { position: "absolute", left: 34, bottom: 30, fontFamily: FONT, fontWeight: 500, fontSize: 40,
+    letterSpacing: "-0.04em", color: "#fff", textShadow: "0 2px 12px rgba(0,0,0,.55), 0 0 3px rgba(0,0,0,.4)" };
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {/* metade de baixo: a pessoa falando (enquadrada no rosto) */}
+      <div style={{ position: "absolute", left: 0, top: HH, width: W, height: HH, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: 0, top, width: W, height: H, transform: `scale(${vz})`,
+          transformOrigin: `${(f.x0 + f.x1) / 2}px ${fcy}px` }}>
+          <OffthreadVideo src={staticFile("decupado.mp4")} muted style={{ width: W, height: H }} />
+        </div>
       </div>
+      {/* metade de cima: fotos da Virgínia, entram com "flash" de câmera */}
+      {s.imgs.map((im, j) => {
+        if (t < im.t) return null;
+        const e = (t - im.t) * FPS;
+        const sc = interpolate(e, [0, 4], [1.08, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
+        const flash = interpolate(e, [0, 1, 4], [0.85, 0.6, 0], { extrapolateRight: "clamp" });
+        return (
+          <div key={j} style={{ position: "absolute", left: j * cw + (j ? 3 : 0), top: 0, width: cw - (n > 1 ? 3 : 0), height: HH - 3, overflow: "hidden" }}>
+            <Img src={staticFile(im.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%",
+              transform: `scale(${sc * (1.02 + 0.05 * k)})` }} />
+            <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
+            {im.tag && <div style={tagStyle}>{im.tag}</div>}
+          </div>
+        );
+      })}
+      {/* rótulo branco na emenda */}
+      {label && (() => {
+        const a = pop(t, label.t);
+        return (
+          <div style={{ position: "absolute", left: 0, width: W, top: HH - 34, textAlign: "center", fontFamily: FONT, fontWeight: 500,
+            fontSize: 60, letterSpacing: "-0.04em", color: "#fff", lineHeight: "68px", opacity: a.opacity, transform: `scale(${a.scale})`,
+            textShadow: "0 2px 16px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.45)" }}>{label.text}</div>
+        );
+      })()}
     </AbsoluteFill>
   );
 };
 
-const CardLayer: React.FC<{ t: number }> = ({ t }) => {
-  const c = CARDS.find((c) => t >= c.t0 && t < c.t1);
-  if (!c) return null;
-  const label = [...c.labels].reverse().find((l) => t >= l.t);
-  const k = (t - c.t0) / (c.t1 - c.t0);
-  const shadow = "0 18px 40px rgba(0,0,0,.18)";
-  const lab = (txt: string, size = T.label) => (
-    <div style={{ fontFamily: FONT, fontWeight: 500, fontSize: size, letterSpacing: `${T.trackHl}em`, color: RED, lineHeight: 1, whiteSpace: "nowrap" }}>{txt}</div>
-  );
-  const enter = (t0: number) => { const p = pop(t, t0); return { opacity: t >= t0 ? p.opacity : 0, transform: `scale(${p.scale})` }; };
-  if (c.layout === "single") {
-    const w = 700, h = Math.round(700 * 664 / 489);
-    return (
-      <AbsoluteFill style={{ background: "#fff" }}>
-        <div style={{ position: "absolute", left: (W - w) / 2, top: (H - h) / 2 - 20 }}>
-          <div style={{ marginBottom: 22 }}>{label && lab(label.text)}</div>
-          <div style={{ ...enter(c.shutter[0]), width: w, height: h, overflow: "hidden", boxShadow: shadow }}>
-            <Img src={staticFile(c.img!)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.02 + 0.08 * k})` }} />
-          </div>
-        </div>
-      </AbsoluteFill>
-    );
-  }
-  // tela dividida: ANTES (loiro) | AGORA — cards lado a lado, rótulo vermelho em cima, tags embaixo
-  const gap = 26 + 30 * Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (t - (c.labels[2]?.t ?? c.t1)) / 0.4)));
-  const cw = Math.round((W - 2 * 64 - gap) / 2), ch = Math.round(cw * 664 / 495);
-  const top = (H - ch) / 2 - 10, x0 = (W - (2 * cw + gap)) / 2;
-  const side = (img: string, tag: string, x: number, t0: number) => (
-    <div style={{ position: "absolute", left: x, top, ...enter(t0) }}>
-      <div style={{ width: cw, height: ch, overflow: "hidden", boxShadow: shadow }}>
-        <Img src={staticFile(img)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.02 + 0.07 * k})` }} />
-      </div>
-      {c.tags && <div style={{ marginTop: 20 }}>{lab(tag, T.tag)}</div>}
-    </div>
-  );
-  return (
-    <AbsoluteFill style={{ background: "#fff" }}>
-      <div style={{ position: "absolute", left: x0, top: top - 70 }}>{label && lab(label.text)}</div>
-      {side("antes.jpg", "ANTES", x0, c.shutter[0])}
-      {side("agora.jpg", "AGORA", x0 + cw + gap, c.shutter[1] ?? c.shutter[0])}
-    </AbsoluteFill>
-  );
+// ---------------------------------------------------------------- transição na troca de take (rápida: escala + desfoque)
+const transAt = (t: number) => {
+  const tc = TRANS.find((x) => t >= x && t < x + 0.25);
+  if (tc === undefined) return { transform: "none", filter: "none" };
+  const e = Easing.out(Easing.cubic)(Math.min(1, (t - tc) / 0.22));
+  return { transform: `scale(${1.12 - 0.12 * e})`, filter: `blur(${10 * (1 - e)}px)` };
 };
 
 export const Edit: React.FC = () => {
   const frame = useCurrentFrame(); const t = frame / FPS;
-  const overlay = FULLS.some((f) => t >= f.t0 && t < f.t1) || CARDS.some((c) => t >= c.t0 && t < c.t1);
+  const sp = SPLITS.find((s) => t >= s.t0 && t < s.t1);
+  const ig = IGS.some((g) => t >= g.t0 && t < g.t1);
+  const tr = transAt(t);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Talking t={t}>{!overlay && <><CapLayer t={t} /><HlLayer t={t} /></>}</Talking>
-      <FullLayer t={t} />
-      <CardLayer t={t} />
+      <AbsoluteFill style={{ transform: tr.transform, filter: tr.filter }}>
+        {sp ? <SplitLayer t={t} s={sp} /> :
+          <Talking t={t}><>{!ig && <CapLayer t={t} />}<HlLayer t={t} /><IgLayer t={t} /></></Talking>}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
