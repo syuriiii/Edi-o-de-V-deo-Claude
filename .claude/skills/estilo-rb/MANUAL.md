@@ -201,12 +201,12 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
-- **Música (padrão aprovado no vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
+- **Música (padrão desde o vídeo dos cabelos)**: base **-6 dB** e ducking leve (`--duck 2`): a música fica ~11 dB abaixo da voz durante a fala (a cliente achou -15 "quase sem dar para escutar"; também não pode ficar alta a ponto de abafar a voz). Mesma lógica de antes: a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15 → -6 (duck 3 → 2).
 - **Como achar (padrão desde o vídeo dos cabelos, pedido da cliente): música da internet, NÃO do Magnific.** Use `python3 .claude/skills/fluxo-rapido/scripts/buscar_trilha.py`:
   `listar --tags fashion,lifestyle` (outras tags: beauty, relaxation, christmas, corporate) → `conferir <ids> --saida musica/`
   (baixa, confere voz cantada com o Whisper, mede o bpm e acha o ponto do **groove cheio**). Fonte: **Mixkit** (licença livre,
   uso comercial em Reels, sem crédito obrigatório). Pixabay e Chosic bloqueiam o acesso daqui.
-  Render: `--musica musica/mk_<id>.mp3 --musica-ini <groove> --musica-db -15 --duck 3 --musica-fade-in 0.05`.
+  Render: `--musica musica/mk_<id>.mp3 --musica-ini <groove> --musica-db -6 --duck 2 --musica-fade-in 0.05`.
 - Para salão/beleza: house/lounge suave e elegante (~100–125 bpm). Usada no vídeo dos cabelos: **"Hazy After Hours"**
   (Mixkit 132, groove em 15,13 s). Ouça 2–3 candidatas pelos nomes/tags e escolha a de pulso mais estável.
 - Conferir sempre: (a) com o Whisper, se não tem voz cantada; (b) se o ritmo é estável (BPM); (c) se a fala do vídeo final continua 100% compreensível (transcrever o final com `large-v3-turbo`).

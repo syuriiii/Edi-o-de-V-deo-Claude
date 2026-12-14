@@ -7,7 +7,7 @@ Substitui a geração de música no Magnific (a chave passou a ser recusada).
   python3 buscar_trilha.py listar --tags fashion,lifestyle
   # 2) baixar e conferir as candidatas (voz cantada? bpm? onde entra o groove cheio?)
   python3 buscar_trilha.py conferir 132 131 288 --saida ~/projetos/x/musica
-  # 3) render com a escolhida:  --musica musica/mk_132.mp3 --musica-ini <groove> --musica-db -15 --duck 3 --musica-fade-in 0.05
+  # 3) render com a escolhida:  --musica musica/mk_132.mp3 --musica-ini <groove> --musica-db -6 --duck 2 (RB) --musica-fade-in 0.05
 
 O "groove" é o ponto em que a faixa já está cheia (depois da introdução): use em --musica-ini para a
 música começar cheia no 1º quadro.
