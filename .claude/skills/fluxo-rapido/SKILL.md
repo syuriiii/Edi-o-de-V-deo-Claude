@@ -33,4 +33,5 @@ não os logs nem o `mapa.md` inteiro.
 - Peça tudo na primeira mensagem: link, cliente, onde começa, o que sai, música sim/não, b-roll (arquivos), nomes.
 - Mostre os PNGs (`--so-frames`) antes do render completo. Ajuste depois do render custa um render inteiro.
 - Correção de áudio (música, volume, trecho de som) não precisa renderizar a imagem de novo: refaça só a mixagem.
+- Música: da internet (Mixkit, licença livre) com `scripts/buscar_trilha.py listar|conferir`. **Não gerar trilha no Magnific.**
 - B-roll: **material do cliente** (arquivo/pasta/link do Drive). Não há mais busca de B-roll no Magnific.

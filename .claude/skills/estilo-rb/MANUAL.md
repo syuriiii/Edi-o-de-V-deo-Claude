@@ -202,8 +202,13 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
 - **Música (padrão aprovado no vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
-- Como gerar: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
-- Gere 2 opções e escolha a de pulso mais estável (~108–115 bpm).
+- **Como achar (padrão desde o vídeo dos cabelos, pedido da cliente): música da internet, NÃO do Magnific.** Use `python3 .claude/skills/fluxo-rapido/scripts/buscar_trilha.py`:
+  `listar --tags fashion,lifestyle` (outras tags: beauty, relaxation, christmas, corporate) → `conferir <ids> --saida musica/`
+  (baixa, confere voz cantada com o Whisper, mede o bpm e acha o ponto do **groove cheio**). Fonte: **Mixkit** (licença livre,
+  uso comercial em Reels, sem crédito obrigatório). Pixabay e Chosic bloqueiam o acesso daqui.
+  Render: `--musica musica/mk_<id>.mp3 --musica-ini <groove> --musica-db -15 --duck 3 --musica-fade-in 0.05`.
+- Para salão/beleza: house/lounge suave e elegante (~100–125 bpm). Usada no vídeo dos cabelos: **"Hazy After Hours"**
+  (Mixkit 132, groove em 15,13 s). Ouça 2–3 candidatas pelos nomes/tags e escolha a de pulso mais estável.
 - Conferir sempre: (a) com o Whisper, se não tem voz cantada; (b) se o ritmo é estável (BPM); (c) se a fala do vídeo final continua 100% compreensível (transcrever o final com `large-v3-turbo`).
 - Se a marca tiver uma trilha preferida ou licenciada, use-a com `--musica arquivo.mp3`.
 
@@ -336,3 +341,14 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 ## Legenda: palavra sozinha
 - Se a transcrição puser a 1ª palavra de um take antes do corte (ex.: "E" de "E o cuidado…"), a legenda mostra a palavra sozinha. Ajuste o `ini` dela no `decupado.json` para depois do corte.
 - B-roll de vídeo/foto deve ir até a troca de take + 0,2 s (a fusão de saída revela o take seguinte, sem piscar o anterior).
+
+## Narração por cima dos takes (áudio separado + takes sem fala) — aprovado no vídeo dos cabelos ("top, perfeito")
+- A voz é o áudio enviado (ex.: `.opus` do WhatsApp); o som dos takes não entra (é bastidor). Transcreva a narração com
+  `large-v3-turbo` e **meça o volume a cada 0,1 s**: o Whisper pulou uma repetição ("entre em contato conosco" dito 2x).
+  Zero retake: fique com a última repetição e encurte pausas > 0,5 s (cortes com fade de 20–30 ms). Transcreva o resultado.
+- Takes **na ordem de gravação** (número do arquivo), cada um ~1–1,5 s, e casando com a fala (lavatório aberto em "espaço
+  completo", secador em "escova", resultado final nos últimos ~6 s). Comece cada take no trecho mais bonito (contact sheet).
+- Transição **"mesclar" (igual ao CapCut)** em todas as trocas: `xfade=transition=fade:duration=0.4`, centrada no corte, e
+  zoom lento 1,00 → 1,06 em cada take. Nesse formato não usa light leak.
+- Depois: `limpar_voz.py` na narração, `palavras.json` (`{"palavras":[{"w","ini","fim"}]}`), destaques e
+  `legendar.py base.mov --voz audio/voz_df.wav --sons ... --musica ...` com ~1 s de respiro após a última palavra.
