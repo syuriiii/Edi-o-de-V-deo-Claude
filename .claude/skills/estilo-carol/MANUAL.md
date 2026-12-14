@@ -5,6 +5,9 @@
 > - **Tela dividida com as DUAS pessoas**: foto(s) do assunto em cima, quem fala embaixo ("tem que aparecer eu e ela").
 > - Destaque **estilo Ingrid** (Creato ExtraBold + Garamond Bold Italic, abaixo dela) em alguns momentos, no lugar do destaque branco.
 > - **Transição com som em toda troca de take.** Cortes medidos pelo som (nenhum fim de palavra cortado). Final com respiro REAL, nunca congelado.
+> - **Gancho**: a tela dividida com a foto já começa no 1º quadro ("pra prender a atenção") e o vídeo começa JÁ FALANDO (nada de silêncio inicial: cortar até ~0,08 s antes da 1ª sílaba, medido pelo som).
+> - Foto de terceiro: usar a que a cliente mandar/confirmar (ela conhece o visual "atual" melhor que a imprensa). Na dúvida, perguntar antes.
+> - Fim de fala antes de troca de take: deixar ~0,5 s de folga (ela sentiu corte com 0,15 s).
 > - Entrega em **qualidade máxima**: master 4K (2160×3840) + versão 1080, num .zip só.
 
 Referência: Reel vertical 107 s (talking head + motion em tela branca). Medido com a skill reverse-edit

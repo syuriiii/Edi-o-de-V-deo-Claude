@@ -230,7 +230,7 @@ const SplitLayer: React.FC<{ t: number; s: (typeof SPLITS)[number] }> = ({ t, s 
         if (t < im.t) return null;
         const e = (t - im.t) * FPS;
         const sc = interpolate(e, [0, 4], [1.08, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
-        const flash = interpolate(e, [0, 1, 4], [0.85, 0.6, 0], { extrapolateRight: "clamp" });
+        const flash = im.t < 0.05 ? 0 : interpolate(e, [0, 1, 4], [0.85, 0.6, 0], { extrapolateRight: "clamp" });
         return (
           <div key={j} style={{ position: "absolute", left: j * cw + (j ? 3 : 0), top: 0, width: cw - (n > 1 ? 3 : 0), height: HH - 3, overflow: "hidden" }}>
             <Img src={staticFile(im.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%",
