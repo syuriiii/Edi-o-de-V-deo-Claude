@@ -202,8 +202,9 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
 - **Música (padrão aprovado no vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
-- Como gerar: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
-- Gere 2 opções e escolha a de pulso mais estável (~108–115 bpm).
+- Como achar: música **pronta, pesquisada na internet e baixada** (nunca gerar, nunca Magnific):
+  `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo pop --saida trilha/` (ou `lofi`, `chill`, `piano`).
+  Mixkit, licença livre para uso comercial em vídeo. Escolha a de pulso mais estável (~108–115 bpm) e use `--musica-ini` no ponto em que ela entra cheia.
 - Conferir sempre: (a) com o Whisper, se não tem voz cantada; (b) se o ritmo é estável (BPM); (c) se a fala do vídeo final continua 100% compreensível (transcrever o final com `large-v3-turbo`).
 - Se a marca tiver uma trilha preferida ou licenciada, use-a com `--musica arquivo.mp3`.
 

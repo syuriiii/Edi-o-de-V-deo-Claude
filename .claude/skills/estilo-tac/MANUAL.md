@@ -235,7 +235,7 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
   - História ou institucional: corporativa inspiradora (ex.: "Deep Roots", id 5990).
   - Promoção ou Black Friday: corporativa mais animada (ex.: "Connected Minds", id 3172).
   - Tema específico: liberdade para escolher. Natal: "Heartfelt Holidays" (id 3093).
-  - Baixe com `scripts/audio_search.py music "<termo>" --get <id> --out public/sfx/musica.mp3`.
+  - Baixe pronta da internet: `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo corporate --saida public/sfx/` e copie a escolhida para `public/sfx/musica.mp3` (nunca gerar, nunca Magnific).
   - A trilha não fica no Git.
 - Loudness final: cerca de -14 LUFS.
 

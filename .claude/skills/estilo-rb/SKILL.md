@@ -17,7 +17,7 @@ description: Estilo de edição da Studio RB (estúdio de beleza; "skill da Stud
    e escreva `destaques.json` no formato de `exemplos/destaques_referencia.json`.
 4. Confira com `scripts/legendar.py ... --so-frames` e olhe os PNGs antes do render final.
 5. Antes da decupagem: `scripts/converter_hdr.py brutos/ --saida sdr/` (conversão padrão aprovada: hable 100 nits, desat=0, sem LUT; skill `conversao-hdr`). Depois da decupagem: `scripts/limpar_voz.py` (DeepFilterNet3).
-6. Trilha (sem voz) + efeitos: `scripts/sons_magnific.py` e `assets/sons/`. Transições: `scripts/lightleak.py`.
+6. Trilha (sem voz): pronta da internet com `.claude/skills/fluxo-rapido/scripts/buscar_musica.py` (nunca gerar/Magnific). Efeitos: `assets/sons/`. Transições: `scripts/lightleak.py`.
 7. Final com ~1 s de respiro depois da última palavra (MANUAL §5). Render final com `scripts/legendar.py --voz --musica --sons --leak` (sem `--transicoes`: transição não leva som). Rode o checklist do §7 e transcreva o final com large-v3-turbo.
 8. Grafia fixa: "estúdio" é sempre **"Studio"** na legenda e nos destaques ("Studio RB" / "STUDIO RB"). Rosto escuro em contraluz ou luminária estourada: `scripts/luz_local.py` em todos os takes.
 9. A logo oficial é `assets/logo.png` (padrão do script).

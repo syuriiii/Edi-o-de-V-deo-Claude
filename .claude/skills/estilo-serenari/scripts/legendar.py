@@ -147,17 +147,21 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, ocultas=None):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for k, w in enumerate(palavras):
+            if ocultas is not None and k in ocultas:
+                continue  # palavra mostrada no destaque
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
             if t:
                 ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
         # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+        # (só as palavras do próprio destaque saem; a palavra colada logo depois dele nunca some da legenda)
+        if ocultas is None:
+            ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
         grupos, g = [], []
         for w in ws:
             if g:
@@ -188,7 +192,7 @@ class Legendas:
             fim = max(fim, g[-1]["fim"])
             for b0, b1 in bloqueios:  # some quando um destaque entra
                 if g[0]["ini"] < b0 < fim:
-                    fim = b0
+                    fim = max(b0, g[-1]["fim"])
             self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
 
     def _render(self, gr):
@@ -281,6 +285,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.indices = set(range(r1[0], r2[1] + 1))
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -655,7 +660,8 @@ def main():
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    ocultas = set().union(*[d.indices for d in destaques]) if destaques else set()
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, ocultas)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]

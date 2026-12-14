@@ -37,6 +37,11 @@ Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` d
 Cuidados aprendidos:
 - O mapa pode marcar como "retake" duas frases que são **continuação** uma da outra (ex.: "90 minutos de massagem" +
   "escalda pés…"). Leia o texto, não só a etiqueta.
+- **Voz de quem lê o roteiro (vídeo de fim de ano, erro que a cliente pegou):** fora de câmera, alguém fala a frase
+  baixinho (~-30 dB) e a apresentadora repete em volume normal (~-13 dB). O Whisper transcreve as duas, ou só a do
+  roteiro. **Nunca use a voz do roteiro**: na imagem, ela está sorrindo de boca fechada. O `editar.py preparar` marca
+  essas frases com 🔈VOZ BAIXA e lista as falas em volume normal sem transcrição (🗣). Transcreva a take dela isolada e
+  use um clipe manual `exato`. Confira o volume no início de cada clipe para não sobrar o finzinho da voz do roteiro.
 - Quando a mesma frase é repetida, o Whisper às vezes "engole" a repetição numa palavra só (ex.: "Agora é o momento"
   sumiu dentro do "de"). Use um clipe manual por tempo (`{"arq":0,"ini":31.06,"fim":34.40}`).
 
@@ -52,7 +57,7 @@ Cuidados aprendidos:
 | **Animação** | a legenda entra seca (sem fade). A caixinha fica atrás da palavra falada e **desliza e muda de largura** até a próxima em **0,10 s** (ease-out) |
 | Palavras por vez | **1 a 3** (até ~16 letras). Quebra em vírgula/ponto ou pausa > 0,4 s. Não termina em conectivo ("E", "DE", "COM"…) quando a próxima tem espaço; **nunca passa de 3 palavras** |
 | Posição | **fixa**, sempre: centralizada, centro da linha a **78% da altura (y = 1501)**. Nunca muda |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: o destaque sai antes da próxima palavra falada |
+| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: só as palavras do próprio destaque saem da legenda de baixo; a palavra colada logo depois dele ("compromissos / **EM** dezembro", "Serenari / **CADA** detalhe") sempre aparece |
 
 ## 5. Legenda destaque ("cascata 3D"), sempre ABAIXO da pessoa
 | Linha | Fonte | Caixa | Tamanho |
@@ -80,6 +85,7 @@ Cuidados aprendidos:
   "Agora / É HORA DE RELAXAR", "Nossa sala / EXCLUSIVA", "Noventa minutos / DE MASSAGEM",
   "Nosso exclusivo / OFURÔ", "Reservar um tempo / PARA VOCÊ".
 - O texto mostrado pode diferir do falado: fala "90 minutos", destaque "Noventa minutos" (`fala_topo`).
+- **Pergunta leva "?" no destaque** ("Um momento / PRA CUIDAR DE VOCÊ?"): escreva o `?` no `base`/`topo`.
 
 ### destaques.json (modelo em `exemplos/destaques_referencia.json`)
 ```json
@@ -111,12 +117,16 @@ Cuidados aprendidos:
 **Voz:** `scripts/limpar_voz.py` (DeepFilterNet3, 8% do original de volta) → `--voz` no `legendar.py`. A cadeia do
 `legendar.py` (igual à RB): passa-alta 80 Hz, -1,5 dB em 250 Hz, +2 dB em 3,2 kHz, compressor 2,5:1. Master -14 LUFS / -2 dBTP.
 
-**Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
-- Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
+**Música: lo-fi PRONTA, pesquisada na internet** (pedido da cliente: nada de gerar música, nada de Magnific):
+- Instrumental, **sem voz cantada**, **lo-fi calma que combine com o vídeo** (lo-fi/chillhop suave, piano, pads; ~70–100 bpm).
+- Buscar e baixar: `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo lofi --saida trilha/`
+  (Mixkit: licença livre para uso comercial em vídeo, sem crédito). Ele baixa as candidatas, descarta as com voz e
+  diz onde a faixa "entra cheia" → `--musica trilha/<faixa>.mp3 --musica-ini <segundos>` no render.
+  Aprovada no vídeo de fim de ano: **Sweet September** (Mixkit #282) a partir de 12,45 s. Alternativas: Sleepy Cat (#135),
+  Serene View (#443). Pixabay/Chosic bloqueiam download automático; FMA só carrega por JavaScript.
 - **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
-- Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
-  Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
+- Conferir com o Whisper que a fala continua 100% clara com a música (transcrever o final).
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
 
 **Efeitos sonoros nos destaques (SEMPRE, pedido da cliente).** Ficam em `assets/sons/` (sintetizados com
@@ -186,7 +196,8 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - [ ] Efeitos sonoros em todos os destaques.
 - [ ] Transições só do pacote aprovado (luz/queimado), 3–4 por vídeo, nada de "fumaça".
 - [ ] Grafia: Serenari Spa, ofurô, escalda pés, estresses.
-- [ ] Voz limpa; trilha instrumental sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
+- [ ] Só a voz da apresentadora (nenhum trecho da pessoa do roteiro; sem 🔈VOZ BAIXA no corte).
+- [ ] Voz limpa; trilha lo-fi pronta (buscar_musica.py) sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
 - [ ] Master -14 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 
 ## 12. Histórico de preferências e correções da cliente
@@ -205,6 +216,10 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 11. Vídeo da premiação: "por que uma letra está em cima da outra?" → destaque com as duas linhas **separadas e alinhadas**
     (não sobrepostas). Também pediu: abertura sem cortes (plano contínuo), zoom para esconder fio no chão, tirar barulho
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
+13. Vídeo de fim de ano: (a) tinha trecho com a **voz da pessoa do roteiro** no lugar da dela → usar só a take dela (§3);
+    (b) legenda de baixo pulava a palavra logo depois do destaque ("EM", "CADA") → corrigido no `legendar.py`;
+    (c) "?" depois de "você" no destaque de pergunta; (d) **música lo-fi pesquisada na internet e baixada**, nunca
+    gerada e nunca Magnific (§8).
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 
@@ -221,7 +236,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - `scripts/preparar_transicoes.py`: baixa o pacote do Drive e prepara as 38 aprovadas. `assets/transicoes/catalogo.json`:
   as 77 analisadas (categoria, pico, aprovada/motivo).
 - `scripts/gerar_sfx.py`: recria os SFX de `assets/sons/`.
-- Copiados da skill estilo-rb: `decupagem-pro/`, `scripts/limpar_voz.py`, `broll.py`, `sons_magnific.py`, `montar.py`,
+- Copiados da skill estilo-rb: `decupagem-pro/`, `scripts/limpar_voz.py`, `broll.py`, `montar.py`,
   `montagem_musical.py`, `pele_suave.py` (+ `igualar_tom.py`, de que ele depende) e `lightleak.py` (reserva; o padrão é o pacote).
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).

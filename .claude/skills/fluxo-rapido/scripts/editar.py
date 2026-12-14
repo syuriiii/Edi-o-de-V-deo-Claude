@@ -91,6 +91,50 @@ def ler_wav_mono16k(arq):
 
 
 # ------------------------------------------------------------------ preparar
+def auditar_voz(trab, sdr, F):
+    """Acha (1) frases ditas bem mais baixo que a fala principal do arquivo (voz de quem lê o roteiro fora de
+    câmera) e (2) trechos com fala em volume normal que o Whisper não transcreveu (take engolida)."""
+    import numpy as np
+    baixas, sem_texto = {}, []
+    for i, v in enumerate(sdr):
+        wav = os.path.join(trab, os.path.splitext(os.path.basename(v))[0] + ".wav")
+        if not os.path.exists(wav):
+            continue
+        raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "quiet", "-i", wav, "-ac", "1", "-ar", "16000",
+                              "-f", "s16le", "-"], capture_output=True).stdout
+        y = np.frombuffer(raw, np.int16) / 32768.0
+        if not len(y):
+            continue
+        J = 1600  # 0,1 s
+        db = np.array([20 * np.log10(np.sqrt((y[k:k + J] ** 2).mean()) + 1e-9) for k in range(0, len(y) - J + 1, J)])
+        if not len(db):
+            continue
+        fala = db[db > -40]
+        ref = np.percentile(fala, 80) if len(fala) else -20
+        frs = [f for f in F["frases"] if f["arq"] == i]
+        for f in frs:
+            seg = db[int(f["ini"] * 10):max(int(f["ini"] * 10) + 1, int(f["fim"] * 10))]
+            if len(seg) and np.median(seg) < ref - 10:
+                baixas[f["id"]] = float(np.median(seg) - ref)
+        coberto = np.zeros(len(db), bool)
+        for f in frs:
+            for w in f["palavras"]:
+                fim = min(w["fim"], w["ini"] + 1.2)  # palavra "esticada" pelo Whisper cobre no máx. 1,2 s
+                coberto[int(w["ini"] * 10):int(fim * 10) + 1] = True
+        alto = (db > ref - 8) & ~coberto
+        k = 0
+        while k < len(alto):
+            if alto[k]:
+                j = k
+                while j < len(alto) and (alto[j] or (j + 2 < len(alto) and alto[j + 1:j + 3].any())):
+                    j += 1
+                if (j - k) >= 8:  # >= 0,8 s
+                    sem_texto.append((i, k / 10, j / 10))
+                k = j
+            k += 1
+    return baixas, sem_texto
+
+
 def cmd_preparar(a):
     P, cfg, C, K = projeto(a)
     D = os.path.join(K, "decupagem-pro", "scripts")
@@ -122,6 +166,7 @@ def cmd_preparar(a):
         prep += ["--roteiro", a.roteiro]
     sh(prep)
     F = json.load(open(os.path.join(trab, "frases.json")))
+    baixas, sem_texto = auditar_voz(trab, sdr, F)
     L = [f"# Resumo — {os.path.basename(P)} ({cfg['cliente']})", ""]
     for i, v in enumerate(sdr):
         L.append(f"- arq{i}: {os.path.basename(v)} ({tempo(dur(v))})")
@@ -132,8 +177,16 @@ def cmd_preparar(a):
             L.append(f"   ⏸ {f['ini'] - prev['fim']:.1f}s")
         fl = " ".join(f"[{x}]" for x in f.get("flags", []))
         g = f" {f['grupo_retake']} {f['take']}" if f.get("grupo_retake") else ""
-        L.append(f"{f['id']} a{f['arq']} {tempo(f['ini'])}–{tempo(f['fim'])}{g} {fl} {f['texto']}")
+        vb = f" 🔈VOZ BAIXA({baixas[f['id']]:+.0f}dB: roteiro/fora de câmera?)" if f["id"] in baixas else ""
+        L.append(f"{f['id']} a{f['arq']} {tempo(f['ini'])}–{tempo(f['fim'])}{g} {fl}{vb} {f['texto']}")
         prev = f
+    if baixas or sem_texto:
+        L += ["", "⚠️ CONFERIR ANTES DE CORTAR:",
+              "- 🔈VOZ BAIXA = quase sempre é a pessoa que lê o roteiro fora de câmera (a apresentadora repete depois,",
+              "  em volume normal). NUNCA use essa voz: use a repetição dela (olhe o quadro: boca fechada = não é ela)."]
+        for arq, a0, b0 in sem_texto:
+            L.append(f"- 🗣 fala em volume normal SEM transcrição: a{arq} {a0:.2f}–{b0:.2f}s (o Whisper pulou uma take? "
+                     "transcreva esse trecho isolado e use clipe manual exato)")
     L += ["", "Próximo passo:",
           "- vídeo de fala contínua (manter todas as falas): editar.py cortes-auto --projeto ... [--inicio S] [--excluir a-b]",
           "- vídeo com retakes: escreva trabalho/cortes.json pelos IDs (manual da decupagem) e rode editar.py decupar"]

@@ -22,7 +22,7 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
 5. Motions + B-roll + música + SFX + assinatura: `bash scripts/preparar_remotion.sh ~/projetos/<nome>/edit`, edite
    `src/Edit.tsx` (template = vídeo de Natal aprovado; outros cards em `Scenes*.tsx`) e renderize
    `npx remotion render src/index.ts Edit out/edit.mp4`. B-roll: `scripts/broll_preparar.py <arquivo|pasta|link do Drive>
-   <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: `scripts/audio_search.py music "corporate ..."`.
+   <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: pronta da internet com `.claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo corporate --saida public/sfx/` (nunca gerar, nunca Magnific).
 6. Legenda por último: `scripts/legendar.py out/edit.mp4 --palavras ... --sem-legenda <motions>,<final>-99 --so-frames ...`,
    olhe os PNGs, depois rode sem `--so-frames`.
 7. Checklist do MANUAL §11 e transcrição do vídeo final antes de entregar. Grafia: sempre **TAC** (nunca "Taki"/"Tac"), "?" em toda pergunta.
