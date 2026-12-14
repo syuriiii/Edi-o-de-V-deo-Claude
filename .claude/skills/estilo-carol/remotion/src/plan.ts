@@ -43,6 +43,7 @@ export const SEGS: { o0: number; o1: number; face: [number, number, number, numb
 export const TRANS: number[] = [5.033, 31.167, 34.667, 39.333];
 
 export const ZOOM: Z[] = [
+  { t0: 0, t1: 1.333, from: 1.0, to: 1.06 },
   { t0: 5.033, t1: 6.283, from: 1.0, to: 1.0 },
   { t0: 6.283, t1: 7.033, from: 1.15, to: 1.15 },
   { t0: 7.033, t1: 9.283, from: 1.0, to: 1.04 },
@@ -112,6 +113,7 @@ export const CAPS: Cap[] = [
 ];
 
 export const HLS: HL[] = [
+  { t0: 0, t1: 1.333, mode: "stair", lines: [{ text: "VIRGÍNIA", t: 0.03 }, { text: "FONSECA", t: 0.633 }] },
   { t0: 6.283, t1: 7.033, lines: [{ text: "UMA REFLEXÃO", t: 6.283 }] },
   { t0: 8.343, t1: 8.943, lines: [{ text: "MUDANÇA", t: 8.343 }] },
   { t0: 9.283, t1: 11.123, mode: "stair", lines: [{ text: "EMPRESA", t: 9.283 }, { text: "CAMPANHA", t: 10.143 }] },
@@ -141,8 +143,8 @@ export const IGS: IG[] = [
 
 // tela dividida: em cima a(s) foto(s) da Virgínia, embaixo quem está falando
 export const SPLITS: Split[] = [
-  { t0: 0, t1: 5.033, imgs: [{ src: "agora_hd.jpg", t: 0, tag: "ANTES" }, { src: "antes_hd.jpg", t: 0, tag: "AGORA" }],
-    labels: [{ text: "VIRGÍNIA FONSECA", t: -0.2 }, { text: "MUDOU SEU CABELO", t: 1.333 }, { text: "NOS ÚLTIMOS DIAS", t: 2.453 }, { text: "E DIVIDIU OPINIÕES", t: 3.493 }] },
+  { t0: 1.333, t1: 5.033, imgs: [{ src: "agora_hd.jpg", t: 1.333, tag: "ANTES" }, { src: "antes_hd.jpg", t: 1.473, tag: "AGORA" }],
+    labels: [{ text: "MUDOU SEU CABELO", t: 1.333 }, { text: "NOS ÚLTIMOS DIAS", t: 2.453 }, { text: "E DIVIDIU OPINIÕES", t: 3.493 }] },
   { t0: 33.103, t1: 34.666, imgs: [{ src: "loiro_atual.jpg", t: 33.103 }],
     labels: [{ text: "O LOIRO", t: 33.103 }, { text: "O LOIRO VIRGÍNIA?", t: 33.763 }] },
 ];
