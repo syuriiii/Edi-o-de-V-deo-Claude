@@ -19,3 +19,5 @@
   música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
+- Reels da Carol Alves (marketing): use a skill **`estilo-carol`** (`.claude/skills/estilo-carol/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+  Regras fixas da Carol: Creato Display Medium (vermelho #E31414 em caixa alta + legenda branca minúscula ao lado do rosto); som de câmera nos destaques; vídeo de REFERÊNCIA do Drive não entra no corte.
