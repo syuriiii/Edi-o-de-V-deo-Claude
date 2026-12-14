@@ -35,3 +35,22 @@ Leia o `MANUAL.md` inteiro antes de editar (é curto). A edição é simples: o 
 9. Leia `conferencia.md` e entregue (`/home/user/entregas/<nome>/`). Mande junto o texto da headline e o gancho escolhido.
 
 Ritmo: o cliente pede **2 vídeos por dia** (pode entregar mais de uma vez). Uma conversa por vídeo economiza tokens.
+
+## Checklist anti-erro (tudo que o cliente já reprovou — conferir em TODO vídeo)
+1. **Gancho começa no silêncio**: nada de "E"/sílaba de outra palavra no 1º quadro. Ache o vale com
+   `python3 scripts/vale.py <bruto sdr> <tempo>` e use clipe `{"arq":0,"ini":..,"fim":..,"exato":true}`.
+   Sem silêncio antes da frase → monte o gancho com 2 pedaços que começam limpos.
+2. **Sem repetição audível** ("gente gente", "MAS MAS"): comece depois da repetição; `"pular": [[i,j]]` tira palavras.
+3. **Fim = frase completa, última sílaba inteira**, terminando num vale (`vale.py`). Bruto acaba no meio da palavra →
+   termine na frase completa anterior. O cliente escolhe o fim? Corte exatamente ali, sem nada depois.
+4. **Verbatim** (wav2vec2) nos 6 s iniciais e finais do `decupado.mp4` antes de finalizar.
+5. **Português da legenda**: leia a legenda inteira; nomes (Gouvea, Ramondino) e termos ("numa call") via
+   `"correcoes"`. Legenda até a última palavra (vídeo 2 já saiu sem legenda no fim).
+6. **Headline**: Bebas encorpada, sombrinha, caixa vermelha arredondada — confira no PNG do `--so-frames`.
+7. **Bruto horizontal**: embaixo alterna orador (~5 s) e mentorados na mesa (~2 s), os DOIS mentorados no quadro;
+   em cima print aberta com orador + mentorados, ninguém atrás da headline. Olhe quadros dentro dos contraplanos.
+8. **Música** viral da pasta, começando no ponto viral (`musica.py`), cheia no 1º quadro.
+9. `conferencia.md` = "tudo certo ✅" (−14 LUFS, sincronia, fala x legenda).
+
+Exemplos reais aprovados: `exemplos/cortes_corte0N.json` (decupagem com gancho em clipes exatos, `de`/`ate`/`pular`)
+e `exemplos/destaques_corte0N.json`.

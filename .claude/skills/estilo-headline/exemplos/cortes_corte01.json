@@ -1,0 +1,44 @@
+{
+ "config": {
+  "formato": "original"
+ },
+ "clipes": [
+  {
+   "arq": 0,
+   "ini": 35.68,
+   "fim": 36.64,
+   "exato": true
+  },
+  {
+   "arq": 0,
+   "ini": 2.86,
+   "fim": 3.86,
+   "exato": true
+  },
+  {
+   "frase": "F002"
+  },
+  {
+   "frase": "F003"
+  },
+  {
+   "frase": "F004"
+  },
+  {
+   "frase": "F005"
+  },
+  {
+   "frase": "F006"
+  },
+  {
+   "frase": "F007",
+   "ate": 54
+  },
+  {
+   "arq": 0,
+   "ini": 39.56,
+   "fim": 41.52,
+   "exato": true
+  }
+ ]
+}

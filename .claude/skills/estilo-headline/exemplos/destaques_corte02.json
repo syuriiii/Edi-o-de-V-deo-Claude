@@ -1,0 +1,13 @@
+{
+ "headline": "SEU CONTEÚDO|NÃO É SOBRE VOCÊ",
+ "print": 60.0,
+ "gancho_fim": 3.1,
+ "print_y": 0.5,
+ "video_y": 0.45,
+ "velocidade": 1.2,
+ "musica_ini": 10.2,
+ "musica_db": -19,
+ "print_largo": true,
+ "print_x": 0.44,
+ "ouvintes": true
+}
