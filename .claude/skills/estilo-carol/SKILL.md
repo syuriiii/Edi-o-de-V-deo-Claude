@@ -19,7 +19,7 @@ Leia o `MANUAL.md` inteiro antes de editar. Fluxo:
 5. Projeto Remotion: copie `remotion/` desta skill para `~/projetos/<nome>/remotion`, `npm ci`, copie as fontes de
    `fontes/` para `public/fonts/`, `final/decupado.mp4` e as fotos do cliente para `public/`.
    `python3 scripts/rosto.py --projeto ...` → `src/faces.ts` + SEGS para o `plan.ts`.
-6. Escreva o `src/plan.ts` (modelo: `exemplos/plan_virginia.ts`; stills aprovados em `exemplos/stills_virginia.jpg`): ZOOM, CAPS, HLS, FULLS, CARDS.
+6. Escreva o `src/plan.ts` (modelo: `exemplos/plan_virginia.ts`; stills do 1º vídeo em `exemplos/stills_virginia.jpg`): ZOOM, CAPS, HLS, FULLS, CARDS.
 7. Stills (`npx remotion still ... --frame=N --scale=0.33`) de TODAS as cenas → corrija → render `--muted`.
 8. `python3 scripts/mixar.py --projeto ... --video final/edit_mudo.mp4 --saida final/<nome>.mp4 --musica <trilha>`.
 9. `python3 $E conferir --projeto ... --video final/<nome>.mp4` e entregue em `/home/user/entregas/<nome>/`.
