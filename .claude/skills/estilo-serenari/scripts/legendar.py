@@ -618,7 +618,7 @@ def main():
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--musica-db", type=float, default=-11)  # pedido da cliente (antes -15)
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
     ap.add_argument("--duck", type=float, default=3)
     ap.add_argument("--musica-fade-in", type=float, default=0.05)

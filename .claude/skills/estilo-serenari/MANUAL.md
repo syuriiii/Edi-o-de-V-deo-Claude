@@ -113,7 +113,7 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **lo-fi** (preferência da cliente: batida leve com swing, Rhodes/piano, ~75–90 bpm).
-- **-11 dB** (`--musica-db -11`, pedido da cliente; antes -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-11 dB** (padrão do `legendar.py`, pedido da cliente; antes -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
