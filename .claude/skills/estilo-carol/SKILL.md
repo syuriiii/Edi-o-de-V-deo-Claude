@@ -1,6 +1,6 @@
 ---
 name: estilo-carol
-description: Estilo de edição dos Reels da Carol Alves (marketing; "vídeo da Carol", "skill da Carol", "estilo Carol"). Reconstruído por engenharia reversa (reverse-edit) de um Reel de referência — legenda pequena branca ao lado do rosto, destaques vermelhos em CAIXA ALTA Creato Display Medium que trocam de lado e entram palavra a palavra (pilha/escada), punch-in seco e zoom de continuidade no rosto, telas brancas com palavras vermelhas empilhadas, cards de foto com rótulo vermelho (inclusive tela dividida ANTES × AGORA), som de câmera e pop nos destaques, trilha com ducking. Render no Remotion.
+description: Estilo de edição dos Reels da Carol Alves (marketing; "vídeo da Carol", "skill da Carol", "estilo Carol"). Reconstruído por engenharia reversa (reverse-edit) de um Reel de referência — legenda pequena branca ao lado do rosto, destaques brancos em CAIXA ALTA Creato Display Medium fixos na composição, que trocam de lado e entram palavra a palavra (pilha/escada), punch-in seco leve e zoom de continuidade suave no rosto, telas brancas com palavras vermelhas empilhadas, cards de foto com rótulo vermelho (inclusive tela dividida ANTES × AGORA), som de câmera e pop nos destaques, trilha com ducking. Render no Remotion.
 ---
 
 # Estilo Carol

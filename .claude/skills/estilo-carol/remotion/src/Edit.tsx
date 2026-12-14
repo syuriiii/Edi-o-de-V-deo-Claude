@@ -1,116 +1,147 @@
 import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, Freeze, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
-import { FPS, END, SEGS, ZOOM, CAPS, HLS, FULLS, CARDS, Side } from "./plan";
+import { FPS, END, DUR, SEGS, ZOOM, CAPS, HLS, FULLS, CARDS, Side, Z } from "./plan";
 import { FACES } from "./faces";
 
 const W = 1080, H = 1920;
 const RED = "#E31414";
+const HL_COLOR = "#FFFFFF"; // destaques brancos (pedido da cliente, v2); vermelho só nas telas brancas/cards
 const FONT = "Creato Display";
-// tamanhos medidos na referência (720p → 1080p): legenda ~40 px, destaque lateral ~52 px, tela cheia ~138 px
-const T = { cap: 40, hl: 54, full: 138, label: 48, tag: 40, trackCap: "-0.02em", trackHl: "-0.04em" };
+const T = { cap: 40, hl: 56, full: 138, label: 48, tag: 40, trackCap: -0.02, trackHl: -0.04 };
+// margem de segurança: nenhum texto passa daqui, nunca
+const MX = 64, MTOP = 170, MBOT = 330;
 
+// ---------------------------------------------------------------- tempo → take, zoom, rosto
 const segAt = (t: number) => SEGS.find((s) => t >= s.o0 && t < s.o1) ?? SEGS[SEGS.length - 1];
-// rosto no tempo t: detecção mais próxima dentro do mesmo take, senão a mediana do take
-const faceAt = (t: number): [number, number, number, number] => {
+type Box = { x0: number; y0: number; x1: number; y1: number };
+const faceAt = (t: number): Box => {
   const s = segAt(t);
   const fs = FACES.filter((f) => f[0] >= s.o0 && f[0] < s.o1);
-  if (!fs.length) return s.face;
-  if (t <= fs[0][0]) return [fs[0][1], fs[0][2], fs[0][3], fs[0][4]];
-  const l = fs[fs.length - 1];
-  if (t >= l[0]) return [l[1], l[2], l[3], l[4]];
-  const i = fs.findIndex((f) => f[0] > t); const a = fs[i - 1], b = fs[i]; const k = (t - a[0]) / (b[0] - a[0]);
-  return [1, 2, 3, 4].map((j) => a[j] + (b[j] - a[j]) * k) as [number, number, number, number];
+  let b: number[];
+  if (!fs.length) b = s.face;
+  else if (t <= fs[0][0]) b = fs[0].slice(1);
+  else if (t >= fs[fs.length - 1][0]) b = fs[fs.length - 1].slice(1);
+  else { const i = fs.findIndex((f) => f[0] > t); const p = fs[i - 1], q = fs[i]; const k = (t - p[0]) / (q[0] - p[0]); b = [1, 2, 3, 4].map((j) => p[j] + (q[j] - p[j]) * k); }
+  return { x0: b[0], y0: b[1], x1: b[0] + b[2], y1: b[1] + b[3] };
 };
-const zoomSpan = (t: number) => ZOOM.find((z) => t >= z.t0 && t < z.t1);
+const zoomSpan = (t: number): Z | undefined => ZOOM.find((z) => t >= z.t0 && t < z.t1);
 const zoomAt = (t: number) => {
-  const z = ZOOM.find((z) => t >= z.t0 && t < z.t1);
-  if (!z) return 1;
+  const z = zoomSpan(t); if (!z) return 1;
   const k = (t - z.t0) / Math.max(0.001, z.t1 - z.t0);
-  return z.from + (z.to - z.from) * Easing.inOut(Easing.quad)(k);
+  return z.from + (z.to - z.from) * Easing.inOut(Easing.sin)(k);
 };
-// pequena entrada de 3 quadros (pop) — a referência é quase seca; isso só tira a dureza
+// origem do zoom: centro do rosto no começo do intervalo (fixa no intervalo → sem tremida)
+const originAt = (t: number) => {
+  const z = zoomSpan(t); const f = faceAt(z ? Math.max(z.t0, segAt(t).o0) + 0.05 : segAt(t).o0 + 0.05);
+  return { ox: (f.x0 + f.x1) / 2, oy: (f.y0 + f.y1) / 2 };
+};
+const toScreen = (b: Box, t: number): Box => {
+  const z = zoomAt(t); const { ox, oy } = originAt(t);
+  return { x0: ox + (b.x0 - ox) * z, y0: oy + (b.y0 - oy) * z, x1: ox + (b.x1 - ox) * z, y1: oy + (b.y1 - oy) * z };
+};
 const pop = (t: number, t0: number) => {
   const f = (t - t0) * FPS;
   return { opacity: interpolate(f, [0, 2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
            scale: interpolate(f, [0, 3, 5], [0.9, 1.03, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) };
 };
 
-// posição do texto ao lado do rosto, na altura dos olhos, depois do zoom
-const origin = (t: number) => { const z = zoomSpan(t); const [fx, fy, fw, fh] = faceAt(z ? Math.max(z.t0, segAt(t).o0) + 0.05 : t); return [fx + fw / 2, fy + fh / 2]; };
-const anchor = (t: number, side: Side, tref?: number) => {
-  const [fx, fy, fw, fh] = faceAt(tref ?? t); const z = zoomAt(t);
-  const [cx, cy] = origin(t);
-  const eyeY = cy + (fy + fh * 0.42 - cy) * z;
-  const left = cx + (fx - cx) * z, right = cx + (fx + fw - cx) * z;
-  return side === "L" ? { x: left - 26, y: eyeY } : { x: right + 26, y: eyeY };
-};
-
-const Talking: React.FC<{ t: number }> = ({ t }) => {
-  const z = zoomAt(t); const [ox, oy] = origin(t);
-  const v = <OffthreadVideo src={staticFile("decupado.mp4")} muted style={{ width: W, height: H }} />;
-  return (
-    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: `${ox}px ${oy}px` }}>
-      {t >= END - 0.05 ? <Freeze frame={Math.floor((END - 0.05) * FPS)}>{v}</Freeze> : v}
-    </AbsoluteFill>
-  );
-};
-
-// mede o texto de verdade (canvas) para quebrar linhas e nunca sair da tela
+// ---------------------------------------------------------------- medida de texto
 let _ctx: CanvasRenderingContext2D | null = null;
 const measure = (txt: string, size: number, track: number) => {
   if (!_ctx) _ctx = document.createElement("canvas").getContext("2d");
   _ctx!.font = `500 ${size}px "${FONT}"`;
-  return _ctx!.measureText(txt).width + track * size * txt.length;
+  return _ctx!.measureText(txt).width + track * size * Math.max(0, txt.length - 1);
 };
-const wrap = (txt: string, size: number, track: number, maxW: number) => {
-  const out: string[] = []; let cur = "";
-  for (const w of txt.split(" ")) {
-    const c = cur ? cur + " " + w : w;
-    if (cur && measure(c, size, track) > maxW) { out.push(cur); cur = w; } else cur = c;
+
+// ---------------------------------------------------------------- composição FIXA
+// Cada texto ganha UMA posição (no espaço da imagem) escolhida no início e que vale até ele sair.
+// Ele fica dentro da camada do zoom: se a imagem aproxima, o texto aproxima junto.
+// Regras: ao lado do rosto na altura dos olhos, sem cobrir o rosto (em nenhum momento do item),
+// e dentro da margem em TODOS os quadros do item. Se o lado pedido não cabe: outro lado → acima → abaixo → fonte menor.
+type Placed = { left: number; top: number; size: number; lh: number; side: Side; stair: number };
+const cache = new Map<string, Placed>();
+const place = (key: string, t0: number, t1: number, lines: string[], target: number, track: number, lhK: number, pref: Side, stairPx: number): Placed => {
+  const hit = cache.get(key); if (hit) return hit;
+  const ts: number[] = []; for (let t = t0; t < t1; t += 1 / 15) ts.push(t); ts.push(Math.max(t0, t1 - 1 / FPS));
+  const fs = ts.map(faceAt);
+  const fu: Box = { x0: Math.min(...fs.map((f) => f.x0)), y0: Math.min(...fs.map((f) => f.y0)), x1: Math.max(...fs.map((f) => f.x1)), y1: Math.max(...fs.map((f) => f.y1)) };
+  const f0 = fs[0]; const fw = f0.x1 - f0.x0; const gap = Math.max(22, fw * 0.16);
+  const eye = f0.y0 + (f0.y1 - f0.y0) * 0.42;
+  const z0 = zoomAt(t0);
+  const ok = (b: Box) => ts.every((t) => {
+    const s = toScreen(b, t); const fsn = toScreen(faceAt(t), t);
+    const inside = s.x0 >= MX && s.x1 <= W - MX && s.y0 >= MTOP && s.y1 <= H - MBOT;
+    const pad = 10; const overlap = !(s.x1 < fsn.x0 - pad || s.x0 > fsn.x1 + pad || s.y1 < fsn.y0 - pad || s.y0 > fsn.y1 + pad);
+    return inside && !overlap;
+  });
+  // ordem: ao lado do rosto (até -15% de fonte) → acima/abaixo do rosto → menor ainda
+  const tries: [number, boolean][] = [[0, false], [1, false], [2, false], [0, true], [1, true], [2, true], [3, true], [4, true], [5, true]];
+  for (const [shrink, vert] of tries) {
+    const size = (target / z0) * Math.pow(0.925, shrink); const lh = size * lhK;
+    const w = Math.max(...lines.map((l, i) => measure(l, size, track) + stairPx * (size / target) * i)) + 4;
+    const h = lh * lines.length;
+    const yMid = eye - h / 2;
+    const other: Side = pref === "L" ? "R" : "L";
+    const cand: [Side, number, number][] = [];
+    if (!vert) {
+      for (const sd of [pref, other]) {
+        const x = sd === "L" ? fu.x0 - gap - w : fu.x1 + gap;
+        cand.push([sd, x, yMid], [sd, x, yMid - h * 0.6], [sd, x, yMid + h * 0.6]);
+      }
+    } else {
+      const cx = (f0.x0 + f0.x1) / 2 - w / 2;
+      cand.push([pref, cx, fu.y0 - gap - h], [pref, cx, fu.y1 + gap * 2]);
+    }
+    for (const [sd, x, y] of cand) {
+      const b = { x0: x, y0: y, x1: x + w, y1: y + h };
+      if (ok(b)) { const p = { left: x, top: y, size, lh, side: sd, stair: stairPx * (size / target) }; cache.set(key, p); return p; }
+    }
   }
-  if (cur) out.push(cur);
-  return out;
+  // último recurso: dentro da margem no começo do item, ao lado preferido
+  const size = (target / z0) * 0.7; const lh = size * lhK;
+  const w = Math.max(...lines.map((l) => measure(l, size, track))) + 4;
+  const p = { left: pref === "L" ? MX : W - MX - w, top: eye - lh * lines.length / 2, size, lh, side: pref, stair: 0 };
+  cache.set(key, p); return p;
 };
-const M = 44; // margem lateral
-// caixa do texto ao lado do rosto: encostada no rosto, sem passar da margem
-const box = (side: Side, x: number, natural: number) => {
-  const avail = side === "L" ? x - M : W - M - x;
-  const w = Math.min(natural, Math.max(avail, 300));
-  const left = side === "L" ? Math.max(M, x - w) : Math.min(x, W - M - w);
-  return { left, w };
+
+// ---------------------------------------------------------------- camadas
+const Talking: React.FC<{ t: number; children?: React.ReactNode }> = ({ t, children }) => {
+  const z = zoomAt(t); const { ox, oy } = originAt(t);
+  const v = <OffthreadVideo src={staticFile("decupado.mp4")} muted style={{ width: W, height: H }} />;
+  return (
+    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: `${ox}px ${oy}px` }}>
+      {t >= END - 0.05 ? <Freeze frame={Math.floor((END - 0.05) * FPS)}>{v}</Freeze> : v}
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 const CapLayer: React.FC<{ t: number }> = ({ t }) => {
-  const c = CAPS.find((c) => t >= c.t0 && t < c.t1);
-  if (!c) return null;
-  const side = c.side ?? "L"; const a = anchor(t, side); const p = pop(t, c.t0);
-  const nat = measure(c.text, T.cap, -0.02) + 4; const b = box(side, a.x, nat);
+  const i = CAPS.findIndex((c) => t >= c.t0 && t < c.t1);
+  if (i < 0) return null;
+  const c = CAPS[i];
+  const p = place(`c${i}`, c.t0, c.t1, [c.text], T.cap, T.trackCap, 1.05, c.side ?? "L", 0);
+  const a = pop(t, c.t0);
   return (
-    <div style={{ position: "absolute", left: b.left, width: b.w, top: a.y - T.cap * 0.62, fontFamily: FONT, fontWeight: 500,
-      fontSize: T.cap, letterSpacing: T.trackCap, color: "#fff", lineHeight: 1.05, opacity: p.opacity, textAlign: "left",
+    <div style={{ position: "absolute", left: p.left, top: p.top, fontFamily: FONT, fontWeight: 500, fontSize: p.size,
+      letterSpacing: `${T.trackCap}em`, color: "#fff", lineHeight: 1.05, opacity: a.opacity, whiteSpace: "nowrap",
       textShadow: "0 2px 10px rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.35)" }}>{c.text}</div>
   );
 };
 
 const HlLayer: React.FC<{ t: number }> = ({ t }) => (
   <>
-    {HLS.filter((h) => t >= h.t0 && t < h.t1).map((h, k) => {
-      const side = h.side ?? "L"; const a = anchor(t, side);
-      const stair = h.mode === "stair" ? 56 : 0;
-      const avail = (side === "L" ? a.x - M : W - M - a.x) - stair * (h.lines.length - 1);
-      const rows: { text: string; t: number; i: number }[] = [];
-      h.lines.forEach((l, i) => wrap(l.text, T.hl, -0.04, Math.max(avail, 300)).forEach((r) => rows.push({ text: r, t: l.t, i })));
-      const nat = Math.max(...rows.map((r) => measure(r.text, T.hl, -0.04) + stair * r.i)) + 4;
-      const b = box(side, a.x, nat);
-      const lh = T.hl * 0.98;
+    {HLS.map((h, i) => {
+      if (!(t >= h.t0 && t < h.t1)) return null;
+      const p = place(`h${i}`, h.t0, h.t1, h.lines.map((l) => l.text), T.hl, T.trackHl, 0.98, h.side ?? "L", h.mode === "stair" ? 56 : 0);
       return (
-        <div key={k} style={{ position: "absolute", left: b.left, width: b.w + 2, top: a.y - T.hl * 0.62 - (rows.length - 1) * lh / 2,
-          fontFamily: FONT, fontWeight: 500, fontSize: T.hl, letterSpacing: T.trackHl, color: RED, lineHeight: 0.98, textAlign: "left",
-          textShadow: "0 2px 12px rgba(0,0,0,.28)" }}>
-          {rows.map((r, j) => {
-            const p = pop(t, r.t);
-            return <div key={j} style={{ opacity: t >= r.t ? p.opacity : 0, transform: `translateX(${stair * r.i}px) scale(${p.scale})`,
-              transformOrigin: "left center", whiteSpace: "nowrap" }}>{r.text}</div>;
+        <div key={i} style={{ position: "absolute", left: p.left, top: p.top, fontFamily: FONT, fontWeight: 500, fontSize: p.size,
+          letterSpacing: `${T.trackHl}em`, color: HL_COLOR, lineHeight: `${p.lh}px`,
+          textShadow: "0 2px 14px rgba(0,0,0,.5), 0 0 3px rgba(0,0,0,.35)" }}>
+          {h.lines.map((l, j) => {
+            const a = pop(t, l.t);
+            return <div key={j} style={{ opacity: t >= l.t ? a.opacity : 0, transform: `translateX(${p.stair * j}px) scale(${a.scale})`,
+              transformOrigin: "left center", whiteSpace: "nowrap" }}>{l.text}</div>;
           })}
         </div>
       );
@@ -125,7 +156,7 @@ const FullLayer: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ background: "#fff", alignItems: "center", justifyContent: "center" }}>
       <div style={{ transform: `scale(${1 + 0.06 * k})`, textAlign: "center", fontFamily: FONT, fontWeight: 500,
-        fontSize: T.full, letterSpacing: T.trackHl, color: RED, lineHeight: 0.88,
+        fontSize: T.full, letterSpacing: `${T.trackHl}em`, color: RED, lineHeight: 0.88,
         textShadow: "0 0 40px rgba(227,20,20,.14), 0 10px 30px rgba(0,0,0,.05)" }}>
         {f.lines.map((l, i) => {
           const p = pop(t, l.t);
@@ -143,7 +174,7 @@ const CardLayer: React.FC<{ t: number }> = ({ t }) => {
   const k = (t - c.t0) / (c.t1 - c.t0);
   const shadow = "0 18px 40px rgba(0,0,0,.18)";
   const lab = (txt: string, size = T.label) => (
-    <div style={{ fontFamily: FONT, fontWeight: 500, fontSize: size, letterSpacing: T.trackHl, color: RED, lineHeight: 1, whiteSpace: "nowrap" }}>{txt}</div>
+    <div style={{ fontFamily: FONT, fontWeight: 500, fontSize: size, letterSpacing: `${T.trackHl}em`, color: RED, lineHeight: 1, whiteSpace: "nowrap" }}>{txt}</div>
   );
   const enter = (t0: number) => { const p = pop(t, t0); return { opacity: t >= t0 ? p.opacity : 0, transform: `scale(${p.scale})` }; };
   if (c.layout === "single") {
@@ -185,8 +216,7 @@ export const Edit: React.FC = () => {
   const overlay = FULLS.some((f) => t >= f.t0 && t < f.t1) || CARDS.some((c) => t >= c.t0 && t < c.t1);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Talking t={t} />
-      {!overlay && <><CapLayer t={t} /><HlLayer t={t} /></>}
+      <Talking t={t}>{!overlay && <><CapLayer t={t} /><HlLayer t={t} /></>}</Talking>
       <FullLayer t={t} />
       <CardLayer t={t} />
     </AbsoluteFill>
