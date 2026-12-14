@@ -42,6 +42,12 @@ Cuidados aprendidos:
   roteiro. **Nunca use a voz do roteiro**: na imagem, ela está sorrindo de boca fechada. O `editar.py preparar` marca
   essas frases com 🔈VOZ BAIXA e lista as falas em volume normal sem transcrição (🗣). Transcreva a take dela isolada e
   use um clipe manual `exato`. Confira o volume no início de cada clipe para não sobrar o finzinho da voz do roteiro.
+- **Take torto** (a cliente reclamou): confira o prumo de todo take pelo logo/parede (o logo do Serenari é vertical).
+  Meça a rotação de cada take contra um quadro reto do mesmo salão (SIFT + `estimateAffinePartial2D` na área da parede)
+  e endireite só os trechos tortos (≥ 1°), com zoom mínimo para não aparecer borda: `rotate` + escala `cos θ + 16/9·sen θ`.
+  No vídeo de fim de ano: IMG_7277 −2,9°, IMG_7278 −2,3°, fim do IMG_7274 +2,3°. A conferência de sincronia acusa falso
+  alerta nos trechos girados (ela compara com o bruto sem rotação); confirme que tempo e número de quadros não mudaram.
+- Não corte colado no fim da palavra ("viagens" ficou cortado com 0,02 s de folga): deixe ~0,06 s depois do fim do som.
 - Quando a mesma frase é repetida, o Whisper às vezes "engole" a repetição numa palavra só (ex.: "Agora é o momento"
   sumiu dentro do "de"). Use um clipe manual por tempo (`{"arq":0,"ini":31.06,"fim":34.40}`).
 
