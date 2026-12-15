@@ -222,7 +222,9 @@ def mapear(P, C, segs, saida_json):
         d = s["fim"] - s["ini"]
         ws = sorted(por_arq.get(s["arq"], []), key=lambda w: w["ini"])
         for k, w in enumerate(ws):
-            if s["ini"] - 0.02 <= w["ini"] < s["fim"]:
+            # o Whisper costuma marcar o começo da 1ª palavra de um take ANTES do ponto real (ex.: "Por" 0,00 com
+            # a fala começando em 0,70): basta a palavra cair dentro do trecho por 0,08 s para entrar na legenda
+            if min(w["fim"], s["fim"]) - max(w["ini"], s["ini"]) >= 0.08 or s["ini"] - 0.02 <= w["ini"] < s["fim"]:
                 prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
                 fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
                 out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),

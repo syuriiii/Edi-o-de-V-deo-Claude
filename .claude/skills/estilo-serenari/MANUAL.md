@@ -37,6 +37,18 @@ Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` d
 Cuidados aprendidos:
 - O mapa pode marcar como "retake" duas frases que são **continuação** uma da outra (ex.: "90 minutos de massagem" +
   "escalda pés…"). Leia o texto, não só a etiqueta.
+- **Decupagem rigorosa (pedido da cliente, vídeos 3 e 4):** só a fala principal. Sai: voz de pessoa no fundo
+  (ex.: "Onde este é?" antes do take, "É isso aí", contagem "um, dois, três"), takes quebrados ("Já sabe?",
+  "imaginou viver uma… ah, não"), retake inferior mais baixo/abafado. Takes gravados um por arquivo: use clipe
+  **`exato`** com início/fim medidos na energia do áudio (10 ms): início ~0,04 s antes do 1º som, fim ~0,08 s depois
+  do último som (o "s" final some devagar, não cortar). Sem corte interno quando as pausas do take são ≤ 0,30 s
+  (cortar dentro do take dá a "travada"). Confirme transcrevendo trechos isolados (o Whisper erra o tempo da 1ª
+  palavra e inventa palavra em ruído de fundo).
+- Depois do `decupar`, confira se o `falas.txt` começa cada take pela 1ª palavra; se faltar, gere as palavras da
+  legenda transcrevendo o próprio decupado.
+- B-roll de massagem/ofurô: pasta de takes da cliente no Drive; escolher os melhores pelo contact sheet (3 quadros
+  por arquivo, só verticais), converter a cor (`converter_hdr.py`) e pôr **em tela cheia** (`broll.py`) só onde a
+  fala cita massagem/ofurô. A subpasta "Cópia de Sem edição" é atalho sem acesso público: baixe os arquivos pelo ID.
 - Quando a mesma frase é repetida, o Whisper às vezes "engole" a repetição numa palavra só (ex.: "Agora é o momento"
   sumiu dentro do "de"). Use um clipe manual por tempo (`{"arq":0,"ini":31.06,"fim":34.40}`).
 
@@ -207,6 +219,8 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
+13. Vídeos 3 e 4: decupagem "profissional": nada de fala de fundo, take errado, fala repetida, silêncio travado; o
+    take não pode acabar colado na última sílaba. B-roll de ofurô/massagem **em tela cheia** quando citar.
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas
