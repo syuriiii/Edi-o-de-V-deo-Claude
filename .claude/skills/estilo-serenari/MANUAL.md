@@ -17,7 +17,10 @@ e convertidas para a entrega em **1080×1920**.
 > 4. **Toda palavra falada aparece na tela**: ou na legenda de fala ou no destaque. A legenda nunca junta palavras
 >    de antes e de depois de um destaque. O `legendar.py` para com erro se alguma palavra ficar sem texto.
 > 5. **Música mais alta**: `--musica-db -9` (padrão do `legendar.py`; antes era -15 e a cliente achou baixa).
-> 6. Abrir o vídeo inteiro mentalmente pela transcrição final + conferir os quadros dos cortes antes de entregar.
+> 6. **Pergunta → "?" no destaque**: se a frase do destaque é pergunta, a linha de baixo termina com "?"
+>    (`"base": "duas horas?"`; a fala é achada igual, a pontuação é ignorada na busca). Ex.: "VIVER JUNTOS?",
+>    "DUAS HORAS?", "SERENARI SPA?".
+> 7. Abrir o vídeo inteiro mentalmente pela transcrição final + conferir os quadros dos cortes antes de entregar.
 
 ---
 
@@ -103,6 +106,7 @@ Cuidados aprendidos:
 - **Quando usar:** um destaque a cada 3–5 s, na palavra-chave (benefício, produto, CTA). Na referência:
   "Agora / É HORA DE RELAXAR", "Nossa sala / EXCLUSIVA", "Noventa minutos / DE MASSAGEM",
   "Nosso exclusivo / OFURÔ", "Reservar um tempo / PARA VOCÊ".
+- **Pergunta leva "?"** no fim da linha de baixo (`"base": "viver juntos?"`).
 - O texto mostrado pode diferir do falado: fala "90 minutos", destaque "Noventa minutos" (`fala_topo`).
 
 ### destaques.json (modelo em `exemplos/destaques_referencia.json`)
