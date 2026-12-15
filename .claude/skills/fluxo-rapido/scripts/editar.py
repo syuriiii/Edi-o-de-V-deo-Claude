@@ -290,6 +290,36 @@ def mapear(P, C, segs, saida_json):
     return out
 
 
+def fim_cortado(trab, sdr, rel):
+    """depois de cada corte, ainda tem som de fala no bruto? (o "s"/"ch" final é agudo e fraco: o detector de
+    palavras não vê). Devolve [(arq, fim do clipe, até onde vai o som)]."""
+    import numpy as np
+    avisos, cache = [], {}
+    for k, s in enumerate(rel):
+        nx = rel[k + 1] if k + 1 < len(rel) else None
+        if nx and nx["arq"] == s["arq"] and abs(nx["ini"] - s["fim"]) < 0.05:
+            continue  # continua no mesmo arquivo, sem corte de verdade
+        v = sdr[s["arq"]] if s["arq"] < len(sdr) else None
+        if not v:
+            continue
+        if s["arq"] not in cache:
+            def banda(af):
+                r = subprocess.run(["ffmpeg", "-nostdin", "-v", "quiet", "-i", v, "-ac", "1", "-ar", "32000", "-af", af,
+                                    "-f", "s16le", "-"], capture_output=True).stdout
+                y = np.frombuffer(r, np.int16) / 32768.0; J = 640
+                return np.array([20 * np.log10(np.sqrt((y[i:i + J] ** 2).mean()) + 1e-9) for i in range(0, len(y) - J, J)])
+            hf, lf = banda("highpass=f=4000"), banda("lowpass=f=1500")
+            cache[s["arq"]] = (hf, lf, np.percentile(hf, 15), np.percentile(lf[lf > -45], 80) if (lf > -45).any() else -20)
+        hf, lf, piso, ref = cache[s["arq"]]
+        i0 = int(s["fim"] / 0.02)
+        j = i0
+        while j < min(len(hf), i0 + 10) and hf[j] > piso + 12 and lf[j] < ref - 6:
+            j += 1  # sibilante sem voz grave forte (grave forte = já é outra fala)
+        if j - i0 >= 3:  # >= 60 ms de sibilante depois do corte
+            avisos.append((s["arq"], round(s["fim"], 2), round(j * 0.02, 2)))
+    return avisos
+
+
 def cmd_decupar(a):
     P, cfg, C, K = projeto(a)
     D = os.path.join(K, "decupagem-pro", "scripts")
@@ -335,6 +365,10 @@ def cmd_decupar(a):
         lv = os.path.join(SKILLS, "estilo-serenari", "scripts", "limpar_voz.py")
     sh(["python3", lv, dec, "--saida", voz])
     print(f"\nPRONTO: {dec} ({tempo(dur(dec))}) | falas: {P}/falas.txt | palavras: {pal}")
+    sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4")))
+    for arq, fim, ate in fim_cortado(trab, sdr, rel):
+        print(f"ATENÇÃO, fim de palavra cortado (\"s\"/\"ch\" final): arq{arq} corte em {fim}s, o som vai até ~{ate}s "
+              "→ estenda o \"fim\" do clipe (cuidado: não pegue a próxima fala nem a voz do roteiro)")
     if perdidas:
         print("ATENÇÃO, o renderizador cortou o começo destas palavras (use \"exato\": true no clipe ou ajuste de/ate):",
               [(round(w["ini"], 2), w["w"]) for w in perdidas])
@@ -418,9 +452,10 @@ def cmd_conferir(a):
     eb = subprocess.run(["ffmpeg", "-i", video, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     I = re.findall(r"I:\s+(-?[\d.]+) LUFS", eb); pk = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", eb)
     lufs = float(I[-1]) if I else 0; peak = float(pk[-1]) if pk else 0
-    v_ok = -15.5 <= lufs <= -12.5 and peak <= -1.0
+    alvo = float(C.get("lufs", -14))
+    v_ok = alvo - 1.5 <= lufs <= alvo + 1.5 and peak <= -1.0
     ok &= v_ok
-    L.append(f"- {'OK' if v_ok else 'ALERTA'} volume: {lufs:.1f} LUFS, pico {peak:.1f} dB (alvo -14 LUFS, pico ≤ -1)")
+    L.append(f"- {'OK' if v_ok else 'ALERTA'} volume: {lufs:.1f} LUFS, pico {peak:.1f} dB (alvo {alvo:g} LUFS, pico ≤ -1)")
     L.append(f"- duração: {tempo(dur(video))}")
     # sincronia
     try:

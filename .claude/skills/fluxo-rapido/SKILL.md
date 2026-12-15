@@ -23,6 +23,10 @@ não os logs nem o `mapa.md` inteiro.
      manual da decupagem). Clipe manual preciso: `{"arq":0,"ini":..,"fim":..,"exato":true}`.
 4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
+   Leia os avisos: **fim de palavra cortado** ("s" final: estenda o `fim` do clipe) e palavra cortada no começo.
+   **Take torto?** Olhe a parede/logo nos quadros. Se estiver torto: `python3 $(dirname $E)/endireitar.py --projeto ...
+   --ref <arq>:<s de um quadro reto> --area <só parede>` (`--so-medir` primeiro). O alerta de sincronia nos trechos
+   girados é falso.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).
 6. `python3 $E finalizar --projeto ... --so-frames 5,20,40` → olhe os PNGs. Depois sem `--so-frames`
    (música: **pronta da internet**, `python3 $(dirname $E)/buscar_musica.py --estilo lofi --saida ~/projetos/<nome>/trilha`

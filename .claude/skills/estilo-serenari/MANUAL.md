@@ -14,7 +14,7 @@ e convertidas para a entrega em **1080×1920**.
 |---|---|
 | Resolução | 1080 × 1920, 30 fps, H.264 CRF 18 |
 | Duração alvo | 20–30 s (a referência tem 26 s) |
-| Áudio | AAC 192k, master **-14 LUFS**, pico máximo **-2 dBTP** |
+| Áudio | AAC 256k, master **-11 LUFS** (a cliente achou -14 baixo), pico máximo **-2 dBTP** (`--master-lufs`) |
 | Logo | **não usa logo**: a referência da cliente não tem. Se ela mandar uma, combinar a posição antes |
 
 ## 2. Cor (OBRIGATÓRIO): conversão padrão
@@ -47,7 +47,10 @@ Cuidados aprendidos:
   e endireite só os trechos tortos (≥ 1°), com zoom mínimo para não aparecer borda: `rotate` + escala `cos θ + 16/9·sen θ`.
   No vídeo de fim de ano: IMG_7277 −2,9°, IMG_7278 −2,3°, fim do IMG_7274 +2,3°. A conferência de sincronia acusa falso
   alerta nos trechos girados (ela compara com o bruto sem rotação); confirme que tempo e número de quadros não mudaram.
-- Não corte colado no fim da palavra ("viagens" ficou cortado com 0,02 s de folga): deixe ~0,06 s depois do fim do som.
+- Não corte colado no fim da palavra: o "s" final do "viagens" ia até 9,86 s e o corte em 9,78 s o comia ("viagem").
+  O `editar.py decupar` agora avisa "fim de palavra cortado" (som agudo de "s"/"ch" depois do corte): estenda o `fim`.
+- Endireitar: `python3 .claude/skills/fluxo-rapido/scripts/endireitar.py --projeto ... --ref <arq>:<s> --area 0,0,0.65,0.47`
+  (régua = quadro reto, área só parede/logo, sem árvore nem pessoa). Rode `--so-medir` antes.
 - Quando a mesma frase é repetida, o Whisper às vezes "engole" a repetição numa palavra só (ex.: "Agora é o momento"
   sumiu dentro do "de"). Use um clipe manual por tempo (`{"arq":0,"ini":31.06,"fim":34.40}`).
 
@@ -128,7 +131,8 @@ Cuidados aprendidos:
 - Buscar e baixar: `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo lofi --saida trilha/`
   (Mixkit: licença livre para uso comercial em vídeo, sem crédito). Ele baixa as candidatas, descarta as com voz e
   diz onde a faixa "entra cheia" → `--musica trilha/<faixa>.mp3 --musica-ini <segundos>` no render.
-  Aprovada no vídeo de fim de ano: **Sweet September** (Mixkit #282) a partir de 12,45 s. Alternativas: Sleepy Cat (#135),
+  **Vídeo de Natal/fim de ano: música natalina** (`--estilo tag/christmas`). Aprovada: **Christmas Stars** (Mixkit #866)
+  a partir de 8,1 s (a lo-fi Sweet September, #282, foi trocada a pedido da cliente). Alternativas: Sleepy Cat (#135),
   Serene View (#443). Pixabay/Chosic bloqueiam download automático; FMA só carrega por JavaScript.
 - **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
@@ -204,7 +208,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - [ ] Grafia: Serenari Spa, ofurô, escalda pés, estresses.
 - [ ] Só a voz da apresentadora (nenhum trecho da pessoa do roteiro; sem 🔈VOZ BAIXA no corte).
 - [ ] Voz limpa; trilha lo-fi pronta (buscar_musica.py) sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
-- [ ] Master -14 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
+- [ ] Master -11 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 
 ## 12. Histórico de preferências e correções da cliente
 1. Fontes e animação **iguais à referência**; decupar sempre, sem fala repetida e sem silêncio, bem dinâmico.

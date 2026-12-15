@@ -7,7 +7,7 @@
     sombra em camadas, sempre ABAIXO do rosto (zona do corpo), variando lado e tamanho.
   • SFX nos destaques (sobe / impacto / brilho / sai), níveis relativos à voz.
   • Transições do pacote "Vintage Film Leader" da cliente em modo TELA, pico de brilho no corte.
-  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -14 LUFS / -2 dBTP.
+  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -11 LUFS (--master-lufs) / -2 dBTP.
   • Sem logo (a referência da cliente não tem logo).
 
 Uso:
@@ -621,6 +621,8 @@ def main():
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
     ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--master-lufs", type=float, default=-11,
+                    help="volume final (a cliente pediu mais alto que -14: padrão -11 LUFS, pico <= -2 dBTP)")
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
     ap.add_argument("--duck", type=float, default=3)
     ap.add_argument("--musica-fade-in", type=float, default=0.05)
@@ -783,8 +785,11 @@ def main():
     else:
         af += "[sc]anullsink;"
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.82:level=false[a]")
-    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+           f"loudnorm=I={a.master_lufs:g}:TP=-2:LRA=9,aresample=192000,"
+           "alimiter=limit=0.72:attack=0.1:release=60:level=false,alimiter=limit=0.72:attack=0.1:release=60:level=false,"
+           "volume=2dB,alimiter=limit=0.74:attack=0.1:release=60:level=false,"
+           "alimiter=limit=0.74:attack=0.1:release=60:level=false,aresample=48000[a]")
+    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
             "-movflags", "+faststart", "-shortest", a.saida]
     subprocess.run(cmd, check=True)
 
