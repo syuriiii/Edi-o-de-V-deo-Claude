@@ -50,7 +50,7 @@ export const ZOOM: Z[] = [
   { t0: 9.283, t1: 11.123, from: 1.15, to: 1.17 },
   { t0: 11.123, t1: 11.643, from: 1.0, to: 1.0 },
   { t0: 11.643, t1: 12.9, from: 1.2, to: 1.22 },
-  { t0: 12.9, t1: 14.483, from: 1.0, to: 1.05 },
+  { t0: 12.9, t1: 14.483, from: 1.0, to: 1.4 },
   { t0: 14.483, t1: 15.343, from: 1.0, to: 1.0 },
   { t0: 15.343, t1: 16.383, from: 1.15, to: 1.17 },
   { t0: 16.383, t1: 19.033, from: 1.0, to: 1.05 },
@@ -143,7 +143,7 @@ export const IGS: IG[] = [
 
 // tela dividida: em cima a(s) foto(s) da Virgínia, embaixo quem está falando
 export const SPLITS: Split[] = [
-  { t0: 1.333, t1: 5.033, imgs: [{ src: "agora_hd.jpg", t: 1.333, tag: "ANTES" }, { src: "antes_hd.jpg", t: 1.473, tag: "AGORA" }],
+  { t0: 1.333, t1: 5.033, imgs: [{ src: "antes_hd.jpg", t: 1.333, tag: "ANTES" }, { src: "agora_hd.jpg", t: 1.473, tag: "AGORA" }],
     labels: [{ text: "MUDOU SEU CABELO", t: 1.333 }, { text: "NOS ÚLTIMOS DIAS", t: 2.453 }, { text: "E DIVIDIU OPINIÕES", t: 3.493 }] },
   { t0: 33.103, t1: 34.666, imgs: [{ src: "loiro_atual.jpg", t: 33.103 }],
     labels: [{ text: "O LOIRO", t: 33.103 }, { text: "O LOIRO VIRGÍNIA?", t: 33.763 }] },
