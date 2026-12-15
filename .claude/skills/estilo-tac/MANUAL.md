@@ -94,8 +94,12 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 - ⚠️ **Ritmo dinâmico, sem silêncio chato:** `--max-pausa 0.25 --respiro 0.10 --zoom 1.08` (zoom alternado entre cortes).
 - ⚠️ **A transcrição pula trechos.** Onde há voz alta sem texto transcrito, retranscreva só aquele pedaço: janela curta, `condition_on_previous_text=False`, sem VAD.
   - Exemplo: um take tinha 5 tentativas de "Em 2001…" e só a última estava inteira.
-- ⚠️ **Leitura fora do microfone:** voz em ~-30 dB (a fala fica em ~-12 dB) é alguém lendo a frase antes de ele repetir. Sai sempre.
-  - Detecte pelo volume a cada 0,25 s e confirme retranscrevendo.
+- ⚠️ **Leitura fora do microfone / voz baixa de fundo:** voz em ~-30 dB (a fala dele fica em ~-8 a -12 dB) é alguém lendo o roteiro antes de ele repetir. Sai sempre, inteira: só fica a fala da pessoa principal.
+  - Nos vídeos de tráfego isso acontece em **quase toda frase** (leitura → ele repete). O Whisper costuma transcrever a leitura de fundo e PULAR a fala dele: não confie no `resumo.md`.
+  - Faça assim: volume a cada 50 ms (máximo numa janela de ±0,15 s): > -17 dB = fala dele, -37 a -17 dB = fundo. Retranscreva cada trecho de fala dele sozinho (sem VAD, `condition_on_previous_text=False`).
+  - Corte com `"exato": true` no ponto em que o volume sobe/desce (resolução de 10 ms): entrada ~20 ms antes do ataque, saída ~30 ms depois do decaimento, sem pegar o começo da leitura de fundo nem resto de fala antiga, e sem cortar o fim da palavra dele.
+  - Confira transcrevendo o decupado: tem que sair só o roteiro, sem nenhum trecho de -36 a -20 dB sobrando.
+- Quando ele erra e comenta ("Venha conhecer a TAC, não, faltou alguma coisa"), a frase inteira sai e entra a take seguinte certa.
 - **Início de palavra com plosiva ou "co-"** pode vir antes do tempo da transcrição. Olhe o volume a cada 20 ms antes de cortar.
   - Caso real: "cobertura" virou "abertura".
   - Se o fim de uma palavra for fraco ("s" final), use `"fim_exato": true` no clipe.
@@ -138,7 +142,7 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 
 ## 6. Motions (Remotion, `remotion/src/`)
 
-- **Poucos, mas bons:** 2 a 4 por vídeo, só nos momentos de explicação: número, trajetória, lista, missão e CTA.
+- ⚠️ **Poucos, mas bons: no máximo 2 por vídeo, contando o CTA** (pedido do cliente: "não exagere nos motions"). Só nos momentos de explicação: número, lista, trajetória, missão e CTA.
 - **Fundo (`Backdrop`):**
   - Creme `#F9F7F5` com grid roxo bem fino que se mexe devagar.
   - Manchas roxas desfocadas que "respiram" e vinheta leve.
@@ -172,17 +176,22 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 | `MissionCard` / `CompareCard` | `Scenes2.tsx` / `Scenes.tsx` | ícone desenhado no traço + checklist | "AJUDAR A DECIDIR" |
 | `StatScene` | `Scenes.tsx` | estatística | "50% DE DESCONTO" |
 | `AnalyzeCard` | `Scenes3.tsx` | checklist de até 5 itens, sem ícone | "O QUE ANALISAR" |
-| `CTACard` | `Scenes3.tsx` | "FALE COM A TAC" + balão + pílula "LINK NA BIO" | corta direto para a assinatura, **sem animação de saída** |
+| `CTACard` | `Scenes3.tsx` | "FALE COM A TAC" + balão + pílula (`pill`, padrão "LINK NA BIO"; anúncio com botão: `pill="CLIQUE NO BOTÃO" arrow="down"`, `kicker` livre) | corta direto para a assinatura, **sem animação de saída** |
 | `BRollWindow` | `Scenes3.tsx` | imagem de apoio em janela | §7 |
 
 - Exemplos completos: `remotion/src/Edit.tsx` (Natal, que é o template) e `exemplos/Edit_tiago.tsx` (institucional).
 
 ## 7. Imagens de apoio / B-roll ⚠️
 
-- Use em alguns momentos (2 a 4 por vídeo), nunca no vídeo todo.
+- Use em alguns momentos (2 a 4 por vídeo), nunca no vídeo todo. Pode passar direto de um B-roll para o card do CTA (sem presenter no meio), e de um card para o CTA.
 - Têm que mostrar **exatamente o que está sendo falado**.
-  - **Fonte do B-roll: material enviado pelo cliente ou por você** (arquivo, pasta ou link do Drive). A busca/download no
-    Magnific foi removida (não funcionava). Peça os clipes junto com o bruto: "manda também imagens de X e Y".
+  - **Fonte do B-roll: material do cliente OU bancos gratuitos com uso comercial. Nunca o Magnific** (removido a pedido do cliente).
+    1. Leia a transcrição inteira e marque só os momentos em que a imagem ajuda a entender a fala/ação. Apresentador fica no gancho e nas falas fortes.
+    2. Busque em inglês por ação + ambiente + enquadramento: `scripts/broll_stock.py busca <pasta> "<termo Coverr>" "<tags-mixkit>"` e olhe `contato.jpg`.
+    3. Bancos: Mixkit (**só Stock Video Free License**; "Restricted" não), Coverr (clipes gratuitos do próprio banco), Pexels/Pixabay só com chave de API (aqui não há; se bloquear, passe ao próximo).
+       `broll_stock.py licenca <pasta> N` confere a licença na página; `broll_stock.py baixar <pasta> N BROLL/<nome>.mp4` baixa o 1080p oficial.
+    4. Um take por momento, natural, sem marca-d'água, ≥1080p; horizontal só se o recorte 9:16 preservar a ação (senão `BRollWindow`). Sem repetir take, sem imagem genérica de enchimento. Em depoimento, nada que pareça registro real da pessoa. Sem take que encaixe → deixa a fala na câmera.
+    5. Guarde os MP4 em `BROLL/` do projeto e entregue a tabela: entrada | saída | frase | arquivo | link | licença.
   - Prepare cada um com `scripts/broll_preparar.py <arquivo|pasta|link> <segundos> public/broll/b1.mp4 [--in 1.0] [--lut grade.cube]`:
     vídeo é cortado no tempo certo (1920 px, sem áudio, 30 fps); foto vira vídeo com zoom lento. Pasta: `--escolher N`.
   - Escolha pelo que **aparece na imagem**, não pelo nome do arquivo.
@@ -235,7 +244,9 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
   - História ou institucional: corporativa inspiradora (ex.: "Deep Roots", id 5990).
   - Promoção ou Black Friday: corporativa mais animada (ex.: "Connected Minds", id 3172).
   - Tema específico: liberdade para escolher. Natal: "Heartfelt Holidays" (id 3093).
-  - Baixe com `scripts/audio_search.py music "<termo>" --get <id> --out public/sfx/musica.mp3`.
+  - A API do Magnific passou a recusar a chave (401, dez/2026). Use trilha corporativa do **Mixkit** (Stock Music Free License, uso comercial):
+    lista em `https://mixkit.co/free-stock-music/tag/corporate/` (JSON-LD da página traz nome, licença e MP3 `assets.mixkit.co/music/<id>/<id>.mp3`).
+    Aprovada nos anúncios de tráfego: "Motivating Mornings" (id 33), a partir de 11,9 s (parte cheia).
   - A trilha não fica no Git.
 - Loudness final: cerca de -14 LUFS.
 
@@ -249,7 +260,7 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 - No Edit.tsx, a assinatura entra em `BASE_END - 1`, logo depois do CTA. A legenda já sumiu no CTA.
 - Não há respiro de fala depois do CTA: "Fale com a TAC no link da bio." termina e corta para a assinatura.
 
-## 10. API Magnific (só música e efeitos: `audio_search.py`, `sons_magnific.py`)
+## 10. API Magnific (legado: `audio_search.py`, `sons_magnific.py`; respondeu 401 em dez/2026; nunca para B-roll)
 
 | Busca | Parâmetro | Observação |
 |---|---|---|
@@ -266,7 +277,9 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 - [ ] Toda pergunta com "?" na legenda. "TAC" escrito certo.
 - [ ] Legenda some nos motions e na assinatura.
 - [ ] B-roll mostra o que é falado. Entrada no corte, saída dentro da take, longe de corte.
-- [ ] 2 a 4 motions, todos com efeito sonoro. Música corporativa em 0,12.
+- [ ] No máximo 2 motions (contando o CTA), todos com efeito sonoro. Música corporativa em 0,12.
+- [ ] Só a fala dele: nenhuma leitura de fundo, nenhum mini silêncio ou resto de fala de outra take nos cortes.
+- [ ] Volume final -14 LUFS (se o `conferir` acusar, normalize só o áudio com loudnorm em 2 passagens, `-c:v copy`).
 - [ ] Assinatura TAC no final.
 - [ ] Qualidade: CRF 14/15, `slow`, BT.709.
 - [ ] Quadros de conferência olhados (`--so-frames` e stills do Remotion) antes do render final.

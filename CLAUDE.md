@@ -7,7 +7,7 @@
   Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
 - Começo de cada conversa: `bash instalar.sh` (ffmpeg, Whisper, DeepFilterNet).
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
-- B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
+- B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (Mixkit Free License, Coverr; `estilo-tac/scripts/broll_stock.py`). Nunca buscar B-roll no Magnific.
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - Trabalhe fora do repositório (ex.: `~/projetos/<nome>/`): vídeos, áudios e renders **nunca** vão para o Git.
 - Quando a cliente aprovar uma mudança de estilo, atualize o `MANUAL.md`/scripts da skill aqui e faça commit e push,
@@ -16,6 +16,6 @@
   música -15 dB com ducking leve, começando cheia no 1º quadro; ~1 s de respiro no final.
 - Vídeos da TAC Saúde e Seguros (TAC Corretora): use a skill **`estilo-tac`** (`.claude/skills/estilo-tac/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da TAC (as de cima são da RB): marca sempre **TAC**; "?" em toda pergunta; cor = conversão padrão, sem LUT;
-  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
+  música corporativa em volume 0,12; no máximo 2 motions por vídeo (contando o CTA), todos com efeito sonoro; só a fala do apresentador (voz baixa de fundo lendo o roteiro sai sempre); assinatura TAC no final.
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.

@@ -15,7 +15,9 @@ export const AnalyzeCard: React.FC<{ dur: number; kicker: string; title: string;
 );
 
 // CTA curto: entra rápido e corta direto para a assinatura TAC (sem saída)
-export const CTACard: React.FC<{ linkAt: number }> = ({ linkAt }) => {
+// pill/arrow: "LINK NA BIO" + seta para cima (padrão) ou, p.ex., "CLIQUE NO BOTÃO" + seta para baixo (anúncio com botão)
+export const CTACard: React.FC<{ linkAt: number; kicker?: string; pill?: string; arrow?: "up" | "down" }> =
+  ({ linkAt, kicker = "QUER ANALISAR AS CONDIÇÕES?", pill: pillText = "LINK NA BIO", arrow = "up" }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 15, stiffness: 160, mass: 0.7 } });
   const pill = spring({ frame: f - linkAt, fps, config: { damping: 9, stiffness: 200 } });
@@ -28,7 +30,7 @@ export const CTACard: React.FC<{ linkAt: number }> = ({ linkAt }) => {
         <div style={{ transform: `translateY(${(1 - s) * 70}px) scale(${0.9 + 0.1 * s})`, opacity: Math.min(1, s * 1.5), filter: `blur(${(1 - s) * 12}px)`,
           width: 940, padding: "80px 0 90px", borderRadius: 56, background: "rgba(255,255,255,0.72)", border: "2px solid rgba(80,35,130,0.08)",
           boxShadow: "0 50px 120px rgba(80,35,130,0.16)", textAlign: "center" }}>
-          <Kicker text="QUER ANALISAR AS CONDIÇÕES?" delay={1} />
+          <Kicker text={kicker} delay={1} />
           <div style={{ marginTop: 30 }}><MaskTitle text="FALE COM A TAC" delay={2} size={170} /></div>
           <Underline delay={8} />
           {/* balão de conversa desenhado no traço (mesma linguagem do card da referência) */}
@@ -42,10 +44,10 @@ export const CTACard: React.FC<{ linkAt: number }> = ({ linkAt }) => {
           </div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 18, marginTop: 44, padding: "16px 44px 10px", borderRadius: 999, background: C.purple,
             transform: `scale(${pill}) translateY(${bob * 0.3}px)`, boxShadow: "0 16px 40px rgba(80,35,130,0.35)" }}>
-            <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ transform: `translateY(${-Math.abs(bob)}px)`, marginTop: -6 }}>
-              <path d="M12 20V5M5 11l7-7 7 7" />
+            <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ transform: `translateY(${arrow === "up" ? -Math.abs(bob) : Math.abs(bob)}px)`, marginTop: -6 }}>
+              <path d={arrow === "up" ? "M12 20V5M5 11l7-7 7 7" : "M12 4v15M5 13l7 7 7-7"} />
             </svg>
-            <span style={{ fontFamily: font.title, fontSize: 96, lineHeight: 1, color: C.white }}>LINK NA BIO</span>
+            <span style={{ fontFamily: font.title, fontSize: 96, lineHeight: 1, color: C.white }}>{pillText}</span>
           </div>
         </div>
       </AbsoluteFill>
