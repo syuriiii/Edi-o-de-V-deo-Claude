@@ -7,6 +7,18 @@ e convertidas para a entrega em **1080×1920**.
 > Regra mestra: **converter a cor → decupar → legendar.** A cor sai da conversão padrão, o áudio e o vídeo saem limpos
 > da `decupagem-pro` e só então recebem a identidade visual Serenari pelo `scripts/legendar.py`.
 
+> **REGRAS OBRIGATÓRIAS DE DECUPAGEM E MONTAGEM (pedido da cliente; erro aqui = refazer o vídeo):**
+> 1. **Só a fala principal**: nada de voz de fundo, take errado, falso começo, fala repetida ou silêncio travado.
+> 2. **Take termina depois da última sílaba** (~0,08 s depois do último som) e começa ~0,04 s antes da 1ª.
+> 3. **B-roll vai ATÉ o corte**: se o B-roll termina a menos de 1,2 s de um corte, ele é esticado até o quadro exato
+>    do corte (e começa no corte se estiver perto dele). **Nunca** aparece um pedacinho do take anterior/seguinte
+>    entre o B-roll e o próximo take. Use `broll.py --cortes $(python3 scripts/cortes_reais.py final/decupado_cauda.mp4 final/decupado_relatorio.json)` (cortes medidos no próprio vídeo,
+>    quadro a quadro) e confira que só há UMA troca de imagem em cada corte. A transição entra nesse corte.
+> 4. **Toda palavra falada aparece na tela**: ou na legenda de fala ou no destaque. A legenda nunca junta palavras
+>    de antes e de depois de um destaque. O `legendar.py` para com erro se alguma palavra ficar sem texto.
+> 5. **Música mais alta**: `--musica-db -9` (padrão do `legendar.py`; antes era -15 e a cliente achou baixa).
+> 6. Abrir o vídeo inteiro mentalmente pela transcrição final + conferir os quadros dos cortes antes de entregar.
+
 ---
 
 ## 1. Formato
@@ -125,7 +137,7 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-9 dB** (pedido da cliente: estava baixa em -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
@@ -198,7 +210,8 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - [ ] Efeitos sonoros em todos os destaques.
 - [ ] Transições só do pacote aprovado (luz/queimado), 3–4 por vídeo, nada de "fumaça".
 - [ ] Grafia: Serenari Spa, ofurô, escalda pés, estresses.
-- [ ] Voz limpa; trilha instrumental sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
+- [ ] B-roll vai até o quadro do corte (nenhum pedacinho de outro take); toda palavra com legenda ou destaque.
+- [ ] Voz limpa; trilha instrumental sem voz a -9 dB com ducking; ~1 s de respiro no final com fade-out.
 - [ ] Master -14 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 
 ## 12. Histórico de preferências e correções da cliente
@@ -221,6 +234,9 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
     levemente a cor da conversão padrão).
 13. Vídeos 3 e 4: decupagem "profissional": nada de fala de fundo, take errado, fala repetida, silêncio travado; o
     take não pode acabar colado na última sílaba. B-roll de ofurô/massagem **em tela cheia** quando citar.
+14. Correção dos vídeos 3 e 4: B-roll acabava antes do corte e aparecia um pedacinho do outro take ("travada") →
+    B-roll vai até o quadro do corte. Legenda de fala sumia depois dos destaques ("POR ISSO", "ENQUANTO", "VOCÊ
+    RELAXA") → corrigido no `legendar.py` + trava. Música estava baixa → -9 dB.
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas

@@ -5,6 +5,10 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
 
 # Edição Reels Serenari Spa
 
+> **OBRIGATÓRIO (MANUAL, topo):** só a fala principal; take acaba depois da última sílaba; **B-roll vai até o quadro
+> do corte** (`broll.py --cortes`), nunca mostra pedacinho de outro take; **toda palavra tem legenda ou destaque**;
+> música a **-9 dB**.
+
 > **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente serenari`:
 > `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
 > finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.
