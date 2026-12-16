@@ -57,7 +57,8 @@ const Pilha: React.FC<{ x: Extract<Txt, { tipo: "pilha" }> }> = ({ x }) => {
     : l.k === "hero" ? { kind: "hero", words: W_(l.p), sweep: l.sweep !== false } as Row : { kind: "heavy", words: W_(l.p) } as Row);
   const t0 = Math.min(...rows.flatMap((r) => r.words.map((w) => w.at)));
   const c = cover(t0);
-  const theme = x.tema === "claro" || ((!x.tema || x.tema === "auto") && c && LIGHT.has(c.tipo)) ? "light" : "dark";
+  // papel com B-roll em janela no meio: o texto fica sobre o vídeo → branco (tema escuro)
+  const theme = x.tema === "claro" || ((!x.tema || x.tema === "auto") && c && LIGHT.has(c.tipo) && !brollAt(t0)) ? "light" : "dark";
   const lg = lugarDe(x.lugar, t0);
   if (lg === "fala") return <HeroStack rows={rows} out={x.ate} theme={theme} centerY={0} topMin={Math.max(SAFE_FLOOR, chin(t0 - 0.1, x.ate) + FACE_GAP)} bottomMax={SAFE_BOTTOM} />;
   const cy = lg === "alto" ? 0.33 : lg === "baixo" ? 0.68 : 0.54;
@@ -72,7 +73,7 @@ const Legenda: React.FC<{ x: Extract<Txt, { tipo: "legenda" }> }> = ({ x }) => {
   if (lg === "fala") y = Math.min(Math.max(SAFE_FLOOR, chin(t0 - 0.1, x.ate) + FACE_GAP) + type.captionSize * 0.8, SAFE_BOTTOM - 20) / H;
   else y = lg === "alto" ? 0.33 : lg === "baixo" ? 0.7 : 0.54;
   const c = cover(t0);
-  return <LineCaptions chunks={chunks} out={x.ate} y={y} light={!!c && LIGHT.has(c.tipo)} />;
+  return <LineCaptions chunks={chunks} out={x.ate} y={y} light={!!c && LIGHT.has(c.tipo) && !brollAt(t0)} />;
 };
 
 const CenaC: React.FC<{ c: Cena }> = ({ c }) => {

@@ -69,6 +69,12 @@ O cliente reprovou "sempre preto primeiro, depois o motion branco". Regras:
 - Foto: aceita direto (.jpg/.png): o Remotion aplica Ken Burns (zoom 1.04→1.14 + deriva lateral leve).
 - Contexto: evangélico → sem iconografia católica, de outras religiões ou de corpo exposto.
 
+- **Motion branco com vídeo no meio** (aprovado no vídeo da Ceia Solidária): cena `papel`/`papel_arcos` + B-roll `janela`
+  no mesmo intervalo. O texto por cima fica branco (está sobre o vídeo). Prefira **vídeo** do cliente aqui, não foto.
+- **Split**: confira num quadro se o rosto da pessoa embaixo está inteiro e natural (olhos ~42% da metade de baixo).
+- **Fala que só anuncia imagens** ("vocês vão ver uns flashes do evento"): corte a frase na decupagem e feche com a
+  despedida no rosto ("Deus abençoe"): o B-roll já mostrou o evento.
+
 ## 7. Cor e som
 - Base: conversão padrão (HDR → SDR) da `conversao-hdr`. Vinheta leve e gradiente embaixo para o texto branco ler (já no Speaker).
 - Sem música por padrão (o cliente pediu "foca na edição"). Se pedirem, volume 0.12.

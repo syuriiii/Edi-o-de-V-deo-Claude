@@ -310,12 +310,18 @@ def conferir(a):
     # 3) variedade
     seq = sorted([(c["de"], c["tipo"]) for c in P["cenas"]] + [(b["de"], "broll:" + b["tratamento"]) for b in P["broll"]])
     tipos = [t for _, t in seq]
+    # montagem de "flashes" (tela_cheia colados, cortes rápidos) conta como uma cena só
+    tipos = [t for k, t in enumerate(tipos) if not (k and t == "broll:tela_cheia" and tipos[k - 1] == t)]
     for x, y in zip(tipos, tipos[1:]):
         if x == y and x != "broll:janela": ruim(f"fundo repetido em sequência: {x}")
     pares = list(zip(tipos, tipos[1:]))
     rep = {p for p in pares if pares.count(p) > 1 and p[0] != p[1]}
     if rep: msgs.append("⚠️ padrão repetido (parece fórmula): " + ", ".join(f"{p}→{q}" for p, q in rep))
-    fora = sum(c["ate"] - c["de"] for c in P["cenas"] if c["tipo"] != "desfoque") + sum(b["ate"] - b["de"] for b in P["broll"] if b["tratamento"] != "split")
+    iv = sorted([(c["de"], c["ate"]) for c in P["cenas"] if c["tipo"] != "desfoque"] + [(b["de"], b["ate"]) for b in P["broll"] if b["tratamento"] != "split"])
+    fora, fim_ = 0.0, -1.0   # união dos intervalos (janela sobre papel/HUD não conta duas vezes)
+    for a0, a1 in iv:
+        a0 = max(a0, fim_)
+        if a1 > a0: fora += a1 - a0; fim_ = a1
     if fora / P["duracao"] > 0.5: msgs.append(f"⚠️ {fora / P['duracao']:.0%} do vídeo sem o rosto (ideal ≤ 40%)")
     # 4) arquivos
     if a.public:

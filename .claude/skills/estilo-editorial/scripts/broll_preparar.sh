@@ -10,5 +10,5 @@ case "${SRC,,}" in
 esac
 CUBE="${OUT%.*}.cube"
 python3 "$S/grade_match.py" --ref "$BASE" --ref-t "$TB" --src "$SRC" --src-t "$SS" "$(python3 -c "print($SS+$LEN/2)")" --out "$CUBE" --strength 0.6 >/dev/null 2>&1 || CUBE=""
-ffmpeg -v error -y -ss "$SS" -t "$LEN" -i "$SRC" -vf "${CUBE:+lut3d=$CUBE,}scale=-2:1080,fps=30" -an -c:v libx264 -crf 17 -pix_fmt yuv420p "$OUT"
+ffmpeg -v error -y -ss "$SS" -t "$LEN" -i "$SRC" -vf "${CUBE:+lut3d=$CUBE,}scale=w='if(gt(iw,ih),-2,1080)':h='if(gt(iw,ih),1080,-2)',fps=30" -an -c:v libx264 -crf 17 -pix_fmt yuv420p "$OUT"
 echo "foco: $(python3 "$S/focus_point.py" "$OUT" 2>/dev/null | tail -1)"
