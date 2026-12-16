@@ -824,14 +824,21 @@ def cmd_qa(P, a):
         except ImportError:
             L.append('## Rosto: OpenCV ausente (rode scripts/instalar.sh)')
     if a.transcrever and P.cfg.get('falas'):
-        wav = P.p('qa', 'final_16k.wav'); sh_ok(['ffmpeg', '-v', 'error', '-y', '-i', V, '-ac', '1', '-ar', '16000', wav])
-        ws = whisper_json([wav])[wav]; pal = json.load(open(P.p('falas', 'palavras.json')))
+        # cada fala transcrita no seu trecho do FINAL (com a música por baixo): o Whisper ouve melhor trecho curto
+        pal = json.load(open(P.p('falas', 'palavras.json'))); jan = {}
+        for f in P.falas():
+            if f['em'] is None: continue
+            v0, v1 = f['em'] + f['a'] - f['ini'], f['em'] + f['b'] - f['ini']; w_ = P.p('qa', f"fala{f['i']}.wav")
+            sh_ok(['ffmpeg', '-v', 'error', '-y', '-ss', f'{max(0, v0 - 0.6):.3f}', '-t', f'{v1 - v0 + 1.2:.3f}', '-i', V, '-ac', '1', '-ar', '16000', w_])
+            jan[w_] = max(0, v0 - 0.6)
+        res = whisper_json(list(jan))
         L.append('## Transcrição do final (cada fala termina na palavra esperada?)')
         for f in P.falas():
             # palavras da fala = as que TERMINAM dentro dos limites reais (o Whisper gruda a próxima palavra no fim)
             esp = [w for w in pal[P.base(f['arq'])] if f['a'] + 0.05 < w[1] <= f['b'] + 0.05]
             v0, v1 = f['em'] + f['a'] - f['ini'], f['em'] + f['b'] - f['ini']
-            got = [w for w in ws if v0 - 0.5 <= w[0] <= v1 + 0.1]
+            k_ = P.p('qa', f"fala{f['i']}.wav"); got = [[w[0] + jan[k_], w[1] + jan[k_], w[2]] for w in res.get(k_, [])]
+            got = [w for w in got if v0 - 0.5 <= w[0] <= v1 + 0.1]
             norm = lambda s: re.sub(r'[^\wà-ú]', '', s.lower())
             gn = [norm(w[2]) for w in got]
             ok_ = bool(esp) and norm(esp[-1][2]) in gn and norm(esp[0][2]) in gn

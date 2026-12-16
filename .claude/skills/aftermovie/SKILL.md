@@ -13,7 +13,7 @@ description: Aftermovie / vídeo de evento / recap 9:16 cortado NO RITMO da mús
    `exemplos/aftermovie_lipsday.json`) com `duracao` e `musica`.
 2. `python3 $A musica --projeto P [--sugerir-emenda 80]` → leia **`trabalho/batidas.txt`** (F01… = batidas fortes,
    `*` = impacto, pausas). Se a música for longa, copie a emenda sugerida para `musica.emendas` e rode de novo.
-3. `python3 $A catalogo --projeto P [--fala]` (demora: ~8 s/clipe; rode em segundo plano) → leia **`catalogo.md`**
+3. `python3 $A catalogo --projeto P [--fala]` (~1 s por segundo de vídeo 4K; rode em segundo plano) → leia **`catalogo.md`**
    e olhe `catalogo/pagNN.jpg`. Anote: pedidos da cliente, pacientes por dia, legenda queimada, troca de cena interna.
 4. `python3 $A falas --projeto P --arqs IMG_1,IMG_2` → leia **`falas/falas.txt`**; escolha frases completas
    (começos do dia 1/dia 2, fechamento) e ponha em `falas` (`em` = batida de impacto, ex. `"F48"`).
