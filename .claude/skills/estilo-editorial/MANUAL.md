@@ -83,7 +83,10 @@ O cliente reprovou "sempre preto primeiro, depois o motion branco". Regras:
 ## 7. Cor e som
 - Base: conversão padrão (HDR → SDR) da `conversao-hdr`. Vinheta leve e gradiente embaixo para o texto branco ler (já no Speaker).
 - Sem música por padrão (o cliente pediu "foca na edição"). Se pedirem: trilha de **aftermovie inspiracional/cinematográfica**
-  bem no fundo (Mixkit, ex.: "Drawing the Sky" id 613), `"musica":{"arq":"sfx/trilha.mp3","vol":0.13,"fade_fim":2}`.
+  no fundo. **Prefira a trilha que o cliente mandar** (a da Mixkit, "Drawing the Sky", foi reprovada). Nível aprovado:
+  música ~9–10 dB abaixo da voz em LUFS (voz −17,6 → música −27), ducking leve (sidechaincompress threshold 0.05,
+  ratio 2), cheia no 1º quadro, fade de ~2 s no fim, depois loudnorm −14 LUFS. Troca de música = só refazer a mixagem
+  (vídeo com `-c:v copy`), sem renderizar de novo. Confira que `conferir` continua com fala × legenda 100%.
 - Voz: use a voz limpa do `decupar` (`audio/voz_df.wav`) no `base.mp4`. Render final: `--crf=14 --x264-preset=slow --audio-bitrate=256k`.
 - SFX opcional e discreto: whoosh na entrada de cena fora do rosto, nunca em todo corte.
 
