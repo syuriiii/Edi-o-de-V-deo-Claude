@@ -248,21 +248,15 @@ def sugerir_emenda(y, sr, bts, dur_m, alvo):
 
 
 # ----------------------------------------------------------------------------------------------- catálogo
-def cortes_internos(f, lim=0.12):
-    """Troca de cena dentro de um clipe já editado (histograma + pixels, limiar adaptativo)."""
-    W, H = 72, 128
-    rr = probe(f, 'stream=r_frame_rate').get('streams', [{}])[0].get('r_frame_rate', '30/1')
-    n_, d_ = map(int, rr.split('/')); fps = n_ / d_ if d_ else 30
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'scale={W}:{H}', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
-                         capture_output=True).stdout
-    fr = np.frombuffer(raw, np.uint8)
-    if fr.size < W * H * 3 * 3: return []
-    fr = fr[:fr.size // (W * H * 3) * W * H * 3].reshape(-1, H, W, 3).astype(np.float32)
+def cortes_de_quadros(fr, fps, lim=0.12):
+    """Troca de cena dentro de um clipe já editado (histograma + pixels, limiar adaptativo). fr: (n, H, W, 3)."""
+    if len(fr) < 3: return []
+    W, H = fr.shape[2], fr.shape[1]; fr = fr.astype(np.float32)
     hs = np.array([np.concatenate([np.histogram(x[..., c], 32, (0, 256))[0] for c in range(3)]) / (W * H) for x in fr])
     sc = np.abs(np.diff(hs, axis=0)).sum(1) / 6 * 0.5 + np.abs(np.diff(fr, axis=0)).mean((1, 2, 3)) / 255 * 2
     cs = []
     for i in range(len(sc)):
-        loc = np.median(np.r_[sc[max(0, i - 6):i], sc[i + 1:i + 7]]) if len(sc) > 1 else 0
+        loc = np.median(np.r_[sc[max(0, i - 6):i], sc[i + 1:i + 7]])
         if sc[i] > max(lim, 3.5 * loc) and (not cs or i + 1 - cs[-1] > 2): cs.append(i + 1)
     return [round(c / fps, 3) for c in cs]
 
@@ -272,22 +266,30 @@ def cor_ff(f):
     return (HLG if trc == 'arib-std-b67' else PQ if trc == 'smpte2084' else ''), trc
 
 
-def folha(f, saida, rotulo, passo=None, ncol=12):
+def analisar_clipe(f, saida, rotulo, ncol=12):
+    """UMA decodificação por clipe: quadros pequenos para achar troca de cena + miniaturas (com a cor padrão) para a
+    folha. Devolve (duração, trocas de cena internas)."""
     from PIL import Image, ImageDraw, ImageFont
     dur = float(probe(f, 'format=duration', False).get('format', {}).get('duration', 0) or 0)
-    passo = passo or max(1.0, dur / 24); ts = [x for x in np.arange(0.3, max(dur - 0.15, 0.31), passo)][:48]
-    cor, _ = cor_ff(f); fn = ImageFont.truetype(os.path.join(FONTES, 'Montserrat-Bold.ttf'), 15); ims = []
-    for t in ts:
-        vf = 'scale=108:192:force_original_aspect_ratio=increase,crop=108:192' + (',' + cor if cor else '') + ',format=rgb24'
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t:.2f}', '-i', f, '-frames:v', '1', '-vf', vf, '-f', 'rawvideo', '-'],
-                             capture_output=True).stdout
-        if len(raw) != 108 * 192 * 3: continue
-        im = Image.frombytes('RGB', (108, 192), raw); d = ImageDraw.Draw(im)
-        d.text((3, 2), f'{t:.1f}', font=fn, fill='yellow', stroke_width=2, stroke_fill='black'); ims.append(im)
+    rr = probe(f, 'stream=r_frame_rate').get('streams', [{}])[0].get('r_frame_rate', '30/1')
+    n_, d_ = map(int, rr.split('/')); fps = n_ / d_ if d_ else 30
+    passo = max(1.0, dur / 24); cor, _ = cor_ff(f); W, H = 72, 128
+    tmp = saida + '_mini'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    fc = (f"[0:v]split[a][b];[a]scale={W}:{H},format=rgb24[c];"
+          f"[b]fps=1/{passo:.3f}:start_time=0.3,scale=108:192:force_original_aspect_ratio=increase,crop=108:192{(',' + cor) if cor else ''},format=rgb24[d]")
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-filter_complex', fc, '-map', '[c]', '-f', 'rawvideo', 'pipe:1',
+                          '-map', '[d]', '-frames:v', '48', os.path.join(tmp, '%03d.png')], capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8); fr = fr[:fr.size // (W * H * 3) * W * H * 3].reshape(-1, H, W, 3)
+    cortes = cortes_de_quadros(fr, fps)
+    fn = ImageFont.truetype(os.path.join(FONTES, 'Montserrat-Bold.ttf'), 15); ims = []
+    for k, png in enumerate(sorted(glob.glob(os.path.join(tmp, '*.png')))):
+        im = Image.open(png).convert('RGB'); d = ImageDraw.Draw(im)
+        d.text((3, 2), f'{0.3 + k * passo:.1f}', font=fn, fill='yellow', stroke_width=2, stroke_fill='black'); ims.append(im)
+    shutil.rmtree(tmp, ignore_errors=True)
     rows = max(1, (len(ims) + ncol - 1) // ncol)
     sh = Image.new('RGB', (108 * ncol, 192 * rows + 20), 'black'); ImageDraw.Draw(sh).text((4, 1), rotulo, font=fn, fill='white')
     for i, im in enumerate(ims): sh.paste(im, ((i % ncol) * 108, 20 + (i // ncol) * 192))
-    sh.save(saida, quality=78); return dur
+    sh.save(saida, quality=78); return dur, cortes
 
 
 def cmd_catalogo(P, a):
@@ -303,9 +305,9 @@ def cmd_catalogo(P, a):
         tg = probe(f, 'format_tags=com.apple.quicktime.creationdate,creation_time', False).get('format', {}).get('tags', {})
         data = tg.get('com.apple.quicktime.creationdate') or tg.get('creation_time') or ''
         _, trc = cor_ff(f)
-        dur = folha(f, P.p('catalogo', f'{i:03d}.jpg'), f'{i:03d} {b[-28:]}')
+        dur, cortes = analisar_clipe(f, P.p('catalogo', f'{i:03d}.jpg'), f'{i:03d} {b[:40]}')
         return b, dict(i=i, arquivo=os.path.relpath(f, P.d), data=data[:19], dur=round(dur, 2),
-                       hdr={'arib-std-b67': 'HLG', 'smpte2084': 'PQ'}.get(trc, 'SDR'), cortes_internos=cortes_internos(f))
+                       hdr={'arib-std-b67': 'HLG', 'smpte2084': 'PQ'}.get(trc, 'SDR'), cortes_internos=cortes)
     with cf.ThreadPoolExecutor(4) as ex:
         for b, v in ex.map(um, list(enumerate(fs))): cat[b] = v
     if a.fala:
@@ -826,11 +828,14 @@ def cmd_qa(P, a):
         ws = whisper_json([wav])[wav]; pal = json.load(open(P.p('falas', 'palavras.json')))
         L.append('## Transcrição do final (cada fala termina na palavra esperada?)')
         for f in P.falas():
-            off = f['em'] - f['ini']; esp = [w for w in pal[P.base(f['arq'])] if f['a'] - 0.05 <= w[0] < f['b'] - 0.05]
-            got = [w for w in ws if f['em'] + f['a'] - f['ini'] - 0.3 <= w[0] <= f['em'] + f['b'] - f['ini'] + 0.2]
+            # palavras da fala = as que TERMINAM dentro dos limites reais (o Whisper gruda a próxima palavra no fim)
+            esp = [w for w in pal[P.base(f['arq'])] if f['a'] + 0.05 < w[1] <= f['b'] + 0.05]
+            v0, v1 = f['em'] + f['a'] - f['ini'], f['em'] + f['b'] - f['ini']
+            got = [w for w in ws if v0 - 0.5 <= w[0] <= v1 + 0.1]
             norm = lambda s: re.sub(r'[^\wà-ú]', '', s.lower())
-            ult_ok = bool(esp and got and norm(esp[-1][2]) == norm(got[-1][2]))
-            L.append(f"- {'✅' if ult_ok else '⚠️'} {f['em'] + f['a'] - f['ini']:.2f}s: “{' '.join(w[2] for w in got)}” (esperado terminar em “{esp[-1][2] if esp else '?'}”)")
+            gn = [norm(w[2]) for w in got]
+            ok_ = bool(esp) and norm(esp[-1][2]) in gn and norm(esp[0][2]) in gn
+            L.append(f"- {'✅' if ok_ else '⚠️'} {v0:.2f}s: “{' '.join(w[2] for w in got)}” (primeira/última esperadas: “{esp[0][2] if esp else '?'}” / “{esp[-1][2] if esp else '?'}”)")
     L.append(''); L.append('**Resultado: ' + ('tudo certo ✅**' if ok_geral else 'há itens ❌ para corrigir**'))
     L.append('Limitação: medição automática; não substitui assistir e ouvir. Olhe `quadros` nos cortes sob transição e nas falas.')
     open(P.p('qa', 'qa.md'), 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
