@@ -5,6 +5,10 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
 
 # Edição Reels Serenari Spa
 
+> **OBRIGATÓRIO (MANUAL, topo):** só a fala principal; take acaba depois da última sílaba; **B-roll vai até o quadro
+> do corte** (`broll.py --cortes`), nunca mostra pedacinho de outro take; **toda palavra tem legenda ou destaque**;
+> música a **-9 dB**; destaque de pergunta termina com **"?"**.
+
 > **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente serenari`:
 > `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
 > finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.
@@ -16,7 +20,7 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
    `python3 .claude/skills/conversao-hdr/scripts/converter_hdr.py brutos/ --saida sdr/`
    (HLG/Dolby Vision do iPhone → Rec.709, tone mapping hable a 100 nits, `desat=0`, **sem LUT, sem filtro por cima**).
    Converter **antes** de transcrever e decupar e usar **só** os arquivos de `sdr/` daí em diante.
-3. Decupe com `decupagem-pro/` (leia `decupagem-pro/SKILL.md` e `references/manual_decupagem.md`). Nunca fala repetida,
+3. Decupe com `decupagem-pro/` (leia `decupagem-pro/SKILL.md` e `references/manual_decupagem.md`). **Escolha dos takes: `editar.py decupar-auto` (skill `decupagem`)**; o `decupagem-pro` fica para o render. Nunca fala repetida,
    silêncio chato ou bastidor. Preset: `--max-pausa 0.30 --respiro 0.12 --zoom 1`, `--formato vertical`, **sem `--legendas`**.
    **Sem punch-in/zoom**: a cliente quer os takes como foram gravados.
 4. Respiro final de ~1 s (MANUAL §7), voz limpa com `scripts/limpar_voz.py`, B-roll (se houver) com `scripts/broll.py`.

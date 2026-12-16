@@ -15,7 +15,7 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
    `python3 .claude/skills/conversao-hdr/scripts/converter_hdr.py brutos/ --saida sdr/`
    (HLG/Dolby Vision do iPhone → Rec.709, tone mapping hable a 100 nits, `desat=0`, sem LUT, sem filtro por cima).
    Converta ANTES de transcrever e decupar e use só os arquivos de `sdr/` daí em diante.
-3. Decupe com `decupagem-pro/` (leia o SKILL.md e `references/manual_decupagem.md` dela), a partir de `sdr/`:
+3. Decupe com `decupagem-pro/` (leia o SKILL.md e `references/manual_decupagem.md` dela), a partir de `sdr/`. **Escolha dos takes: `editar.py decupar-auto` (skill `decupagem`)**; o `decupagem-pro` fica para o render. Preset:
    preset TAC `--formato vertical --zoom 1.08 --max-pausa 0.25 --respiro 0.10`, sem `--legendas`. Só a melhor take de cada frase.
 4. Palavras e janelas: `scripts/mapear_palavras.py` (tempos da gravação levados pelos cortes; `--janela` calcula a entrada no
    corte e a saída DENTRO da take, longe de corte).

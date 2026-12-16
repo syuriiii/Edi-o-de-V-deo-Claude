@@ -147,44 +147,50 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, destaques, correcoes):
+        """REGRA FIXA: toda palavra falada aparece na tela, ou na legenda de fala ou no destaque.
+        Só as palavras que ESTÃO no destaque (topo/base) saem da legenda; nunca por janela de tempo."""
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
+        no_destaque = set()
+        for d in destaques:
+            no_destaque.update(range(d.primeira, d.ultima + 1))
         ws = []
-        for w in palavras:
+        for i, w in enumerate(palavras):
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
-            if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
-        # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+            if t and i not in no_destaque:
+                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…", i=i))
         grupos, g = [], []
         for w in ws:
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
                 if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
-                        or w["ini"] - g[-1]["fim"] > 0.40):
+                        or w["ini"] - g[-1]["fim"] > 0.40 or w["i"] != g[-1]["i"] + 1):   # destaque no meio: quebra
                     grupos.append(g); g = []
             g.append(w)
         if g:
             grupos.append(g)
-        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO")
+        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO"),
+        # mas só junta com a próxima se forem palavras seguidas (nunca atravessa um destaque)
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
+                    h[0]["i"] == g[-1]["i"] + 1 and h[0]["ini"] - g[-1]["fim"] <= 0.40 and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
+        entradas = sorted(d.t_topo for d in destaques)
         self.grupos = []
         for i, g in enumerate(grupos):
             fim = g[-1]["fim"] + 0.45
             if i + 1 < len(grupos):
                 fim = min(fim, grupos[i + 1][0]["ini"])
-            fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
-                if g[0]["ini"] < b0 < fim:
+            for b0 in entradas:   # some quando o destaque seguinte entra (as palavras dele estão nele)
+                if g[-1]["fim"] - 0.05 <= b0 < fim:
                     fim = b0
+            fim = max(fim, g[-1]["fim"])
             self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
 
     def _render(self, gr):
@@ -277,6 +283,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.primeira = r1[0]
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -611,7 +618,7 @@ def main():
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--musica-db", type=float, default=-9, help="volume da trilha (cliente pediu mais alta: -9; antes -15)")
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
     ap.add_argument("--duck", type=float, default=3)
     ap.add_argument("--musica-fade-in", type=float, default=0.05)
@@ -650,8 +657,15 @@ def main():
         print(f"destaque '{sp['topo']} / {sp['base']}' {d.t_topo:.2f}-{d.t_fim:.2f}s pos={d.pos}", flush=True)
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
-    bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    leg = Legendas(palavras, destaques, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    # conferência obrigatória: nenhuma palavra falada fica sem texto na tela
+    mostradas = {w["i"] for g in leg.grupos for w in g["ws"]}
+    for d in destaques:
+        mostradas.update(range(d.primeira, d.ultima + 1))
+    sem = [palavras[i]["w"] for i in range(len(palavras)) if i not in mostradas]
+    if sem:
+        raise SystemExit(f"ERRO: palavras sem legenda nem destaque: {sem}")
+    print("Conferido: toda palavra falada tem legenda ou destaque.", flush=True)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]
