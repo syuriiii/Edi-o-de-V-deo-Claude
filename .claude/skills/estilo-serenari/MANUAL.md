@@ -128,7 +128,7 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-11 dB** (cliente pediu mais alta, dez/2026; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **lo-fi de Natal** (celesta + guizos).
 - Se o Magnific falhar (chave inválida), sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
@@ -162,8 +162,9 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 - Aplicação: **modo Tela (screen)** por cima do vídeo (o preto some), **pico de brilho exatamente no corte**, empurrão
   de zoom de 3,5% só no corte. O som original da transição entra 9 dB abaixo da voz (`--transicao-db`;
   `--transicao-sem-som` desliga).
-- **Só entre dois B-rolls seguidos** (pedido da cliente, dez/2026): nunca no começo/fim do B-roll nem por cima da
-  pessoa falando (o queimado "lava" o rosto). Sem B-roll em sequência, sem transição.
+- **Onde:** entre dois B-rolls seguidos **e na saída do B-roll** para o próximo take de fala (o B-roll acompanha a
+  frase até o fim e a transição esconde a troca). Não no começo do B-roll. Use **luz** (`--transicoes-arq luz,...`):
+  o queimado "lava" o rosto de quem fala.
 - Instantes: `--transicoes 3.18,7.42,17.54` (instantes dos cortes, do
   `decupado_relatorio.json`). `--transicoes-arq auto` (padrão) alterna luz → queimado sem repetir; ou
   `--transicoes-arq luz_20,queimado_54,luz` (nome ou categoria).
@@ -235,7 +236,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 14. Natal (2ª rodada): "a voz é da pessoa atrás lendo o roteiro, a da câmera está de boca fechada" → quando a frase
     aparece duas vezes no mesmo take, a 1ª é quem lê fora de quadro (mais alta, boca parada); use a da pessoa em
     quadro (confira nível + movimento de boca). Também: B-roll sem fade e até o próximo take, transição só entre
-    B-rolls, "estalo" de take picado (não dividir frase por pausa < 0,6 s), música lo-fi, final sem congelar.
+    B-rolls e na saída do B-roll, "estalo" de take picado (não dividir frase por pausa < 0,6 s), música lo-fi, final sem congelar.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 
