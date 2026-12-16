@@ -34,6 +34,19 @@ Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` d
    renderize com `--zoom 1`. Enquadramento exatamente como gravado.
 6. Ordem final segue o roteiro; abertura com a take mais firme.
 
+**Corte pela voz principal (obrigatório, pedido da cliente: "não pode haver silencinho, travamentinho"):**
+- Gere os cortes com `python3 .claude/skills/fluxo-rapido/scripts/cortes_precisos.py <projeto> trabalho/spans.json`
+  (cada span = `{"arq", "de", "ate"}` da fala escolhida). Ele mede o nível da **voz principal** e corta no ataque/final
+  dela: não come sílaba, não deixa pausa > 0,2 s (entre frases sobra ~0,1 s) e **não pega voz de fundo**.
+- **Voz de fundo**: quem grava costuma contar "um, dois, três" ou falar "beleza, gente" ~20 dB abaixo da fala, colado
+  no começo do take. Isso NÃO pode entrar. O Whisper às vezes atribui essa voz à fala (ex.: "Aqui" em 0,0 s); confira
+  isolando o trecho e transcrevendo.
+- Retake colado ("supermercado. Você enfrenta…"): corte no vale de energia entre as duas (`ini_min`/`fim_max` no span).
+- Frase inteira de um take = um span só (não picotar "Ritual / escalda pés / frutas" em clipes separados).
+- Nunca emendar pedaço de take de erro/risada para "completar" uma frase: se nenhuma take tem a frase inteira, tire a
+  frase e mantenha o roteiro corrido.
+- Depois do decupado: transcreva o áudio inteiro (large-v3-turbo, sem VAD) e liste os silêncios > 0,22 s. Zero.
+
 Cuidados aprendidos:
 - O mapa pode marcar como "retake" duas frases que são **continuação** uma da outra (ex.: "90 minutos de massagem" +
   "escalda pés…"). Leia o texto, não só a etiqueta.
@@ -52,7 +65,8 @@ Cuidados aprendidos:
 | **Animação** | a legenda entra seca (sem fade). A caixinha fica atrás da palavra falada e **desliza e muda de largura** até a próxima em **0,10 s** (ease-out) |
 | Palavras por vez | **1 a 3** (até ~16 letras). Quebra em vírgula/ponto ou pausa > 0,4 s. Não termina em conectivo ("E", "DE", "COM"…) quando a próxima tem espaço; **nunca passa de 3 palavras** |
 | Posição | **fixa**, sempre: centralizada, centro da linha a **78% da altura (y = 1501)**. Nunca muda |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: o destaque sai antes da próxima palavra falada |
+| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: só as palavras que o destaque mostra saem da legenda (a palavra seguinte aparece mesmo com o destaque saindo) |
+| Pergunta | **"?" sempre** na legenda e no destaque (`"base": "especial?"`) |
 
 ## 5. Legenda destaque ("cascata 3D"), sempre ABAIXO da pessoa
 | Linha | Fonte | Caixa | Tamanho |
@@ -151,7 +165,8 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
   Se o pacote não estiver disponível, use corte seco ou um blur simples, nunca fumaça.
 
 **B-roll:** `scripts/broll.py` **antes** do `legendar.py` (legenda e destaques ficam por cima), só no trecho em que a
-fala cita o que a imagem mostra (ofurô, sala, massagem). Pode usar câmera lenta para cobrir um take com problema.
+fala cita o que a imagem mostra (ofurô, sala, massagem). **Entra na palavra citada e só sai depois que a frase termina**
+(nunca acaba no meio da fala). Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
 
 ## 10. Fluxo completo
 Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
@@ -205,6 +220,10 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 11. Vídeo da premiação: "por que uma letra está em cima da outra?" → destaque com as duas linhas **separadas e alinhadas**
     (não sobrepostas). Também pediu: abertura sem cortes (plano contínuo), zoom para esconder fio no chão, tirar barulho
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
+13. Vídeos de Natal/fim de ano (dez/2026): "tem travamento, mini silêncio, palavra cortada em cima, voz de fundo
+    '1, 2, 3', legenda sem a fala depois do destaque, pergunta sem '?', B-roll acabando antes da fala, meio do vídeo sem
+    continuidade (take de erro emendado)". → corte pela voz principal (`cortes_precisos.py`), regras do §3, legenda e
+    B-roll do §4/§9.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 

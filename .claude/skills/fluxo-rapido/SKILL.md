@@ -17,8 +17,9 @@ não os logs nem o `mapa.md` inteiro.
      `python3 $E cortes-auto --projeto ... [--inicio S] [--excluir a-b,c-d] [--manter a-b]`
      Corta só o que não é voz (detecção de voz + começo de cada palavra garantido). `--excluir`: bastidor, fala pedida
      pelo cliente para sair, barulho. `--manter`: momento sem fala que deve ficar (abraço, aplauso).
-   - **Gravação com retakes/roteiro**: escreva `trabalho/cortes.json` pelos IDs do `resumo.md` (melhor take de cada frase,
-     manual da decupagem). Clipe manual preciso: `{"arq":0,"ini":..,"fim":..,"exato":true}`.
+   - **Gravação com retakes/roteiro**: escolha a melhor take de cada frase pelo `resumo.md` e escreva `trabalho/spans.json`
+     (`[{"arq":0,"de":2.3,"ate":7.0}]`); depois `python3 scripts/cortes_precisos.py <projeto> trabalho/spans.json` gera o
+     `cortes.json` cortando pela voz principal (sem sílaba comida, sem pausa > 0,2 s, sem voz de fundo/contagem).
 4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).

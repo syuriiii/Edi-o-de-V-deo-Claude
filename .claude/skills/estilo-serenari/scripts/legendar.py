@@ -147,23 +147,23 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, ocultas=()):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for k, w in enumerate(palavras):
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
-            t = t.strip().strip(",.;:!?…").upper()
-            if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
-        # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+            perg = w["w"].rstrip().endswith("?")
+            t = t.strip().strip(",.;:!?…").upper() + ("?" if perg else "")   # pergunta mantém o "?"
+            if t.strip("?") and k not in ocultas:
+                ws.append(dict(w, txt=t, k=k, pont=w["w"][-1:] in ".,!?;:…"))
+        # só as palavras que o PRÓPRIO destaque mostra saem da legenda de fala (nenhuma fala fica sem legenda)
         grupos, g = [], []
         for w in ws:
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
                 if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
-                        or w["ini"] - g[-1]["fim"] > 0.40):
+                        or w["ini"] - g[-1]["fim"] > 0.40 or w["k"] != g[-1]["k"] + 1):  # não atravessa destaque
                     grupos.append(g); g = []
             g.append(w)
         if g:
@@ -277,6 +277,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.palavras_idx = set(range(r1[0], r1[1] + 1)) | set(range(r2[0], r2[1] + 1))
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -651,7 +652,8 @@ def main():
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    ocultas = set().union(*[d.palavras_idx for d in destaques]) if destaques else set()
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, ocultas)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]
