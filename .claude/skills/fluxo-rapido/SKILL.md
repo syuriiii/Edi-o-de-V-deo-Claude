@@ -5,7 +5,7 @@ description: Comando único de edição (editar.py) usado por TODAS as skills de
 
 # Fluxo rápido (editar.py)
 
-`E=.claude/skills/fluxo-rapido/scripts/editar.py` · clientes: `rb`, `serenari`, `ingrid`, `tac`, `fenix` (config em `clientes.json`).
+`E=.claude/skills/fluxo-rapido/scripts/editar.py` · clientes: `rb`, `serenari`, `ingrid`, `tac`, `fenix`, `editorial` (config em `clientes.json`).
 Trabalhe em `~/projetos/<nome>/`. Leia **só os resumos** que cada etapa grava (`resumo.md`, `falas.txt`, `conferencia.md`),
 não os logs nem o `mapa.md` inteiro.
 
@@ -26,6 +26,7 @@ não os logs nem o `mapa.md` inteiro.
    (`--musica trilha.mp3` se tiver trilha; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).
    Ele renderiza, roda a conferência e copia para `/home/user/entregas/<nome>/`.
    **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois `python3 $E conferir --projeto ... --video <final>`.
+   **Editorial**: final no Remotion pelo `plano.json` (SKILL do estilo-editorial) e depois `conferir --video <final>`.
    **Fênix**: pipeline próprio (SKILL da Fênix); só `conferir --cliente fenix --video <criativo>` no fim.
 7. Leia `conferencia.md`. Só entregue com "tudo certo ✅" ou explicando o item marcado.
 
