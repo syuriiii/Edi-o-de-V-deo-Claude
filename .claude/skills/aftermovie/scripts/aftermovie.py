@@ -555,15 +555,20 @@ def cmd_transicoes(P, a=None):
     if not tc or not tc.get('em'): print('sem transições configuradas'); return
     alvo = [P.tempo(x) for x in tc['em']]; desl = [0.0] * len(alvo); out = P.p('trabalho', 'leak.mp4')
     script = os.path.join(INGRID, 'scripts', 'transicoes.py')
-    for it in range(4):
-        sh_ok([PY_SISTEMA, script, '--tempos', ','.join(f'{x + d:.4f}' for x, d in zip(alvo, desl)), '--ids', str(tc.get('ids', '18,06,08,05')),
-               '--duracao', f'{P.dur:.3f}', '--saida', out])
-        lum = luma(out).mean(1); err = []
+    melhor = [(99, 0.0)] * len(alvo)          # (|erro|, deslocamento) por transição
+    gerar = lambda d: sh_ok([PY_SISTEMA, script, '--tempos', ','.join(f'{x + y:.4f}' for x, y in zip(alvo, d)),
+                             '--ids', str(tc.get('ids', '18,06,08,05')), '--duracao', f'{P.dur:.3f}', '--saida', out])
+    for it in range(5):
+        gerar(desl); lum = luma(out).mean(1); err = []
         for i, x in enumerate(alvo):        # ápice (quadro mais claro) tem de cair NO quadro do corte
             q = round(x * P.fps); j0 = max(0, q - 8); j = j0 + int(np.argmax(lum[j0:q + 9])); err.append(j - q)
+            if abs(err[-1]) < melhor[i][0]: melhor[i] = (abs(err[-1]), desl[i])
         print(f'transições, tentativa {it + 1}: erro do ápice em quadros {err}')
-        if all(e == 0 for e in err): break
-        desl = [d - e / P.fps for d, e in zip(desl, err)]
+        if all(e == 0 for e in err): return
+        # passo de meio quadro: o brilho dos overlays pisca no platô e o script arredonda; quadro inteiro oscila ±1
+        desl = [d if e == 0 else d - e / (2 * P.fps) for d, e in zip(desl, err)]
+    desl = [m[1] for m in melhor]; gerar(desl)
+    print('transições: melhor posição de cada uma, erro em quadros', [m[0] for m in melhor])
 
 
 # ----------------------------------------------------------------------------------------------- legendas
