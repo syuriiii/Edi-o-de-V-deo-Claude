@@ -25,4 +25,5 @@ description: Estilo de edição da Dra. Ingrid Villarraso (@dra.ingridvillarraso
 6. Transições: `scripts/transicoes.py` (overlays 18/06/08/05, pico no corte, com o som do overlay). Voz: `scripts/limpar_voz.py`.
 7. Render final: `scripts/legendar.py --relatorio --leak --voz [--musica]`. SFX automáticos: click na Creato, pop-whoosh na Garamond e `sfx_extra` contextual (ex.: "clica na bio" → `clique_bio`).
 8. **Sem logo** (a cliente não usa). B-roll, tela dividida ou tela cheia **só quando ela pedir** (`scripts/broll.py`).
-9. Grafia: "Dra. Ingrid Villarraso", "Lips Day" (2 palavras, iniciais maiúsculas), "stories" (minúsculo).
+9. **Aftermovie do evento** (Lips Day etc., takes no ritmo da música): skill `aftermovie` (usa as transições e a legenda deste estilo).
+10. Grafia: "Dra. Ingrid Villarraso", "Lips Day" (2 palavras, iniciais maiúsculas), "stories" (minúsculo).
