@@ -117,8 +117,9 @@ Cuidados aprendidos:
 
 ## 7. Final / respiro
 - Depois da última palavra, **~1 s** de imagem antes de acabar (padrão do repositório). Nunca corte colado na fala.
-- Mesmo procedimento da skill estilo-rb (§5, `decupado_cauda.mp4`): use o resto real do clipe e, se faltar, congele o
-  último quadro (`tpad=stop_mode=clone`), com a trilha em fade-out (o `legendar.py` já faz o fade de 1,2 s).
+- **Nunca congelar o último quadro** (cliente reprovou, dez/2026). O respiro é **imagem real** do último take:
+  no `spans.json` do último trecho use `"cauda": 0.75` (o clipe termina 0,75 s depois da última palavra) e finalize
+  direto do `decupado.mp4`, sem `tpad`. A trilha faz fade-out de 1,2 s (o `legendar.py` já faz).
 - O último destaque (CTA, ex.: "Reservar um tempo / PARA VOCÊ") pode segurar 0,9 s.
 
 ## 8. Áudio: voz, música e efeitos sonoros
@@ -129,6 +130,9 @@ Cuidados aprendidos:
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
 - **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
+- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **lo-fi de Natal** (celesta + guizos).
+- Se o Magnific falhar (chave inválida), sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
+  ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
@@ -158,7 +162,9 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 - Aplicação: **modo Tela (screen)** por cima do vídeo (o preto some), **pico de brilho exatamente no corte**, empurrão
   de zoom de 3,5% só no corte. O som original da transição entra 9 dB abaixo da voz (`--transicao-db`;
   `--transicao-sem-som` desliga).
-- Só nas trocas de frase/take, **3 a 4 por vídeo**: `--transicoes 3.18,7.42,17.54` (instantes dos cortes, do
+- **Só entre dois B-rolls seguidos** (pedido da cliente, dez/2026): nunca no começo/fim do B-roll nem por cima da
+  pessoa falando (o queimado "lava" o rosto). Sem B-roll em sequência, sem transição.
+- Instantes: `--transicoes 3.18,7.42,17.54` (instantes dos cortes, do
   `decupado_relatorio.json`). `--transicoes-arq auto` (padrão) alterna luz → queimado sem repetir; ou
   `--transicoes-arq luz_20,queimado_54,luz` (nome ou categoria).
 - **Nunca** usar as transições procedurais de "fumaça" (light leak + tinta sintetizados): a cliente reprovou.
@@ -166,7 +172,9 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 
 **B-roll:** `scripts/broll.py` **antes** do `legendar.py` (legenda e destaques ficam por cima), só no trecho em que a
 fala cita o que a imagem mostra (ofurô, sala, massagem). **Entra na palavra citada e só sai depois que a frase termina**
-(nunca acaba no meio da fala). Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
+(nunca acaba no meio da fala): **fica até o próximo take de fala começar** (corte do `decupado_relatorio.json`,
+≤ ~1 s depois da frase). **Sem fade** de entrada/saída: o `broll.py` faz corte seco por padrão (`--fade` só se pedirem).
+Dois B-rolls colados → transição do pacote nesse ponto. Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
 
 ## 10. Fluxo completo
 Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
@@ -224,6 +232,10 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
     '1, 2, 3', legenda sem a fala depois do destaque, pergunta sem '?', B-roll acabando antes da fala, meio do vídeo sem
     continuidade (take de erro emendado)". → corte pela voz principal (`cortes_precisos.py`), regras do §3, legenda e
     B-roll do §4/§9.
+14. Natal (2ª rodada): "a voz é da pessoa atrás lendo o roteiro, a da câmera está de boca fechada" → quando a frase
+    aparece duas vezes no mesmo take, a 1ª é quem lê fora de quadro (mais alta, boca parada); use a da pessoa em
+    quadro (confira nível + movimento de boca). Também: B-roll sem fade e até o próximo take, transição só entre
+    B-rolls, "estalo" de take picado (não dividir frase por pausa < 0,6 s), música lo-fi, final sem congelar.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 

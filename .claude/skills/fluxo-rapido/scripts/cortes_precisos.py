@@ -1,4 +1,4 @@
-"""Cortes precisos pela VOZ PRINCIPAL (nível do áudio), sem pegar voz de fundo, sem cortar sílaba e sem pausa >0,2 s.
+"""Cortes precisos pela VOZ PRINCIPAL (nível do áudio), sem pegar voz de fundo, sem cortar sílaba e pausa >0,6 s dentro da frase vira corte (abaixo disso fica natural: sem pulinho de imagem).
 uso: cortes_precisos.py <projeto> spans.json  -> trabalho/cortes.json (clipes exato) + relatório
 spans: [{"arq":0,"de":2.3,"ate":7.0,"nota":"..."}]  (de/ate = começo/fim aproximados da fala desejada)"""
 import json, sys, glob, wave, numpy as np
@@ -37,12 +37,13 @@ for s in spec:
         v = b - 3 + int(np.argmin(e[b-3:b+25])); reg[-1][1] = min(reg[-1][1], v)
     blocos = [reg[0][:]]
     for r in reg[1:]:
-        if (r[0] - blocos[-1][1]) * H > s.get("pausa", 0.20): blocos.append(r[:])
+        if (r[0] - blocos[-1][1]) * H > s.get("pausa", 0.60): blocos.append(r[:])
         else: blocos[-1][1] = r[1]
     for k, (i0, i1) in enumerate(blocos):
         ini = max(0, i0 * H - 0.03); fim = i1 * H + 0.05
         if k == 0 and "ini_min" in s: ini = max(ini, s["ini_min"])
         if k == len(blocos) - 1 and "fim_max" in s: fim = min(fim, s["fim_max"])
+        if k == len(blocos) - 1 and "cauda" in s: fim = i1 * H + s["cauda"]   # respiro real no fim do vídeo (sem congelar)
         c = {"arq": s["arq"], "ini": round(ini, 3), "fim": round(fim, 3), "exato": True, "nota": s.get("nota", "") + (f" [{k+1}/{len(blocos)}]" if len(blocos) > 1 else "")}
         clipes.append(c)
         log.append(f"a{s['arq']} {ini:6.2f}-{fim:6.2f} voz{L:5.0f}dB  antes{e[max(0,i0-4):i0].max() if i0>0 else -99:5.0f} depois{e[i1:i1+4].max():5.0f}  {c['nota']}")
