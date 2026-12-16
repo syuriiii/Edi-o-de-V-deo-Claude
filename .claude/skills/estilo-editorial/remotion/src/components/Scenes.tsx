@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame, interpolate, spring, AbsoluteFill, staticFile } from "remotion";
-import { W, H, FPS, fonts, color } from "../tokens";
+import { W, H, FPS, fonts, color, corte } from "../tokens";
 import { sec, easeOut, enter, measure } from "../util";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -10,7 +10,7 @@ const useEnv = (from: number, to: number, fin = 6, fout = 6) => {
   const vis = f >= sec(from) && f < sec(to);
   const a = interpolate(f, [sec(from), sec(from) + fin], [0, 1], clamp);
   const b = interpolate(f, [sec(to) - fout, sec(to)], [1, 0], clamp);
-  return { f, vis, env: Math.min(a, b), local: f - sec(from) };
+  return { f, vis, env: corte.seco ? 1 : Math.min(a, b), local: f - sec(from) };
 };
 
 // ---------- HUD furniture shared by the motion scenes (the "UNFOLD 2010TX" technical frame) ----------

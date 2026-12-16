@@ -6,7 +6,7 @@ import { DarkHudScene, WhiteGridScene, Flash, NoteCardScene, CTAButton, FadeToBl
 import { BRoll, BRollClip, SPLIT_SEAM } from "./components/BRoll";
 import { MountainScene, LightScene } from "./components/MotionBroll";
 import { Speaker, Zoom, chinMax, FacePt } from "./components/Speaker";
-import { FPS, H, type } from "./tokens";
+import { FPS, H, type, corte } from "./tokens";
 import plano from "./plano.json";
 import rosto from "./rosto.json";
 
@@ -27,9 +27,10 @@ type Plano = {
   broll: { src: string; de: number; ate: number; tratamento: "split" | "janela" | "tela_cheia"; foco?: { x: number; y: number }; push?: number }[];
   textos: Txt[];
   flashes?: number[]; cta?: { texto: string; de: number; ate: number }; fim_preto?: { de: number; ate: number };
-  sfx?: { arq: string; em: number; vol?: number }[]; musica?: { arq: string; vol?: number };
+  sfx?: { arq: string; em: number; vol?: number }[]; musica?: { arq: string; vol?: number; de?: number; fade_fim?: number };
 };
 const P = plano as unknown as Plano;
+corte.seco = (P as any).cortes_secos ?? true;
 const face = rosto as unknown as FacePt[];
 export const EDIT_FRAMES = Math.ceil(P.duracao * FPS);
 
@@ -114,7 +115,8 @@ export const Edit: React.FC = () => {
       {(P.sfx ?? []).map((s, i) => (
         <Sequence key={`s${i}`} from={Math.max(0, Math.round(s.em * FPS))}><Audio src={staticFile(s.arq)} volume={s.vol ?? 0.5} /></Sequence>
       ))}
-      {P.musica && <Audio src={staticFile(P.musica.arq)} volume={P.musica.vol ?? 0.12} />}
+      {P.musica && <Audio src={staticFile(P.musica.arq)} startFrom={Math.round((P.musica.de ?? 0) * FPS)}
+        volume={(f) => (P.musica!.vol ?? 0.12) * Math.min(1, Math.max(0, (EDIT_FRAMES - f) / ((P.musica!.fade_fim ?? 1.5) * FPS)))} />}
     </AbsoluteFill>
   );
 };

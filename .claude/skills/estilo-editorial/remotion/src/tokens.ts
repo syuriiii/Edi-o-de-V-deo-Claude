@@ -45,6 +45,10 @@ export const stack = {
   dodgePad: 0.12,       // extra space around hero obstacles (× smallSize)
 };
 
+// corte das cenas/B-roll: seco (padrão, pedido do cliente: nada de "1 quadro do rosto" entre uma cena e outra)
+// ou com fade curto. Edit.tsx liga/desliga pelo plano ("cortes_secos": false volta o fade).
+export const corte = { seco: true };
+
 export const motion = {
   lead: 2,              // frames: text appears this many frames BEFORE the word is spoken
   smallIn: 6,           // frames: small word fade/blur in

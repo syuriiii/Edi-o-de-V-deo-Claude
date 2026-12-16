@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame, interpolate, AbsoluteFill, random, Easing } from "remotion";
-import { W, H, FPS } from "../tokens";
+import { W, H, FPS, corte } from "../tokens";
 import { sec } from "../util";
 
 // ------------------------------------------------------------------
@@ -14,7 +14,7 @@ const ease = Easing.bezier(0.33, 0, 0.2, 1);
 const useWin = (from: number, to: number, fin = 7, fout = 5) => {
   const f = useCurrentFrame();
   const vis = f >= sec(from) && f < sec(to);
-  const env = Math.min(
+  const env = corte.seco ? 1 : Math.min(
     interpolate(f, [sec(from), sec(from) + fin], [0, 1], clamp),
     interpolate(f, [sec(to) - fout, sec(to)], [1, 0], clamp),
   );

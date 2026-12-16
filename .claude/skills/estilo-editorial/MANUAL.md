@@ -75,9 +75,16 @@ O cliente reprovou "sempre preto primeiro, depois o motion branco". Regras:
 - **Fala que só anuncia imagens** ("vocês vão ver uns flashes do evento"): corte a frase na decupagem e feche com a
   despedida no rosto ("Deus abençoe"): o B-roll já mostrou o evento.
 
+- **Corte seco entre cenas (regra do cliente ⚠️)**: cena/B-roll entra e sai em corte seco, sem fade. Nunca pode
+  aparecer "1 quadro" do rosto entre duas cenas fora da fala, nem a cena sair antes de a frase acabar. A troca é
+  no começo da palavra que abre o bloco seguinte. Padrão no renderizador (`corte.seco`); `"cortes_secos": false` no
+  plano volta o fade antigo. Confira com 3 quadros (−1, 0, +1) em cada troca antes do render.
+
 ## 7. Cor e som
 - Base: conversão padrão (HDR → SDR) da `conversao-hdr`. Vinheta leve e gradiente embaixo para o texto branco ler (já no Speaker).
-- Sem música por padrão (o cliente pediu "foca na edição"). Se pedirem, volume 0.12.
+- Sem música por padrão (o cliente pediu "foca na edição"). Se pedirem: trilha de **aftermovie inspiracional/cinematográfica**
+  bem no fundo (Mixkit, ex.: "Drawing the Sky" id 613), `"musica":{"arq":"sfx/trilha.mp3","vol":0.13,"fade_fim":2}`.
+- Voz: use a voz limpa do `decupar` (`audio/voz_df.wav`) no `base.mp4`. Render final: `--crf=14 --x264-preset=slow --audio-bitrate=256k`.
 - SFX opcional e discreto: whoosh na entrada de cena fora do rosto, nunca em todo corte.
 
 ## 8. Checklist antes de entregar

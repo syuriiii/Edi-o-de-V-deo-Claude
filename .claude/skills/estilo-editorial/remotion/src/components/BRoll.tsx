@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Img, staticFile, useCurrentFrame, interpolate, Sequence } from "remotion";
-import { W, H } from "../tokens";
+import { W, H, corte } from "../tokens";
 import { sec } from "../util";
 
 // B-roll treatments measured on the reference (classify_shots.py + frames):
@@ -25,7 +25,7 @@ const Clip: React.FC<{ c: BRollClip }> = ({ c }) => {
   if (c.treatment === "split")
     return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: SPLIT_SEAM * H, overflow: "hidden" }}>{video}</div>;
   if (c.treatment === "window") {
-    const fin = interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" });
+    const fin = corte.seco ? 1 : interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" });
     return (
       <div style={{ position: "absolute", left: 140, top: 520, width: 800, height: 960, borderRadius: 64, overflow: "hidden", opacity: fin }}>
         {video}
