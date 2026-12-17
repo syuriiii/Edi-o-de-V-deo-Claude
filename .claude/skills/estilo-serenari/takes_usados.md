@@ -46,4 +46,6 @@ aberta), 8335 (espuma verde), 8354 (cabeça para trás no ofurô), 8196 (entrand
   antes de ela entrar, nem quadro vazio depois que ela sai. Ex.: portão 8192 começa em 5,5 s (fechando o portão) e
   corta quando ela sai do quadro; recepção 8196 começa em 4,5 s (já sendo recebida).
 - Abertura: take chamativo **dela** (ex.: 8391, câmera sobe até ela sorrindo), não plano parado.
-- v6 entregue: 8391, 8202, 8205, 8204, 8192, 8189, 8252, 8214, 8277, 8335, 8354, 8196, 8406, 8250, 8353, 7839
+- v7 entregue: 8391, 8202, 8205, 8204, 8192, 8189, 8252, 8214, 8277, 8335, 8356, 8200+8203, 8406, 8250, 8353, 7839
+  (cliente recusou 8354 = ela escorregando no ofurô, e 8196 = ela entrando no spa no meio do vídeo, quando já estava lá)
+- Continuidade: depois que ela já está no spa, nada de take dela chegando/entrando de novo. Nada de pessoa escorregando.
