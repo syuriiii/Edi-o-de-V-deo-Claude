@@ -147,22 +147,25 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, no_destaque=()):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for i, w in enumerate(palavras):
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
             if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
-        # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…", i=i))
+        # Só as palavras que o PRÓPRIO destaque mostra saem da legenda de baixo (pelo índice, não pelo tempo).
+        # Antes, toda palavra falada durante a saída do destaque sumia ("de Natal / para a última hora": o
+        # "para a" nunca aparecia). Agora ela entra na legenda de baixo assim que o destaque some.
+        ws = [w for w in ws if w["i"] not in set(no_destaque)]
         grupos, g = [], []
         for w in ws:
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
                 if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
+                        or w["i"] != g[-1]["i"] + 1          # um destaque no meio: a fala seguinte começa legenda nova
                         or w["ini"] - g[-1]["fim"] > 0.40):
                     grupos.append(g); g = []
             g.append(w)
@@ -176,16 +179,42 @@ class Legendas:
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
+        # ---- tempo de cada legenda: nunca junto com destaque, e nenhuma palavra perdida
+        # Janelas livres = tempo fora dos destaques (entrada → fim da saída). Cada legenda vai para a janela em que a
+        # 1ª palavra é falada; se ela foi falada durante um destaque (fala colada nele), vai para a janela seguinte e
+        # entra assim que o destaque some, começando por essa palavra. Dentro da janela as legendas vêm em sequência,
+        # dividindo o tempo quando a janela é curta, e nenhuma passa do início do próximo destaque.
+        blq = sorted((max(0.0, b0), b1) for b0, b1 in bloqueios)
+        livres, t0 = [], 0.0
+        for b0, b1 in blq:
+            if b0 > t0:
+                livres.append((t0, b0))
+            t0 = max(t0, b1)
+        livres.append((t0, 1e9))
+        por_janela = {}
+        for g in grupos:
+            ini = g[0]["ini"]
+            j = next((k for k, (f0, f1) in enumerate(livres) if ini < f1), len(livres) - 1)
+            por_janela.setdefault(j, []).append(g)
         self.grupos = []
-        for i, g in enumerate(grupos):
-            fim = g[-1]["fim"] + 0.45
-            if i + 1 < len(grupos):
-                fim = min(fim, grupos[i + 1][0]["ini"])
-            fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
-                if g[0]["ini"] < b0 < fim:
-                    fim = b0
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
+        for j, gs in sorted(por_janela.items()):
+            f0, f1 = livres[j]
+            nat = [max(g[0]["ini"], f0) for g in gs]
+            minimo = min(0.40, (f1 - nat[0]) / len(gs)) if f1 < 1e8 else 0.40
+            ini = []
+            for k, n in enumerate(nat):
+                ini.append(n if k == 0 else max(n, ini[-1] + minimo))
+            # se passou do fim da janela, comprime de trás para frente
+            for k in range(len(ini) - 1, -1, -1):
+                lim = (f1 if k == len(ini) - 1 else ini[k + 1]) - minimo
+                ini[k] = max(f0, min(ini[k], lim))
+            for k, g in enumerate(gs):
+                fim = g[-1]["fim"] + 0.45
+                fim = max(fim, ini[k] + minimo)
+                if k + 1 < len(gs):
+                    fim = min(fim, ini[k + 1])
+                fim = min(fim, f1)
+                self.grupos.append({"ws": g, "ini": ini[k], "fim": fim, "img": None})
 
     def _render(self, gr):
         E = ESTILO
@@ -277,6 +306,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.indices = set(range(r1[0], r2[1] + 1))   # palavras que este destaque mostra (não repetem embaixo)
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -651,7 +681,27 @@ def main():
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    no_dest = set().union(*[d.indices for d in destaques]) if destaques else set()
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, no_dest)
+    # ---- conferência: toda palavra falada tem que aparecer (no destaque ou embaixo) enquanto é falada
+    faltam = []
+    for i, w in enumerate(palavras):
+        if i in no_dest or not w["w"].strip(".,!?;:… "):
+            continue
+        meio = (w["ini"] + w["fim"]) / 2
+        if not any(any(x["i"] == i for x in gr["ws"]) and gr["ini"] <= w["fim"] + 0.6 and gr["fim"] >= w["ini"] - 0.4
+                   and gr["fim"] - gr["ini"] >= 0.15 for gr in leg.grupos):
+            faltam.append(f'{w["w"]}@{w["ini"]:.2f}')
+    juntos = [f'{gr["ini"]:.2f}' for gr in leg.grupos for b0, b1 in bloqueios if gr["ini"] < b1 - 0.01 and gr["fim"] > b0 + 0.01]
+    if juntos:
+        print("ATENÇÃO legenda: legenda de baixo junto com destaque em " + ", ".join(juntos), flush=True)
+    curtas = [f'{" ".join(x["txt"] for x in gr["ws"])}@{gr["ini"]:.2f}' for gr in leg.grupos if gr["fim"] - gr["ini"] < 0.25]
+    if curtas:
+        print("aviso legenda: legendas rápidas (<0,25 s): fala espremida entre dois destaques; tire ou troque um deles: " + ", ".join(curtas), flush=True)
+    if faltam:
+        print("ATENÇÃO legenda: palavras faladas sem legenda: " + ", ".join(faltam), flush=True)
+    else:
+        print(f"legenda: todas as {len(palavras)} palavras aparecem (destaque ou legenda de baixo) ✅", flush=True)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]

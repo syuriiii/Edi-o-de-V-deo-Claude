@@ -52,7 +52,7 @@ Cuidados aprendidos:
 | **Animação** | a legenda entra seca (sem fade). A caixinha fica atrás da palavra falada e **desliza e muda de largura** até a próxima em **0,10 s** (ease-out) |
 | Palavras por vez | **1 a 3** (até ~16 letras). Quebra em vírgula/ponto ou pausa > 0,4 s. Não termina em conectivo ("E", "DE", "COM"…) quando a próxima tem espaço; **nunca passa de 3 palavras** |
 | Posição | **fixa**, sempre: centralizada, centro da linha a **78% da altura (y = 1501)**. Nunca muda |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: o destaque sai antes da próxima palavra falada |
+| Convivência | some enquanto um destaque está na tela (**nunca aparece junto com o destaque**). **Nenhuma palavra fica sem legenda**: só as palavras que o próprio destaque mostra saem da legenda de baixo. Se a fala continua colada no destaque (ex.: "…de Natal **para a** última hora"), essas palavras entram na legenda de baixo **assim que o destaque some**, começando por elas, mesmo que tenham sido ditas um pouquinho antes. Se a fala entre dois destaques é curta demais para ler (o script avisa `aviso legenda: legendas rápidas`), **tire ou troque um dos destaques** em vez de mostrar legenda junto com destaque. O `legendar.py` confere sozinho e imprime `legenda: todas as N palavras aparecem ✅` ou `ATENÇÃO legenda: palavras faladas sem legenda: ...` (não entregue com ATENÇÃO) |
 
 ## 5. Legenda destaque ("cascata 3D"), sempre ABAIXO da pessoa
 | Linha | Fonte | Caixa | Tamanho |
@@ -180,7 +180,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - [ ] Nenhuma fala repetida, falso começo, bastidor ou silêncio chato (transcrição do final lida inteira).
 - [ ] Takes **sem zoom/punch-in**.
 - [ ] Legenda de fala em Staatliches, caixinha verde #214122 deslizando, 1–3 palavras, sempre em y=1501.
-- [ ] Toda fala tem legenda (nenhuma palavra engolida por destaque).
+- [ ] Toda fala tem legenda (nenhuma palavra engolida por destaque): o `legendar.py` tem que imprimir `legenda: todas as N palavras aparecem ✅`.
 - [ ] Destaques: Creato ExtraBold em cima + Bebas Neue embaixo, sombra em camadas, abaixo do rosto, variando lado e
       tamanho, acentos visíveis, um a cada 3–5 s.
 - [ ] Efeitos sonoros em todos os destaques.
@@ -207,6 +207,16 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
+13. Vídeo dos vouchers de Natal: "ela fala 'para a última hora' e na legendinha embaixo não aparece" (erro recorrente).
+    Causa: a legenda de baixo descartava toda palavra falada durante a saída do destaque (~0,25 s), mesmo não sendo
+    do destaque (12 palavras sumiram num vídeo de 36 s). Correção: só saem as palavras que o destaque mostra (pelo
+    índice); a fala colada no destaque entra embaixo logo que ele some, começando por ela. Legenda e destaque
+    continuam **nunca juntos** na tela. Conferência automática de cobertura no `legendar.py`.
+14. Narração em off (áudio de WhatsApp) + B-roll da pasta de takes: escolher **um take por ideia da fala**, sem repetir
+    tipo de cena; nada de bastidor (vestir roupão, sair do ofurô, enxugar, abrir lata), nada tremido; **destaque nunca
+    no rosto** (nas cenas com pessoa use `pos` fixo embaixo: `pe-centro`/`baixo-*`; o `auto` não acha rosto de perfil ou
+    de olhos fechados); **atendimento** = terapeuta concentrada na massagem (não cena na porta); **fechar com a melhor
+    cena dela no ofurô**. Trilha lo-fi de banco livre (ex.: HoliznaCC0 "Fire Place", CC0) um pouco mais alta (-11 dB).
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas
