@@ -40,5 +40,10 @@ aberta), 8335 (espuma verde), 8354 (cabeça para trás no ofurô), 8196 (entrand
   8245, 8274, 8285, 8345, 8402 (tremidos); 8246/8247, 8262, 8341 (bastidor)
 
 ## Pedidos fixos da cliente sobre takes
-- Fala "trabalha" / "trabalhando": mostrar **alguém trabalhando** (ex.: recepcionista 8201).
+- Fala "trabalha" / "trabalhando": mostrar **a própria personagem trabalhando** (ex.: ela no tablet 8205/8204), nunca funcionária do spa.
 - Nada de take em que a pessoa pareça estar falando (a boca não bate com a narração).
+- Take entra **já em ação** e sai no tempo certo: nada de pessoa parada esperando para começar a andar, porta/sala vazia
+  antes de ela entrar, nem quadro vazio depois que ela sai. Ex.: portão 8192 começa em 5,5 s (fechando o portão) e
+  corta quando ela sai do quadro; recepção 8196 começa em 4,5 s (já sendo recebida).
+- Abertura: take chamativo **dela** (ex.: 8391, câmera sobe até ela sorrindo), não plano parado.
+- v6 entregue: 8391, 8202, 8205, 8204, 8192, 8189, 8252, 8214, 8277, 8335, 8354, 8196, 8406, 8250, 8353, 7839

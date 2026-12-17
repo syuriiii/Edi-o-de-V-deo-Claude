@@ -236,3 +236,9 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).
 - `exemplos/`: `destaques_referencia.json` e quadros do visual aprovado (`aprovado_*.jpg`).
+
+15. (dez/2026) B-roll em narração: **cada take entra já em ação e sai no tempo certo** — começar no frame em que o
+    movimento já está acontecendo (fechando o portão, andando, sendo recebida), cortar antes de a pessoa sair do quadro
+    e nunca mostrar alguém parado "esperando o take começar". Quando a fala cita uma ação da personagem ("trabalha"),
+    mostrar **ela** fazendo, não outra pessoa. Abertura sempre com take chamativo dela. Conferir os quadros de início e
+    fim de cada cena antes de entregar.
