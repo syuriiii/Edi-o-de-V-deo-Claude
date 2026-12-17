@@ -35,3 +35,14 @@ não os logs nem o `mapa.md` inteiro.
 - Mostre os PNGs (`--so-frames`) antes do render completo. Ajuste depois do render custa um render inteiro.
 - Correção de áudio (música, volume, trecho de som) não precisa renderizar a imagem de novo: refaça só a mixagem.
 - B-roll: **material do cliente** (arquivo/pasta/link do Drive). Não há mais busca de B-roll no Magnific.
+
+## Erros que a cliente já reprovou (vale para todo cliente)
+- Voz de quem lê o roteiro fora de quadro no lugar da pessoa em quadro (frase dita 2× no take: a 1ª costuma ser a leitura).
+- Voz de fundo ("1, 2, 3", "beleza, gente", um "e" solto) no começo do clipe.
+- Começo/fim de palavra comido (deixe 0,10–0,15 s antes do ataque; confira o fim com o Whisper se usar `fim_max`).
+- "Estalo": frase do mesmo take picada em 2 clipes por pausa curta (< 0,6 s).
+- Mini silêncios > 0,22 s; take de erro emendado para "completar" frase.
+- Legenda engolindo a palavra depois do destaque; pergunta sem "?".
+- B-roll com fade ou saindo antes da frase acabar (fica até o próximo take); vídeo congelado no final.
+- Pico acima de -1 dB (o `finalizar` agora corrige sozinho).
+Detalhes e como evitar: `estilo-serenari/MANUAL.md` §3, §4, §7, §8, §9.

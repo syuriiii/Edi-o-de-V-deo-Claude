@@ -312,6 +312,7 @@ def cmd_finalizar(a):
         print("PNGs de conferência em", fin, "(olhe antes do render completo)")
         return
     a.video = out; a.offset = 0.0
+    master_pico(out)
     cmd_conferir(a)
     dst = os.path.join(ENTREGAS, nome); os.makedirs(dst, exist_ok=True)
     for x in glob.glob(os.path.join(fin, f"{nome}.*")):
@@ -319,6 +320,23 @@ def cmd_finalizar(a):
             shutil.copy(x, dst)
     print(f"ENTREGA: {dst}/")
 
+
+
+def master_pico(f):
+    """transições/música podem estourar o pico: loudnorm em 2 passadas (-14 LUFS, -2 dBTP), vídeo intacto."""
+    m = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
+    if float(j["input_tp"]) <= -1 and abs(float(j["input_i"]) + 14) <= 1:
+        return
+    tmp = f + ".master.mp4"
+    af = (f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+          f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,"
+          "aresample=48000")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "256k",
+                    "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, f)
+    print(f"master: pico {j['input_tp']} dB / {j['input_i']} LUFS -> -14 LUFS, pico ≤ -2")
 
 # ------------------------------------------------------------------ conferir
 def sincronia(P, video, offset):

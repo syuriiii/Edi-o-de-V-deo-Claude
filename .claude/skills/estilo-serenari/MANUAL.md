@@ -46,6 +46,20 @@ Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` d
 - Nunca emendar pedaço de take de erro/risada para "completar" uma frase: se nenhuma take tem a frase inteira, tire a
   frase e mantenha o roteiro corrido.
 - Depois do decupado: transcreva o áudio inteiro (large-v3-turbo, sem VAD) e liste os silêncios > 0,22 s. Zero.
+- **Quem está em quadro fala** (cliente: "a pessoa está de boca fechada e o som rodando"): se a frase aparece 2× no
+  mesmo take, a 1ª costuma ser quem lê o roteiro fora de quadro (mais alta, boca parada). Use a da pessoa em quadro:
+  compare nível da voz e movimento da boca (diferença de quadros na região da boca) antes de escolher.
+- **Não comer o fim da palavra** ("supermercado" cortado): quando usar `fim_max`, transcreva o trecho com 1 s a mais e
+  confira onde a última palavra termina de verdade; o corte fica depois dela.
+- **Não comer o começo** ("Falta", "Vive"): deixe 0,10–0,15 s antes do ataque da voz (F, V, S quase não aparecem na
+  energia). Se o `decupar` avisar "cortou o começo", recue o `ini` do clipe.
+- **Nada de voz de fundo no começo do clipe** (o "e" antes do "Temos"): olhe a energia dos primeiros ~1 s do take; voz
+  ~20 dB abaixo da principal fica fora (`ini_min` no ataque da voz principal).
+- **"Estalo"/take picado**: não divida uma frase do mesmo take por pausa < 0,6 s (padrão do `cortes_precisos.py`);
+  um pulo de imagem no meio da frase é pior que a pausa curta.
+- **Abertura = o roteiro**: se a cliente diz onde o vídeo começa, tudo antes sai, e os destaques daquele trecho também
+  (senão o `legendar.py` para com "não achei a fala").
+- Depois de re-transcrever, confira os destaques contra o texto novo (o Whisper alterna "pra"/"para", "Duo"/"Du").
 
 Cuidados aprendidos:
 - O mapa pode marcar como "retake" duas frases que são **continuação** uma da outra (ex.: "90 minutos de massagem" +
