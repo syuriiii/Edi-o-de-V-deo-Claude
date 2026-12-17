@@ -125,6 +125,7 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
   - O cliente reclamou de um "?" faltando em "para sua família ou para sua empresa?".
 - Outra pontuação some: vírgula, ponto, reticências.
 - **Some durante os motions e na assinatura TAC:** `--sem-legenda ini-fim,...`. Na hora em que o card do CTA entra, a legenda some até o fim (`<ini_CTA>-99`).
+- **Fala do fim do motion não some:** o que é dito nos últimos 0,5 s do motion (ou ainda está sendo dito quando ele sai) entra na legenda **assim que o motion some**, começando por essa palavra. A legenda nunca aparece junto com o motion (o script imprime `legenda: nunca junto com motion ✅`); se avisar `legendas rápidas`, a fala entre dois motions está espremida: afaste um dos motions. (Mesmo erro corrigido na Serenari: "para a última hora" sumia da legenda.)
 - Aparece **por cima das imagens de apoio**, como na referência.
 
 ## 5. Grafia e regras do cliente ⚠️

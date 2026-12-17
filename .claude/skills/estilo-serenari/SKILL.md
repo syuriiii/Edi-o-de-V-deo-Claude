@@ -26,3 +26,4 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
 7. Render final: `scripts/legendar.py ... --voz audio/voz_df.wav --musica trilha.mp3 --transicoes <cortes>`.
    Rode o checklist do §10 e transcreva o final com large-v3-turbo.
 8. Grafia: "Serenari Spa", "ofurô" (com acento), "escalda pés" (sem hífen na legenda), "estresses". Acentos sempre visíveis.
+9. **B-roll de takes da cliente: leia `takes_usados.md` e use só takes que ainda não foram usados** (ela pede takes novos a cada vídeo). Depois de entregar, atualize a lista.
