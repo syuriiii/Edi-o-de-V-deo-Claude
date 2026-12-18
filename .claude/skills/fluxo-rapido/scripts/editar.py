@@ -326,9 +326,12 @@ def sincronia(P, video, offset):
     rel = json.load(open(os.path.join(P, "final", "decupado_relatorio.json")))["segmentos_detalhe"]
     sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4")))
 
-    def frames(f, t, n):
+    def frames(f, t, n, zoom=1.0):
+        # zoom: o plano do decupado tem punch-in; aplica o mesmo recorte no original (centro x=0.5, y=0.4, igual ao
+        # renderizar.py) para comparar enquadramentos iguais. Sem isso, plano com zoom dá falso alarme de sincronia.
+        z = (f"crop=iw/{zoom}:ih/{zoom}:(iw-iw/{zoom})*0.5:(ih-ih/{zoom})*0.4," if zoom and zoom > 1 else "")
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ss", f"{max(0, t):.4f}", "-frames:v", str(n), "-vf",
-                            "scale=90:160,format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+                            z + "scale=90:160,format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
         return np.frombuffer(r, np.uint8).reshape(-1, 160, 90).astype(float)
 
     def aud(f, t, d):
@@ -348,7 +351,7 @@ def sincronia(P, video, offset):
         q = frames(video, T, 1)
         if not len(q):
             continue
-        W = frames(src, g - 0.6, int(1.2 * fps) + 1)
+        W = frames(src, g - 0.6, int(1.2 * fps) + 1, s.get("zoom", 1.0))
         tv = g - 0.6 + np.argmin([np.abs(w[:110] - q[0][:110]).mean() for w in W]) / fps
         x = aud(video, T, 0.6); S = aud(src, g - 0.8, 2.2); x = x - x.mean()
         ta = g - 0.8 + np.argmax(np.correlate(S - S.mean(), x, "valid")) / 8000
