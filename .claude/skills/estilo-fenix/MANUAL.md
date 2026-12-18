@@ -113,3 +113,23 @@ O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
 - **Notícia/fonte oficial (DIEESE)**: atrás dele no começo (recorte por IA), com círculo no valor.
 - **Criativo independente longo**: precisa de dinamismo — animação em quase toda frase com ideia visual (nichos, parceria, calendário de 12 meses, professor), destaques nos picos.
 - Conferência final também inclui: **nenhuma legenda aparecendo junto com outra**.
+
+## Roteiros com vídeo de referência (edição reversa) — regras aprovadas (dez/2026, Roteiro 04)
+- **Tela dividida o vídeo INTEIRO**: animação (motion) em cima, linha divisória, ele embaixo. Nunca tirar a animação nem
+  voltar para tela cheia, mesmo que a referência faça isso. Cada trecho da fala ganha motion próprio (conta, combinações,
+  mapa de valores, equação, "1º passo"/vendas em sequência etc.).
+- **Headline** (caixa vermelha, Bebas Neue, texto branco **com sombra escura**) fixa desde o 1º quadro, **sem animação**,
+  em cima da divisória, como no PNG do briefing.
+- **Legenda da fala na área do motion** (acima da headline), nunca no rosto e nunca embaixo dele (limite do Instagram).
+  Ajustar o motion para não bater na legenda.
+- **Boca sempre sincronizada com o áudio**: nunca usar take de outro momento embaixo da fala. Se o material não tiver o rosto
+  num trecho (ex.: gráfico do YouTube em tela cheia), gerar sincronia labial (Magnific `video_speak`, Lip Sync 2.0) com um
+  take limpo dele + o áudio já cortado daquele trecho.
+- **Decupagem sem dó, mesmo quando o cliente manda "já decupado"**: tirar todo respiro/pausa > 0,15 s, recomeço
+  ("E eu hoje, eu já" → "Eu já"), muleta solta ("foi"), hesitação. Cortes pelo verbatim (wav2vec2) + envelope de energia,
+  com margem de ~0,06 s depois do fim e ~0,05 s antes do começo de cada palavra (não comer sílaba). Conferir de novo com
+  `retake_check.py`, `clicks.py` e `noise_events.py` no áudio cortado.
+- **Sincronia**: montar o vídeo quadro a quadro pelo mapa de tempo (cada quadro de saída → quadro exato do original), nunca
+  concatenar trechos com trim (acumula atraso). Áudio e imagem saem da mesma lista de cortes.
+- **Música**: usar as trilhas da pasta do cliente (ex.: "Metro Boomin – Too Many Nights [Instrumental]", entrando na parte
+  forte), cerca de −22 dB com ducking leve sob a voz; mix final −14 LUFS. Música gerada por IA foi reprovada.
