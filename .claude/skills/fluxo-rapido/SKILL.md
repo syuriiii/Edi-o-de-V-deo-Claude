@@ -46,3 +46,5 @@ não os logs nem o `mapa.md` inteiro.
 - B-roll com fade ou saindo antes da frase acabar (fica até o próximo take); vídeo congelado no final.
 - Pico acima de -1 dB (o `finalizar` agora corrige sozinho).
 Detalhes e como evitar: `estilo-serenari/MANUAL.md` §3, §4, §7, §8, §9.
+- Corte em cima da palavra: `cortes_precisos.py` já deixa 0,15 s antes / 0,30 s depois; confira com `conferir_bordas.py <projeto>`.
+- Item citado sem o B-roll dele (escalda pés, massagem em dupla…): peça/procure o material antes de trocar por outro.

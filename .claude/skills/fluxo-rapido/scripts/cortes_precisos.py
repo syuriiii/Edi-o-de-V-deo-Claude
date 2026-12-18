@@ -40,7 +40,17 @@ for s in spec:
         if (r[0] - blocos[-1][1]) * H > s.get("pausa", 0.60): blocos.append(r[:])
         else: blocos[-1][1] = r[1]
     for k, (i0, i1) in enumerate(blocos):
-        ini = max(0, i0 * H - 0.03); fim = i1 * H + 0.05
+        # respiro natural (cliente: "corte muito em cima da palavra"): 0,15 s antes do ataque e 0,30 s depois do
+        # fim da fala, sem encostar na voz principal vizinha (outra frase/retake no mesmo take)
+        PRE, POS = s.get("pre", 0.15), s.get("pos", 0.30)
+        j = i0 - 1
+        while j > max(0, i0 - int(PRE / H) - 10) and not forte[j]: j -= 1
+        ini = max(0, i0 * H - PRE, (j + 1) * H + 0.08 if forte[j] else 0)
+        j = i1
+        lim = min(len(e) - 1, i1 + int(POS / H) + 10)
+        while j < lim and not forte[j]: j += 1
+        fim = min(i1 * H + POS, j * H - 0.08) if forte[j] else i1 * H + POS
+        fim = max(fim, i1 * H + 0.05)
         if k == 0 and "ini_min" in s: ini = max(ini, s["ini_min"])
         if k == len(blocos) - 1 and "fim_max" in s: fim = min(fim, s["fim_max"])
         if k == len(blocos) - 1 and "cauda" in s: fim = i1 * H + s["cauda"]   # respiro real no fim do vídeo (sem congelar)

@@ -49,6 +49,15 @@ Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` d
 - **Quem está em quadro fala** (cliente: "a pessoa está de boca fechada e o som rodando"): se a frase aparece 2× no
   mesmo take, a 1ª costuma ser quem lê o roteiro fora de quadro (mais alta, boca parada). Use a da pessoa em quadro:
   compare nível da voz e movimento da boca (diferença de quadros na região da boca) antes de escolher.
+- **Respiro natural em todo corte** (cliente, dez/2026: "cortes muito em cima da palavra, todo vídeo"): o
+  `cortes_precisos.py` deixa 0,15 s antes do ataque e 0,30 s depois do fim da fala (sem encostar na voz vizinha).
+  Pausa de 0,25–0,45 s entre frases é natural e fica. Depois do `cortes.json`, rode
+  `python3 .claude/skills/fluxo-rapido/scripts/conferir_bordas.py <projeto>` (o Whisper estica a 1ª palavra até o
+  silêncio, então alerta de começo se confirma pela energia; alerta de fim é sério).
+- **Batida no microfone** antes da fala (grave forte <200 Hz, ex.: "o início o áudio dela está ruim"): comece o
+  clipe depois dela (`ini_min`).
+- **Take que perde o foco** (ex.: ele aproxima o voucher e o rosto desfoca): use outro take ou outro trecho do mesmo
+  take com o rosto nítido; meça a nitidez (variância do Laplaciano no rosto) quando houver dúvida.
 - **Não comer o fim da palavra** ("supermercado" cortado): quando usar `fim_max`, transcreva o trecho com 1 s a mais e
   confira onde a última palavra termina de verdade; o corte fica depois dela.
 - **Não comer o começo** ("Falta", "Vive"): deixe 0,10–0,15 s antes do ataque da voz (F, V, S quase não aparecem na
@@ -144,7 +153,8 @@ Cuidados aprendidos:
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
 - **-11 dB** (cliente pediu mais alta, dez/2026; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
-- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **lo-fi de Natal** (celesta + guizos).
+- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **lo-fi de Natal** (celesta +
+  guizos) em **todos** os vídeos da campanha (a cliente cobrou no vídeo 1).
 - Se o Magnific falhar (chave inválida), sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
   ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
@@ -189,7 +199,10 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 fala cita o que a imagem mostra (ofurô, sala, massagem). **Entra na palavra citada e só sai depois que a frase termina**
 (nunca acaba no meio da fala): **fica até o próximo take de fala começar** (corte do `decupado_relatorio.json`,
 ≤ ~1 s depois da frase). **Sem fade** de entrada/saída: o `broll.py` faz corte seco por padrão (`--fade` só se pedirem).
-Dois B-rolls colados → transição do pacote nesse ponto. Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
+Dois B-rolls colados → transição do pacote nesse ponto (som da transição `--transicao-db 15`, para não encobrir fala).
+**Cada item citado tem o seu B-roll** (massagem → massagem; escalda pés → escalda pés; frutas/suco → bandeja; ofurô
+→ ofurô; "em dupla" → massagem em dupla). Material da captação 07/12: escalda pés = pasta "Cópia de Sem edição"
+(final: IMG_8386, 8393, 8409 é o melhor); massagem em dupla = IMG_7593–7683 (melhor: 7683, 7614). Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
 
 ## 10. Fluxo completo
 Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
