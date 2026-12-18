@@ -157,10 +157,17 @@ def alvo(formato, w, h, rascunho):
     return W, H
 
 
-def filtro_video(W, H, zoom, fps, cx, cy):
+def filtro_video(W, H, zoom, fps, cx, cy, rot=0.0):
     # recorta para o aspecto alvo (cover), aplica zoom no centro escolhido, escala
+    # rot (graus, + = horário) endireita take torto; o zoom compensa para não aparecer canto preto
     ar = W / H
-    f = (f"crop='min(iw,ih*{ar})/{zoom}':'min(ih,iw/{ar})/{zoom}':"
+    pre = ""
+    if abs(rot) > 0.05:
+        import math
+        t = math.radians(abs(rot)); r = max(H / W, W / H)
+        zoom = zoom * (math.cos(t) + r * math.sin(t)) * 1.03
+        pre = f"rotate={math.radians(rot):.6f}:ow=iw:oh=ih:c=black,"
+    f = pre + (f"crop='min(iw,ih*{ar})/{zoom}':'min(ih,iw/{ar})/{zoom}':"
          f"'(iw-min(iw,ih*{ar})/{zoom})*{cx}':'(ih-min(ih,iw/{ar})/{zoom})*{cy}',"
          f"scale={W}:{H}:flags=lanczos,setsar=1,fps={fps},format=yuv420p")
     return f
@@ -300,12 +307,16 @@ def main():
         elif i > 0:
             zoom_atual = 1.0
         s["zoom"] = zoom_atual
+        rot = float(getattr(a, "rot", {}).get(str(s["arq"]), 0) or 0)
+        zx = float(getattr(a, "zx", {}).get(str(s["arq"]), 1) or 1)
+        cxa = float(getattr(a, "cx", {}).get(str(s["arq"]), a.centro_x)) if isinstance(getattr(a, "cx", None), dict) else a.centro_x
+        cya = float(getattr(a, "cy", {}).get(str(s["arq"]), a.centro_y)) if isinstance(getattr(a, "cy", None), dict) else a.centro_y
         nq = max(1, int(round((s["fim"] - s["ini"]) * fps_f)))   # quadros inteiros
         s["fim"] = round(s["ini"] + nq / fps_f, 6)
         d = nq / fps_f
         out = os.path.join(tmp, f"{i:04d}.mp4")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s['ini']:.4f}", "-i", s["arquivo"], "-frames:v", str(nq),
-             "-vf", filtro_video(W, H, zoom_atual, fps, a.centro_x, a.centro_y), "-an",
+             "-vf", filtro_video(W, H, zoom_atual * zx, fps, cxa, cya, rot), "-an",
              "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-video_track_timescale", "90000", out])
         lista.append(out)
         # áudio do pedaço: exatamente d segundos (n amostras), com micro-fade (sem estalo)
