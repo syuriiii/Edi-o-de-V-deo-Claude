@@ -113,3 +113,11 @@ O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
 - **Notícia/fonte oficial (DIEESE)**: atrás dele no começo (recorte por IA), com círculo no valor.
 - **Criativo independente longo**: precisa de dinamismo — animação em quase toda frase com ideia visual (nichos, parceria, calendário de 12 meses, professor), destaques nos picos.
 - Conferência final também inclui: **nenhuma legenda aparecendo junto com outra**.
+
+## Roteiros com referência (Igor Kadooka, dez/2026 — aprovado pelo cliente)
+Pacote "Roteiro_NN" (decupagem 1080p + Reel de referência + PDF + PNGs do gancho): aplicar a edição reversa da referência.
+- **Gancho escrito (headline)**: caixa vermelha (#FB0200) com texto branco em Bebas Neue, sobre a linha divisória. **Já começa na tela no 1º quadro, sem animação de entrada.**
+- **Zero som solto**: depois do gancho (e em toda emenda da decupagem) conferir o envelope em 10 ms. "é", "ã", respiro ou estalo entre frases → **corta**, colando a próxima fala (pausa ≈0,05–0,2 s).
+- **Palavrão**: não legendar censurado — **cortar a frase do palavrão** no fim da palavra anterior, mantendo uma pausa curta, e esconder o pulo com zoom seco (~112%).
+- **Música nesses roteiros: SIM, mixada.** Trilha instrumental emocionante/inspiradora (piano + cordas, build com bateria), licenciada (gerada no Magnific ou banco licenciado). Volume ≈17 dB abaixo da voz na fala, ducking leve (sidechain), fade de ~1,6 s no fim; master −14 LUFS. Se a referência tiver trilha, tentar separar (`audio_separate_tracks`); se vier vazia, gerar.
+- Texto queimado no vídeo-base (lower third do YouTube) → remover por inpainting antes de reenquadrar.
