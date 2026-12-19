@@ -300,6 +300,14 @@ def main():
         elif i > 0:
             zoom_atual = 1.0
         s["zoom"] = zoom_atual
+        # trava de sincronia: o clipe não pode passar do fim do VÍDEO do arquivo (senão faltam quadros e tudo
+        # depois fica adiantado em relação ao som)
+        vd = float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                   "stream=duration", "-of", "csv=p=0", s["arquivo"]],
+                                  capture_output=True, text=True).stdout.strip() or 1e9)
+        if s["fim"] > vd - 0.5 / fps_f:
+            print(f"  aviso: arq{s['arq']} fim {s['fim']:.3f} > vídeo {vd:.3f}; ajustado", flush=True)
+            s["fim"] = vd - 0.5 / fps_f
         nq = max(1, int(round((s["fim"] - s["ini"]) * fps_f)))   # quadros inteiros
         s["fim"] = round(s["ini"] + nq / fps_f, 6)
         d = nq / fps_f
