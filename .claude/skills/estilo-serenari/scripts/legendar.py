@@ -173,6 +173,7 @@ class Legendas:
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
+                    h[0]["k"] == g[-1]["k"] + 1 and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
