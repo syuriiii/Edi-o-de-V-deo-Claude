@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./editar:*)",
+      "Bash(bash instalar.sh)",
+      "Bash(bash testes/rodar.sh)",
+      "Bash(ffmpeg:*)",
+      "Bash(ffprobe:*)",
+      "Bash(python3 -m gdown:*)"
+    ]
+  }
+}

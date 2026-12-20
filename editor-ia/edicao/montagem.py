@@ -1,0 +1,123 @@
+"""historia.json (decisão editorial) → linha do tempo de pedaços do ÁUDIO MESTRE, com bordas seguras.
+
+Regra nº 1 do projeto: NUNCA comer começo nem fim de fala. O Whisper costuma marcar o fim da palavra
+cedo demais e o começo tarde demais; por isso cada borda é estendida pela ENERGIA real do áudio até a voz
+acabar de verdade (sem invadir a palavra vizinha que ficou de fora), e só então ganha um respiro.
+"""
+import numpy as np
+
+from .util import SR, rms_quadros
+
+PASSO = 0.01  # 10 ms
+
+
+class Energia:
+    def __init__(self, x, sr=SR):
+        r, n = rms_quadros(x, sr, PASSO)
+        self.d = 20 * np.log10(r)
+        self.piso = float(np.percentile(self.d, 10))
+        self.limiar = self.piso + 9
+
+    def voz(self, t):
+        i = int(t / PASSO)
+        return 0 <= i < len(self.d) and self.d[i] > self.limiar
+
+    def estender(self, t, direcao, maximo, limite):
+        """Anda a partir de t enquanto houver voz (até `maximo` s e sem passar de `limite`)."""
+        passos = 0
+        while passos * PASSO < maximo:
+            t2 = t + direcao * PASSO
+            if (direcao < 0 and t2 <= limite) or (direcao > 0 and t2 >= limite) or not self.voz(t2):
+                break
+            t, passos = t2, passos + 1
+        return t
+
+
+def _ids(spec, falas_por_id):
+    a, _, b = spec.partition("-")
+    ids = sorted(falas_por_id)
+    return ids[ids.index(a): ids.index(b or a) + 1]
+
+
+def itens_para_palavras(historia, falas, palavras):
+    """Cada item da sequência vira uma lista de índices de palavras (na ordem da história)."""
+    por_id = {f["id"]: f for f in falas}
+    blocos = []
+    for k, it in enumerate(historia["sequencia"]):
+        if "t" in it:  # trecho manual em segundos do mestre
+            a, b = it["t"]
+            idx = [i for i, w in enumerate(palavras) if w["ini"] >= a - 0.05 and w["fim"] <= b + 0.05]
+        else:
+            ids = _ids(it["s"], por_id)
+            idx = list(range(por_id[ids[0]]["p0"], por_id[ids[-1]]["p1"] + 1))
+            if "de" in it or "ate" in it:
+                idx = idx[it.get("de", 0): it.get("ate", len(idx) - 1) + 1]
+            for a, b in it.get("pular", []):
+                tira = set(idx[a: b + 1])
+                idx = [i for i in idx if i not in tira]
+            trava = it.get("txt")
+            if trava:  # trava: as 1as palavras têm de bater (evita montar a frase errada se o mapa mudar)
+                from .falantes import norm
+                real = norm(" ".join(palavras[i]["w"] for i in idx[: len(trava.split())]))
+                if norm(trava) not in real and real not in norm(trava):
+                    raise ValueError(f"item {k} ({it.get('s')}): trava '{trava}' ≠ '{real}'. Refaça historia.json.")
+        if idx:
+            blocos.append({"idx": idx, "item": k})
+    return blocos
+
+
+def pedacos(blocos, palavras, energia, cfg):
+    """Gera os pedaços [ini, fim] do mestre. Une o que é contínuo; quebra pausa longa (vira corte de câmera)."""
+    sel = set(i for b in blocos for i in b["idx"])
+    pre, pos = cfg["respiro_ini"], cfg["respiro_fim"]
+    max_pausa = cfg["max_pausa"]
+    out = []
+    for b in blocos:
+        # quebra o bloco em corridas de palavras consecutivas e sem pausa longa
+        corridas, cur = [], [b["idx"][0]]
+        for i in b["idx"][1:]:
+            j = cur[-1]
+            if i == j + 1 and palavras[i]["ini"] - palavras[j]["fim"] <= max_pausa:
+                cur.append(i)
+            else:
+                corridas.append(cur)
+                cur = [i]
+        corridas.append(cur)
+        for c in corridas:
+            a, z = c[0], c[-1]
+            lim_a = palavras[a - 1]["fim"] + 0.03 if a > 0 else 0.0
+            lim_z = palavras[z + 1]["ini"] - 0.03 if z + 1 < len(palavras) else 1e9
+            if a > 0 and a - 1 in sel and palavras[a]["ini"] - palavras[a - 1]["fim"] > max_pausa:
+                lim_a = (palavras[a - 1]["fim"] + palavras[a]["ini"]) / 2   # pausa longa: corta no meio do silêncio
+            if z + 1 < len(palavras) and z + 1 in sel and palavras[z + 1]["ini"] - palavras[z]["fim"] > max_pausa:
+                lim_z = (palavras[z]["fim"] + palavras[z + 1]["ini"]) / 2
+            ini = energia.estender(palavras[a]["ini"], -1, 0.30, lim_a)
+            fim = energia.estender(palavras[z]["fim"], +1, 0.45, lim_z)
+            ini = max(lim_a, ini - pre)
+            fim = min(lim_z, fim + pos)
+            out.append({"ini": round(ini, 3), "fim": round(fim, 3), "palavras": c, "item": b["item"]})
+    # junta pedaços vizinhos e contínuos no bruto (sem nada cortado no meio) → menos cortes à toa
+    unidos = [out[0]] if out else []
+    for p in out[1:]:
+        q = unidos[-1]
+        no_meio = [i for i in range(q["palavras"][-1] + 1, p["palavras"][0])]
+        if p["ini"] >= q["fim"] - 0.001 and p["ini"] - q["fim"] < 0.4 and not no_meio:
+            q["fim"], q["palavras"] = p["fim"], q["palavras"] + p["palavras"]
+        else:
+            unidos.append(p)
+    return unidos
+
+
+def linha_do_tempo(peds, palavras, fps):
+    """Arredonda cada pedaço a quadros inteiros (imagem e som com o MESMO tamanho) e mapeia as palavras."""
+    t, quadro, mapa = 0.0, 0, []
+    for p in peds:
+        n = max(1, round((p["fim"] - p["ini"]) * fps))
+        p["fim"] = round(p["ini"] + n / fps, 6)
+        p["out_ini"], p["out_fim"], p["quadros"] = quadro / fps, (quadro + n) / fps, n
+        for i in p["palavras"]:
+            w = palavras[i]
+            mapa.append({"w": w["w"], "i": i, "ini": round(p["out_ini"] + max(0, w["ini"] - p["ini"]), 3),
+                         "fim": round(p["out_ini"] + min(p["fim"], w["fim"]) - p["ini"], 3)})
+        quadro += n
+    return peds, mapa, quadro / fps
