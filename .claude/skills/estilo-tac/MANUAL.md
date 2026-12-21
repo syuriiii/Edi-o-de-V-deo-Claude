@@ -21,9 +21,9 @@ P=~/projetos/<nome>                   # pasta de trabalho, FORA do Git
 python3 .claude/skills/conversao-hdr/scripts/converter_hdr.py $P/brutos/ --saida $P/sdr/
 
 # 2. Decupagem (a partir de sdr/)
-python3 $SK/decupagem-pro/scripts/transcrever.py $P/sdr/ --saida $P/trabalho/
+python3 .claude/skills/decupagem-profissional/scripts/transcrever.py $P/sdr/ --saida $P/trabalho/
 #    ... escolha a melhor take de cada frase -> trabalho/cortes.json (ver exemplos/cortes_natal.json)
-python3 $SK/decupagem-pro/scripts/renderizar.py $P/trabalho/cortes.json --frases $P/trabalho/frases.json \
+python3 .claude/skills/decupagem-profissional/scripts/renderizar.py $P/trabalho/cortes.json --frases $P/trabalho/frases.json \
     --saida $P/final/base.mp4 --formato vertical --zoom 1.08 --max-pausa 0.25 --respiro 0.10
 
 # 3. Palavras na base decupada + janelas dos overlays
@@ -91,7 +91,7 @@ Aprovado pela cliente (Carol), dez/2026. Vale para **todo** vídeo da TAC.
 - **Nunca mostrar pessoa atrás/na frente nem bagunça** (sacola, árvore de Natal, enfeite, monitor, gente trabalhando). Se o take tem isso, **troque o take**. Se não houver outro take da frase, avise antes de entregar.
 - Confira em quadros do vídeo final cada take: reto, proporcional, nítido e com fundo limpo.
 
-## 3. Decupagem (`decupagem-pro/`)
+## 3. Decupagem (`decupagem-profissional/`)
 
 - O material bruto tem muito take errado e fala errada. Use só a **melhor take** de cada frase: completa e sem tropeço, mesmo que não seja a última.
 - **Sai sempre:**

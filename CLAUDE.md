@@ -6,6 +6,9 @@
 - Vídeos da Dra. Ingrid Villarraso: use a skill **`estilo-ingrid-villarraso`** (`.claude/skills/estilo-ingrid-villarraso/`).
   Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
 - Começo de cada conversa: `bash instalar.sh` (ffmpeg, Whisper, DeepFilterNet).
+- **Decupagem de qualquer cliente: skill `decupagem-profissional`** (leia o `SKILL.md` inteiro: catálogo de erros que as
+  clientes já apontaram + conferência automática `conferir_decupagem.py`). Nenhum vídeo sai com alerta da conferência
+  sem correção ou justificativa, nem sem olhar a folha de contato.
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).

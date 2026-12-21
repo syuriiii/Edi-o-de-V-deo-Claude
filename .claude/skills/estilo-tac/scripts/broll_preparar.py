@@ -24,7 +24,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 
 def baixar(link):
     d = tempfile.mkdtemp(prefix="broll_")
-    subprocess.run(["python3", os.path.join(os.path.dirname(AQUI), "decupagem-pro", "scripts", "baixar_drive.py"),
+    subprocess.run(["python3", os.path.join(os.path.dirname(os.path.dirname(AQUI)), "decupagem-profissional", "scripts", "baixar_drive.py"),
                     link, "--saida", d], check=True)
     return d
 

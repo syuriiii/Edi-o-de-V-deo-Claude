@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""CONFERÊNCIA AUTOMÁTICA DA DECUPAGEM — roda depois de todo render do decupado (o editar.py chama sozinho).
+
+  conferir_decupagem.py <projeto> [--video final/decupado.mp4] [--sil 0.5]
+
+Lê final/decupado.mp4 + final/decupado_relatorio.json + trabalho/frases.json (+ audio/voz_df.wav se houver)
+e grava <projeto>/conferencia_decupagem.md + <projeto>/folha_decupagem.jpg.
+
+ÁUDIO (pelo áudio de verdade, não pelo Whisper — o Whisper esconde fim de palavra cortado e silêncio):
+  1. FIM/INÍCIO de palavra cortado em cada corte (energia + chiado do S/fricativa)
+  2. SILÊNCIO / respiração longa no decupado (> --sil s)
+  3. VOZ DE FUNDO: fala bem mais baixa que a do apresentador dentro de um trecho (produção lendo o texto,
+     alguém falando fora do microfone)
+  4. TRAVADA / GAGUEJO: palavra repetida colada ("que que"), palavra arrastada, retake que vazou
+     (mesma sequência de palavras dita duas vezes)
+IMAGEM (um quadro do meio de cada trecho):
+  5. CANTO PRETO (rotação mal compensada)
+  6. BORRADO (nitidez bem abaixo dos outros trechos: zoom demais, foco)
+  7. ZOOM EXAGERADO (zoom do take > 1,15 ou total > 1,25)
+  8. PAREAMENTO DE ENQUADRAMENTO: rosto muda de tamanho/altura demais entre trechos vizinhos;
+     cabeça baixa demais ou cortada
+  9. TORTO (linha vertical do fundo inclinada no resultado)
+ 10. IMAGEM CONGELADA (freeze)
+ 11. FOLHA DE CONTATO: um quadro por trecho → OLHE SEMPRE (pessoa no fundo, bagunça, objeto estranho
+     não dá para medir com segurança: é conferência visual obrigatória)
+"""
+import argparse
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+from medir_inclinacao import inclinacao_fundo  # noqa: E402
+
+try:
+    from PIL import ImageFont
+    FONTE = ImageFont.load_default(size=44)
+except Exception:
+    FONTE = None
+FR = 50   # quadros de análise de áudio por segundo (20 ms)
+
+
+def carregar(f, sr=16000):
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                       capture_output=True).stdout
+    return np.frombuffer(b, np.int16).astype(np.float32) / 32768
+
+
+def nivel(x, h=320):
+    n = len(x) // h
+    return 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(1)) + 1e-9)
+
+
+def agudos(x, h=320):   # energia acima de ~3 kHz (S, X, F no fim da palavra)
+    n = len(x) // h
+    X = np.abs(np.fft.rfft(x[:n * h].reshape(n, h) * np.hanning(h), axis=1))
+    return 20 * np.log10(X[:, 60:].sum(1) + 1e-6)
+
+
+def norm(w):
+    w = unicodedata.normalize("NFD", w.lower())
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in w if unicodedata.category(c) != "Mn"))
+
+
+def quadro(v, t, larg=540):
+    b = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{t:.3f}", "-i", v, "-frames:v", "1",
+                        "-vf", f"scale={larg}:-2", "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True).stdout
+    return Image.open(io.BytesIO(b)).convert("RGB") if b else None
+
+
+def nitidez(g):
+    return float(np.abs(g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]).var())
+
+
+def zoom_rot(rot, W=1080, H=1920):
+    import math
+    mx = max((abs(g) for _, g in rot), default=0) if isinstance(rot, list) else abs(float(rot or 0))
+    if mx <= 0.05:
+        return 1.0
+    t = math.radians(mx); r = max(H / W, W / H)
+    return (math.cos(t) + r * math.sin(t)) * 1.005
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("projeto")
+    ap.add_argument("--video", default="final/decupado.mp4")
+    ap.add_argument("--sil", type=float, default=0.5, help="silêncio máximo aceito no decupado (s)")
+    a = ap.parse_args()
+    P = os.path.abspath(os.path.expanduser(a.projeto))
+    V = a.video if os.path.isabs(a.video) else os.path.join(P, a.video)
+    rel = json.load(open(os.path.splitext(V)[0] + "_relatorio.json"))["segmentos_detalhe"]
+    F = json.load(open(os.path.join(P, "trabalho", "frases.json")))["frases"]
+    aud, arq_v, pal = {}, {}, {}
+    for f in F:
+        x = f.get("audio") or f["arquivo"]
+        aud[f["arq"]] = x if os.path.exists(x) else os.path.join(P, "trabalho", os.path.basename(x))
+        arq_v[f["arq"]] = f["arquivo"]
+        pal.setdefault(f["arq"], []).extend(f["palavras"])
+    al = []   # (tempo no decupado, tipo, detalhe)
+    # linha do tempo: início de cada trecho no decupado + palavras que ficaram
+    t0s, t, seq = [], 0.0, []
+    for s in rel:
+        t0s.append(t)
+        for w in pal.get(s["arq"], []):
+            if s["ini"] - 0.03 <= (w["ini"] + w["fim"]) / 2 <= s["fim"]:
+                seq.append({**w, "t": t + w["ini"] - s["ini"], "arq": s["arq"]})
+        t += s["fim"] - s["ini"]
+    total = t
+
+    def perto(tt):
+        return " ".join(w["w"] for w in seq if tt - 0.7 <= w["t"] <= tt + 0.4)
+
+    # ---------------- 1 e 3: cortes e voz de fundo, no áudio original de cada take
+    cache = {}
+    for i, s in enumerate(rel):
+        k = s["arq"]
+        if k not in cache:
+            x = carregar(aud[k]); e = nivel(x); hh = agudos(x)
+            cache[k] = (e, np.percentile(e, 10), np.percentile(e, 97), hh, np.percentile(hh, 20))
+        e, nf, sp, hh, hnf = cache[k]
+        thr = max(nf + 12, sp - 26)
+        d = s["fim"] - s["ini"]; tt = t0s[i]
+        j = int(round(s["fim"] * FR))
+        if len(e[j:j + 8]) and e[max(0, j - 3):j].max() > thr and e[j:j + 4].max() > thr:
+            q = j
+            while q < len(e) and e[q:q + 3].max() > thr - 4:
+                q += 1
+            if (q - j) * 20 < 150:   # rabicho de < 150 ms (reverberação/respiração): não é palavra
+                pass
+            elif e[j:j + 10].mean() < e[max(0, j - 8):j].max() - 9:   # depois do corte vem som bem mais baixo
+                al.append((tt + d, "FIM: SOM BAIXO DEPOIS DO CORTE", f"take {k} corte em {s['fim']:.2f}s: depois vem som baixo até {q / FR:.2f}s "
+                           f"(outra voz/produção? ok) — confirme que a última sílaba ficou inteira", perto(tt + d)))
+            else:
+                al.append((tt + d, "FIM DE PALAVRA CORTADO", f"take {k} corte em {s['fim']:.2f}s, a fala segue até {q / FR:.2f}s "
+                           f"(+{(q - j) * 20} ms) — estenda o fim ou corte na pausa anterior", perto(tt + d)))
+        elif len(hh[j:j + 3]) and hh[max(0, j - 2):j].max() > hnf + 12 and hh[j:j + 3].max() > hnf + 12:
+            al.append((tt + d, "FIM CORTADO (S/chiado)", f"take {k} corte em {s['fim']:.2f}s no meio do S final", perto(tt + d)))
+        j = int(round(s["ini"] * FR))
+        if e[j:j + 3].max(initial=-99) > thr and e[max(0, j - 6):j][-4:].max(initial=-99) > thr:
+            q = j
+            while q > 0 and e[q - 3:q].max() > thr - 4:
+                q -= 1
+            al.append((tt, "INÍCIO DE PALAVRA CORTADO", f"take {k} corte em {s['ini']:.2f}s, a fala começa em {q / FR:.2f}s", perto(tt + 0.3)))
+        # voz de fundo: trecho com "fala" 14 dB+ abaixo da voz principal, por 0,35 s ou mais
+        a0, a1 = int(s["ini"] * FR), int(s["fim"] * FR)
+        seg = e[a0:a1]
+        if len(seg) > 20:
+            forte = np.percentile(e, 90)
+            baixa = (seg > nf + 9) & (seg < forte - 14)
+            perto_forte = np.convolve(seg > forte - 10, np.ones(15), "same") > 0   # não confundir com fim de palavra
+            q = baixa & ~perto_forte
+            r = 0
+            while r < len(q):
+                if q[r]:
+                    m = r
+                    while m < len(q) and q[m]:
+                        m += 1
+                    if (m - r) / FR >= 0.35:
+                        al.append((tt + r / FR, "VOZ DE FUNDO?", f"take {k} {s['ini'] + r / FR:.2f}–{s['ini'] + m / FR:.2f}s: som de fala "
+                                   f"bem mais baixo que o apresentador (produção/fora do microfone?) — ouça e tire", perto(tt + r / FR)))
+                    r = m
+                else:
+                    r += 1
+    # ---------------- 2: silêncio longo no decupado
+    voz = os.path.join(P, "audio", "voz_df.wav")
+    e = nivel(carregar(voz if os.path.exists(voz) and os.path.getmtime(voz) >= os.path.getmtime(V) else V))
+    nf, sp = np.percentile(e, 10), np.percentile(e, 97)
+    q = e < max(nf + 10, sp - 30); r = 0
+    while r < len(q):
+        if q[r]:
+            m = r
+            while m < len(q) and q[m]:
+                m += 1
+            if (m - r) / FR >= a.sil and r > 25 and m < len(q) - 25:
+                al.append((r / FR, "SILÊNCIO/RESPIRO LONGO", f"{(m - r) * 20} ms sem fala — corte a pausa", perto(r / FR)))
+            r = m
+        else:
+            r += 1
+    # ---------------- 4: travada, gaguejo, retake que vazou
+    ws = [norm(w["w"]) for w in seq]
+    for i in range(1, len(seq)):
+        if ws[i] and ws[i] == ws[i - 1] and ws[i] not in ("ne",) and seq[i]["t"] - seq[i - 1]["t"] < 1.2:
+            al.append((seq[i]["t"], "GAGUEJO/REPETIÇÃO", f"\"{seq[i - 1]['w']} {seq[i]['w']}\" colado — tire a 1ª", perto(seq[i]["t"])))
+    for w in seq:
+        if len(norm(w["w"])) <= 6 and not re.search(r"\d", w["w"]) and w["fim"] - w["ini"] > 1.2:
+            al.append((w["t"], "PALAVRA ARRASTADA/TRAVADA", f"\"{w['w']}\" dura {w['fim'] - w['ini']:.1f}s — confira se ele travou", perto(w["t"])))
+    # retake que vazou: 4 palavras iguais em até 4 s, ou 6 palavras iguais em até 10 s
+    ja = -1
+    for N, jan in ((4, 4.0), (6, 10.0)):
+      for i in range(len(ws) - N + 1):
+        g = tuple(ws[i:i + N])
+        for j in range(i + N, len(ws) - N + 1):
+            if seq[j]["t"] - seq[i]["t"] > jan:
+                break
+            if tuple(ws[j:j + N]) == g and j > ja:
+                ja = j + N
+                al.append((seq[j]["t"], "RETAKE REPETIDO?", f"\"{' '.join(w['w'] for w in seq[j:j + N])}\" dito duas vezes "
+                           f"({seq[i]['t']:.1f}s e {seq[j]['t']:.1f}s) — fique só com a melhor", perto(seq[j]["t"])))
+                break
+    # ---------------- 5–9: imagem, um quadro do meio de cada trecho
+    try:
+        import cv2
+        face = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    except Exception:
+        cv2 = None
+    info, tiles = [], []
+    for i, s in enumerate(rel):
+        d = s["fim"] - s["ini"]; tm = t0s[i] + d / 2
+        im = quadro(V, tm)
+        if im is None:
+            continue
+        g = np.asarray(im.convert("L")).astype(np.float32); H, W = g.shape
+        c = 10
+        cant = [g[:c, :c].mean(), g[:c, -c:].mean(), g[-c:, :c].mean(), g[-c:, -c:].mean()]
+        if min(cant) < 6 and np.median(g) > 40:
+            al.append((tm, "CANTO PRETO", f"trecho {i + 1} (take {s['arq']}): canto preto da rotação — aumente o zoom de compensação ou tire o deslocamento", ""))
+        lap = nitidez(g)
+        src = quadro(s.get("arquivo") or arq_v[s["arq"]], s["ini"] + d / 2, W)
+        if src is not None:   # mesmo conteúdo no original, mesma largura: a razão mede a perda de nitidez do render
+            gs = np.asarray(src.convert("L")).astype(np.float32)
+            lap = lap / max(nitidez(gs), 1e-6)
+        zt = float(s.get("zx", 1) or 1) * float(s.get("zoom", 1) or 1) * zoom_rot(s.get("rot", 0))
+        if float(s.get("zx", 1) or 1) > 1.15:
+            al.append((tm, "ZOOM EXAGERADO", f"trecho {i + 1} (take {s['arq']}): zoom do take {s['zx']:.2f} (> 1,15). Zoom não serve para esconder "
+                       f"bagunça/pessoa: troque o take ou cubra com card/B-roll", ""))
+        elif zt > 1.25:
+            al.append((tm, "ZOOM EXAGERADO", f"trecho {i + 1} (take {s['arq']}): zoom total {zt:.2f} (take × punch-in × rotação)", ""))
+        fz = None
+        if cv2 is not None:
+            fs = face.detectMultiScale(np.asarray(im.convert("L")), 1.1, 6, minSize=(W // 12, W // 12))
+            if len(fs):
+                x, y, w, h = max(fs, key=lambda r: r[2] * r[3])
+                fz = (h / H, (y + h / 2) / H, y / H)
+        ang, nb = inclinacao_fundo(im.resize((540, 960)))
+        if ang is not None and abs(ang) > 1.8:
+            prova = os.path.join(P, f"torto_trecho{i + 1}.jpg")
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{tm:.3f}", "-i", V, "-frames:v", "1", "-filter_complex",
+                            f"[0]scale=480:-2,split[a][b];[b]rotate={ang:.2f}*PI/180:c=black[r];[a][r]hstack,"
+                            "drawgrid=w=40:h=4000:color=red@0.5", prova])
+            al.append((tm, "TORTO?", f"trecho {i + 1} (take {s['arq']}): {nb} linhas fortes do fundo a {ang:+.1f}°. OLHE `{prova}` "
+                       f"(esq. = como está, dir. = girado {ang:+.1f}°): se a direita fica mais reta (parede/porta/armário paralelos "
+                       f"à grade), corrija com rot {ang:+.1f} no take; se a esquerda já está reta, ignore (borda de braço/ripas)", ""))
+        info.append({"i": i, "t": tm, "lap": lap, "fz": fz, "arq": s["arq"], "zt": zt})
+        lab = ImageDraw.Draw(im)
+        lab.rectangle([0, 0, W, 64], fill=(0, 0, 0))
+        lab.text((8, 6), f"#{i + 1}  {tm:.1f}s  take {s['arq']}  zoom {zt:.2f}", fill=(255, 255, 0), font=FONTE)
+        tiles.append(im.resize((216, 384)))
+    if info:
+        for x in info:
+            if x["lap"] < 0.45:
+                al.append((x["t"], "BORRADO?", f"trecho {x['i'] + 1} (take {x['arq']}): nitidez {x['lap']:.0%} do original "
+                           f"(zoom demais/rotação) — reduza o zoom ou troque o take", ""))
+            if x["fz"]:
+                tam, cy, topo = x["fz"]
+                if cy > 0.45:
+                    al.append((x["t"], "CABEÇA BAIXA", f"trecho {x['i'] + 1}: rosto no meio/baixo do quadro ({cy:.0%}); o rosto fica no terço de cima", ""))
+                if topo < 0.02:
+                    al.append((x["t"], "CABEÇA CORTADA", f"trecho {x['i'] + 1}: topo da cabeça encostado/cortado", ""))
+        for x, y in zip(info, info[1:]):
+            if x["fz"] and y["fz"]:
+                r = max(x["fz"][0], y["fz"][0]) / min(x["fz"][0], y["fz"][0])
+                if r > 1.45 and x["arq"] != y["arq"]:
+                    al.append((y["t"], "ENQUADRAMENTO DESPAREADO", f"trechos {x['i'] + 1}→{y['i'] + 1}: o rosto muda {r:.1f}x de tamanho "
+                               f"entre takes (um aberto, outro muito fechado). Iguale o zoom (zx) ou escolha takes parecidos", ""))
+    # ---------------- 10: imagem congelada
+    r = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", V, "-vf", "freezedetect=n=0.002:d=0.6", "-an", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    for m in re.finditer(r"freeze_start: ([\d.]+)", r):
+        tt = float(m.group(1))
+        if tt < total - 1.0:
+            al.append((tt, "IMAGEM CONGELADA", "quadro parado ≥ 0,6 s — take acabou antes do áudio ou travou", perto(tt)))
+    # ---------------- 11: folha de contato
+    folha = os.path.join(P, "folha_decupagem.jpg")
+    if tiles:
+        cols = min(8, len(tiles)); rows = (len(tiles) + cols - 1) // cols
+        fl = Image.new("RGB", (216 * cols, 384 * rows))
+        for i, tl in enumerate(tiles):
+            fl.paste(tl, (216 * (i % cols), 384 * (i // cols)))
+        fl.save(folha, quality=85)
+    al.sort(key=lambda x: x[0])
+    md = [f"# Conferência da decupagem — {os.path.basename(P)}", "",
+          f"Vídeo: `{V}` ({total:.1f} s, {len(rel)} trechos)", "",
+          f"**Folha de contato (OLHE SEMPRE): `{folha}`** — procure pessoa no fundo, bagunça, objeto estranho, "
+          "take torto, zoom desproporcional, cabeça cortada. Isso não dá para medir com segurança.", ""]
+    if al:
+        md += [f"## ⚠️ {len(al)} alerta(s)", "", "| tempo | problema | detalhe | fala perto |", "|---|---|---|---|"]
+        md += [f"| {tt:.2f} | {tp} | {dt} | {pt} |" for tt, tp, dt, pt in al]
+        md += ["", "Cada alerta: corrija OU explique por que está certo (ex.: corte de retake proposital). "
+               "Alerta de áudio se confere ouvindo o trecho / olhando a energia; de imagem, na folha."]
+    else:
+        md += ["## ✅ Nenhum alerta automático", "", "Falta só olhar a folha de contato."]
+    out = os.path.join(P, "conferencia_decupagem.md")
+    open(out, "w").write("\n".join(md) + "\n")
+    print(f"{len(al)} alerta(s) → {out}\nfolha: {folha}")
+    for tt, tp, dt, _ in al[:40]:
+        print(f"  {tt:6.2f}s  {tp}: {dt}")
+
+
+if __name__ == "__main__":
+    main()

@@ -116,14 +116,14 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 
 ## 12. Fluxo de trabalho (comandos)
 ```
-SK=.claude/skills/estilo-ingrid-villarraso; D=$SK/decupagem-pro/scripts; R=$SK/scripts
+SK=.claude/skills/estilo-ingrid-villarraso; D=.claude/skills/decupagem-profissional/scripts; R=$SK/scripts
 mkdir -p ~/projetos/ingrid-<tema> && cd ~/projetos/ingrid-<tema>
 ```
 1. Baixar: `python3 $D/baixar_drive.py "<link>" --saida brutos/`
 2. **Cor**: `python3 .claude/skills/conversao-hdr/scripts/converter_hdr.py brutos/ --saida sdr/` (obrigatório; daqui em diante só `sdr/`)
 3. Transcrever: `python3 $D/transcrever.py sdr/* --saida trabalho/`
 4. Mapa: `python3 $D/preparar_decupagem.py trabalho/*.json --saida trabalho/`
-5. Cortes (`trabalho/cortes.json`, ver `decupagem-pro/references/manual_decupagem.md`): sem silêncios chatos, erros nem repetições; melhor take de cada frase; abrir com o gancho.
+5. Cortes (`trabalho/cortes.json`, ver `decupagem-profissional/references/manual_decupagem.md`): sem silêncios chatos, erros nem repetições; melhor take de cada frase; abrir com o gancho.
 6. Render da decupagem:
    `python3 $D/renderizar.py trabalho/cortes.json --frases trabalho/frases.json --saida final/decupado.mp4 --formato vertical --max-pausa 0.30 --respiro 0.12 --zoom 1`
 7. Cauda de 0,5 s (§9) → `final/decupado_cauda.mp4`. Transcrever: `python3 $D/transcrever.py final/decupado_cauda.mp4 --saida trabalho/final/` e ler inteiro (corrigir nomes).
@@ -163,7 +163,7 @@ mkdir -p ~/projetos/ingrid-<tema> && cd ~/projetos/ingrid-<tema>
 - `scripts/legendar.py`: zoom por take, destaques, legenda, SFX, transições e mix final.
 - `scripts/transicoes.py`: trilha de overlays (baixa o pacote do Drive para o cache).
 - `scripts/limpar_voz.py`, `sons_magnific.py`, `broll.py`, `pele_suave.py`, `montagem_musical.py`: as mesmas ferramentas da estilo-rb.
-- `decupagem-pro/`: decupagem (transcrever, mapa, cortes, render).
+- `decupagem-profissional/`: decupagem (transcrever, mapa, cortes, render).
 - `fontes/`: CreatoDisplay-ExtraBold.otf (OFL), AppleGaramond-BoldItalic.ttf, Montserrat-Bold.ttf (OFL).
   ⚠️ A Apple Garamond é fonte proprietária da Apple, enviada pela cliente. Use só nos vídeos dela.
 - `assets/sons/`: click, pop_whoosh, clique_bio (Mixkit).

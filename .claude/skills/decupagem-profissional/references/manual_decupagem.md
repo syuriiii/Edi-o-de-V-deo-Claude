@@ -52,8 +52,10 @@ Se **nenhuma take** de um trecho do roteiro presta: use a menos ruim e marque co
 - Na dúvida se algo é conteúdo ou conversa de bastidor, pergunte ao usuário ou marque como duvidoso.
 
 ## 6. Checagem final (obrigatória)
-- [ ] Transcrição do vídeo final lida inteira: segue o roteiro, sem duplicatas, sem bastidor.
-- [ ] Nenhuma palavra cortada (início/fim de corte) — se aparecer palavra truncada, ajuste `de/ate` ou aumente `--pad-ini/--pad-fim`.
+- [ ] `conferir_decupagem.py` sem alerta pendente (cada alerta corrigido ou justificado) e `folha_decupagem.jpg` olhada
+      (pessoa/bagunça no fundo, torto, zoom desproporcional, cabeça cortada). Catálogo de erros: `../SKILL.md`.
+- [ ] Transcrição do vídeo final lida inteira: segue o roteiro, sem duplicatas, sem bastidor, sem travada.
+- [ ] Nenhuma palavra cortada (início/fim de corte) — conferido pelo ÁUDIO (a conferência faz), não só pelo Whisper.
 - [ ] Abertura forte, final limpo.
 - [ ] Volume uniforme (loudnorm aplicado), sem estalos nos cortes.
 - [ ] Resumo para o usuário: duração bruta → final, nº de retakes removidos, trechos duvidosos, trechos para regravar.

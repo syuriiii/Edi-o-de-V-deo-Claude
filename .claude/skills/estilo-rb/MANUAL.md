@@ -5,7 +5,7 @@ novo seja editado **exatamente no mesmo padrão**. Todas as medidas foram tirada
 vídeo pixel a pixel e convertidas para a entrega final em **1080×1920**.
 
 > Regra mestra: **decupar primeiro, legendar depois.** O áudio/vídeo sai limpo da
-> skill `decupagem-pro` (sem erros de gravação) e só então recebe a identidade visual
+> skill `decupagem-profissional` (sem erros de gravação) e só então recebe a identidade visual
 > RB pelo `scripts/legendar.py`.
 
 ---
@@ -145,7 +145,7 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 ## 5. Ritmo, cortes, cor e áudio
 
 - **Formato**: 9:16, 1080×1920, 30 fps. Duração alvo de 15 a 35 s.
-- **Decupagem**: preset **Reels** da `decupagem-pro` (`--max-pausa 0.30 --respiro 0.12 --zoom 1.10`). Zero erro, retake ou bastidor ("pera", "Foi.", "vou de novo").
+- **Decupagem**: preset **Reels** da `decupagem-profissional` (`--max-pausa 0.30 --respiro 0.12 --zoom 1.10`). Zero erro, retake ou bastidor ("pera", "Foi.", "vou de novo").
 - **Zoom**: punch-in nos jump cuts (decupagem) + soco de zoom nos destaques `impacto` (legendar).
 - **B-roll**: cobre só a frase que cita algo visual (~1 s). Logo e legenda continuam por cima.
 - **Final com respiro**: depois da última palavra, deixe **~1 s** de imagem antes de acabar. Nunca corte colado na fala.
@@ -225,7 +225,7 @@ Volume base dos efeitos: -9 dB (`--sfx-db`). Os pops ficam 7 dB abaixo disso. Pa
 
 ## 6. Fluxo de trabalho quando chegar o bruto do Drive
 
-Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`, `A=manual-edicao-rb/assets`.
+Pastas: `D=.claude/skills/decupagem-profissional/scripts`, `R=manual-edicao-rb/scripts`, `A=manual-edicao-rb/assets`.
 
 1. **Setup**: `bash $D/setup.sh` e instalar as fontes de `fontes/` (o `legendar.py` já aponta para elas).
 2. **Baixar**: `python3 $D/baixar_drive.py "<link>" --saida brutos/` (aceita pasta do Drive).
@@ -235,7 +235,7 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
    - **Sem LUT e sem look por cima**: a cor fica como gravada. Só se a cliente pedir: `luz_local.py` (contraluz) ou a versão BT.2390 (`hdr_bt2390.py --pico 400`).
 3. **Transcrever**: `python3 $D/transcrever.py brutos/* --saida trabalho/`
 4. **Mapa**: `python3 $D/preparar_decupagem.py trabalho/*.json [--roteiro roteiro.txt] --saida trabalho/`
-5. **Decidir os cortes** (`trabalho/cortes.json`) seguindo `decupagem-pro/references/manual_decupagem.md`. Abertura com a take mais firme. Mostrar a tabela da decupagem para aprovação.
+5. **Decidir os cortes** (`trabalho/cortes.json`) seguindo `decupagem-profissional/references/manual_decupagem.md`. Abertura com a take mais firme. Mostrar a tabela da decupagem para aprovação.
 6. **Renderizar a decupagem SEM legenda** (a legenda é a nossa):
    `python3 $D/renderizar.py trabalho/cortes.json --frases trabalho/frases.json --saida final/decupado.mp4 --formato vertical --max-pausa 0.30 --respiro 0.12 --zoom 1.10`
 7. **Transcrever o decupado** (tempos finais): `python3 $D/transcrever.py final/decupado.mp4 --saida trabalho/final/` (apague `trabalho/final/` antes se for re-render; o script reaproveita JSON antigo).
@@ -315,7 +315,7 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 - `exemplos/destaques_referencia.json`: destaques do vídeo de referência (serve de modelo).
 - `fontes/`: Montserrat Light, Bold e ExtraBold (OFL).
 - `assets/logo.png`: logo oficial RB (PNG branco, fundo transparente). `assets/logo_provisoria.png` é só reserva.
-- `decupagem-pro/`: a skill de decupagem que você enviou (sem alterações).
+- `decupagem-profissional/`: a skill de decupagem que você enviou (sem alterações).
 
 ## B-roll (fotos/vídeos da cliente)
 - `scripts/broll.py` **antes** do `legendar.py` (legenda, destaques, logo e leak ficam por cima). Tela cheia, assenta devagar (Ken Burns suave), fusão de 0,2 s; itens colados viram sequência com fusão cruzada.

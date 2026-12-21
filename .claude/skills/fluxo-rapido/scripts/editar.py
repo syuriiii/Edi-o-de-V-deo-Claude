@@ -37,6 +37,7 @@ SKILLS = os.path.dirname(os.path.dirname(AQUI))            # .claude/skills
 REPO = os.path.dirname(os.path.dirname(SKILLS))
 CLIENTES = json.load(open(os.path.join(os.path.dirname(AQUI), "clientes.json")))
 CONVERTER = os.path.join(SKILLS, "conversao-hdr", "scripts", "converter_hdr.py")
+DECUP = os.path.join(SKILLS, "decupagem-profissional", "scripts")   # decupagem única para todos os clientes
 ENTREGAS = "/home/user/entregas"
 
 
@@ -93,7 +94,7 @@ def ler_wav_mono16k(arq):
 # ------------------------------------------------------------------ preparar
 def cmd_preparar(a):
     P, cfg, C, K = projeto(a)
-    D = os.path.join(K, "decupagem-pro", "scripts")
+    D = DECUP
     brutos = os.path.join(P, "brutos"); os.makedirs(brutos, exist_ok=True)
     for f in a.fonte:
         if f.startswith("http"):
@@ -239,7 +240,7 @@ def mapear(P, C, segs, saida_json):
 
 def cmd_decupar(a):
     P, cfg, C, K = projeto(a)
-    D = os.path.join(K, "decupagem-pro", "scripts")
+    D = DECUP
     trab = os.path.join(P, "trabalho"); fin = os.path.join(P, "final"); os.makedirs(fin, exist_ok=True)
     dec = os.path.join(fin, "decupado.mp4")
     sh(["python3", os.path.join(D, "renderizar.py"), os.path.join(trab, "cortes.json"), "--frases",
@@ -287,6 +288,10 @@ def cmd_decupar(a):
               [(round(w["ini"], 2), w["w"]) for w in perdidas])
     else:
         print("Conferido: nenhuma palavra escolhida foi cortada.")
+    # 4) conferência profissional da decupagem (áudio + imagem + folha de contato)
+    print("\nConferência da decupagem (skill decupagem-profissional):", flush=True)
+    subprocess.run(["python3", os.path.join(D, "conferir_decupagem.py"), P])
+    print(f"LEIA {P}/conferencia_decupagem.md e OLHE {P}/folha_decupagem.jpg — resolva cada alerta antes de seguir.")
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
 
 

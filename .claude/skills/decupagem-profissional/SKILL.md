@@ -1,0 +1,91 @@
+---
+name: decupagem-profissional
+description: Decupagem profissional de vídeo falado para TODOS os clientes (TAC, Studio RB, Serenari, Ingrid, Fênix) — escolher a melhor take, cortar sem comer palavra e sem silêncio, tirar retake/travada/gaguejo/voz de fundo, endireitar take torto, zoom e enquadramento proporcionais e pareados, sem pessoa ou bagunça no fundo, imagem nítida — com CONFERÊNCIA AUTOMÁTICA antes de entregar. Use sempre que for decupar, cortar, "tirar os erros", montar pelo roteiro, revisar decupagem ou quando o cliente reclamar de corte, zoom, take torto ou fundo.
+---
+
+# Decupagem profissional
+
+Todo vídeo de cliente passa por aqui, antes do estilo do cliente (legenda, motions, música).
+As regras abaixo vêm dos erros que a cliente já apontou: **cada uma é obrigatória**.
+O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência sozinho depois do `decupar`.
+
+`D=.claude/skills/decupagem-profissional/scripts` · projeto em `~/projetos/<nome>/` (nunca no repositório).
+
+## Fluxo
+
+1. **Preparar** (`editar.py preparar ...`): baixa, converte a cor, transcreve, monta `mapa.md`/`resumo.md`.
+2. **Escolher as takes** pelo `resumo.md` + `references/manual_decupagem.md` (melhor take: completa → fluida →
+   fiel → clara → concisa → mais recente).
+3. **Olhar os takes antes de decidir** (1 imagem, barato):
+   `python3 $D/medir_inclinacao.py takes <brutos dos takes candidatos> --folha ~/projetos/<n>/takes.jpg` → olhe a folha.
+   Descarte já aqui o take com pessoa/bagunça no fundo ou muito torto (> 4,5°), se houver outro bom.
+4. **Escrever `trabalho/cortes_mao.json`** (clipes `{"arq","ini","fim"}` + `rot/zx/cx/cy` quando precisar;
+   `fixo_ini`/`fixo_fim` só para tempo escolhido ouvindo) e rodar
+   `python3 $D/ajustar_cortes.py ~/projetos/<n>` → `trabalho/cortes.json` (fim de palavra pelo áudio, pausas cortadas,
+   sem invadir retake). Para frases pelo ID do mapa (`{"frase": "F012", ...}`) escreva direto em `cortes.json`.
+5. **Decupar** (`editar.py decupar --projeto ...`): renderiza e roda **`conferir_decupagem.py`** →
+   `conferencia_decupagem.md` + `folha_decupagem.jpg`.
+6. **Resolver TODO alerta** (corrigir ou justificar por escrito) e **olhar a folha** (1 quadro por trecho).
+   Repetir 4→6 até limpar. Só então seguir para o estilo do cliente.
+7. **Depois do render final**: conferir o final de novo (`conferir_decupagem.py` aceita `--video`, mas os cards/B-roll
+   do cliente cobrem trechos: o que importa é o que aparece) + transcrição do final lida inteira.
+
+## Catálogo de erros (o que a cliente já reclamou → como evitar)
+
+| # | Erro | Como pegar | Como resolver |
+|---|---|---|---|
+| 1 | **Fim de palavra cortado** ("empres", "habito", "ajud") | `conferir`: FIM DE PALAVRA CORTADO / S-chiado. O Whisper marca o fim cedo: **nunca confie só nele** | `ajustar_cortes.py` estende pelo áudio; se a palavra é fraca (vogal final baixa), +0,1 s e voz com compressor |
+| 2 | **Início de palavra cortado** | INÍCIO CORTADO | recue o `ini` até a energia começar |
+| 3 | **Silêncio / respiração longa** (> 0,4–0,5 s) | SILÊNCIO/RESPIRO LONGO (pelo áudio; o Whisper esconde pausas) | corte a pausa (`--gap` do ajustar_cortes) ou divida o clipe |
+| 4 | **Travada / gaguejo** ("que que", palavra arrastada, ele trava e respira) | GAGUEJO, PALAVRA ARRASTADA, transcrição do decupado | corte na pausa em que ele "trava"; ou use outra take da frase |
+| 5 | **Retake que vazou** (frase dita 2x) | RETAKE REPETIDO | fique só com a melhor (manual, seção 2) |
+| 6 | **Voz de fundo** (produção lendo o texto, alguém fora do microfone) | VOZ DE FUNDO?, FIM: SOM BAIXO DEPOIS DO CORTE | corte antes; nunca use frase que só existe na voz da produção |
+| 7 | **Take torto** | `medir_inclinacao.py projeto` (aplicado × original) e TORTO? na conferência, com imagem de prova | `rot` = ângulo medido no ORIGINAL; |ângulo| < 0,7° deixa; > 4,5° troque o take. Câmera na mão que entorta aos poucos: `curva` |
+| 8 | **Correção errada de torto** (girou para o lado errado / pegou borda do braço) | TORTO? no resultado depois de aplicar `rot` | sempre confira a imagem `torto_trechoN.jpg`: esquerda = como está, direita = girado. Fica o lado com parede/porta paralela à grade |
+| 9 | **Zoom para esconder bagunça/pessoa** (fica desproporcional, "parte de cima" enorme) | ZOOM EXAGERADO (zx > 1,15) | **troque o take**; se não houver, cubra o trecho com card/B-roll do cliente. Recorte leve (≤ 1,15) só para tirar borda |
+| 10 | **Enquadramento despareado** (um take aberto colado num muito fechado) | ENQUADRAMENTO DESPAREADO (tamanho do rosto 1,45x+) | iguale com `zx` leve ou escolha takes de enquadramento parecido; punch-in de jump cut ≤ 1,10 |
+| 11 | **Cabeça baixa / cortada** | CABEÇA BAIXA / CABEÇA CORTADA | `cy` (0 = topo): rosto no terço de cima, com folga acima da cabeça |
+| 12 | **Pessoa ou bagunça no fundo** (gente sentada, árvore de Natal, bolsa, monitor de outra pessoa) | **folha de contato** — não dá para medir: OLHE | troque o take; se todos têm, cubra com card/B-roll; avise o cliente |
+| 13 | **Imagem embaçada** | BORRADO? (nitidez < 45% do original) | menos zoom (rotação + zoom somam); o renderizador já aplica nitidez acima de 1,04 |
+| 14 | **Canto preto** (rotação com recorte deslocado) | CANTO PRETO | o renderizador limita o deslocamento; se aparecer, tire `cx/cy` extremos |
+| 15 | **Imagem congelada / glitch** | IMAGEM CONGELADA | take acabou antes do corte: encurte o `fim` |
+| 16 | **Motion/B-roll/tela dividida sobrando no take seguinte** | (estilo do cliente) | sai no corte, coberto pela transição; nada entra antes da fala que o chama |
+| 17 | **Legenda em cima do rosto** (tela dividida) | quadro do final | suba o rosto no painel de baixo (`faceShift`) ou mude a legenda de lugar no trecho |
+
+### Regras fixas de enquadramento (todo cliente)
+- Sempre reto e proporcional; rosto no terço de cima; mesmo "tamanho de plano" entre takes vizinhos.
+- Zoom não esconde nada. Pessoa/bagunça → outro take → card/B-roll → avisar. Nunca zoom > 1,15 no take.
+- Rotação corrige o take, não o fundo: rot = ângulo medido no **original**, conferido na imagem de prova.
+
+### Regras fixas de corte (todo cliente)
+- Corte conferido pelo **áudio**: palavra inteira (S, A, O, E finais), sem silêncio > 0,5 s, sem voz de fundo.
+- Zero retake e zero travada no vídeo final (confira com a transcrição do decupado).
+- Respiro curto entre frases (0,12–0,30 s); ~1 s de respiro no final do vídeo.
+
+## Scripts
+
+| script | para quê |
+|---|---|
+| `ajustar_cortes.py <proj> [cortes_mao.json]` | cortes à mão → `cortes.json` ajustado pelo áudio |
+| `medir_inclinacao.py takes|projeto|curva` | inclinação dos takes (folha), auditoria aplicado × original, curva para câmera na mão |
+| `conferir_decupagem.py <proj> [--video] [--sil 0.5]` | conferência automática (áudio + imagem + folha) |
+| `renderizar.py` | render do decupado: `rot` (número ou curva `[[t,graus],...]`), `zx/cx/cy` por take (config) ou por clipe |
+| `transcrever.py`, `preparar_decupagem.py`, `baixar_drive.py` | preparação (o `editar.py preparar` chama) |
+
+Formato de `cortes.json` (o renderizador aceita os dois tipos de clipe, na ordem do vídeo final):
+```json
+{"config": {"formato": "vertical", "rot": {"3": -2.1}, "zx": {"15": 1.1}, "cx": {"15": 0.7}, "cy": {"15": 0.35}},
+ "clipes": [
+  {"frase": "F012", "texto": "Hoje eu vou", "de": 3, "pular": [[5, 6]], "nota": "R2 sem o 'então'"},
+  {"arq": 3, "ini": 3.64, "fim": 9.61, "exato": true, "rot": [[3.6, -2.0], [9.6, -3.5]]}
+ ]}
+```
+`texto` = primeiras palavras da frase (trava contra ID trocado). `de/ate/pular` = índices de palavras.
+`rot/zx/cx/cy` no `config` valem para o take inteiro; no clipe, só para ele. Opções: `renderizar.py --help`.
+
+`renderizar.py` grava em `decupado_relatorio.json` o `zx/cx/cy/rot` de cada trecho (a conferência usa).
+Dependências: ffmpeg, numpy, pillow, faster-whisper, opencv-python-headless < 5 (`instalar.sh` instala).
+
+## Quando a cliente reclamar de algo novo
+Acrescente a linha no catálogo acima (erro → como pegar → como resolver) e, se der para medir, a checagem no
+`conferir_decupagem.py`. Commit + push. A próxima conversa já sai sabendo.

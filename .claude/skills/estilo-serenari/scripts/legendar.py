@@ -605,7 +605,7 @@ def ler_transcricao(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
-    ap.add_argument("--transcricao", required=True, help="JSON do transcrever.py (decupagem-pro) do vídeo decupado")
+    ap.add_argument("--transcricao", required=True, help="JSON do transcrever.py (decupagem-profissional) do vídeo decupado")
     ap.add_argument("--destaques", required=True, help="{'correcoes': {...}, 'destaques': [...]} (ver exemplos/)")
     ap.add_argument("--saida", required=True)
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")

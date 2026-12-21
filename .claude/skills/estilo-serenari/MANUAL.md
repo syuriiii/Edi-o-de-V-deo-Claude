@@ -5,7 +5,7 @@ as correções que ela pediu em cima dos testes. Todas as medidas foram tiradas 
 e convertidas para a entrega em **1080×1920**.
 
 > Regra mestra: **converter a cor → decupar → legendar.** A cor sai da conversão padrão, o áudio e o vídeo saem limpos
-> da `decupagem-pro` e só então recebem a identidade visual Serenari pelo `scripts/legendar.py`.
+> da `decupagem-profissional` e só então recebem a identidade visual Serenari pelo `scripts/legendar.py`.
 
 ---
 
@@ -25,7 +25,7 @@ e convertidas para a entrega em **1080×1920**.
 - Ferramentas de luz/pele (`pele_suave.py`) só se a cliente pedir, num take específico.
 
 ## 3. Decupagem (sempre)
-Skill `decupagem-pro/` (leia o `SKILL.md` e o `references/manual_decupagem.md` dela).
+Skill `decupagem-profissional/` (leia o `SKILL.md` e o `references/manual_decupagem.md` dela).
 1. **Nunca fala repetida**: de cada frase fica uma take, a melhor (completa > fluida > clara > mais recente).
 2. **Sem falso começo, sem bastidor, sem "é…"**.
 3. **Sem silêncio chato**: pausa interna > 0,30 s vira respiro de 0,12 s. Ritmo **dinâmico**.
@@ -154,7 +154,7 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 fala cita o que a imagem mostra (ofurô, sala, massagem). Pode usar câmera lenta para cobrir um take com problema.
 
 ## 10. Fluxo completo
-Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
+Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissional/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
 (ex.: `~/projetos/serenari-<nome>/`).
 1. `bash instalar.sh` (raiz do repo) e `python3 $R/preparar_transicoes.py`.
 2. Baixar: `python3 $D/baixar_drive.py "<link>" --saida brutos/`.
@@ -221,7 +221,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - `scripts/preparar_transicoes.py`: baixa o pacote do Drive e prepara as 38 aprovadas. `assets/transicoes/catalogo.json`:
   as 77 analisadas (categoria, pico, aprovada/motivo).
 - `scripts/gerar_sfx.py`: recria os SFX de `assets/sons/`.
-- Copiados da skill estilo-rb: `decupagem-pro/`, `scripts/limpar_voz.py`, `broll.py`, `sons_magnific.py`, `montar.py`,
+- Copiados da skill estilo-rb: `decupagem-profissional/`, `scripts/limpar_voz.py`, `broll.py`, `sons_magnific.py`, `montar.py`,
   `montagem_musical.py`, `pele_suave.py` (+ `igualar_tom.py`, de que ele depende) e `lightleak.py` (reserva; o padrão é o pacote).
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).
