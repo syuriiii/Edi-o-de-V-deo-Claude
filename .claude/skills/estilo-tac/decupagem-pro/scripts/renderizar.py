@@ -82,7 +82,8 @@ def resolver(clipes, F):
             ws = [w for w in todas[arq] if w["ini"] >= c["ini"] - 0.05 and w["fim"] <= c["fim"] + 0.05]
             res.append({"arq": arq, "arquivo": ref["arquivo"], "audio": ref["audio"], "ini": c["ini"],
                         "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual"),
-                        "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False)})
+                        "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False),
+                        **{k: c[k] for k in ("rot", "zx", "cx", "cy") if k in c}})
     return res, todas
 
 
@@ -92,7 +93,8 @@ def refinar(clipes, todas, cfg):
     for c in clipes:
         if c.get("exato"):   # trecho já calculado com precisão (ex.: editar.py cortes-auto): entra como está
             segs.append({"arq": c["arq"], "arquivo": c["arquivo"], "ini": round(c["ini"], 3), "fim": round(c["fim"], 3),
-                         "palavras": c["palavras"], "nota": c["nota"]})
+                         "palavras": c["palavras"], "nota": c["nota"],
+                         **{k: c[k] for k in ("rot", "zx", "cx", "cy") if k in c}})
             continue
         au = Audio.get(c["audio"])
         lista = todas[c["arq"]]
@@ -160,16 +162,39 @@ def alvo(formato, w, h, rascunho):
 def filtro_video(W, H, zoom, fps, cx, cy, rot=0.0):
     # recorta para o aspecto alvo (cover), aplica zoom no centro escolhido, escala
     # rot (graus, + = horário) endireita take torto; o zoom compensa para não aparecer canto preto
+    # rot também pode ser lista [[t, graus], ...] (t em s desde o início do trecho): ângulo varia no tempo
+    # (take de câmera na mão que vai entortando); interpolação linear, zoom pelo maior ângulo
+    import math
     ar = W / H
     pre = ""
-    if abs(rot) > 0.05:
-        import math
+    if isinstance(rot, (list, tuple)):
+        pts = sorted((float(a), float(b)) for a, b in rot)
+        mx = max(abs(b) for _, b in pts)
+        if mx > 0.05:
+            ex = f"{math.radians(pts[-1][1]):.6f}"
+            for (t0, a0), (t1, a1) in reversed(list(zip(pts, pts[1:]))):
+                r0, r1 = math.radians(a0), math.radians(a1)
+                ex = f"if(lt(t\\,{t1:.3f})\\,{r0:.6f}+({r1 - r0:.6f})*(t-{t0:.3f})/{max(t1 - t0, 1e-3):.3f}\\,{ex})"
+            ex = f"if(lt(t\\,{pts[0][0]:.3f})\\,{math.radians(pts[0][1]):.6f}\\,{ex})"
+            t = math.radians(mx); r = max(H / W, W / H)
+            fr = (math.cos(t) + r * math.sin(t)) * 1.005
+            zoom = zoom * fr
+            pre = f"rotate='{ex}':ow=iw:oh=ih:c=black,"
+    elif abs(rot) > 0.05:
         t = math.radians(abs(rot)); r = max(H / W, W / H)
-        zoom = zoom * (math.cos(t) + r * math.sin(t)) * 1.03
+        fr = (math.cos(t) + r * math.sin(t)) * 1.005
+        zoom = zoom * fr
         pre = f"rotate={math.radians(rot):.6f}:ow=iw:oh=ih:c=black,"
+    if pre:   # com rotação, o recorte deslocado não pode sair da área sem canto preto
+        def lim(c):
+            folga = max(0.0, (1 / fr - 1 / zoom) / 2); amp = 1 - 1 / zoom
+            return 0.5 if amp <= 0 else 0.5 + max(-folga, min(folga, (c - 0.5) * amp)) / amp
+        cx, cy = lim(cx), lim(cy)
     f = pre + (f"crop='min(iw,ih*{ar})/{zoom}':'min(ih,iw/{ar})/{zoom}':"
          f"'(iw-min(iw,ih*{ar})/{zoom})*{cx}':'(ih-min(ih,iw/{ar})/{zoom})*{cy}',"
-         f"scale={W}:{H}:flags=lanczos,setsar=1,fps={fps},format=yuv420p")
+         f"scale={W}:{H}:flags=lanczos,setsar=1,"
+         + ("unsharp=5:5:0.55:5:5:0," if zoom > 1.04 else "")   # zoom amolece: devolve a nitidez do original
+         + f"fps={fps},format=yuv420p")
     return f
 
 
@@ -307,10 +332,13 @@ def main():
         elif i > 0:
             zoom_atual = 1.0
         s["zoom"] = zoom_atual
-        rot = float(getattr(a, "rot", {}).get(str(s["arq"]), 0) or 0)
-        zx = float(getattr(a, "zx", {}).get(str(s["arq"]), 1) or 1)
+        # por take (config rot/zx/cx/cy = {arq: valor}); um clipe pode sobrescrever com as mesmas chaves
+        rot = s.get("rot", getattr(a, "rot", {}).get(str(s["arq"]), 0)) or 0
+        rot = [[t - s["ini"], g] for t, g in rot] if isinstance(rot, list) else float(rot)
+        zx = float(s.get("zx", getattr(a, "zx", {}).get(str(s["arq"]), 1)) or 1)
         cxa = float(getattr(a, "cx", {}).get(str(s["arq"]), a.centro_x)) if isinstance(getattr(a, "cx", None), dict) else a.centro_x
         cya = float(getattr(a, "cy", {}).get(str(s["arq"]), a.centro_y)) if isinstance(getattr(a, "cy", None), dict) else a.centro_y
+        cxa, cya = float(s.get("cx", cxa)), float(s.get("cy", cya))
         nq = max(1, int(round((s["fim"] - s["ini"]) * fps_f)))   # quadros inteiros
         s["fim"] = round(s["ini"] + nq / fps_f, 6)
         d = nq / fps_f
