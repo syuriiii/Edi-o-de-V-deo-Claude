@@ -13,7 +13,9 @@
 - Quando a cliente aprovar uma mudança de estilo, atualize o `MANUAL.md`/scripts da skill aqui e faça commit e push,
   para a próxima conversa já sair com o padrão novo.
 - Regras fixas: "estúdio" se escreve sempre **Studio** ("Studio RB" / "STUDIO RB"); cor = conversão padrão, sem LUT;
-  música -15 dB com ducking leve, começando cheia no 1º quadro; ~1 s de respiro no final.
+  música -6 dB (~10 dB abaixo da voz) com ducking leve 1.5, começando no trecho cheio da faixa já no 1º quadro;
+  ~1 s de respiro no final; takes tortos endireitados; destaques com máscara e 1ª letra maiúscula; voz limpa
+  pelo VEED Clean Speech só se não distorcer (MANUAL da RB).
 - Vídeos da TAC Saúde e Seguros (TAC Corretora): use a skill **`estilo-tac`** (`.claude/skills/estilo-tac/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da TAC (as de cima são da RB): marca sempre **TAC**; "?" em toda pergunta; cor = conversão padrão, sem LUT;
   música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.

@@ -252,6 +252,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ev.append(f"Dialogue: 0,{ass_ts(ini)},{ass_ts(fim)},Normal,,0,0,0,,"
                   f"{{\\an2\\pos({W / 2:.1f},{NORMAL_BASE + _desc(F_LIGHT, NORMAL_TAM):.1f})\\fad(60,60)}}{txt}")
     for k, d in enumerate(destaques):
+        # regra da cliente: a frase pequena do destaque começa com letra MAIÚSCULA ("Especialmente para")
+        if d.get("linhas") and d["linhas"][0][:1].islower():
+            d["linhas"][0] = d["linhas"][0][:1].upper() + d["linhas"][0][1:]
         preset = d.get("animacao") or (animacao if animacao != "auto" else _auto(k, len(destaques)))
         d["_preset"] = preset
         ev += eventos_destaque(d, diagramar(d), preset, trans)
@@ -268,10 +271,10 @@ PRESETS = ["impacto", "blur", "palavra", "mascara", "referencia", "pop", "nenhum
 
 
 def _auto(k, n):
-    """Sequência padrão: abre e fecha com IMPACTO; no meio alterna blur / máscara / palavra."""
-    if k == 0 or k == n - 1:
-        return "impacto"
-    return ["blur", "mascara", "palavra"][(k - 1) % 3]
+    """Sequência padrão: MÁSCARA em todos os destaques (aprovado pela cliente no vídeo da reserva).
+    O 'impacto' saiu do automático: no celular a entrada a 165% com blur e tremida parecia bug
+    (rastro duplicado nas letras). Continua disponível pedindo "animacao": "impacto" no destaque."""
+    return "mascara"
 
 
 def _saida(dur, estica=True):
@@ -445,6 +448,41 @@ def preparar_logo(path, tmp):
     return out_path
 
 
+
+def inicio_cheio(musica, dur_v, ini=None):
+    """Acha onde a trilha começa no vídeo: o início do 1º trecho CHEIO (a banda inteira tocando), pulando
+    introdução esparsa, alinhado à batida forte. Devolve (início, RMS dBFS do trecho usado).
+    Caso real: 'Sweet September' tem 12 s de introdução fraca (-18 a -41 dB); começar em 0 s fez a cliente
+    achar que a música 'só começava depois'. A banda entra em 12,63 s."""
+    import numpy as _np
+    sr = 11025
+    _b = subprocess.run(["ffmpeg", "-v", "error", "-i", musica, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                        capture_output=True).stdout
+    x = _np.frombuffer(_b, _np.int16).astype(float) / 32768
+    if not len(x):
+        return (ini or 0.0), None
+    db = lambda v: 20 * _np.log10(_np.sqrt(_np.mean(v ** 2)) + 1e-9)
+    if ini is None:
+        w, p = 2 * sr, sr // 4   # janelas de 2 s (cobre várias batidas), passo 0,25 s
+        e = _np.array([db(x[k:k + w]) for k in range(0, max(1, len(x) - w), p)])
+        ref = _np.percentile(e, 75)          # nível típico do trecho cheio
+        need = max(4, int(min(dur_v, 20) * 4))
+        ini = 0.0
+        for k in range(max(1, len(e) - need)):
+            if _np.mean(e[k:k + need] > ref - 5) >= 0.9 and e[k] > ref - 5:
+                ini = k * 0.25
+                break
+        # a janela de 2 s "vê" a entrada da banda antes dela acontecer: alinha ao ataque mais forte dentro dela
+        h = 64
+        a0 = max(0, int((ini - 0.2) * sr)); a1 = int((ini + 2.2) * sr)
+        env = _np.array([_np.sqrt(_np.mean(x[k:k + h] ** 2)) for k in range(a0, max(a0 + h, a1), h)])
+        if len(env) > 1:
+            on = _np.maximum(_np.diff(env), 0)
+            ini = max(0.0, (a0 + (int(on.argmax()) + 1) * h) / sr - 0.02)
+        print(f"trilha começa em {ini:.2f}s (início do trecho cheio, na batida forte)")
+    seg = x[int(ini * sr):int((ini + dur_v) * sr)]
+    return ini, (db(seg) if len(seg) > sr else None)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
@@ -453,17 +491,19 @@ def main():
     ap.add_argument("--logo", default=os.path.join(AQUI, "..", "assets", "logo.png"))
     ap.add_argument("--saida", required=True)
     ap.add_argument("--musica", help="trilha de fundo (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-15, help="volume base da trilha antes do ducking (aprovado: -15)")
+    ap.add_argument("--musica-db", type=float, default=-6, help="volume base da trilha antes do ducking (aprovado: -6, "
+                    "música ~10 dB abaixo da voz, audível o vídeo inteiro)")
     ap.add_argument("--musica-ini", type=float, default=None,
-                    help="ponto da trilha (s) onde ela começa no vídeo; padrão: auto (1ª batida forte nos 2 s iniciais)")
-    ap.add_argument("--duck", type=float, default=3, help="força do ducking sob a voz (ratio; 3 = música mais presente)")
+                    help="ponto da trilha (s) onde ela começa no vídeo; padrão: auto (início do 1º trecho CHEIO da faixa, "
+                         "pulando introdução fraca, na batida forte)")
+    ap.add_argument("--duck", type=float, default=1.5, help="força do ducking sob a voz (ratio; 1.5 = leve, música sempre presente)")
     ap.add_argument("--musica-fade-in", type=float, default=0.05, help="fade de entrada da trilha (s); 0.05 = já começa cheia")
     ap.add_argument("--voz", help="áudio da voz já limpo (ex.: saída do DeepFilterNet); substitui o do vídeo")
     ap.add_argument("--sons", help="pasta com os efeitos (impacto, whoosh, swoosh_up, pop, brilho, leak .mp3)")
     ap.add_argument("--transicoes", default="", help="tempos dos cortes com light leak (som de transição)")
     ap.add_argument("--sfx-db", type=float, default=-9, help="volume base dos efeitos sonoros")
     ap.add_argument("--animacao", default="auto", choices=["auto"] + PRESETS,
-                    help="auto = impacto na abertura e no CTA, blur/máscara/palavra no meio")
+                    help="auto = máscara em todos os destaques (impacto só se pedido)")
     ap.add_argument("--sem-zoom-impacto", action="store_true", help="desliga o soco de zoom no vídeo")
     ap.add_argument("--leak", help="trilha de light leak gerada por lightleak.py (aplicada em modo screen)")
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")
@@ -538,15 +578,11 @@ def main():
                             capture_output=True, text=True).stderr
         mv = _re.search(r"mean_volume: (-?[\d.]+) dB", vd)
         ajuste = (-19.0 - float(mv.group(1))) if mv else 0.0
-        if a.musica_ini is None:   # começa na batida mais forte dos 2 s iniciais: a música já entra "em cheio"
-            import numpy as _np
-            _b = subprocess.run(["ffmpeg", "-v", "error", "-t", "2.5", "-i", a.musica, "-ac", "1", "-ar", "11025",
-                                 "-f", "s16le", "-"], capture_output=True).stdout
-            _x = _np.frombuffer(_b, _np.int16).astype(float)
-            _e = _np.array([_np.sqrt((_x[i:i + 256] ** 2).mean()) for i in range(0, max(1, len(_x) - 256), 128)])
-            _on = _np.maximum(_np.diff(_e), 0)[:int(2 * 11025 / 128)]
-            a.musica_ini = max(0.0, float(_on.argmax()) * 128 / 11025 - 0.02) if len(_on) else 0.0
-            print(f"trilha começa em {a.musica_ini:.2f}s (batida forte)")
+        a.musica_ini, rms_trecho = inicio_cheio(a.musica, dur_v, a.musica_ini)
+        # nivela pelo trecho que realmente toca (não pela faixa inteira, que inclui introdução fraca).
+        # -17.4 dBFS = calibrado no vídeo da reserva (aprovado): com --musica-db -6 a música fica ~10 dB abaixo da voz.
+        if rms_trecho is not None:
+            ajuste = -17.4 - rms_trecho
         cmd += ["-stream_loop", "-1", "-ss", f"{a.musica_ini:.3f}", "-i", a.musica]
         af += (f"[{prox}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={a.musica_db + ajuste:.2f}dB,"
                f"afade=t=in:d={a.musica_fade_in},afade=t=out:st={max(0, dur_v - 1.2):.2f}:d=1.2[m];"
