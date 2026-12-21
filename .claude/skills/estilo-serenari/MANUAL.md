@@ -151,11 +151,14 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-11 dB** (cliente pediu mais alta, dez/2026; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-9 dB** (cliente pediu mais alta duas vezes, dez/2026; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
-- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **lo-fi de Natal** (celesta +
-  guizos) em **todos** os vídeos da campanha (a cliente cobrou no vídeo 1).
-- Se o Magnific falhar (chave inválida), sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
+- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **música de Natal de verdade**, uma
+  **diferente em cada vídeo** da campanha. O lo-fi sintetizado com guizos foi reprovado ("está sem música de Natal").
+  Gere no Magnific (`audio_music_generate`, `elevenlabs-music-generation-v2`, `instrumental`, duração ≥ vídeo + 5 s),
+  pedindo uma canção natalina de domínio público ("Jingle Bells", "We Wish You a Merry Christmas", "Noite Feliz")
+  com sinos/celesta, **melodia já no 1º segundo**, sem intro lenta. Confira o nível dos primeiros segundos.
+- Só se o Magnific falhar, sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
   ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
