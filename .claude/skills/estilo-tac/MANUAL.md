@@ -82,6 +82,15 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 | Legenda (saída final) | x264 `slow`, CRF 15, tags BT.709 |
 | Imagens de apoio | CRF 14 |
 
+## 2.1 Enquadramento e fundo ⚠️ (regra fixa, todo vídeo)
+
+Aprovado pela cliente (Carol), dez/2026. Vale para **todo** vídeo da TAC.
+
+- **Sempre reto.** Take torto é endireitado com `rot` (por take), mas **só o necessário**: rotação grande obriga zoom e deixa a imagem embaçada e o fundo distorcido. Acima de ~2,5° prefira outro take reto.
+- **Zoom nunca para esconder bagunça.** Zoom forte deixa o enquadramento desproporcional (teto demais em cima da cabeça, imagem mole). Zoom só leve (≤ 1,15) e com a cabeça no terço de cima.
+- **Nunca mostrar pessoa atrás/na frente nem bagunça** (sacola, árvore de Natal, enfeite, monitor, gente trabalhando). Se o take tem isso, **troque o take**. Se não houver outro take da frase, avise antes de entregar.
+- Confira em quadros do vídeo final cada take: reto, proporcional, nítido e com fundo limpo.
+
 ## 3. Decupagem (`decupagem-pro/`)
 
 - O material bruto tem muito take errado e fala errada. Use só a **melhor take** de cada frase: completa e sem tropeço, mesmo que não seja a última.
@@ -101,6 +110,9 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
   - Se o fim de uma palavra for fraco ("s" final), use `"fim_exato": true` no clipe.
 - **Arquivo longo:** o Whisper deriva no tempo. Remapeie as palavras pelos segmentos ou transcreva em janelas.
 - **Conferência final obrigatória:** transcreva o vídeo pronto e leia tudo, procurando duplicata ou palavra cortada.
+- ⚠️ **O Whisper esconde corte e silêncio:** ele "completa" palavra com final cortado ("ajud" vira "ajuda") e espalha palavras sobre o silêncio. Confira **pelo áudio**: em cada corte, o fim da palavra (S, A, E, O) tem que decair até o silêncio antes do corte; e nenhum silêncio > 0,4 s no meio da fala.
+- **Voz de outra pessoa ao fundo** (a Carol falando durante o take) também sai: troque o trecho/take.
+- Motion de CTA entra colado no fim da fala: ele não pode ficar parado em silêncio antes da tela.
 
 ## 4. Legenda da fala (`scripts/legendar.py`, modelo CapCut)
 
@@ -183,6 +195,8 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 - Têm que mostrar **exatamente o que está sendo falado**.
   - **Fonte do B-roll: material enviado pelo cliente ou por você** (arquivo, pasta ou link do Drive). A busca/download no
     Magnific foi removida (não funcionava). Peça os clipes junto com o bruto: "manda também imagens de X e Y".
+    Quando o cliente pedir um tema que ele não mandou (ex.: "tela dividida com transportadora"), pode usar banco
+    gratuito (Pexels/Pixabay), escolhendo pelo que aparece na imagem.
   - Prepare cada um com `scripts/broll_preparar.py <arquivo|pasta|link> <segundos> public/broll/b1.mp4 [--in 1.0] [--lut grade.cube]`:
     vídeo é cortado no tempo certo (1920 px, sem áudio, 30 fps); foto vira vídeo com zoom lento. Pasta: `--escolher N`.
   - Escolha pelo que **aparece na imagem**, não pelo nome do arquivo.
@@ -257,12 +271,16 @@ O `preparar_remotion.sh` roda `npm install`, e a config usa o Chromium em `/opt/
 
 - `/download` devolve `download_url`. Baixe só o que vai para o vídeo final.
 - A autenticação é feita pelo proxy do ambiente. Não precisa de chave.
+- **Voz de IA (TTS, só quando pedida):** escreva **"Taque"** no texto para a voz falar TAC como palavra (com "TAC" ela
+  soletra T-A-C). Voz usada no teste: "Tiago Macedo" (locutor brasileiro).
 - Para pastas do Drive, use `gdown.download_folder(url, output)`. A opção `remaining_ok` não existe mais.
 
 ## 11. Checklist de entrega
 
 - [ ] Cor convertida com `conversao-hdr` (hable a 100 nits, desat=0, sem LUT) antes da decupagem.
 - [ ] Decupagem conferida pela transcrição do vídeo final: sem take errado, repetição ou leitura fora do microfone, e sem palavra cortada.
+- [ ] Enquadramento: reto, sem zoom desproporcional, sem pessoa/bagunça no fundo (seção 2.1).
+- [ ] Cortes conferidos pelo áudio (fim de palavra inteiro, sem silêncio > 0,4 s, sem voz de fundo).
 - [ ] Toda pergunta com "?" na legenda. "TAC" escrito certo.
 - [ ] Legenda some nos motions e na assinatura.
 - [ ] B-roll mostra o que é falado. Entrada no corte, saída dentro da take, longe de corte.

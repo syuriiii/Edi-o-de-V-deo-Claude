@@ -16,6 +16,8 @@
   música -15 dB com ducking leve, começando cheia no 1º quadro; ~1 s de respiro no final.
 - Vídeos da TAC Saúde e Seguros (TAC Corretora): use a skill **`estilo-tac`** (`.claude/skills/estilo-tac/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da TAC (as de cima são da RB): marca sempre **TAC**; "?" em toda pergunta; cor = conversão padrão, sem LUT;
-  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
+  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final;
+  enquadramento sempre reto e proporcional, sem zoom exagerado, sem pessoa ou bagunça no fundo (troque o take, não dê zoom);
+  cortes conferidos pelo áudio (fim de palavra inteiro, sem silêncio); voz de IA escreve "Taque" (MANUAL 2.1).
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
