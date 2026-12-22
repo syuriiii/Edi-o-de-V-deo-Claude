@@ -68,11 +68,13 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
   (`ffmpeg -i trilha -af loudnorm=I=-14:TP=-1.5 -ar 48000 public/sfx/musica.mp3`) e use `vol` 0,30 (uns 8 a 10 dB abaixo da voz);
   suba até 0,32 se ainda sumir. Começa cheia e cresce sozinha na assinatura. Confira o nível na mixagem final.
 - **Estilo da trilha:** escolha pelo assunto do vídeo, sem perguntar, até o editor dizer outra coisa.
+- **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
 
 ## 7. Final ⚠️
 - CTA (`cta`) → onda amarela → **assinatura**: as 5 faixas entram pelos lados, formam o globo e o nome abre (100 quadros).
 
 ## 8. Checklist
+- [ ] ⚠️ `auditar_cortes.py $P` = "nenhuma fala cortada" (fim de TODA fala inteiro, inclusive "-ção", "-s", "-dade"). Sem isso não entrega.
 - [ ] Fala final lida inteira: sem retake, palavra cortada ou repetição. "?" nas perguntas. "Sin Seguros" certo.
 - [ ] Destaques suficientes, sem cobrir o rosto. Motions explicam a fala e batem com a palavra.
 - [ ] Quadros conferidos antes do render. Música do estilo pedido. Assinatura no final.
@@ -91,3 +93,4 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - **Nenhuma legenda pisca:** o `legendar.py` junta grupo de menos de 0,4 s com o vizinho ("ANTES DE APRESENTAR UM") e a legenda entra 0,1 s antes da voz.
 - O fps do bruto é mantido (24 fica 24).
 - Cuidado com a **voz do ponto** (alguém soprando a fala, uns 15 dB mais baixa): cortar pelo volume, não pela transcrição.
+- **Fala nunca cortada:** o corte entra só depois do último som da palavra (o "-ção" tem ~0,1 s de silêncio antes do "ão"; não confundir com fim). Folga de ~0,05 s. Para ajustar cortes de um vídeo já montado: mudar `cortes.json`, renderizar o decupado e rodar `tratamento-voz/scripts/reposicionar.py $P <relatorio_antigo.json>`, que leva legenda, respiros e roteiro para os tempos novos.

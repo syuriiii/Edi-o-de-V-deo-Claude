@@ -115,7 +115,7 @@ Cuidados aprendidos:
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
 - **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
-- Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
+- **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor. Clima: "calm spa ambient piano".
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
 

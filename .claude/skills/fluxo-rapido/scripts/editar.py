@@ -237,6 +237,12 @@ def mapear(P, C, segs, saida_json):
     return out
 
 
+def auditar(P):
+    """Fala cortada em algum corte? Compara com o áudio bruto (tratamento-voz/scripts/auditar_cortes.py)."""
+    r = subprocess.run(["python3", os.path.join(SKILLS, "tratamento-voz", "scripts", "auditar_cortes.py"), P], capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout or r.stderr[-400:]).strip()
+
+
 def cmd_decupar(a):
     P, cfg, C, K = projeto(a)
     D = os.path.join(K, "decupagem-pro", "scripts")
@@ -287,6 +293,7 @@ def cmd_decupar(a):
               [(round(w["ini"], 2), w["w"]) for w in perdidas])
     else:
         print("Conferido: nenhuma palavra escolhida foi cortada.")
+    print("Auditoria do fim e do começo de cada fala (áudio bruto):\n" + auditar(P)[1])
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
 
 
@@ -369,6 +376,10 @@ def cmd_conferir(a):
     ok &= v_ok
     L.append(f"- {'OK' if v_ok else 'ALERTA'} volume: {lufs:.1f} LUFS, pico {peak:.1f} dB (alvo -14 LUFS, pico ≤ -1)")
     L.append(f"- duração: {tempo(dur(video))}")
+    # fala cortada nos cortes (começo/fim de palavra)
+    if os.path.exists(os.path.join(P, "final", "decupado_relatorio.json")):
+        c_ok, txt = auditar(P); ok &= c_ok
+        L.append(f"- {'OK' if c_ok else 'ALERTA, NÃO ENTREGAR'} fala cortada: {txt}")
     # sincronia
     try:
         res = sincronia(P, video, a.offset)

@@ -202,8 +202,9 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
 - **Música (padrão aprovado no vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
-- Como gerar: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
-- Gere 2 opções e escolha a de pulso mais estável (~108–115 bpm).
+- **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
+- (Histórico, não usar mais para trilha) Como era gerada: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
+- Separe 2 opções e escolha a de pulso mais estável (~108–115 bpm).
 - Conferir sempre: (a) com o Whisper, se não tem voz cantada; (b) se o ritmo é estável (BPM); (c) se a fala do vídeo final continua 100% compreensível (transcrever o final com `large-v3-turbo`).
 - Se a marca tiver uma trilha preferida ou licenciada, use-a com `--musica arquivo.mp3`.
 
@@ -253,7 +254,7 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
 9b. **Transições light leak**: escolha 2–3 trocas de locação (uma após o gancho, uma no meio, uma antes do fim) e gere:
    `python3 $R/lightleak.py --tempos 1.71,14.73,22.08 --duracao <dur> --saida trabalho/leak.mp4` (tempos = instantes dos cortes, do `decupado_relatorio.json`). Depois passe `--leak trabalho/leak.mp4` no render.
 9c. **Voz limpa**: `python3 $R/limpar_voz.py final/decupado.mp4 --saida audio/voz_df.wav`
-9d. **Trilha**: gere ou receba a trilha (§5.3) e confira se não tem voz cantada.
+9d. **Trilha**: busque ou receba a trilha (§5.3) e confira se não tem voz cantada.
 10. **Render final**: `python3 $R/legendar.py final/decupado_cauda.mp4 --transcricao ... --destaques ... --leak trabalho/leak.mp4 --voz audio/voz_df.wav --musica trilha.mp3 --sons $R/../assets/sons --saida final/video_rb.mp4`.
     Depois, transcreva o final com `large-v3-turbo` para confirmar que a fala está 100% clara.
     As animações seguem a regra `auto` (§4.2), a não ser que o usuário peça um preset.

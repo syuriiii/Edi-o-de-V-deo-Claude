@@ -41,3 +41,8 @@ python3 $T/remapear.py $P                  # só se palavras.json e roteiro.json
 - `--manter-inicio`: o vídeo começa com ação antes da fala (porta, elevador, andar): a imagem fica, o respiro perde o som.
 - Rodar `respiros.py` uma vez só por decupagem; ele usa os tempos do `decupado_relatorio.json` atual.
 - Depois, transcrever a voz e comparar com o texto: nenhuma palavra ou "s" pode ter sumido.
+
+## Fala cortada (obrigatório antes do render e da entrega)
+
+`python3 $T/auditar_cortes.py $P` compara cada corte com o áudio **bruto** e aponta palavra que acaba ou começa pela metade, e voz apagada junto com respiro. Transcrição não serve para isso: o Whisper completa a palavra cortada ("contrata…" vira "contratação").
+Para cada aviso: ouvir o trecho no bruto, esticar `fim`/`ini` em `cortes.json`, renderizar o decupado e auditar de novo. Se o que vem depois é respiração ou outra tentativa da fala, marcar o clipe com `"cauda_ok": "motivo"`.
