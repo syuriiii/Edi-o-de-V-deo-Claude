@@ -49,11 +49,12 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 | 10 | **Enquadramento despareado** (um take aberto colado num muito fechado) | ENQUADRAMENTO DESPAREADO (tamanho do rosto 1,45x+) | iguale com `zx` leve ou escolha takes de enquadramento parecido; punch-in de jump cut ≤ 1,10 |
 | 11 | **Cabeça baixa / cortada** | CABEÇA BAIXA / CABEÇA CORTADA | `cy` (0 = topo): rosto no terço de cima, com folga acima da cabeça |
 | 12 | **Pessoa ou bagunça no fundo** (gente sentada, árvore de Natal, bolsa, monitor de outra pessoa) | **folha de contato** — não dá para medir: OLHE | troque o take; se todos têm, cubra com card/B-roll; avise o cliente |
-| 13 | **Imagem embaçada** | BORRADO? (nitidez < 45% do original) | menos zoom (rotação + zoom somam); o renderizador já aplica nitidez acima de 1,04 |
+| 13 | **Imagem embaçada** ("embaçada como já informado", TAC 8A) | BORRADO? (nitidez < 45% do quadro convertido) — mas ela não vê a perda da conversão 4K→1080: compare com o bruto | **bruto 4K + take com rotação/zoom → converta esses takes em 4K** (`converter_hdr.py <brutos> --saida sdr4k --resolucao 2160x3840 --jobs 2`; 4 jobs em 4K estoura a memória) e aponte `frases.json` (`arquivo`) para eles: o renderizador gira/recorta no 4K e só reduz para 1080 no fim. Depois: menos zoom; o renderizador aplica nitidez acima de 1,04 |
 | 14 | **Canto preto** (rotação com recorte deslocado) | CANTO PRETO | o renderizador limita o deslocamento; se aparecer, tire `cx/cy` extremos |
 | 15 | **Imagem congelada / glitch** | IMAGEM CONGELADA | take acabou antes do corte: encurte o `fim` |
 | 16 | **Motion/B-roll/tela dividida sobrando no take seguinte** | (estilo do cliente) | sai no corte, coberto pela transição; nada entra antes da fala que o chama |
 | 17 | **Legenda em cima do rosto** (tela dividida) | quadro do final | suba o rosto no painel de baixo (`faceShift`) ou mude a legenda de lugar no trecho |
+| 18 | **Texto de card/motion cortado** ("cortando a palavra inteiro": frase maior que a caixinha) | quadro do final no fim da animação | fonte que se ajusta ao comprimento (CheckRow da TAC já faz); texto longo → frase mais curta |
 
 ### Regras fixas de enquadramento (todo cliente)
 - Sempre reto e proporcional; rosto no terço de cima; mesmo "tamanho de plano" entre takes vizinhos.
