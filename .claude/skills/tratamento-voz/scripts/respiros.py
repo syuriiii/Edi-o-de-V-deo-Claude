@@ -7,7 +7,7 @@ Grava trabalho/cortes.json novo (o antigo vira cortes_antes.json), trabalho/resp
 """
 import argparse, json, os, shutil, subprocess
 import numpy as np
-ap = argparse.ArgumentParser(); ap.add_argument("projeto"); ap.add_argument("--manter-inicio", action="store_true"); ap.add_argument("--limite", type=float, default=9); ap.add_argument("--ver", action="store_true")
+ap = argparse.ArgumentParser(); ap.add_argument("projeto"); ap.add_argument("--manter-inicio", action="store_true"); ap.add_argument("--limite", type=float, default=9); ap.add_argument("--ver", action="store_true"); ap.add_argument("--so-som", action="store_true", help="não corta nada: só grava os trechos que ficam sem som")
 a = ap.parse_args(); P = a.projeto; V = P + "/final/decupado.mp4"; SR = 16000; H = SR // 100
 W = json.load(open(P + "/trabalho/final/palavras.json"))["palavras"]; S = json.load(open(P + "/final/decupado_relatorio.json"))["segmentos_detalhe"]
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", P + "/audio/voz_tratada.wav", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
@@ -72,7 +72,10 @@ def m(z):
 print(f"{len(info)} respiros/pausas | {t:.1f}s → {novo:.1f}s")
 for l in info: print("  ", l)
 print("sem som:", " ".join(f"{u:.2f}-{v:.2f}({max(r[int(u*100):int(v*100)+1]):.0f}dB)" for u, v in mudo if v - u > .03), "| voz", round(float(L + 27)))
-if a.ver:
+if a.so_som:
+    json.dump({"mudo": [[round(u, 3), round(v, 3)] for u, v in mudo if v - u > .03], "mapa": [[0, t, 0]]}, open(P + "/trabalho/respiros.json", "w"), indent=1)
+elif a.ver and not pares: print("sem cortes internos para mostrar")
+elif a.ver:
     from PIL import Image
     I = Image.new("RGB", (len(pares) * 190, 330))
     for k, (u, v, _) in enumerate(pares):

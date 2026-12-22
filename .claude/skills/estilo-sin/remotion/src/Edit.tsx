@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { ONDA_DUR, ONDA_MEIO, Onda, clamp } from "./Base";
-import { ASSINATURA_DUR, Assinatura, Barras, CTA, Comparar, Lista, Numero, Passos, Protecao } from "./Cenas";
+import { ASSINATURA_DUR, Assinatura, Barras, CTA, Celular, Comparar, Lista, Numero, Passos, Predio, Protecao } from "./Cenas";
 import { BRoll, Destaque, Pill } from "./Sobre";
 import { FPS } from "./tokens";
 import roteiro from "./roteiro.json";
@@ -12,7 +12,7 @@ const R = roteiro as any;
 const fr = (s: number) => Math.round(s * FPS);
 const BASE = fr(R.base_dur);
 export const EDIT_FRAMES = BASE + ASSINATURA_DUR;
-const CENAS: Record<string, React.FC<any>> = { lista: Lista, numero: Numero, comparar: Comparar, passos: Passos, protecao: Protecao, barras: Barras, cta: CTA };
+const CENAS: Record<string, React.FC<any>> = { lista: Lista, numero: Numero, comparar: Comparar, passos: Passos, protecao: Protecao, barras: Barras, predio: Predio, celular: Celular, cta: CTA };
 const ANIMS = ["sobe", "carimbo", "onda", "varre"];
 
 // converte todo campo "at"/"...At" de segundos absolutos para quadros relativos à peça
@@ -38,6 +38,7 @@ const sons = (i: any, k: number): React.ReactNode => {
   if (CENAS[i.t]) {
     o.push(<S key="e" at={i.de - 7} src="whoosh_spark" vol={0.55} />);
     ps(i.itens); ps(i.riscos); ps([i.esq, i.dir].filter(Boolean)); ps(i.esq?.itens); ps(i.dir?.itens);
+    if (i.t === "celular") i.itens.forEach((x: any) => o.push(<S key={"k" + x.at} at={i.de + x.at + 11} src="click" vol={0.5} len={25} />));
     if (i.t === "numero") o.push(<S key="d" at={i.de + i.at + 14} src="ding" vol={0.26} />, <S key="c" at={i.de + i.caixaAt} src="click" vol={0.6} len={25} />);
     if (i.t === "protecao") o.push(<S key="f" at={i.de + i.fechaAt - 8} src="whoosh_ui" vol={0.45} />);
     if (i.t === "cta") o.push(<S key="b" at={i.de + i.botaoAt - 1} src="click" vol={0.6} len={25} />, <S key="d" at={i.de + i.botaoAt + 1} src="ding" vol={0.25} />);

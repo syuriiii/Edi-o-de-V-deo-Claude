@@ -40,6 +40,73 @@ export const Lista: React.FC<any> = ({ dur, tema, kicker, titulo, itens }) => {
   );
 };
 
+// PREDIO — hospital que acende um andar (de baixo para cima) para cada estrutura citada; até 4 itens
+export const Predio: React.FC<any> = ({ dur, tema, kicker, titulo, itens }) => {
+  const f = useCurrentFrame(); const t = TEMAS[tema ?? "escuro"]; const alt = itens.length > 3 ? 160 : 196;
+  const Andar = ({ i, n }: { i: Item; n: number }) => {
+    const sobe = prog(f, 6 + n * 4, 14), luz = prog(f, i.at, 14), s = useMola(i.at + 3, 10, 220);
+    return (
+      <div style={{ position: "relative", height: alt, borderTop: `4px solid ${t.linha}`, overflow: "hidden", opacity: sobe, transform: `translateY(${(1 - sobe) * 60}px)`, background: t.cartao }}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "space-evenly", alignItems: "center", opacity: 1 - luz }}>
+          {[0, 1, 2, 3, 4].map((k) => <div key={k} style={{ width: 92, height: alt * 0.5, borderRadius: 12, border: `4px solid ${t.linha}` }} />)}
+        </div>
+        <div style={{ position: "absolute", inset: 0, background: t.destaque, clipPath: `inset(0 ${(1 - luz) * 100}% 0 0)`, display: "flex", alignItems: "center", gap: 30, padding: "0 40px" }}>
+          <div style={{ width: 112, height: 112, borderRadius: 28, background: t.noDestaque, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transform: `scale(${s})` }}><Icone nome={i.icone ?? "saude"} tam={70} at={i.at + 4} cor={t.destaque} esp={7} /></div>
+          <div style={{ fontFamily: font.title, fontSize: caber(i.txt.toUpperCase(), 92, 560), lineHeight: 1, color: t.noDestaque, whiteSpace: "nowrap", paddingTop: 8 }}>{i.txt.toUpperCase()}</div>
+        </div>
+      </div>
+    );
+  };
+  const topo = useMola(6 + itens.length * 4, 11, 200), chao = prog(f, 4, 16);
+  return (
+    <Tela dur={dur} tema={tema}>
+      <Kicker txt={kicker} /><Titulo txt={titulo} max={150} />
+      <div style={{ width: 800, margin: "44px auto 0" }}>
+        <div style={{ display: "flex", justifyContent: "center", transform: `translateY(${(1 - topo) * 70}px) scale(${topo})`, transformOrigin: "50% 100%" }}>
+          <div style={{ width: 230, height: 150, borderRadius: "34px 34px 0 0", background: t.destaque, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg viewBox="0 0 24 24" width={96}><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill={t.noDestaque} /></svg>
+          </div>
+        </div>
+        <div style={{ borderRadius: "30px 30px 0 0", border: `4px solid ${t.destaque}`, borderBottom: "none", overflow: "hidden", display: "flex", flexDirection: "column-reverse" }}>
+          {itens.map((i: Item, n: number) => <Andar key={n} i={i} n={n} />)}
+        </div>
+        <div style={{ height: 8, borderRadius: 8, background: t.destaque, margin: "0 -60px", transform: `scaleX(${chao})` }} />
+      </div>
+    </Tela>
+  );
+};
+
+// CELULAR — conversa em que cada pedido do cliente é resolvido (balão entra em `at`, ✓ logo depois); até 4 itens
+export const Celular: React.FC<any> = ({ dur, tema, kicker, titulo, nome = "Sin Seguros", itens }) => {
+  const f = useCurrentFrame(); const t = TEMAS[tema ?? "escuro"]; const s = useMola(4, 13, 130);
+  const Pedido = ({ i }: { i: Item }) => {
+    const p = useMola(i.at, 12, 210), ok = useMola(i.at + 11, 9, 240), luz = prog(f, i.at + 9, 8);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 22, margin: "0 0 28px", padding: "22px 24px", borderRadius: "34px 34px 34px 10px", background: luz > 0.5 ? t.destaque : "#2A2922", opacity: Math.min(1, p),
+        transform: `translateY(${(1 - p) * 90}px) scale(${0.85 + 0.15 * p})`, transformOrigin: "0 100%" }}>
+        <Icone nome={i.icone ?? "conversa"} tam={64} at={i.at + 2} cor={luz > 0.5 ? t.noDestaque : t.destaque} esp={7} />
+        <div style={{ flex: 1, textAlign: "left", fontFamily: font.small, fontWeight: 700, fontSize: caber(i.txt, 42, 330, font.small, 700), color: luz > 0.5 ? t.noDestaque : "#FFFFFF", whiteSpace: "nowrap" }}>{i.txt}</div>
+        <div style={{ width: 62, height: 62, borderRadius: 31, background: t.noDestaque, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${f > i.at + 10 ? ok : 0})`, flexShrink: 0 }}>
+          <svg viewBox="0 0 24 24" width={38} fill="none" stroke={t.destaque} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+        </div>
+      </div>
+    );
+  };
+  return (
+    <Tela dur={dur} tema={tema}>
+      <Kicker txt={kicker} /><Titulo txt={titulo} max={140} />
+      <div style={{ width: 660, height: 860, margin: "44px auto 0", borderRadius: 84, background: "#12110C", border: `10px solid ${t.destaque}`, boxSizing: "border-box", overflow: "hidden", transform: `translateY(${(1 - s) * 300}px) rotate(${(1 - s) * 10 - 2 + 2 * prog(f, 10, 30)}deg)`, boxShadow: "0 50px 120px rgba(0,0,0,0.55)" }}>
+        <div style={{ width: 190, height: 34, borderRadius: 20, background: "#000", margin: "22px auto 0" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "24px 36px 26px", borderBottom: "3px solid #2A2922" }}>
+          <div style={{ width: 84, height: 84, borderRadius: 42, background: "#2A2922", display: "flex", alignItems: "center", justifyContent: "center" }}><Icone nome="conversa" tam={50} at={8} cor={t.destaque} esp={7} /></div>
+          <div style={{ fontFamily: font.small, fontWeight: 700, fontSize: 42, color: "#FFFFFF" }}>{nome}</div>
+        </div>
+        <div style={{ padding: "38px 34px 0" }}>{itens.map((i: Item, n: number) => <Pedido key={n} i={i} />)}</div>
+      </div>
+    </Tela>
+  );
+};
+
 // NUMERO — conta até o valor, com anel que fecha
 export const Numero: React.FC<any> = ({ dur, tema = "amarelo", kicker, prefixo = "", valor, sufixo = "", caixa, at, caixaAt, casas = 0 }) => {
   const f = useCurrentFrame(); const t = TEMAS[tema];

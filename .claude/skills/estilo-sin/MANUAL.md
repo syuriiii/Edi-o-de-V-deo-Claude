@@ -41,6 +41,8 @@ Os efeitos sonoros e as ondas de transição entram sozinhos.
 | `passos` | caminho em S (3 ou 4) | `itens[]` com `icone` |
 | `numero` | contagem com anel | `valor`, `prefixo`, `sufixo`, `casas`, `caixa`, `at`, `caixaAt` |
 | `barras` | comparação de grandeza | `itens:[{txt,valor,rotulo,at,forte}]` |
+| `predio` | hospital que acende um andar por estrutura citada (até 4, de baixo para cima) | `itens[]` com `icone` |
+| `celular` | conversa: cada pedido do cliente entra e ganha ✓ (até 4) | `itens[]` com `icone`, `nome` |
 | `lista` | checklist com ícones (até 5) | `itens[]` com `icone` |
 | `cta` | chamada final, termina em `base_dur` | `titulo`, `icone`, `botao`, `botaoAt` |
 
