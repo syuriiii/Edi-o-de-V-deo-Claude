@@ -1,7 +1,7 @@
 # Manual de Edição: Reels Sin Seguros
 
 Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠️ = pedido do cliente.
-**Status:** direção visual da vitrine aprovada pelo editor; ainda sem vídeo aprovado pela cliente. Atualize com o feedback do primeiro.
+**Status:** padrão dos vídeos 1, 5, 6, 7 e 8 (dez/2026), com os ajustes pedidos pela cliente (letras de destaque menores, nenhuma fala cortada).
 ⚠️ A cliente final é **muito exigente**: confira cada corte, palavra e enquadramento antes de entregar.
 
 ## 1. Identidade ⚠️
@@ -23,11 +23,11 @@ Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠�
 
 ## 3. Legenda de fala (`scripts/legendar.py`)
 - Igual à TAC (Staatliches, caixa alta, 1 a 3 palavras, 78% da altura, caixinha desliza em 0,10 s).
-- ⚠️ Caixinha **amarela**; a palavra dentro dela fica **preta** (branco no amarelo não dá leitura), as outras brancas com contorno.
-- "?" em toda pergunta. Some sozinha em destaque, motion e assinatura (`--edicao roteiro.json`). Fica nos pills e B-rolls.
+- ⚠️ Caixinha **amarela** passa atrás; a letra fica **sempre branca** com contorno e sombra (igual CapCut), inclusive dentro da caixinha.
+- "?" em toda pergunta. ⚠️ **Nunca some durante a fala**: em motion e onda ela só desce; sai apenas a palavra que o destaque já mostra (`--edicao roteiro.json`).
 
 ## 4. `roteiro.json` (tudo em segundos da base; `at` = momento em que a palavra é falada)
-Campos gerais: `base`, `base_dur`, `rosto_y` (centro do zoom, 0 a 1), `musica` `{"arq":"trilha.mp3","vol":0.25}`, `assinatura_frase`, `itens`.
+Campos gerais: `base`, `base_dur`, `rosto_y` (centro do zoom, 0 a 1), `musica` `{"arq":"trilha.mp3","vol":0.30}`, `assinatura_frase`, `itens`.
 Os efeitos sonoros e as ondas de transição entram sozinhos.
 
 | `t` | O que é | Campos |
@@ -50,7 +50,7 @@ Motions aceitam `kicker`, `titulo` e `tema`. Ícones: escudo, carro, casa, vida,
 celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em `ICONES`, `Base.tsx`).
 
 ## 5. Quantidade e escolha ⚠️
-- **Muito destaque:** um a cada 4 a 6 s de fala, em toda frase forte (dor, promessa, número, virada). O cliente reclamou de pouco.
+- **Muito destaque (em quantidade, não em tamanho: letra ~1/3 menor que a TAC):** um a cada 4 a 6 s de fala, em toda frase forte (dor, promessa, número, virada). O cliente reclamou de pouco.
 - **Pills:** 2 a 4 por vídeo, quando ele cita um produto, bem ou conceito.
 - **Motions de tela cheia:** ⚠️ poucos, 1 a 3, **só nos momentos cruciais** em que ajudam a **explicar**. No resto, a pessoa falando. Não se limitar a texto: prefira `protecao`, `comparar`, `passos`,
   `barras`, `numero` a `lista`. Se nenhum modelo mostrar bem a ideia, crie uma cena nova em `Cenas.tsx`.
