@@ -27,7 +27,7 @@ Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠�
 - "?" em toda pergunta. Some sozinha em destaque, motion e assinatura (`--edicao roteiro.json`). Fica nos pills e B-rolls.
 
 ## 4. `roteiro.json` (tudo em segundos da base; `at` = momento em que a palavra é falada)
-Campos gerais: `base`, `base_dur`, `rosto_y` (centro do zoom, 0 a 1), `musica` `{"arq":"trilha.mp3","vol":0.12}`, `assinatura_frase`, `itens`.
+Campos gerais: `base`, `base_dur`, `rosto_y` (centro do zoom, 0 a 1), `musica` `{"arq":"trilha.mp3","vol":0.25}`, `assinatura_frase`, `itens`.
 Os efeitos sonoros e as ondas de transição entram sozinhos.
 
 | `t` | O que é | Campos |
@@ -62,7 +62,10 @@ celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICON
 
 ## 6. Som
 - Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.
-- Música: volume 0,12, começa cheia. ⚠️ **O estilo da trilha é definido pelo cliente em cada vídeo; pergunte se ele não disser.**
+- ⚠️ **Música nunca baixa** (reclamação do editor): tem que ser ouvida com clareza sob a voz, sem atrapalhar a fala. Normalize a trilha
+  (`ffmpeg -i trilha -af loudnorm=I=-14:TP=-1.5 -ar 48000 public/sfx/musica.mp3`) e use `vol` 0,25 (uns 10 a 12 dB abaixo da voz);
+  suba até 0,32 se ainda sumir. Começa cheia e cresce sozinha na assinatura. Confira o nível na mixagem final.
+- **Estilo da trilha:** escolha pelo assunto do vídeo, sem perguntar, até o editor dizer outra coisa.
 
 ## 7. Final ⚠️
 - CTA (`cta`) → onda amarela → **assinatura**: as 5 faixas entram pelos lados, formam o globo e o nome abre (100 quadros).

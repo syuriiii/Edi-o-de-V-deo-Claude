@@ -67,7 +67,7 @@ export const Edit: React.FC = () => {
       {[0, 1, 2].map((n) => pecas.filter((_: any, k: number) => ordem(itens[k]) === n))}
       <Sequence from={BASE}><Assinatura frase={R.assinatura_frase} /></Sequence>
       {cortes.map((c, i) => <Sequence key={c} from={c - ONDA_MEIO} durationInFrames={ONDA_DUR}><Onda inverte={i % 2 === 1} /></Sequence>)}
-      {m && <Audio loop src={staticFile(`sfx/${m.arq}`)} volume={(f) => interpolate(f, [0, 6, EDIT_FRAMES - 45, EDIT_FRAMES], [0, m.vol ?? 0.12, m.vol ?? 0.12, 0], clamp)} />}
+      {m && <Audio loop src={staticFile(`sfx/${m.arq}`)} volume={(f) => (m.vol ?? 0.25) * interpolate(f, [BASE - 4, BASE + 10], [1, 1.8], clamp) * interpolate(f, [0, 3, EDIT_FRAMES - 30, EDIT_FRAMES], [0, 1, 1, 0], clamp)} />}
       {itens.map((i: any, k: number) => <React.Fragment key={k}>{sons(i, k)}</React.Fragment>)}
       <S at={BASE - 9} src="whoosh_ui" vol={0.45} /><S at={BASE + 20} src="ding" vol={0.3} len={75} />
     </AbsoluteFill>
