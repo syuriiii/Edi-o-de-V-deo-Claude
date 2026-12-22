@@ -19,3 +19,5 @@
   música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
+- Vídeos 100% motion graphics (sem filmagem, "estilo motion", "motion nesse estilo"): use a skill **`estilo-motion`** (`.claude/skills/estilo-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de criar.
+  Tem comandos próprios (não usa o `editar.py`); música ~11 dB abaixo da voz.

@@ -1,0 +1,42 @@
+@font-face{font-family:Inter;font-weight:500;src:url(../fontes/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../fontes/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(../fontes/inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../fontes/inter-latin-800-normal.woff2)}
+@font-face{font-family:Playfair;font-style:italic;font-weight:500;src:url(../fontes/playfair-display-latin-500-italic.woff2)}
+@font-face{font-family:Playfair;font-style:italic;font-weight:600;src:url(../fontes/playfair-display-latin-600-italic.woff2)}
+@font-face{font-family:JB;font-weight:500;src:url(../fontes/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:JB;font-weight:700;src:url(../fontes/jetbrains-mono-latin-700-normal.woff2)}
+:root{--fundo:#f2f0ec;--fundo2:#e6e4e0;--tinta:#15130f;--cinza:#a6a29b;--cor:#6a3df0;--cor2:#5a2fd4;--cor3:#4522ad;--clara:#b39dff;
+ --selecao:#5aa7e8;--verde:#1faa59;--verde2:#14803f;--laranja:#c2562a;--papel:#f4f2ee;--barra:#efe9e4;--escuro:#13110f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--fundo);font-family:Inter;color:var(--tinta);-webkit-font-smoothing:antialiased}
+#palco,.cena,#fundo,#legenda,#camera{position:absolute;inset:0}
+#fundo{background:radial-gradient(ellipse 62% 60% at 50% 50%,var(--fundo) 55%,var(--fundo2) 100%)}
+#pontos{position:absolute;inset:-40px;background-image:radial-gradient(circle,#cfccc6 1.6px,transparent 2px);background-size:34px 34px;opacity:.75}
+.rot{position:absolute;font:500 20px JB;color:#cbc8c1}
+.a{position:absolute;transform-origin:50% 50%;will-change:transform,opacity}
+/* legenda principal */
+.lin{position:absolute;left:0;right:0;top:356px;height:0;display:flex;justify-content:center;align-items:center;white-space:pre;font-weight:800;font-size:70px;letter-spacing:-.032em}
+.lin .p{display:inline-block;margin:0 .13em}
+.lin .d{position:relative;font:italic 500 78px Playfair;letter-spacing:-.01em;color:var(--cor2);margin:0 .16em;padding:0 14px 6px;line-height:82px}
+.caixa{position:absolute;left:0;top:0;height:100%;border:2.5px solid var(--selecao)}
+.alca{position:absolute;width:15px;height:15px;background:#fff;border:2.5px solid var(--selecao)}
+/* janelas */
+.jan{border-radius:20px;overflow:hidden;background:var(--papel);box-shadow:0 2px 4px #0000001c,0 22px 50px #0000002b,0 0 0 1px #00000014}
+.jan .top{position:relative;height:52px;background:var(--barra);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;color:#8f8a83}
+.jan .top i{position:absolute;top:19px;width:14px;height:14px;border-radius:9px}
+.jan.esc{background:var(--escuro);color:#f2efe9}.jan.esc .top{background:#1d1b18;color:#8c877f}
+.corpo{position:absolute;left:34px;right:34px;top:78px;bottom:24px}
+.mono{font:500 25px/37px JB}.jan.esc .corpo{font:500 25px/37px JB}
+.ln{white-space:pre-wrap}
+.ok{color:#7fe0a4}.mut{color:#96918a}.lil{color:var(--clara)}.cor{color:var(--laranja)}.azul{color:#2b62c9}
+/* cartões */
+.card{border-radius:22px;overflow:hidden;border:5px solid #fff;background:#ddd;box-shadow:0 2px 4px #00000018,0 18px 40px #00000033}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card .lg{position:absolute;left:0;right:0;bottom:15%;text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 5px #000a,0 0 2px #000a}
+.chk{width:54px;height:54px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px #0003}
+.ades{display:inline-block;white-space:nowrap;color:#fff;font-weight:800;letter-spacing:-.02em;border-radius:12px;padding:.24em .5em .27em}
+.pil{white-space:nowrap;border-radius:40px;font-weight:700;font-size:23px;padding:9px 20px 10px;box-shadow:0 6px 16px #0002}
+.eti{white-space:nowrap;background:#fbfaf7;border:2.5px solid var(--tinta);border-radius:5px;font:700 19px JB;letter-spacing:.09em;padding:6px 13px}
+.branco{background:#fff;border-radius:18px;box-shadow:0 2px 4px #0000000f,0 14px 34px #0000001c}
+.tit{font:500 22px JB;letter-spacing:.09em;color:#96918a}
