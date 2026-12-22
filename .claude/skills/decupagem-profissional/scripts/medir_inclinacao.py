@@ -118,29 +118,24 @@ def main():
         rel = json.load(open(os.path.join(P, "final", "decupado_relatorio.json")))["segmentos_detalhe"]
         cfg = json.load(open(os.path.join(P, "trabalho", "cortes.json"))).get("config", {})
         F = {f["arq"]: f["arquivo"] for f in json.load(open(os.path.join(P, "trabalho", "frases.json")))["frases"]}
-        vistos = {}
-        for s in rel:
-            vistos.setdefault(s["arq"], []).append(s)
-        print("take\taplicado\toriginal\tsugerido\tlinhas")
-        for k, ss in vistos.items():
-            angs = []
-            for s in ss:
-                for fr in (0.25, 0.5, 0.75):
-                    g, n = inclinacao_fundo(quadro(s.get("arquivo") or F[k], s["ini"] + (s["fim"] - s["ini"]) * fr))
-                    if g is not None:
-                        angs.append(g)
-            ap_ = ss[0].get("rot", cfg.get("rot", {}).get(str(k), 0))
-            if isinstance(ap_, list):
-                ap_ = "curva"
-            if angs:
-                med = float(np.median(angs))
-                sug = 0.0 if abs(med) < 0.7 else round(med, 1)
-                aviso = "" if not isinstance(ap_, (int, float)) or abs(float(ap_ or 0) - sug) < 1.0 else "  <-- AJUSTAR"
-                if abs(sug) > 4.5:
-                    aviso += "  (muito torto: prefira outro take)"
-                print(f"{k}\t{ap_}\t{med:+.1f}\t{sug:+.1f}\t{len(angs)}{aviso}")
-            else:
-                print(f"{k}\t{ap_}\t?\t(sem linha forte: decida olhando)\t0")
+        print("trecho\ttake\tini-fim\taplicado\toriginal\tsugerido")
+        for i, s in enumerate(rel):   # trecho a trecho: a câmera na mão muda de inclinação dentro do mesmo take
+            k = s["arq"]
+            angs = [g for g, n in (inclinacao_fundo(quadro(s.get("arquivo") or F[k], s["ini"] + (s["fim"] - s["ini"]) * fr))
+                                   for fr in (0.2, 0.5, 0.8)) if g is not None]
+            ap_ = s.get("rot", cfg.get("rot", {}).get(str(k), 0))
+            ap_ = "curva" if isinstance(ap_, list) else float(ap_ or 0)
+            ref = f"{i + 1}\t{k}\t{s['ini']:.2f}-{s['fim']:.2f}\t{ap_}"
+            if not angs:
+                print(f"{ref}\t?\t(sem linha forte: decida olhando)")
+                continue
+            med = float(np.median(angs)); sug = 0.0 if abs(med) < 0.7 else round(med, 1)
+            av = "" if ap_ == "curva" or abs(ap_ - sug) < 1.0 else "  <-- AJUSTAR (rot no clipe)"
+            if max(angs) - min(angs) > 1.5:
+                av += "  (inclinação muda dentro do trecho: use curva)"
+            if abs(sug) > 4.5:
+                av += "  (muito torto: prefira outro take)"
+            print(f"{ref}\t{med:+.1f}\t{sug:+.1f}{av}")
         return
     if a.modo == "curva":
         ts = list(np.arange(a.t0, a.t1 + 1e-6, a.passo)); th = []
