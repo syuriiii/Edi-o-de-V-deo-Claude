@@ -20,7 +20,7 @@ for s, l in zip(segs, L):
     ws = l.split(); ids, dono = [], []
     for i, w in enumerate(ws):
         if i: ids.append(V["|"]); dono.append(-1)
-        for c in re.sub(r"[^\w]", "", w.lower()):
+        for c in re.sub(r"[^\w]", "", w.split("=")[0].lower()):
             c = c if c in V else unicodedata.normalize("NFKD", c)[0]
             if c in V: ids.append(V[c]); dono.append(i)
     al, sc = AF.forced_align(lp, torch.tensor([ids]), blank=blank); tk = AF.merge_tokens(al[0], sc[0].exp(), blank=blank)
@@ -29,5 +29,8 @@ for s, l in zip(segs, L):
         k = [x for x, o in zip(tk, dono) if o == i]
         W.append({"w": w, "ini": round(t + k[0].start * p, 3), "fim": round(t + k[-1].end * p, 3), "nota": round(float(np.mean([x.score for x in k])), 2)})
     t += d
+# número: no textos.txt escreva como se fala com o que aparece na legenda: "zero_oitocentos=0800,"
+for w in W:
+    if "=" in w["w"]: w["w"] = w["w"].split("=", 1)[1]
 json.dump({"palavras": W}, open(out, "w"), ensure_ascii=False, indent=1)
 print(" ".join(f"{w['w']}[{w['ini']:.2f}]" for w in W)); print("conferir (nota baixa):", [(w["w"], w["ini"], w["nota"]) for w in W if w["nota"] < .45])
