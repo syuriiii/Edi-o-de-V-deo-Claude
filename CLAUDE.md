@@ -24,3 +24,5 @@
 - Vídeos da Sin Seguros: use a skill **`estilo-sin`** (`.claude/skills/estilo-sin/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Sin: mesma lógica da TAC em preto + amarelo `#EBD84D`; bastante legenda de destaque e pills; motions que explicam (não só texto);
   música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,30); legenda de fala sempre visível e sempre branca com sombra; voz sempre pela skill `tratamento-voz`; assinatura animada da Sin no final.
+- Vídeo narrado no **estilo colagem documental 2.5D** (referência "Work with us", história do elevador): use a skill **`estilo-colagem`** (`.claude/skills/estilo-colagem/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
+  Aqui as ilustrações podem ser geradas no Magnific (não é busca de B-roll); material do cliente tem prioridade.
