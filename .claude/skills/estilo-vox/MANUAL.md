@@ -60,6 +60,13 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Defeitos comuns: buraco no recorte (use `maior_pedaco`), roupa preta em fundo preto (complete com polígono), marca d'água do acervo (corte fora),
   gente de cabeça para baixo em textura espelhada, título cortado pela moldura lateral.
 
+## 7b. Logo, convite e finalização do cliente (FJU)
+- Logo no começo: recorte só a parte pedida (a FJU usa só "FJU", sem "NORTE SP"), letras entrando uma a uma e a pomba voando até o lugar, numa etiqueta azul rasgada. Ver `etiqueta()` em `exemplos/24_horas_versoes.py`.
+- **A finalização do cliente é sempre a última coisa do vídeo**, com transição de câmera: entrar na luz da porta, ou mergulhar na tela da TV até ela virar o quadro inteiro.
+- Finalização em baixa resolução: amplie com Real-ESRGAN (`realesr-general-x4v3.onnx`, ~1,8 s por quadro) e use `limpo()` para não somar grão nem vinheta na arte do cliente.
+- Encontro Jovem **Retro** se escreve sem acento. Trilha de virada: `trilha_retro.py`.
+- Render longo: faça em pedaços de ~120 quadros, cada um salvo em arquivo, e junte no fim com `concat` (uma queda não perde tudo).
+
 ## 8. Engenharia reversa de outro estilo
 1. Rode o script; se a arte estiver dentro de uma moldura, use `--recorte`.
 2. Preencha a tabela da §1: tempo, fala, o que entra, de onde, por quanto tempo, como troca de cena.
