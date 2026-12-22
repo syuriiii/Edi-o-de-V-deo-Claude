@@ -1,0 +1,67 @@
+# Manual de Edição: Reels Sin Seguros
+
+Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠️ = pedido do cliente.
+**Status:** estilo montado a partir da logo; ainda sem vídeo aprovado. Atualize este manual com o feedback do primeiro vídeo.
+
+## 1. Identidade ⚠️
+- Preto `#0A0A09`, amarelo **`#EBD84D`** (cor enviada pelo cliente), branco. Nada de roxo.
+- Logo em vetor: `remotion/src/logo.ts` e `assets/logo_sin.svg` (tirada de um print; trocar pelo arquivo original se ele mandar).
+- Linguagem dos motions: as **faixas onduladas do globo** (fundo que corre, transição que varre a tela, sublinhado, assinatura).
+- Dois temas: `escuro` (padrão) e `amarelo` (impacto: número e CTA). Alterne para o vídeo não ficar repetido.
+- Escreve-se **Sin Seguros**. O Whisper erra ("Sim", "Cin"): corrija no `palavras.json` só onde for a marca. Não crie troca
+  automática de "sim" → "Sin", porque "sim" também é palavra comum.
+
+## 2. Decupagem e cor ⚠️
+- Cor: conversão padrão (`conversao-hdr`), sem LUT. O `editar.py preparar` já faz.
+- Vale tudo do MANUAL da TAC §3: melhor take completa, zero retake, sem bastidor nem leitura fora do microfone, ritmo
+  `--max-pausa 0.25 --respiro 0.10 --zoom 1.08`; retranscrever trecho com voz e sem texto; ouvir/ler o resultado final inteiro.
+- Zoom de ênfase: peça `zoom` no roteiro (lento, ou `"modo":"seco"` para punch-in na palavra forte).
+
+## 3. Legenda de fala (`scripts/legendar.py`)
+- Igual à TAC (Staatliches, caixa alta, 1 a 3 palavras, 78% da altura, caixinha desliza em 0,10 s).
+- ⚠️ Caixinha **amarela**; a palavra dentro dela fica **preta** (branco no amarelo não dá leitura), as outras brancas com contorno.
+- "?" em toda pergunta. Some sozinha em destaque, motion e assinatura (`--edicao roteiro.json`). Fica nos pills e B-rolls.
+
+## 4. `roteiro.json` (tudo em segundos da base; `at` = momento em que a palavra é falada)
+Campos gerais: `base`, `base_dur`, `rosto_y` (centro do zoom, 0 a 1), `musica` `{"arq":"trilha.mp3","vol":0.12}`, `assinatura_frase`, `itens`.
+Os efeitos sonoros e as ondas de transição entram sozinhos.
+
+| `t` | O que é | Campos |
+|---|---|---|
+| `destaque` | frase forte sobre a fala, 1 a 3 linhas | `linhas:[{txt,at,cor: branco/amarelo/caixa}]`, `anim: sobe/carimbo/onda/varre` (sem ele, alterna), `y` |
+| `pill` | etiqueta com ícone, junto com a legenda | `txt`, `icone`, `lado: esq/centro/dir`, `y`, `tema: amarelo/escuro` |
+| `zoom` | zoom na fala | `forca`, `modo:"seco"` |
+| `broll` | clipe em `public/broll/` | `src`, `fx`, `fy`, `janela:true` |
+| `protecao` | o bem no centro, anéis fecham e os riscos batem e voltam | `icone`, `fechaAt`, `riscos[]` (até 4) |
+| `comparar` | SEM x COM | `esq`/`dir`: `{titulo,icone,at,itens[]}` |
+| `passos` | caminho em S (3 ou 4) | `itens[]` com `icone` |
+| `numero` | contagem com anel | `valor`, `prefixo`, `sufixo`, `casas`, `caixa`, `at`, `caixaAt` |
+| `barras` | comparação de grandeza | `itens:[{txt,valor,rotulo,at,forte}]` |
+| `lista` | checklist com ícones (até 5) | `itens[]` com `icone` |
+| `cta` | chamada final, termina em `base_dur` | `titulo`, `icone`, `botao`, `botaoAt` |
+
+Motions aceitam `kicker`, `titulo` e `tema`. Ícones: escudo, carro, casa, vida, familia, dinheiro, documento, relogio, alerta,
+celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICONES`, `Base.tsx`).
+
+## 5. Quantidade e escolha ⚠️
+- **Muito destaque:** um a cada 4 a 6 s de fala, em toda frase forte (dor, promessa, número, virada). O cliente reclamou de pouco.
+- **Pills:** 2 a 4 por vídeo, quando ele cita um produto, bem ou conceito.
+- **Motions de tela cheia:** 2 a 4, onde ajudam a **explicar**. Não se limitar a texto: prefira `protecao`, `comparar`, `passos`,
+  `barras`, `numero` a `lista`. Se nenhum modelo mostrar bem a ideia, crie uma cena nova em `Cenas.tsx`.
+- Nunca duas peças ao mesmo tempo, exceto `zoom`. Destaque não cobre o rosto (ajuste `y`).
+- Texto e números dos cards: **só o que foi falado**. Nada de preço, cobertura ou promessa inventada.
+- Entrada e saída de motion/B-roll: regra da TAC §7 (entrar no corte; sair dentro da take, longe de corte).
+- B-roll: só material enviado pelo cliente.
+
+## 6. Som
+- Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.
+- Música: volume 0,12, começa cheia. ⚠️ **O estilo da trilha é definido pelo cliente em cada vídeo; pergunte se ele não disser.**
+
+## 7. Final ⚠️
+- CTA (`cta`) → onda amarela → **assinatura**: as 5 faixas entram pelos lados, formam o globo e o nome abre (100 quadros).
+
+## 8. Checklist
+- [ ] Fala final lida inteira: sem retake, palavra cortada ou repetição. "?" nas perguntas. "Sin Seguros" certo.
+- [ ] Destaques suficientes, sem cobrir o rosto. Motions explicam a fala e batem com a palavra.
+- [ ] Quadros conferidos antes do render. Música do estilo pedido. Assinatura no final.
+- [ ] `conferencia.md` ok. Nada de vídeo, áudio ou render no Git.

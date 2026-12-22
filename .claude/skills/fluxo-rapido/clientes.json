@@ -98,6 +98,26 @@
   "final": null,
   "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir."
  },
+ "sin": {
+  "skill": "estilo-sin",
+  "decupagem": [
+   "--max-pausa",
+   "0.25",
+   "--respiro",
+   "0.10",
+   "--zoom",
+   "1.08"
+  ],
+  "respiro_final": 0.5,
+  "grafia": {},
+  "proibido": [
+   "Sim Seguros",
+   "SIM SEGUROS",
+   "Cin Seguros"
+  ],
+  "final": null,
+  "final_nota": "Sin: destaques/pills/motions/B-roll/assinatura no Remotion via roteiro.json. Siga o SKILL.md da Sin (preparar_remotion.sh → roteiro.json → npx remotion render → legendar.py --edicao). Depois rode: editar.py conferir."
+ },
  "fenix": {
   "skill": "estilo-fenix",
   "decupagem": [],
