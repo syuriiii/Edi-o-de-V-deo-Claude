@@ -51,6 +51,7 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Trilha calma some entre as frases: nivele com compressor (a `trilha_reflexiva.py` já faz) e use `musica_abaixo_db` 6. Confira o nível nas pausas da fala (perto de 7 dB abaixo da voz).
 
 ## 7. Imagens
+- **Vídeo de fé (pedido do cliente): nada de imagem católica** ou de uma religião específica: sem santo, véu, terço, vitral, altar, iluminura. Use o geral: mãos de pessoa comum orando, Bíblia simples (função `biblia` do exemplo), luz, porta, céu, quarto. Confira também o título da obra de origem, não só o que aparece.
 - Met Museum, Art Institute of Chicago e Cleveland têm API aberta com filtro de domínio público e foto grande: bons para objetos (relógio, balança, livro) e pinturas.
 - Fontes boas: Internet Archive (`propix`, CC0), Biblioteca do Congresso, NASA, Wikimedia Commons (poucos arquivos por vez; se responder 429 pela
   política de robôs, **pare** e use outra fonte ou peça o arquivo). Confira a licença na página de cada foto: CC BY/BY-SA exige crédito na legenda.

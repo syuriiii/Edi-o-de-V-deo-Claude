@@ -41,6 +41,9 @@ def telefone(w=640, h=1330):
 def coracao(s, c=(214, 22, 62)):
     t = np.linspace(0, 2*np.pi, 90); x = 16*np.sin(t)**3; y = -(13*np.cos(t)-5*np.cos(2*t)-2*np.cos(3*t)-np.cos(4*t)); a = np.zeros((s, s, 4), 'uint8'); a[..., :3] = c
     cv2.fillPoly(a, [np.int32(np.stack([s/2+x*s/42, s*.47+y*s/42], 1))], (*c, 255), cv2.LINE_AA); return sombra(recorte(a, 7), 4, 7, 9, .4)
+def nuvem(p):   # tapa os furos do recorte
+    a = I(p); c, _ = cv2.findContours((a[..., 3] > 90).astype('uint8'), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); m = np.zeros(a.shape[:2], 'uint8'); cv2.drawContours(m, c, -1, 255, -1); f = ((m > 0) & (a[..., 3] < 200)).astype('uint8')
+    a[..., :3] = cv2.inpaint(a[..., :3].copy(), cv2.dilate(f, np.ones((7, 7), 'uint8')), 9, cv2.INPAINT_TELEA); a[..., 3] = np.maximum(a[..., 3], cv2.GaussianBlur(m, (0, 0), 1)*(m > 0)); return a
 def porta(w, h, c=(142, 74, 52)):
     a = rgba(c, h, w, 6); a[..., :3] = (a[..., :3]*(1+.10*(cv2.resize(np.random.RandomState(4).rand(h//90+2, w).astype('float32'), (w, h))-.5))[..., None]).clip(0, 255); m = w*.13
     for y0, y1 in ((.06, .44), (.52, .93)):
@@ -62,9 +65,20 @@ def lua(w):
 def menina(h):
     a = I('rec/menina.png'); k = a.shape[0]/800; m = np.zeros(a.shape[:2], 'uint8'); cv2.fillPoly(m, [np.int32(np.array([[95, 45], [130, 45], [190, 85], [265, 170], [345, 610], [300, 720], [125, 700], [120, 420], [105, 330], [40, 200], [45, 140], [65, 110]])*k)], 255)
     a[..., 3] = np.minimum(a[..., 3], m); a = aparar(maior_pedaco(a)); return largura(a, a.shape[1]*h/a.shape[0])
-def maos(w):
-    a = I('rec/maos.png'); k = a.shape[0]/800; m = np.zeros(a.shape[:2], 'uint8'); cv2.fillPoly(m, [np.int32(np.array([[290, 160], [380, 160], [430, 290], [485, 420], [492, 560], [500, 610], [270, 610], [242, 520], [236, 400], [250, 290]])*k)], 255)
-    a[..., 3] = np.minimum(a[..., 3], m); a = aparar(maior_pedaco(a)); return pb(largura(a, w), 1.45, 18, (1.03, .97, .86))
+def maos(w):   # mãos de um homem comum orando (Cleveland 1967.16), sem símbolo religioso
+    a = I('img/idoso.jpg'); H0, W0 = a.shape[:2]; k = H0*.47/900; m = np.zeros((H0, W0), 'uint8')
+    p = np.array([[652, 256], [688, 272], [735, 278], [752, 300], [778, 380], [802, 480], [770, 540], [700, 590], [655, 650], [590, 690], [530, 700], [495, 760], [470, 880], [120, 880], [150, 720], [170, 605], [250, 575], [340, 535], [400, 532], [440, 565], [470, 500], [500, 430], [565, 330]], 'float32')
+    q = []
+    for i in range(len(p)):   # contorno suave
+        p0, p1, p2, p3 = p[i-1], p[i], p[(i+1) % len(p)], p[(i+2) % len(p)]
+        for u in np.linspace(0, 1, 8, endpoint=False): q.append(.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3))
+    cv2.fillPoly(m, [np.int32(np.array(q)*k+[W0*.25, H0*.38])], 255, cv2.LINE_AA); a[..., 3] = m; a = aparar(a, 0)
+    return cor(largura(a, w), 1.1, 1.75, (1.03, 1, .95))
+def biblia(w):   # Bíblia simples e atual, sem cruz nem ornamento
+    h = int(w*1.36); a = caixa(w, h, w//22, (74, 34, 30)); g = np.random.RandomState(5).rand(h//5, w//5).astype('float32'); a[..., :3] = (a[..., :3]*(.86+.28*cv2.resize(g, (w, h)))[..., None]).clip(0, 255)
+    a[:, int(w*.075):int(w*.09), :3] = a[:, int(w*.075):int(w*.09), :3]//2; b = caixa(w+w//26, h, w//22, (240, 230, 206)); b[int(h*.015)::max(3, w//110), w:, :3] = (206, 192, 164); b[:, :w] = colar(b[:, :w].copy(), a, w/2, h/2)
+    for y, s_, l in ((.36, 'BÍBLIA', .62), (.50, 'SAGRADA', .40)): colar(b, titulo(s_, int(w*l), int(h*(.13 if l > .5 else .065)), (228, 188, 104), 4, .5), w*.54, h*y)
+    f = np.int32([[w*.70, h*.985], [w*.76, h*.985], [w*.76, h*1.10], [w*.73, h*1.075], [w*.70, h*1.10]]); c = np.zeros((int(h*1.11), b.shape[1], 4), 'uint8'); cv2.fillPoly(c, [f], (*VERMELHO, 255), cv2.LINE_AA); c[:h] = colar(c[:h].copy(), b, b.shape[1]/2, h/2); return c
 
 # ---------- 1. RELÓGIO: gancho (0 – 5,1) ----------
 def c1():
@@ -85,8 +99,8 @@ def c1():
 # ---------- 2. ANTES x HOJE (4,8 – 10,5) ----------
 def c2():
     X = 1500; hoje = rgba((116, 126, 142), 2700, 1900, 14); hoje = sombra(np.dstack([hoje[..., :3], rasgado(2700, 1900, seed=15, amp=14)[..., 3]]), -14, 0, 24, .5)
-    n = [sombra(recorte(largura(I(f'img/n{i}.png'), w), 7, (250, 248, 240)), 5, 9, 12, .25) for i, w in ((1, 430), (2, 360), (4, 1300))]
-    mao = sombra(recorte(maos(560), 12), 14, 16, 24, .45); mao2 = sombra(recorte(cor(maos(520), .2, .72), 12, (190, 194, 200)), 14, 16, 24, .45)
+    n = [sombra(recorte(largura(nuvem(f'img/n{i}.png'), w), 7, (250, 248, 240)), 5, 9, 12, .25) for i, w in ((1, 430), (2, 360), (4, 1300))]
+    mao = sombra(recorte(maos(800), 12), 14, 16, 24, .45); mao2 = sombra(recorte(cor(maos(760), .15, .72), 12, (190, 194, 200)), 14, 16, 24, .45)
     itens = [('trabalho', 300, 760, 8.42, -7), ('estudo', 760, 850, 8.62, 5), ('trânsito', 340, 1010, 8.82, 4), ('série', 770, 1090, 9.0, -6), ('feed', 330, 1250, 9.16, -5), ('grupo do zap', 720, 1330, 9.32, 6), ('só mais 5 min', 450, 1500, 9.5, -3)]
     L = [C(degrade((244, 196, 104), (250, 232, 190)), 540, 960, 5, foco=False), C(raios((255, 226, 150), (246, 198, 104), 11), 540, 1000, 4.5, rot=lambda t: t*5, alfa=.55, foco=False),
          C(n[0], kf((5, 170), (9, 120), e=lim), 720, 3.2), C(n[1], kf((5, 930), (9, 980), e=lim), 800, 3), T('ANTES', 900, 480, 540, 420, 5.42, seed=17), C(brilho(620, (255, 244, 205), .9), 540, 1050, 1.5, modo='luz', alfa=lambda t: .6+.15*math.sin(t*3)),
@@ -160,11 +174,12 @@ def c5():
     b = I('rec/balanca.png'); s = b.shape[1]/460; k = 3.15; cut = lambda x0, y0, x1, y1: b[int(y0*s):int(y1*s), int(x0*s):int(x1*s)].copy()
     esq, dir_, viga = cut(72, 98, 197, 306), cut(262, 98, 392, 306), cut(124, 80, 341, 103); base = b.copy(); base[int(104*s):int(284*s), :int(214*s)] = 0; base[int(104*s):int(284*s), int(249*s):] = 0; base[:int(104*s), :int(219*s)] = 0; base[:int(104*s), int(244*s):] = 0; base[int(284*s):, :int(187*s)] = 0; base[int(284*s):, int(276*s):] = 0; base = maior_pedaco(base)[int(28*s):int(322*s), int(182*s):int(282*s)]
     dir_[int((284-98)*s):, :int((275.5-262)*s)] = 0; R_ = lambda a, w: sombra(recorte(largura(cor(a, 1.15, 1.12), int(w*k)), 7), 8, 12, 16, .35)
+    esq[int((284-98)*s):, int((187-72)*s):] = 0; viga = maior_pedaco(viga); y_ = int((288-28)*s); base[:y_, :int((206-182)*s)] = 0; base[:y_, int((257-182)*s):] = 0; base = maior_pedaco(base)
     esq, dir_, viga, base = R_(esq, 125), R_(dir_, 130), R_(viga, 217), R_(base, 100); px, py = 540, 930; L_ = 95*k
     th = lambda t: math.radians(kf((24, 0), (28.5, 0), (29.9, 15, lambda q: mola(q, 2.2)), (31.6, 15.5))(t)+1.3*math.sin(t*2.1)*(1-lim((t-28.3)/.4)))
     e_ = lambda t: (px-L_*math.cos(th(t)), py+L_*math.sin(th(t))); d_ = lambda t: (px+L_*math.cos(th(t)), py-L_*math.sin(th(t)))
     cel = telefone(300, 600); colar(cel, caixa(262, 550, 26, (94, 170, 176)), 150, 300); colar(cel, largura(coracao(170), 170), 150, 250); colar(cel, texto('99+', 70, (255, 255, 255), INTER), 150, 400); cel = sombra(recorte(largura(cel, 165), 7), 6, 9, 12, .4)
-    bib = sombra(recorte(largura(aparar(I('rec/biblia.png')), 235), 8), 6, 9, 12, .4); oy = (306-98)/2*k; ox1 = (72+197)/2-136; ox2 = (262+392)/2-327
+    bib = sombra(recorte(largura(biblia(760), 235), 8), 6, 9, 12, .4); oy = (306-98)/2*k; ox1 = (72+197)/2-136; ox2 = (262+392)/2-327
     risco = np.zeros((420, 1040, 4), 'uint8'); cv2.polylines(risco, [np.int32([[40, 250], [980, 120], [70, 330], [1000, 210], [60, 400], [960, 300]])], False, (*PRETO, 255), 24, cv2.LINE_AA)
     cai = lambda t: entra((t-27.86)/.5, 2)
     L = [C(degrade((236, 222, 192), (222, 204, 168)), 540, 960, 5, foco=False), C(raios((244, 232, 206), (228, 212, 178), 12), 540, 1000, 4, rot=lambda t: t*4, alfa=.8, foco=False), M('talvez não seja', 175, 440, 110, 24.72, .8, 27.9, PRETO, 1.8), C(titulo('TEMPO', 900, 440, VERMELHO, 61), 540, lambda t: 460+(1-mola((t-26.22)/.42))*700+cai(t)*1900, 1.7, rot=lambda t: cai(t)*38, ini=26.22, fim=28.5, foco=False),
@@ -180,7 +195,7 @@ def c6():
     r = np.random.RandomState(8); w = np.vstack([rgba(tuple(int(v*f) for v in (92, 62, 50)), 300, 1700, 70+i)*np.uint8([1]) for i, f in enumerate((1, .9, 1.06, .95, 1.02, .9, 1.05, .97))]).astype('float32')
     w[..., :3] *= (1+.22*(cv2.resize(r.rand(500, 6).astype('float32'), (1700, w.shape[0]), interpolation=cv2.INTER_CUBIC)-.5))[..., None]
     for i in range(1, 8): w[i*300-4:i*300+3, :, :3] *= .4
-    w = w.clip(0, 255).astype('uint8'); bib = sombra(recorte(largura(aparar(I('rec/biblia.png')), 800), 14), 22, 30, 34, .6); ft = lambda s, n, c: texto(s, n, c, INTER)
+    w = w.clip(0, 255).astype('uint8'); bib = sombra(recorte(biblia(760), 14), 22, 30, 34, .6); ft = lambda s, n, c: texto(s, n, c, INTER)
     cel = telefone(560, 1150); tl = degrade((44, 92, 120), (24, 44, 78), 1070, 510, 3); tl[..., 3] = caixa(510, 1070, 46, (0, 0, 0))[..., 3]; colar(tl, ft('23:47', 128, (255, 255, 255)), 255, 190)
     for i, s in enumerate(('27 mensagens', '12 vídeos novos', '1 nova curtida')): c_ = caixa(440, 112, 26, (226, 232, 236)); colar(c_, ft(s, 38, (30, 34, 40)), 220, 58); colar(tl, c_, 255, 440+i*140)
     des = cel.copy(); colar(des, caixa(510, 1070, 46, (12, 13, 17)), 280, 575); colar(cel, tl, 280, 575); cel, des = [sombra(recorte(a, 9), 20, 28, 30, .6) for a in (cel, des)]
