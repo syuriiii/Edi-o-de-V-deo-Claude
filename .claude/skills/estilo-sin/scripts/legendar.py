@@ -36,11 +36,11 @@ S = W / 720.0  # medidas tiradas da referência em 720x1280
 # ------------------------------------------------------------------ ESTILO (medido na referência)
 ESTILO = {
     "leg_caixa": (0xEB, 0xD8, 0x4D),  # AMARELO SIN da caixinha #EBD84D (cor enviada pelo cliente)
-    "leg_na_caixa": (0x0A, 0x0A, 0x09),  # texto dentro da caixinha (branco no amarelo não dá leitura)
     "leg_cap": 27 * S,                 # altura da letra maiúscula (40 px em 1080)
     "leg_track": 0.06,                 # espaçamento entre letras (fração do tamanho da fonte)
     "leg_negrito": 0.008,              # engrossar a fonte (fração do tamanho)
     "leg_y": 1001 * S,                 # centro vertical da linha (78% da altura)
+    "leg_y_baixo": 1076 * S,           # durante motion, destaque e assinatura
     "leg_pad_x": 10 * S, "leg_pad_top": 13 * S, "leg_pad_bot": 11 * S, "leg_raio": 6 * S,  # caixinha
     "leg_desliza": 0.10,               # segundos para a caixinha ir de uma palavra à outra
     "leg_max_palavras": 3, "leg_max_chars": 16,
@@ -112,7 +112,7 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, baixo=()):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
@@ -123,12 +123,21 @@ class Legendas:
             if t:
                 ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
         # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+        # (só as que o destaque mostra: as outras continuam na legenda; ela nunca some com alguém falando)
+        def limpa(x): return re.sub(r"[^\w]", "", x.lower())
+        def coberta(w):
+            m = (w["ini"] + w["fim"]) / 2
+            return any(a - 0.15 <= m <= b and (txt is None or limpa(w["w"]) in txt or limpa(w["txt"]) in txt) for a, b, txt in bloqueios)
+        ws = [dict(w, some=coberta(w)) for w in ws]
+        self.baixo = baixo   # motions, destaques e assinatura: a legenda desce para não encostar
         grupos, g = [], []
         for w in ws:
+            if w["some"]:
+                if g: grupos.append(g); g = []
+                continue
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
-                if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
+                if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or (g[-1]["pont"] and len(" ".join(x["txt"] for x in g)) > 2)
                         or w["ini"] - g[-1]["fim"] > 0.40):
                     grupos.append(g); g = []
             g.append(w)
@@ -138,7 +147,7 @@ class Legendas:
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
-            while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
+            while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and h[0]["ini"] - g[-1]["fim"] < 0.4 and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
@@ -148,10 +157,10 @@ class Legendas:
             if i + 1 < len(grupos):
                 fim = min(fim, grupos[i + 1][0]["ini"])
             fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
+            for b0, b1, _ in bloqueios:  # sai quando um destaque entra, mas nunca antes de a palavra terminar
                 if g[0]["ini"] < b0 < fim:
-                    fim = b0
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
+                    fim = max(b0, g[-1]["fim"])
+            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None, "baixo": any(a <= (g[0]["ini"] + g[-1]["fim"]) / 2 <= b for a, b in baixo)})
 
     def _render(self, gr):
         E = ESTILO
@@ -173,7 +182,7 @@ class Legendas:
                 # y: topo da maiúscula = pad
                 alpha.paste(255, (int(round(pad + x0 + g["x"])), int(round(pad + cap + g["y"]))), g["im"])
             caixas.append((pad + x0, lw))
-        sh, _ = sombra(alpha, 0.9 * S, 1.0, dilata=int(round(1.6 * S)))   # contorno escuro nítido
+        sh, _ = sombra(alpha, 0.9 * S, 1.0, dilata=int(round(2.2 * S)))   # contorno escuro nítido
         sh2, _ = sombra(alpha, 4 * S, 0.60, dilata=int(round(1 * S)))     # sombra suave
         branco = Image.new("RGBA", (Wd, Hd), (255, 255, 255, 0)); branco.putalpha(alpha)
         sombra_img = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0))
@@ -182,7 +191,7 @@ class Legendas:
         gr["img_texto"] = (branco, sombra_img, s2)
         gr["caixas"] = caixas
         gr["ox"] = W / 2 - pad - total / 2
-        gr["oy"] = E["leg_y"] - cap / 2 - pad
+        gr["oy"] = (E["leg_y_baixo"] if gr["baixo"] else E["leg_y"]) - cap / 2 - pad
         gr["pad"] = pad
 
     def desenhar(self, layer, t):
@@ -205,17 +214,11 @@ class Legendas:
             x0 = ox + x_alvo - E["leg_pad_x"]; x1 = ox + x_alvo + w_alvo + E["leg_pad_x"]
             y0 = oy + pad - E["leg_pad_top"]; y1 = oy + pad + cap + E["leg_pad_bot"]
             branco, sh, s2 = gr["img_texto"]
+            # igual ao CapCut: a caixinha passa ATRÁS; a letra fica sempre branca, com contorno e sombra
+            d.rounded_rectangle([x0, y0, x1, y1], radius=E["leg_raio"], fill=E["leg_caixa"] + (255,))
             layer.alpha_composite(s2, (int(ox + 2 * S), int(oy + 2.5 * S)))
             layer.alpha_composite(sh, (int(ox + 0.4 * S), int(oy + 0.8 * S)))
             layer.alpha_composite(branco, (int(ox), int(oy)))
-            # caixinha por cima; dentro dela o texto é redesenhado em preto (inverte certo enquanto desliza)
-            masc = Image.new("L", branco.size, 0)
-            cx = [x0 - int(ox), y0 - int(oy), x1 - int(ox), y1 - int(oy)]
-            ImageDraw.Draw(masc).rounded_rectangle(cx, radius=E["leg_raio"], fill=255)
-            d.rounded_rectangle([x0, y0, x1, y1], radius=E["leg_raio"], fill=E["leg_caixa"] + (255,))
-            preto = Image.new("RGBA", branco.size, E["leg_na_caixa"] + (0,))
-            preto.putalpha(ImageChops.multiply(masc, branco.getchannel("A")))
-            layer.alpha_composite(preto, (int(ox), int(oy)))
 
 
 def transcrever(video, tmp, modelo="large-v3-turbo", roteiro=""):
@@ -249,16 +252,17 @@ def ler_args():
     a = ap.parse_args()
     C = {"video": a.video, "saida": a.saida, "palavras": a.palavras, "roteiro": a.roteiro,
          "correcoes": dict(x.split("=", 1) for x in a.corrigir),
-         "sem_legenda": [[float(v) for v in x.split("-")] for x in a.sem_legenda.split(",") if x],
+         "baixo": [], "sem_legenda": [[float(v) for v in x.split("-")] for x in a.sem_legenda.split(",") if x],
          "so_frames": [float(x) for x in a.so_frames.split(",") if x]}
     if a.edicao:
         R = json.load(open(a.edicao))
         for i in R["itens"]:
             if i["t"] == "destaque":
-                C["sem_legenda"].append([i["de"], i["ate"]])
-            elif i["t"] not in ("pill", "broll", "zoom"):   # motion: inclui a onda que entra e sai
-                C["sem_legenda"].append([i["de"] - 0.24, i["ate"] + 0.36])
-        C["sem_legenda"].append([R["base_dur"] - 0.24, 9999])
+                txt = {re.sub(r"[^\w]", "", p.lower()) for l in i["linhas"] for p in l["txt"].split()}
+                C["sem_legenda"].append([i["de"], i["ate"], txt]); C["baixo"].append([i["de"], i["ate"]])
+            elif i["t"] not in ("pill", "broll", "zoom"):   # motion: a legenda continua, só desce
+                C["baixo"].append([i["de"] - 0.24, i["ate"] + 0.30])
+        C["baixo"].append([R["base_dur"] - 0.24, 9999])
     return C
 
 
@@ -279,6 +283,9 @@ def main():
     C = ler_args()
     tmp = tempfile.mkdtemp(prefix="legenda_")
     base = os.path.join(tmp, "base.mp4")
+    global FPS   # mantém o fps do vídeo (24 fica 24)
+    n, q = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", C["video"]]).strip().rstrip(",").split("/")
+    FPS = round(int(n) / int(q))
     ar = W / H
     run(["ffmpeg", "-y", "-v", "error", "-i", C["video"], "-vf",
          f"crop='min(iw,ih*{ar})':'min(ih,iw/{ar})',scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS},format=yuv420p",
@@ -292,8 +299,13 @@ def main():
         palavras = transcrever(base, tmp, C.get("modelo", "large-v3-turbo"), C.get("roteiro", ""))
     print("   " + " ".join(w["w"] for w in palavras), flush=True)
     # trechos sem legenda (ex.: onde entra outro texto): [[ini, fim], ...]
-    bloqueios = [tuple(x) for x in C.get("sem_legenda", [])]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in C.get("correcoes", {}).items()})
+    bloqueios = [(x[0], x[1], x[2] if len(x) > 2 else None) for x in C.get("sem_legenda", [])]
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in C.get("correcoes", {}).items()}, C.get("baixo", []))
+    # conferência: toda palavra está na legenda ou num destaque
+    na = {round(w["ini"], 3) for g in leg.grupos for w in g["ws"]}
+    print("na legenda:", len(na), "| no destaque:", len(palavras) - len(na), "| grupo mais curto: %.2fs" % min(g["fim"] - g["ini"] for g in leg.grupos), flush=True)
+    curtos = [(" ".join(w["txt"] for w in g["ws"]), round(g["ini"], 2), round(g["fim"] - g["ini"], 2)) for g in leg.grupos if g["fim"] - g["ini"] < 0.3]
+    if curtos: print("piscam rápido (ajustar o destaque vizinho):", curtos)
 
     if C.get("so_frames"):
         pasta = os.path.splitext(C.get("saida", "saida"))[0] + "_frames"

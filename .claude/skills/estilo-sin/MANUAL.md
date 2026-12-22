@@ -37,7 +37,7 @@ Os efeitos sonoros e as ondas de transição entram sozinhos.
 | `zoom` | zoom na fala | `forca`, `modo:"seco"` |
 | `broll` | clipe em `public/broll/` | `src`, `fx`, `fy`, `janela:true` |
 | `protecao` | o bem no centro, anéis fecham e os riscos batem e voltam | `icone`, `fechaAt`, `riscos[]` (até 4) |
-| `comparar` | SEM x COM | `esq`/`dir`: `{titulo,icone,at,itens[]}` |
+| `comparar` | SEM x COM | `esq`/`dir`: `{titulo,icone,at,itens[]}`; `ok:true/false` no item força ✓ ou ✕ |
 | `passos` | caminho em S (3 ou 4) | `itens[]` com `icone` |
 | `numero` | contagem com anel | `valor`, `prefixo`, `sufixo`, `casas`, `caixa`, `at`, `caixaAt` |
 | `barras` | comparação de grandeza | `itens:[{txt,valor,rotulo,at,forte}]` |
@@ -45,7 +45,7 @@ Os efeitos sonoros e as ondas de transição entram sozinhos.
 | `cta` | chamada final, termina em `base_dur` | `titulo`, `icone`, `botao`, `botaoAt` |
 
 Motions aceitam `kicker`, `titulo` e `tema`. Ícones: escudo, carro, casa, vida, familia, dinheiro, documento, relogio, alerta,
-celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICONES`, `Base.tsx`).
+celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em `ICONES`, `Base.tsx`).
 
 ## 5. Quantidade e escolha ⚠️
 - **Muito destaque:** um a cada 4 a 6 s de fala, em toda frase forte (dor, promessa, número, virada). O cliente reclamou de pouco.
@@ -63,7 +63,7 @@ celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICON
 ## 6. Som
 - Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.
 - ⚠️ **Música nunca baixa** (reclamação do editor): tem que ser ouvida com clareza sob a voz, sem atrapalhar a fala. Normalize a trilha
-  (`ffmpeg -i trilha -af loudnorm=I=-14:TP=-1.5 -ar 48000 public/sfx/musica.mp3`) e use `vol` 0,25 (uns 10 a 12 dB abaixo da voz);
+  (`ffmpeg -i trilha -af loudnorm=I=-14:TP=-1.5 -ar 48000 public/sfx/musica.mp3`) e use `vol` 0,30 (uns 8 a 10 dB abaixo da voz);
   suba até 0,32 se ainda sumir. Começa cheia e cresce sozinha na assinatura. Confira o nível na mixagem final.
 - **Estilo da trilha:** escolha pelo assunto do vídeo, sem perguntar, até o editor dizer outra coisa.
 
@@ -75,3 +75,13 @@ celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICON
 - [ ] Destaques suficientes, sem cobrir o rosto. Motions explicam a fala e batem com a palavra.
 - [ ] Quadros conferidos antes do render. Música do estilo pedido. Assinatura no final.
 - [ ] `conferencia.md` ok. Nada de vídeo, áudio ou render no Git.
+
+## Regras do feedback do Vídeo 1 (valem para todos)
+
+- **Legenda de fala nunca some:** aparece em toda palavra falada, inclusive durante motions, ondas e no fim (aí ela só desce um pouco). Só sai a palavra que o destaque já mostra. O destaque deve ter a frase falada inteira do trecho, para não sobrar palavra solta; o `legendar.py` avisa os grupos que "piscam rápido".
+- **Letra sempre branca com contorno e sombra**, igual ao CapCut: a caixinha amarela passa atrás e não muda a cor da letra.
+- **Transição final só depois da última palavra:** a base ganha 0,5 s de respiro no `preparar_remotion.sh`; estender o último destaque até o novo `base_dur`.
+- **Áudio:** sempre a skill `tratamento-voz` (o `preparar_remotion.sh` já roda) e, depois da legenda, `scripts/masterizar.sh <edit> <video>` (-14 LUFS, pico -1). Música `vol` 0,30.
+- **Texto da legenda:** escrever `trabalho/textos.txt` (1 linha por clipe, conferido de ouvido) e rodar `scripts/alinhar_texto.py`, que dá o tempo exato de cada palavra.
+- O fps do bruto é mantido (24 fica 24).
+- Cuidado com a **voz do ponto** (alguém soprando a fala, uns 15 dB mais baixa): cortar pelo volume, não pela transcrição.

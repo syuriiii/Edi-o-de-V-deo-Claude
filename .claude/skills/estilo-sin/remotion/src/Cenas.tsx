@@ -77,7 +77,7 @@ export const Comparar: React.FC<any> = ({ dur, tema, kicker, titulo, esq, dir })
           const q = prog(f, i.at, 12);
           return (
             <div key={n} style={{ display: "flex", gap: 16, alignItems: "center", textAlign: "left", marginTop: 24, minHeight: 84, fontFamily: font.small, fontWeight: 600, fontSize: 36, lineHeight: 1.15, color: cor, opacity: q, transform: `translateY(${(1 - q) * 24}px)` }}>
-              <svg viewBox="0 0 24 24" width={44} style={{ flexShrink: 0 }} fill="none" stroke={cor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d={bom ? "M4 13l5 5L20 6" : "M6 6l12 12M18 6L6 18"} /></svg>{i.txt}
+              <svg viewBox="0 0 24 24" width={44} style={{ flexShrink: 0 }} fill="none" stroke={cor} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d={((i as any).ok ?? bom) ? "M4 13l5 5L20 6" : "M6 6l12 12M18 6L6 18"} /></svg>{i.txt}
             </div>
           );
         })}

@@ -1,5 +1,7 @@
 // TOKENS — estilo Sin Seguros (preto + amarelo #EBD84D, cor enviada pelo cliente)
-export const W = 1080, H = 1920, FPS = 30;
+import roteiro from "./roteiro.json";
+export const W = 1080, H = 1920;
+export const FPS: number = (roteiro as any).fps ?? 30; // mesmo fps do bruto: câmera em movimento não engasga
 export const Y = "#EBD84D";
 export type Tema = {
   bg: string; onda: string; ondaOp: number; titulo: string; texto: string; suave: string; destaque: string; noDestaque: string;

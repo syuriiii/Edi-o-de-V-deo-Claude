@@ -21,4 +21,4 @@
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
 - Vídeos da Sin Seguros: use a skill **`estilo-sin`** (`.claude/skills/estilo-sin/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Sin: mesma lógica da TAC em preto + amarelo `#EBD84D`; bastante legenda de destaque e pills; motions que explicam (não só texto);
-  música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,25); assinatura animada da Sin no final.
+  música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,30); legenda de fala sempre visível e sempre branca com sombra; voz sempre pela skill `tratamento-voz`; assinatura animada da Sin no final.
