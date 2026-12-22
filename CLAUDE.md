@@ -21,3 +21,4 @@
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
 - Vídeos 100% motion graphics (sem filmagem, "estilo motion", "motion nesse estilo"): use a skill **`estilo-motion`** (`.claude/skills/estilo-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de criar.
   Tem comandos próprios (não usa o `editar.py`); música ~11 dB abaixo da voz.
+- Animação 3D explicativa com personagem ("vídeo 3D", "estilo Zack D Films", "/zach-d-films", "e se..."): use a skill **`estilo-3d`** (`.claude/skills/estilo-3d/`). Leia o `SKILL.md` dela inteiro antes de criar.
