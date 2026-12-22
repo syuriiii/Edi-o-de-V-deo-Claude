@@ -151,7 +151,7 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-9 dB** (cliente pediu mais alta duas vezes, dez/2026; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-1 dB com `--duck 3`** (cliente reclamou de música baixa 3 vezes, dez/2026; fica ~12 dB abaixo da fala; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **música de Natal de verdade**, uma
   **diferente em cada vídeo** da campanha. O lo-fi sintetizado com guizos foi reprovado ("está sem música de Natal").
@@ -288,3 +288,15 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=$K/decupagem-pro/scripts`, `R=$K/
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).
 - `exemplos/`: `destaques_referencia.json` e quadros do visual aprovado (`aprovado_*.jpg`).
+
+## Revisão dez/2026 (vídeos 1–3, campanha de Natal) — não repetir
+- **Música desde o 1º quadro, do começo da canção:** passe `--musica-ini` com o ataque real da trilha (meça o
+  envelope; a trilha "Noite Feliz" só começa em 0,82 s) e confira que o 1º quadro do vídeo final já tem música.
+- **Poucas transições:** "luz" só na saída de um bloco de B-roll para a fala, no máximo ~1 a cada 10 s, com
+  `--transicao-db 24` (som discreto). Entre B-rolls seguidos: corte seco. A cliente achou "muita transição com som".
+- **Take que acaba logo depois da última palavra** (< 0,75 s): não congele; corte e acrescente ~1 s de B-roll
+  do tema (ex.: massagem em dupla) para ter respiro no final.
+- **Take com foco que some no meio da frase:** use o take com a frase inteira e cubra só a parte desfocada com
+  B-roll; não emende começo cortado de outro take (vídeo 2: 7892 inteiro + voucher 7519 por cima).
+- **Take gravado com a voz baixa** (≈10 dB abaixo dos outros; abertura do vídeo 1): iguale o nível e aplique EQ
+  (-3 dB em 300 Hz, +3 dB em 3,5 kHz) só nesse trecho do `audio/voz_df.wav` antes do finalizar.
