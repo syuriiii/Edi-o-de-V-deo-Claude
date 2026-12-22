@@ -14,7 +14,8 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 ## Fluxo
 
 1. **Preparar** (`editar.py preparar ...`): baixa, converte a cor, transcreve, monta `mapa.md`/`resumo.md`.
-2. **Escolher as takes** pelo `resumo.md` + `references/manual_decupagem.md` (melhor take: completa → fluida →
+2. Se a cliente mandou roteiro/texto, salve em `trabalho/roteiro.txt` (a conferência compara a fala com ele).
+   **Escolher as takes** pelo `resumo.md` + `references/manual_decupagem.md` (melhor take: completa → fluida →
    fiel → clara → concisa → mais recente).
 3. **Olhar os takes antes de decidir** (1 imagem, barato):
    `python3 $D/medir_inclinacao.py takes <brutos dos takes candidatos> --folha ~/projetos/<n>/takes.jpg` → olhe a folha.
@@ -38,7 +39,9 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 | 2 | **Início de palavra cortado** | INÍCIO CORTADO | recue o `ini` até a energia começar |
 | 3 | **Silêncio / respiração longa** (> 0,4–0,5 s) | SILÊNCIO/RESPIRO LONGO (pelo áudio; o Whisper esconde pausas) | corte a pausa (`--gap` do ajustar_cortes) ou divida o clipe |
 | 4 | **Travada / gaguejo** ("que que", palavra arrastada, ele trava e respira) | GAGUEJO, PALAVRA ARRASTADA, transcrição do decupado | corte na pausa em que ele "trava"; ou use outra take da frase |
-| 5 | **Retake que vazou** (frase dita 2x) | RETAKE REPETIDO | fique só com a melhor (manual, seção 2) |
+| 5 | **Retake que vazou** (frase dita 2x, igual ou reformulada) | RETAKE REPETIDO (mesmas palavras) e RETAKE REFORMULADO? (frase parecida, mesma conclusão, em até 15 s) | fique só com a melhor (manual, seção 2) |
+| 5b | **Começo falso** ("Hoje eu… hoje a gente vai") | COMEÇO FALSO? (fragmento de 1–4 palavras + recomeço igual). O Whisper às vezes engole o fragmento: ouça os inícios | corte o fragmento, comece no recomeço |
+| 5c | **Fala errada** (número, nome, valor, palavra trocada; frase do roteiro que ficou de fora) | FORA DO ROTEIRO — só se houver `trabalho/roteiro.txt` (salve ali o texto que a cliente mandou). Sem roteiro: leia a transcrição final inteira | use a take em que ele fala certo; se nenhuma, avise a cliente (não invente com voz de IA sem pedir) |
 | 6 | **Voz de fundo** (produção lendo o texto, alguém fora do microfone) | VOZ DE FUNDO?, FIM: SOM BAIXO DEPOIS DO CORTE | corte antes; nunca use frase que só existe na voz da produção |
 | 7 | **Take torto** | `medir_inclinacao.py projeto` (aplicado × original) e TORTO? na conferência, com imagem de prova | `rot` = ângulo medido no ORIGINAL; |ângulo| < 0,7° deixa; > 4,5° troque o take. Câmera na mão que entorta aos poucos: `curva` |
 | 8 | **Correção errada de torto** (girou para o lado errado / pegou borda do braço) | TORTO? no resultado depois de aplicar `rot` | sempre confira a imagem `torto_trechoN.jpg`: esquerda = como está, direita = girado. Fica o lado com parede/porta paralela à grade |
@@ -68,7 +71,7 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 |---|---|
 | `ajustar_cortes.py <proj> [cortes_mao.json]` | cortes à mão → `cortes.json` ajustado pelo áudio |
 | `medir_inclinacao.py takes|projeto|curva` | inclinação dos takes (folha), auditoria aplicado × original, curva para câmera na mão |
-| `conferir_decupagem.py <proj> [--video] [--sil 0.5]` | conferência automática (áudio + imagem + folha) |
+| `conferir_decupagem.py <proj> [--video] [--sil 0.5] [--roteiro f] [--so-fala]` | conferência automática (áudio + fala + imagem + folha); `--so-fala` = só fala/áudio, em segundos |
 | `renderizar.py` | render do decupado: `rot` (número ou curva `[[t,graus],...]`), `zx/cx/cy` por take (config) ou por clipe |
 | `transcrever.py`, `preparar_decupagem.py`, `baixar_drive.py` | preparação (o `editar.py preparar` chama) |
 

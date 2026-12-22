@@ -12,7 +12,9 @@ e grava <projeto>/conferencia_decupagem.md + <projeto>/folha_decupagem.jpg.
   3. VOZ DE FUNDO: fala bem mais baixa que a do apresentador dentro de um trecho (produção lendo o texto,
      alguém falando fora do microfone)
   4. TRAVADA / GAGUEJO: palavra repetida colada ("que que"), palavra arrastada, retake que vazou
-     (mesma sequência de palavras dita duas vezes)
+     (mesma sequência de palavras dita duas vezes), RETAKE REFORMULADO (frase parecida dita de novo com outras
+     palavras), COMEÇO FALSO ("hoje eu… hoje a gente vai"), e — se houver trabalho/roteiro.txt (texto que a cliente
+     mandou) ou --roteiro — FORA DO ROTEIRO: palavra/número trocado, trecho que faltou, trecho a mais
 IMAGEM (um quadro do meio de cada trecho):
   5. CANTO PRETO (rotação mal compensada)
   6. BORRADO (nitidez bem abaixo dos outros trechos: zoom demais, foco)
@@ -94,6 +96,8 @@ def main():
     ap.add_argument("projeto")
     ap.add_argument("--video", default="final/decupado.mp4")
     ap.add_argument("--sil", type=float, default=0.5, help="silêncio máximo aceito no decupado (s)")
+    ap.add_argument("--so-fala", action="store_true", help="só as checagens de fala/áudio (rápido; sem imagem)")
+    ap.add_argument("--roteiro", default="trabalho/roteiro.txt", help="texto que a cliente mandou (se existir)")
     a = ap.parse_args()
     P = os.path.abspath(os.path.expanduser(a.projeto))
     V = a.video if os.path.isabs(a.video) else os.path.join(P, a.video)
@@ -206,6 +210,60 @@ def main():
                 al.append((seq[j]["t"], "RETAKE REPETIDO?", f"\"{' '.join(w['w'] for w in seq[j:j + N])}\" dito duas vezes "
                            f"({seq[i]['t']:.1f}s e {seq[j]['t']:.1f}s) — fique só com a melhor", perto(seq[j]["t"])))
                 break
+    # frases faladas = palavras separadas por pausa (> 0,3 s) ou por corte
+    frs, cur = [], []
+    for i, w in enumerate(seq):
+        if cur and (w["t"] - (cur[-1]["t"] + cur[-1]["fim"] - cur[-1]["ini"]) > 0.3 or w["arq"] != cur[-1]["arq"]):
+            frs.append(cur); cur = []
+        cur.append({**w, "n": ws[i]})
+    if cur:
+        frs.append(cur)
+    txt = lambda f: " ".join(w["n"] for w in f if w["n"])
+    # começo falso: fragmento curto (1–4 palavras) e logo depois ele recomeça com as mesmas primeiras palavras
+    for a_, b_ in zip(frs, frs[1:]):
+        if len(a_) <= 4 and a_[0]["n"] and len(a_[0]["n"]) >= 2 and b_[0]["n"] == a_[0]["n"] and b_[0]["t"] - a_[0]["t"] < 4 \
+                and txt(a_) != txt(b_[:len(a_)]):
+            al.append((a_[0]["t"], "COMEÇO FALSO?", f"\"{' '.join(w['w'] for w in a_)}\" e logo recomeça \"{' '.join(w['w'] for w in b_[:5])}…\" "
+                       f"— tire o fragmento", perto(a_[0]["t"] + 0.3)))
+    # retake reformulado: duas frases (5+ palavras) muito parecidas em até 15 s, terminando igual (a conclusão
+    # repetida é o que denuncia o retake; frases que só começam igual costumam ser falas diferentes)
+    try:
+        from rapidfuzz import fuzz
+        for i, a_ in enumerate(frs):
+            for b_ in frs[i + 1:]:
+                if b_[0]["t"] - a_[0]["t"] > 15:
+                    break
+                ta, tb = txt(a_), txt(b_)
+                if min(len(a_), len(b_)) >= 5 and 0.6 < len(ta) / max(1, len(tb)) < 1.6 and ta != tb \
+                        and max(fuzz.ratio(ta, tb), fuzz.partial_ratio(ta, tb) - 8) >= 72 \
+                        and fuzz.ratio(ta[-25:], tb[-25:]) >= 55 \
+                        and not any(x[1] == "RETAKE REPETIDO?" and a_[0]["t"] - 0.1 <= x[0] <= b_[-1]["t"] for x in al):
+                    al.append((b_[0]["t"], "RETAKE REFORMULADO?", f"\"{' '.join(w['w'] for w in a_)}\" ({a_[0]['t']:.1f}s) e "
+                               f"\"{' '.join(w['w'] for w in b_)}\" ({b_[0]['t']:.1f}s) dizem quase o mesmo — fique só com a melhor", ""))
+    except ImportError:
+        pass
+    # fora do roteiro (só se a cliente mandou o texto)
+    rot_f = a.roteiro if os.path.isabs(a.roteiro) else os.path.join(P, a.roteiro)
+    if os.path.exists(rot_f):
+        import difflib
+        rw = [x for x in (norm(t) for t in open(rot_f).read().split()) if x]
+        fw = [i for i, x in enumerate(ws) if x]
+        sm = difflib.SequenceMatcher(None, rw, [ws[i] for i in fw], autojunk=False)
+        enche = {"ne", "entao", "ai", "ta", "tipo", "assim", "e", "ok"}
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op == "equal":
+                continue
+            r_, f_ = " ".join(rw[i1:i2]), " ".join(ws[fw[j]] for j in range(j1, j2))
+            tq = seq[fw[min(j1, len(fw) - 1)]]["t"] if fw else 0
+            if op == "insert" and (j2 - j1 == 1 and f_ in enche):
+                continue
+            if op == "replace":
+                from rapidfuzz import fuzz as _f
+                if _f.ratio(r_, f_) >= 80 and not re.search(r"\d", r_ + f_):   # só grafia diferente do Whisper (número: sempre avisa)
+                    continue
+            msg = {"replace": f"falou \"{f_}\", roteiro diz \"{r_}\"", "delete": f"FALTOU do roteiro: \"{r_}\"",
+                   "insert": f"a mais (não está no roteiro): \"{f_}\""}[op]
+            al.append((tq, "FORA DO ROTEIRO", msg + " — confira (número/nome errado? retake? cortou frase?)", perto(tq)))
     # ---------------- 5–9: imagem, um quadro do meio de cada trecho
     try:
         import cv2
@@ -213,7 +271,7 @@ def main():
     except Exception:
         cv2 = None
     info, tiles = [], []
-    for i, s in enumerate(rel):
+    for i, s in enumerate([] if a.so_fala else rel):
         d = s["fim"] - s["ini"]; tm = t0s[i] + d / 2
         im = quadro(V, tm)
         if im is None:
@@ -272,7 +330,7 @@ def main():
                     al.append((y["t"], "ENQUADRAMENTO DESPAREADO", f"trechos {x['i'] + 1}→{y['i'] + 1}: o rosto muda {r:.1f}x de tamanho "
                                f"entre takes (um aberto, outro muito fechado). Iguale o zoom (zx) ou escolha takes parecidos", ""))
     # ---------------- 10: imagem congelada
-    r = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", V, "-vf", "freezedetect=n=0.002:d=0.6", "-an", "-f", "null", "-"],
+    r = "" if a.so_fala else subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", V, "-vf", "freezedetect=n=0.002:d=0.6", "-an", "-f", "null", "-"],
                        capture_output=True, text=True).stderr
     for m in re.finditer(r"freeze_start: ([\d.]+)", r):
         tt = float(m.group(1))
