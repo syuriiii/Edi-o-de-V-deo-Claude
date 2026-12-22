@@ -1,7 +1,8 @@
 # Manual de Edição: Reels Sin Seguros
 
 Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠️ = pedido do cliente.
-**Status:** estilo montado a partir da logo; ainda sem vídeo aprovado. Atualize este manual com o feedback do primeiro vídeo.
+**Status:** direção visual da vitrine aprovada pelo editor; ainda sem vídeo aprovado pela cliente. Atualize com o feedback do primeiro.
+⚠️ A cliente final é **muito exigente**: confira cada corte, palavra e enquadramento antes de entregar.
 
 ## 1. Identidade ⚠️
 - Preto `#0A0A09`, amarelo **`#EBD84D`** (cor enviada pelo cliente), branco. Nada de roxo.
@@ -15,6 +16,9 @@ Base: estilo da TAC (`estilo-tac/MANUAL.md`), com outra identidade visual. ⚠�
 - Cor: conversão padrão (`conversao-hdr`), sem LUT. O `editar.py preparar` já faz.
 - Vale tudo do MANUAL da TAC §3: melhor take completa, zero retake, sem bastidor nem leitura fora do microfone, ritmo
   `--max-pausa 0.25 --respiro 0.10 --zoom 1.08`; retranscrever trecho com voz e sem texto; ouvir/ler o resultado final inteiro.
+- ⚠️ **Retakes:** o bruto tem muito erro. Em geral a **última versão** da fala é a melhor: comece por ela e só troque se estiver incompleta, com tropeço ou pior que outra.
+- ⚠️ **Zoom do bruto:** pode vir com zoom ou enquadramento diferente entre os clipes. Compare um quadro de cada take escolhida e iguale o
+  tamanho e a posição do rosto antes de aplicar o zoom alternado; o zoom nunca corta a cabeça nem dá salto estranho.
 - Zoom de ênfase: peça `zoom` no roteiro (lento, ou `"modo":"seco"` para punch-in na palavra forte).
 
 ## 3. Legenda de fala (`scripts/legendar.py`)
@@ -46,12 +50,15 @@ celular, empresa, conversa, saude, viagem, subir (novo ícone = traços em `ICON
 ## 5. Quantidade e escolha ⚠️
 - **Muito destaque:** um a cada 4 a 6 s de fala, em toda frase forte (dor, promessa, número, virada). O cliente reclamou de pouco.
 - **Pills:** 2 a 4 por vídeo, quando ele cita um produto, bem ou conceito.
-- **Motions de tela cheia:** 2 a 4, onde ajudam a **explicar**. Não se limitar a texto: prefira `protecao`, `comparar`, `passos`,
+- **Motions de tela cheia:** ⚠️ poucos, 1 a 3, **só nos momentos cruciais** em que ajudam a **explicar**. No resto, a pessoa falando. Não se limitar a texto: prefira `protecao`, `comparar`, `passos`,
   `barras`, `numero` a `lista`. Se nenhum modelo mostrar bem a ideia, crie uma cena nova em `Cenas.tsx`.
 - Nunca duas peças ao mesmo tempo, exceto `zoom`. Destaque não cobre o rosto (ajuste `y`).
 - Texto e números dos cards: **só o que foi falado**. Nada de preço, cobertura ou promessa inventada.
 - Entrada e saída de motion/B-roll: regra da TAC §7 (entrar no corte; sair dentro da take, longe de corte).
 - B-roll: só material enviado pelo cliente.
+
+- **Transições:** onda amarela só na entrada e saída de motion e no final. Entre falas, corte seco com zoom (como na TAC); se precisar de
+  outra, use luz neutra, sem cor. Nunca o lilás da TAC.
 
 ## 6. Som
 - Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.
