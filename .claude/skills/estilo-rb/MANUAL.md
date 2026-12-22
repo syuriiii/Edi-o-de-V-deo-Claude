@@ -233,7 +233,7 @@ Biblioteca em `assets/sons/` (gerada no Magnific). O `legendar.py --sons assets/
 
 **Transições NÃO levam som** (preferência da cliente): o clarão é só visual. Não usar `--transicoes`. Efeito sonoro só nas palavras de destaque.
 
-Volume base dos efeitos: **-18 dB** (`--sfx-db`; pico do efeito ~8 dB abaixo da voz — com -9 o swoosh batia no mesmo nível da voz e a cliente achou "bem alto"). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
+Volume base dos efeitos: **-9 dB** (`--sfx-db`; com o whoosh da máscara o efeito fica ~3 dB acima da música e abaixo da voz. Histórico: swoosh_up a -9 = "bem alto"; whoosh a -18 = "nem dá pra escutar"). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
 
 ## 6. Fluxo de trabalho quando chegar o bruto do Drive
 
@@ -287,7 +287,7 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
 - [ ] Takes retos (`endireitar.py`) e punch-in nas pausas dos takes longos.
 - [ ] Nenhuma palavra comida no fim do corte (margem pela energia do som, +0,25 s) e nenhum fim de take com ela olhando para cima/parada.
 - [ ] Destaques com máscara e 1ª letra maiúscula na linha pequena.
-- [ ] Voz limpa (VEED Clean Speech, conferida com `comparar_voz.py`; senão DeepFilterNet3), trilha sem voz começando no trecho cheio contínuo, ~6 dB abaixo da voz, efeito sonoro em **todo** destaque, discreto (pico ~8 dB abaixo da voz) (transição sem som).
+- [ ] Voz limpa (VEED Clean Speech, conferida com `comparar_voz.py`; senão DeepFilterNet3), trilha sem voz começando no trecho cheio contínuo, ~6 dB abaixo da voz, efeito sonoro em **todo** destaque, audível: ~3 dB acima da música, abaixo da voz (transição sem som).
 - [ ] ~1 s de respiro depois da última palavra, com a trilha em fade-out.
 - [ ] Master em -14 LUFS e pico de no máximo -2 dBTP. Transcrição do final 100% correta com `large-v3-turbo`.
 - [ ] Termina no CTA.

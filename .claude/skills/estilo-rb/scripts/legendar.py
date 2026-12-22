@@ -506,7 +506,7 @@ def main():
     ap.add_argument("--voz", help="áudio da voz já limpo (ex.: saída do DeepFilterNet); substitui o do vídeo")
     ap.add_argument("--sons", help="pasta com os efeitos (impacto, whoosh, swoosh_up, pop, brilho, leak .mp3)")
     ap.add_argument("--transicoes", default="", help="tempos dos cortes com light leak (som de transição)")
-    ap.add_argument("--sfx-db", type=float, default=-18, help="volume base dos efeitos sonoros (-18: pico ~8 dB abaixo da voz; -9 ficou alto demais)")
+    ap.add_argument("--sfx-db", type=float, default=-9, help="volume base dos efeitos sonoros (-9 com o whoosh da máscara: ~3 dB acima da música, abaixo da voz; swoosh_up a -9 ficou alto, whoosh a -18 sumiu)")
     ap.add_argument("--animacao", default="auto", choices=["auto"] + PRESETS,
                     help="auto = máscara em todos os destaques (impacto só se pedido)")
     ap.add_argument("--sem-zoom-impacto", action="store_true", help="desliga o soco de zoom no vídeo")
