@@ -22,3 +22,22 @@ O que faz, nesta ordem:
 
 Conferir na saída: diferença entre a fala mais alta e a mais baixa **≤ 1 dB**. Depois, transcrever `voz_tratada.wav` e comparar com o texto: nenhuma palavra pode sumir.
 Não rodar em cima de áudio que já tem música.
+
+## Mini respiros (padrão: nenhum respiro audível)
+
+Regra do usuário: cortar o respiro; quando o corte daria pulo feio na imagem, **deixar o vídeo e tirar só o som**.
+
+```bash
+T=.claude/skills/tratamento-voz/scripts
+python3 $T/respiros.py $P --ver            # só mostra a lista e grava respiros.png (antes|depois de cada corte)
+python3 $T/respiros.py $P [--manter-inicio]  # grava cortes.json novo + trabalho/respiros.json
+# renderizar de novo o decupado, depois:
+python3 $T/tratar_voz.py $P/final/decupado.mp4 --cortes $P/final/decupado_relatorio.json --respiros $P/trabalho/respiros.json --saida $P/audio/voz_tratada.wav
+python3 $T/varrer_respiros.py $P --mutar   # 2ª varredura: tira o que sobrou entre palavras, sem tocar em s/f/t
+python3 $T/remapear.py $P                  # só se palavras.json e roteiro.json já existiam com os tempos antigos
+```
+
+- Precisa de `voz_tratada.wav` e `trabalho/final/palavras.json` antes (rodar 1x o tratamento e o alinhamento).
+- `--manter-inicio`: o vídeo começa com ação antes da fala (porta, elevador, andar): a imagem fica, o respiro perde o som.
+- Rodar `respiros.py` uma vez só por decupagem; ele usa os tempos do `decupado_relatorio.json` atual.
+- Depois, transcrever a voz e comparar com o texto: nenhuma palavra ou "s" pode ter sumido.

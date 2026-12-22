@@ -64,7 +64,7 @@ def nivelar(x):                     # ganho lento dentro da fala: levanta o trec
     return x * 10 ** (np.interp(np.arange(len(x)), i * n + n / 2, g) / 20)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("entrada"); ap.add_argument("--cortes"); ap.add_argument("--saida", required=True); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("entrada"); ap.add_argument("--cortes"); ap.add_argument("--saida", required=True); ap.add_argument("--respiros", help="trabalho/respiros.json: trechos que ficam sem som"); a = ap.parse_args()
     instalar(); tmp = tempfile.mkdtemp(); x = ler(a.entrada)
     # iguala o volume de cada take ANTES da limpeza (o modelo trabalha melhor com nível parecido)
     ts, t = [], 0.0
@@ -82,6 +82,10 @@ def main():
     c = np.correlate(y[:SR * 8:4], x[:SR * 8:4], "full") if len(x) > SR else None
     if c is not None and abs((np.argmax(c) - (len(x[:SR * 8:4]) - 1)) * 4) > 480: raise SystemExit("ERRO: a limpeza deslocou o áudio; não usar")
     y = .96 * y + .04 * x           # um fio do original para não soar robótico
+    masc = np.ones(len(x))
+    if a.respiros:                  # respiros viram silêncio (com entrada e saída suaves)
+        for u, v in json.load(open(a.respiros))["mudo"]: masc[int(u * SR):int(v * SR)] = 0
+        k = np.hanning(int(.02 * SR)); masc = np.convolve(masc, k / k.sum(), "same"); y = y * masc
     E = [espectro(y[i:j]) for i, j in ts]; ref = np.median(E, axis=0)
     f = int(.008 * SR); out = np.zeros_like(y)
     for (i, j), e in zip(ts, E):
@@ -96,7 +100,7 @@ def main():
     z = ler(tmp + "/d.wav"); z = np.pad(z, (0, max(0, len(x) - len(z))))[:len(x)]
     for i, j in ts:                 # acerto final: todas as falas no mesmo nível
         z[i:j] *= 10 ** ((-20 - nivel(z[i:j])) / 20)
-    gravar(tmp + "/e.wav", z)
+    z = z * masc; gravar(tmp + "/e.wav", z)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp + "/e.wav", "-af", "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
     g = ALVO - float(json.loads(r[r.rindex("{"):])["input_i"])
     os.makedirs(os.path.dirname(os.path.abspath(a.saida)), exist_ok=True)

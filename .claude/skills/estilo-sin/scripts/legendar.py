@@ -150,17 +150,29 @@ class Legendas:
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and h[0]["ini"] - g[-1]["fim"] < 0.4 and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
+                if g[-2]["fim"] - g[0]["ini"] < 0.35: break   # não deixa palavra sozinha piscando ("ANTES")
                 h.insert(0, g.pop())
+        # nenhum grupo pisca: menos de 0,4 s na tela junta com o vizinho da mesma frase
+        junto = lambda p, q: q[0]["ini"] - p[-1]["fim"] < 0.35 and not p[-1]["pont"] and len(" ".join(x["txt"] for x in p + q)) <= 24 \
+            and not any(w["some"] and p[-1]["fim"] - .01 <= w["ini"] < q[0]["ini"] for w in ws)
+        i = 0
+        while i < len(grupos):
+            g = grupos[i]; prox = grupos[i + 1][0]["ini"] if i + 1 < len(grupos) else 1e9
+            if min(prox, g[-1]["fim"] + .2) - g[0]["ini"] < 0.4:
+                if i + 1 < len(grupos) and junto(g, grupos[i + 1]): grupos[i] = g + grupos.pop(i + 1); continue
+                if i and junto(grupos[i - 1], g): grupos[i - 1] += grupos.pop(i); continue
+            i += 1
         self.grupos = []
         for i, g in enumerate(grupos):
             fim = g[-1]["fim"] + 0.45
             if i + 1 < len(grupos):
-                fim = min(fim, grupos[i + 1][0]["ini"])
+                fim = min(fim, max(g[-1]["fim"], grupos[i + 1][0]["ini"] - 0.10))
             fim = max(fim, g[-1]["fim"])
             for b0, b1, _ in bloqueios:  # sai quando um destaque entra, mas nunca antes de a palavra terminar
                 if g[0]["ini"] < b0 < fim:
                     fim = max(b0, g[-1]["fim"])
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None, "baixo": any(a <= (g[0]["ini"] + g[-1]["fim"]) / 2 <= b for a, b in baixo)})
+            ini = max(self.grupos[-1]["fim"] if self.grupos else 0, g[0]["ini"] - 0.10)   # entra um tiquinho antes da voz
+            self.grupos.append({"ws": g, "ini": ini, "fim": fim, "img": None, "baixo": any(a <= (g[0]["ini"] + g[-1]["fim"]) / 2 <= b for a, b in baixo)})
 
     def _render(self, gr):
         E = ESTILO

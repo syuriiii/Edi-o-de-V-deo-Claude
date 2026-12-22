@@ -82,7 +82,7 @@ def resolver(clipes, F):
             ws = [w for w in todas[arq] if w["ini"] >= c["ini"] - 0.05 and w["fim"] <= c["fim"] + 0.05]
             res.append({"arq": arq, "arquivo": ref["arquivo"], "audio": ref["audio"], "ini": c["ini"],
                         "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual"),
-                        "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False)})
+                        "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False), "cont": c.get("cont", False)})
     return res, todas
 
 
@@ -92,7 +92,7 @@ def refinar(clipes, todas, cfg):
     for c in clipes:
         if c.get("exato"):   # trecho já calculado com precisão (ex.: editar.py cortes-auto): entra como está
             segs.append({"arq": c["arq"], "arquivo": c["arquivo"], "ini": round(c["ini"], 3), "fim": round(c["fim"], 3),
-                         "palavras": c["palavras"], "nota": c["nota"]})
+                         "palavras": c["palavras"], "nota": c["nota"], "cont": c.get("cont", False)})
             continue
         au = Audio.get(c["audio"])
         lista = todas[c["arq"]]
@@ -295,7 +295,9 @@ def main():
     zoom_atual, lista, audios = 1.0, [], []
     for i, s in enumerate(segs):
         # alterna zoom só em jump cut (mesmo arquivo, sequencial); troca de arquivo = plano novo
-        if i > 0 and a.zoom > 1 and s["arq"] == segs[i - 1]["arq"]:
+        if s.get("cont"):   # mesma tomada, só tirou um respiro invisível: não muda o zoom
+            pass
+        elif i > 0 and a.zoom > 1 and s["arq"] == segs[i - 1]["arq"]:
             zoom_atual = a.zoom if zoom_atual == 1.0 else 1.0
         elif i > 0:
             zoom_atual = 1.0

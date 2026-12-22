@@ -83,5 +83,8 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - **Transição final só depois da última palavra:** a base ganha 0,5 s de respiro no `preparar_remotion.sh`; estender o último destaque até o novo `base_dur`.
 - **Áudio:** sempre a skill `tratamento-voz` (o `preparar_remotion.sh` já roda) e, depois da legenda, `scripts/masterizar.sh <edit> <video>` (-14 LUFS, pico -1). Música `vol` 0,30.
 - **Texto da legenda:** escrever `trabalho/textos.txt` (1 linha por clipe, conferido de ouvido) e rodar `scripts/alinhar_texto.py`, que dá o tempo exato de cada palavra.
+- **Sem mini respiros:** nem no começo, nem antes de cada fala, nem entre frases. Rodar `respiros.py` e `varrer_respiros.py` (skill `tratamento-voz`): corta onde não aparece na imagem, senão deixa o vídeo e tira só o som. Se o começo tem uma entrada boa (ex.: saindo do elevador), manter a imagem e tirar só o respiro.
+- **Logo na parede:** se a pessoa mostra a logo no fim, deixar ela mostrar limpa (sem destaque em cima) e só depois entrar a assinatura.
+- **Nenhuma legenda pisca:** o `legendar.py` junta grupo de menos de 0,4 s com o vizinho ("ANTES DE APRESENTAR UM") e a legenda entra 0,1 s antes da voz.
 - O fps do bruto é mantido (24 fica 24).
 - Cuidado com a **voz do ponto** (alguém soprando a fala, uns 15 dB mais baixa): cortar pelo volume, não pela transcrição.
