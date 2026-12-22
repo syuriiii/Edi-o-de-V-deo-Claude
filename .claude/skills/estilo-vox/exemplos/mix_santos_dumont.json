@@ -1,0 +1,4 @@
+{"dur":15.2,"voz":"voz_faber.wav","voz_ini":0,"musica":"musica.wav","musica_abaixo_db":9,
+"sons":[[0.0,"swoosh_quick.mp3",-14],[0.3,"swoosh_up.mp3",-15],[0.62,"impacto.mp3",-15],[0.2,"click.mp3",-20],[0.35,"click.mp3",-20],[0.5,"click.mp3",-20],[0.65,"click.mp3",-20],[0.8,"click.mp3",-20],
+[2.05,"whoosh.mp3",-17],[3.7,"whoosh.mp3",-13],[4.45,"swoosh_quick.mp3",-14],[4.75,"swoosh_quick.mp3",-14],[4.95,"impacto.mp3",-16],[5.4,"pop.mp3",-14],[5.62,"click.mp3",-12],[6.25,"click.mp3",-12],[6.85,"click.mp3",-12],
+[7.4,"whoosh.mp3",-10],[8.15,"swoosh_up.mp3",-15],[8.45,"impacto.mp3",-13],[9.55,"whoosh.mp3",-12],[10.6,"ding.mp3",-20],[10.92,"swoosh_quick.mp3",-11],[11.75,"pop.mp3",-14],[11.95,"pop.mp3",-14],[12.15,"pop.mp3",-14],[12.35,"whoosh.mp3",-13],[12.9,"impacto.mp3",-11],[13.3,"swoosh_quick.mp3",-17]]}
