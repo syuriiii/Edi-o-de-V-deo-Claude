@@ -15,7 +15,7 @@ description: Estilo de edição da Studio RB (estúdio de beleza; "skill da Stud
 >    takes longos divididos nas pausas (punch-in), e fim de take sem ela olhando para cima/parada (conferir quadros)
 > 4. `decupar` → 5. voz: **VEED Clean Speech** (Magnific `audio_clean_speech`) só se `scripts/comparar_voz.py` mostrar
 >    que não distorce → copiar para `audio/voz_df.wav` 6. destaques (máscara e 1ª letra maiúscula já automáticas)
-> 7. `finalizar --musica <trilha>` (padrão -6 dB, ducking 1.5, começa no trecho cheio; efeito sonoro em todo destaque)
+> 7. `finalizar --musica <trilha>` (padrão -1 dB = ~6 dB abaixo da voz, ducking 1.5, começa no trecho cheio contínuo; efeitos -18 dB, discretos; efeito sonoro em todo destaque)
 > Detalhes e porquês: MANUAL §3.4, §4.2, §5, §5.2, §5.3, §7.
 
 0. Ambiente: na raiz do repositório rode `bash instalar.sh` (uma vez por conversa).

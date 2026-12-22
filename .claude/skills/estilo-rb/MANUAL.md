@@ -209,10 +209,10 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
-- **Música (PADRÃO ATUAL, vídeo da reserva)**: base **-6 dB** e ducking bem leve (`--duck 1.5`), já são o padrão do `legendar.py`. A música fica ~10 dB abaixo da voz, audível do 1º ao último quadro. O script agora nivela pelo **trecho da trilha que realmente toca** e começa no **1º trecho cheio** da faixa (pula introdução fraca, alinha na batida forte). Caso real: "Sweet September" tem 12 s de introdução esparsa e a cliente disse que a música "só começava depois"; o automático acha a entrada da banda em 12,61 s. Confira a linha "trilha começa em …" no log.
+- **Música (PADRÃO ATUAL, vídeo "novo ciclo")**: base **-1 dB** e ducking leve (`--duck 1.5`), já são o padrão do `legendar.py`. A música fica **~6 dB abaixo da voz** (medido por stems: voz -15,7, música sob a fala ~-22), audível do 1º ao último quadro. O script nivela pelo trecho que realmente toca e começa no **trecho cheio CONTÍNUO** da faixa: janelas de 0,25 s, nenhum respiro/pausa da banda durante o vídeo inteiro, alinhado na batida forte. Caso real: em 'Sweet September' o trecho em 12,6 s tem um respiro a cada 1,5 s e a cliente disse que a música "não começa no ponto certo"; o automático agora acha 37,87 s (trecho denso até 64,5 s). Confira a linha "trilha começa em …" no log.
 - **De onde vem a trilha**: banco gratuito **Mixkit** (mixkit.co/free-stock-music, licença livre para uso comercial, sem crédito). A lista de faixas está no JSON-LD de cada página de gênero (Chillout, Downtempo, Dream Pop); o mp3 fica em `assets.mixkit.co/music/<id>/<id>.mp3`. Já aprovadas: "Serene View" (Arulo, id 443) e "Sweet September" (Arulo, id 282). Confira sempre que não tem voz cantada (Whisper).
 - **Efeito sonoro em TODO destaque** (obrigatório): `--sons assets/sons` já está no `finalizar`. Confira no áudio final (correlação do som do efeito no instante do destaque).
-- Histórico do volume: -22 → -18 → -15 (autocuidado) → -9 (cliente achou baixa) → -6 + início no trecho cheio (reserva).
+- Histórico do volume: -22 → -18 → -15 (autocuidado) → -9 (cliente achou baixa) → -6 + início no trecho cheio (reserva). → -1 (~6 dB abaixo da voz; cliente achou -6 "bem baixa" no vídeo novo ciclo).
 - (antigo) **Música (vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
 - Como gerar: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
 - Gere 2 opções e escolha a de pulso mais estável (~108–115 bpm).
@@ -226,14 +226,14 @@ Biblioteca em `assets/sons/` (gerada no Magnific). O `legendar.py --sons assets/
 |---|---|---|
 | `impacto` | **impacto** (boom com whoosh) | 280 ms depois do início, quando a palavra grande "bate" |
 | `blur` | **whoosh** suave | 200 ms |
-| `mascara` | **swoosh_up** com brilho | 220 ms |
+| `mascara` | **whoosh** (cresce junto com as linhas subindo; pico quando o texto assenta). O swoosh_up "não combinava com a animação": começa seco e tem cauda longa | 400 ms |
 | `palavra` | **pop** suave em cada palavra falada | no instante de cada palavra |
 | `pop` | **pop** | 120 ms |
 | extra temático | **brilho** (sininhos), via `"sfx_extra": "brilho"` no destaque | 300 ms |
 
 **Transições NÃO levam som** (preferência da cliente): o clarão é só visual. Não usar `--transicoes`. Efeito sonoro só nas palavras de destaque.
 
-Volume base dos efeitos: -9 dB (`--sfx-db`). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
+Volume base dos efeitos: **-18 dB** (`--sfx-db`; pico do efeito ~8 dB abaixo da voz — com -9 o swoosh batia no mesmo nível da voz e a cliente achou "bem alto"). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
 
 ## 6. Fluxo de trabalho quando chegar o bruto do Drive
 
@@ -287,7 +287,7 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
 - [ ] Takes retos (`endireitar.py`) e punch-in nas pausas dos takes longos.
 - [ ] Nenhuma palavra comida no fim do corte (margem pela energia do som, +0,25 s) e nenhum fim de take com ela olhando para cima/parada.
 - [ ] Destaques com máscara e 1ª letra maiúscula na linha pequena.
-- [ ] Voz limpa (VEED Clean Speech, conferida com `comparar_voz.py`; senão DeepFilterNet3), trilha sem voz começando no trecho cheio, ~10 dB abaixo da voz, efeito sonoro em **todo** destaque (transição sem som).
+- [ ] Voz limpa (VEED Clean Speech, conferida com `comparar_voz.py`; senão DeepFilterNet3), trilha sem voz começando no trecho cheio contínuo, ~6 dB abaixo da voz, efeito sonoro em **todo** destaque, discreto (pico ~8 dB abaixo da voz) (transição sem som).
 - [ ] ~1 s de respiro depois da última palavra, com a trilha em fade-out.
 - [ ] Master em -14 LUFS e pico de no máximo -2 dBTP. Transcrição do final 100% correta com `large-v3-turbo`.
 - [ ] Termina no CTA.
