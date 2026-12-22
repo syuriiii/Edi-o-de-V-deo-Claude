@@ -6,6 +6,7 @@ import { H, W, Y, font } from "./tokens";
 // Peças que entram POR CIMA da fala.
 type L = { txt: string; cor?: "branco" | "amarelo" | "caixa"; at: number };
 const PRETO = "#0A0A09";
+const ESCALA = 0.68, TETO = 132;   // pedido da cliente: letras de destaque menores (nunca acima de 132 px)
 
 // DESTAQUE — frase forte, 1 a 3 linhas coladas. anim: sobe | carimbo | onda | varre
 export const Destaque: React.FC<{ dur: number; linhas: L[]; anim: string; y?: number; max?: number }> = ({ dur, linhas, anim, y = 1330, max = 200 }) => {
@@ -21,7 +22,7 @@ export const Destaque: React.FC<{ dur: number; linhas: L[]; anim: string; y?: nu
 };
 const LinhaD: React.FC<{ l: L; anim: string; max: number }> = ({ l, anim, max }) => {
   const f = useCurrentFrame(); const T = l.txt.toUpperCase(); const cx = l.cor === "caixa";
-  const size = caber(T, max, cx ? 850 : 930); const p = prog(f, l.at, 12); const m = useMola(l.at, 11, 260);
+  const size = Math.min(caber(T, max, cx ? 850 : 930) * ESCALA, TETO); const p = prog(f, l.at, 12); const m = useMola(l.at, 11, 260);
   const cor = cx ? PRETO : l.cor === "amarelo" ? Y : "#FFFFFF";
   const sombra = cx ? undefined : "0 4px 6px rgba(0,0,0,0.55), 0 14px 40px rgba(0,0,0,0.55)";
   const est: React.CSSProperties = { fontFamily: font.title, fontSize: size, lineHeight: 0.92, color: cor, whiteSpace: "pre", textShadow: sombra };
@@ -38,8 +39,8 @@ const LinhaD: React.FC<{ l: L; anim: string; max: number }> = ({ l, anim, max })
   });
   const abre = anim === "carimbo" || anim === "varre" ? 1 : prog(f, l.at - 1, 10);
   return (
-    <div style={{ position: "relative", padding: cx ? `${size * 0.11}px 34px ${size * 0.02}px` : `${size * 0.06}px 0 0`, ...fora }}>
-      {cx && <div style={{ position: "absolute", inset: 0, background: Y, borderRadius: 18, transform: `scaleX(${abre})`, transformOrigin: "left", boxShadow: "0 16px 40px rgba(0,0,0,0.35)" }} />}
+    <div style={{ position: "relative", padding: cx ? `${size * 0.11}px 26px ${size * 0.02}px` : `${size * 0.06}px 0 0`, ...fora }}>
+      {cx && <div style={{ position: "absolute", inset: 0, background: Y, borderRadius: 14, transform: `scaleX(${abre})`, transformOrigin: "left", boxShadow: "0 16px 40px rgba(0,0,0,0.35)" }} />}
       <div style={{ ...est, position: "relative" }}>{corpo}</div>
     </div>
   );
