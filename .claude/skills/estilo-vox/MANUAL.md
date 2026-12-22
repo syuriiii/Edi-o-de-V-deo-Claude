@@ -33,6 +33,10 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Detalhes que dão vida: número contando na etiqueta, checkbox marcando na sílaba, frase digitada, sublinhado riscado.
 - Final: último quadro parado e legível por ≥1 s depois da fala.
 
+- Transição de primeiro plano combina com o assunto: árvore na viagem, relógio gigante girando para trás em "lembra de quando...".
+- Pan lateral até outro painel: a câmera anda X, então cada camada do painel fica em `X/d + posição` (d = profundidade). Sem isso o título sai cortado.
+- Título nunca tapa o rosto: se a cabeça está em cima, o título vai para baixo. Vermelho pede fundo claro ou creme; no azul-escuro use um vermelho mais aceso.
+
 ## 5. Motor (`vox.py`)
 - `Camada(img, x, y, d, rot, esc, alfa, ini, fim, escreve, tremor, fixa, modo, foco)`: x,y = onde aparece com a câmera neutra; valores aceitam `kf((t,v),(t,v,curva))`.
 - `Cena(camadas, cam=kf((t,(x,y,z,rot))), foco, abertura)`: z>0 entra na cena; camada com `d - z < 0,3` some ao passar pela câmera.
@@ -44,7 +48,10 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - BPM escolhido para o compasso cair nas trocas de cena (no demo, 123 BPM = cenas em 3,9 s e 7,8 s).
 - Som em cada entrada: whoosh na transição, impacto quando o título assenta, clique no checkbox/digitação, pop no papel.
 
+- Trilha calma some entre as frases: nivele com compressor (a `trilha_reflexiva.py` já faz) e use `musica_abaixo_db` 6. Confira o nível nas pausas da fala (perto de 7 dB abaixo da voz).
+
 ## 7. Imagens
+- Met Museum, Art Institute of Chicago e Cleveland têm API aberta com filtro de domínio público e foto grande: bons para objetos (relógio, balança, livro) e pinturas.
 - Fontes boas: Internet Archive (`propix`, CC0), Biblioteca do Congresso, NASA, Wikimedia Commons (poucos arquivos por vez; se responder 429 pela
   política de robôs, **pare** e use outra fonte ou peça o arquivo). Confira a licença na página de cada foto: CC BY/BY-SA exige crédito na legenda.
 - Magnific não é usado para buscar B-roll. Gerar imagem por IA gasta crédito: só com o OK do usuário.
