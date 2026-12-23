@@ -1,0 +1,6 @@
+// node render.mjs stills 10,50,90   |   node render.mjs video saida.mp4 [ini-fim]
+import {bundle} from '@remotion/bundler';import {selectComposition,renderStill,renderMedia,openBrowser} from '@remotion/renderer';import path from 'path';import fs from 'fs';
+const ex='/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';const browserExecutable=fs.existsSync(ex)?ex:undefined;
+const [,,modo,a,r]=process.argv;const serveUrl=await bundle({entryPoint:path.resolve('src/index.ts')});const composition=await selectComposition({serveUrl,id:'Previa',browserExecutable});
+if(modo=='stills'){fs.mkdirSync('out',{recursive:true});const br=await openBrowser('chrome',{browserExecutable});const q=a.split(',').map(Number);await Promise.all([0,1,2,3].map(async k=>{for(let i=k;i<q.length;i+=4)await renderStill({serveUrl,composition,frame:q[i],output:`out/f${String(q[i]).padStart(4,'0')}.jpg`,imageFormat:'jpeg',jpegQuality:88,puppeteerInstance:br,browserExecutable})}));await br.close({silent:true})}
+else await renderMedia({serveUrl,composition,codec:'h264',outputLocation:a,crf:17,imageFormat:'jpeg',jpegQuality:92,concurrency:4,browserExecutable,frameRange:r?r.split('-').map(Number):null,onProgress:({progress})=>{const p=Math.round(progress*100);if(p%20==0&&p!=globalThis.u){globalThis.u=p;console.log(p+'%')}}});

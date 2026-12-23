@@ -1,0 +1,15 @@
+---
+name: estilo-retro-fju
+description: Estilo "Retro FJU" da retrospectiva da FJU (Força Jovem Universal) - vídeo horizontal 16:9 com estética de fliperama, pixel e anos 80/90/2000. Cada evento é uma fase num mapa do ano; TV de tubo com a arte oficial, janelas de computador antigo, letreiro de blocos, "Jogador 1" para apresentar quem fala, passagens em pixel e sons 8-bit na batida. Use quando pedirem "vídeo retrô", "Retro FJU", "retrospectiva da FJU", "estilo videogame" ou "estilo pixel".
+---
+
+# Estilo Retro FJU
+
+**Situação: v1 enviada para aprovação em 2026-12-23. Confirme com o usuário o que ele aprovou antes de montar o vídeo final.**
+
+1. Leia o `MANUAL.md` inteiro.
+2. Fala: skill `decupagem-profissional` (bruto do iPhone: `conversao-hdr` antes). Voz: `tratamento-voz`.
+3. `mkdir -p ~/projetos/retro-fju/remotion && cp -r motor/. ~/projetos/retro-fju/remotion/ && cd ~/projetos/retro-fju/remotion && npm i`.
+   Copie `scripts/`, baixe o Drive em `drive/` e a música em `musica/`; rode `sons.py` e `prep.py`; gere `public/musica.wav`.
+4. `node render.mjs stills 20,150,300` (quadros) · `node render.mjs video saida.mp4`. Dúvida de Remotion: skill `remotion-best-practices`.
+5. Entrega só com a skill `revisao-final` liberada.

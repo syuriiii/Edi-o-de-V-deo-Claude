@@ -33,3 +33,4 @@
   música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,30); legenda de fala sempre visível e sempre branca com sombra; voz sempre pela skill `tratamento-voz`; assinatura animada da Sin no final.
 - Vídeo narrado no **estilo colagem documental 2.5D** (referência "Work with us", história do elevador): use a skill **`estilo-colagem`** (`.claude/skills/estilo-colagem/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
   Aqui as ilustrações podem ser geradas no Magnific (não é busca de B-roll); material do cliente tem prioridade.
+- Retrospectiva da FJU / vídeo retrô, pixel, videogame: use a skill **`estilo-retro-fju`** (`.claude/skills/estilo-retro-fju/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
