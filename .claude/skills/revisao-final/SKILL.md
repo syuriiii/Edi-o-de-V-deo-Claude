@@ -1,6 +1,6 @@
 ---
 name: revisao-final
-description: Revisão final e trava de entrega de TODO vídeo, de qualquer cliente (TAC, Studio RB, Serenari, Ingrid, Fênix). Confere o vídeo pronto por medição (não por leitura) e BLOQUEIA a entrega com palavra cortada, silêncio ou respiração, retake, gaguejo, B-roll/motion que sobra no take seguinte ou termina antes do corte, apresentador piscando, texto em cima do rosto, take torto, zoom exagerado, imagem mole/congelada/preta, volume ou grafia errada. Use sempre antes de entregar um vídeo, quando pedirem "revisa", "finaliza", "confere", "vê se tem erro", ou quando o usuário mandar um vídeo pronto (mesmo feito em outra conversa) para achar os erros.
+description: Revisão final e trava de entrega de TODO vídeo, de qualquer cliente (TAC, Sin, Studio RB, Serenari, Ingrid, Fênix). Confere o vídeo pronto por medição (não por leitura) e BLOQUEIA a entrega com palavra cortada, silêncio ou respiração, retake, gaguejo, B-roll/motion que sobra no take seguinte ou termina antes do corte, apresentador piscando, texto em cima do rosto, take torto, zoom exagerado, imagem mole/congelada/preta, volume ou grafia errada. Use sempre antes de entregar um vídeo, quando pedirem "revisa", "finaliza", "confere", "vê se tem erro", ou quando o usuário mandar um vídeo pronto (mesmo feito em outra conversa) para achar os erros.
 ---
 
 # Revisão final
@@ -14,6 +14,7 @@ description: Revisão final e trava de entrega de TODO vídeo, de qualquer clien
 |---|---|
 | RB, Serenari, Ingrid | nada a fazer: `editar.py finalizar` já chama a revisão e só copia para `entregas/` se liberar |
 | **TAC** (depois do Remotion, da legenda e do volume) | `python3 $R <final.mp4> --projeto ~/projetos/<nome>` |
+| **Sin** | nada a fazer: o `finalizar.sh` dela já chama |
 | Fênix e vídeo pronto sem projeto | `python3 $R <video.mp4>` (só aponta os erros, com o tempo; para consertar precisa do bruto) |
 
 ## Quem garante o quê

@@ -304,6 +304,12 @@ def takes_4k(P, C, trab):
     return out
 
 
+def auditar(P):
+    """Fala cortada em algum corte? Compara com o áudio bruto (tratamento-voz/scripts/auditar_cortes.py)."""
+    r = subprocess.run(["python3", os.path.join(SKILLS, "tratamento-voz", "scripts", "auditar_cortes.py"), P], capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout or r.stderr[-400:]).strip()
+
+
 def cmd_decupar(a):
     P, cfg, C, K = projeto(a)
     D = DECUP
@@ -367,6 +373,7 @@ def cmd_decupar(a):
     subprocess.run(["python3", os.path.join(D, "conferir_decupagem.py"), P])
     print(f"LEIA {P}/conferencia_decupagem.md e OLHE {P}/folha_decupagem.jpg — corrija cada alerta ou justifique em\n"
           f"{P}/trabalho/justificativas.json (inclusive \"folha\"). O finalizar NÃO roda sem isso (editar.py liberar mostra o que falta).")
+    print("Auditoria do fim e do começo de cada fala (áudio bruto):\n" + auditar(P)[1])
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
 
 
@@ -478,6 +485,10 @@ def cmd_conferir(a):
     ok &= v_ok
     L.append(f"- {'OK' if v_ok else 'ALERTA'} volume: {lufs:.1f} LUFS, pico {peak:.1f} dB (alvo -14 LUFS, pico ≤ -1)")
     L.append(f"- duração: {tempo(dur(video))}")
+    # fala cortada nos cortes (começo/fim de palavra)
+    if os.path.exists(os.path.join(P, "final", "decupado_relatorio.json")):
+        c_ok, txt = auditar(P); ok &= c_ok
+        L.append(f"- {'OK' if c_ok else 'ALERTA, NÃO ENTREGAR'} fala cortada: {txt}")
     # sincronia
     try:
         res = sincronia(P, video, a.offset)

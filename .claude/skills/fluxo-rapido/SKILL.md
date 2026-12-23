@@ -1,11 +1,11 @@
 ---
 name: fluxo-rapido
-description: Comando único de edição (editar.py) usado por TODAS as skills de cliente (estilo-rb, estilo-serenari, estilo-ingrid-villarraso, estilo-tac; estilo-fenix só na conferência) para editar com o mínimo de passos e de tokens: preparar (download + cor padrão + transcrição + resumo curto), cortes-auto (tira só silêncio sem cortar fala), decupar (render com sincronia exata + conferência de palavras + voz limpa), finalizar (render no estilo do cliente + conferência + entrega) e conferir (sincronia, volume, fala x legenda, grafia). Use sempre que for editar vídeo de qualquer cliente.
+description: Comando único de edição (editar.py) usado por TODAS as skills de cliente (estilo-rb, estilo-serenari, estilo-ingrid-villarraso, estilo-tac, estilo-sin; estilo-fenix só na conferência) para editar com o mínimo de passos e de tokens: preparar (download + cor padrão + transcrição + resumo curto), cortes-auto (tira só silêncio sem cortar fala), decupar (render com sincronia exata + conferência de palavras + voz limpa), finalizar (render no estilo do cliente + conferência + entrega) e conferir (sincronia, volume, fala x legenda, grafia). Use sempre que for editar vídeo de qualquer cliente.
 ---
 
 # Fluxo rápido (editar.py)
 
-`E=.claude/skills/fluxo-rapido/scripts/editar.py` · clientes: `rb`, `serenari`, `ingrid`, `tac`, `fenix` (config em `clientes.json`).
+`E=.claude/skills/fluxo-rapido/scripts/editar.py` · clientes: `rb`, `serenari`, `ingrid`, `tac`, `sin`, `fenix` (config em `clientes.json`).
 Trabalhe em `~/projetos/<nome>/`. Leia **só os resumos** que cada etapa grava (`resumo.md`, `falas.txt`, `conferencia.md`),
 não os logs nem o `mapa.md` inteiro.
 
@@ -29,6 +29,7 @@ não os logs nem o `mapa.md` inteiro.
    Ele renderiza, roda a conferência e a **revisão final** (skill `revisao-final`); só copia para `/home/user/entregas/<nome>/`
    se não houver erro aberto. Bloqueou: corrija (ou justifique o que estiver certo) e rode de novo.
    **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois a revisão final: `python3 .claude/skills/revisao-final/scripts/revisar.py <final> --projeto ...`.
+   **Sin**: igual à TAC, com `roteiro.json` (SKILL da Sin).
    **Fênix**: pipeline próprio (SKILL da Fênix); só `conferir --cliente fenix --video <criativo>` no fim.
 7. Só entregue com `REVISÃO FINAL: LIBERADO ✅`, dizendo ao usuário o que ficou com justificativa.
 

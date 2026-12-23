@@ -1,0 +1,17 @@
+{
+ "_leia": "VITRINE (exemplo de cada peça). Tempos em segundos da base. No projeto real: base = base.mp4, base_dur = duração exata da base.",
+ "base": null, "base_dur": 34.0, "assinatura_frase": "",
+ "itens": [
+  {"t":"destaque","de":0.2,"ate":2.3,"linhas":[{"txt":"Seu patrimônio","at":0.3},{"txt":"está protegido?","cor":"caixa","at":0.9}]},
+  {"t":"pill","de":2.5,"ate":4.2,"txt":"Seguro auto","icone":"carro"},
+  {"t":"protecao","de":4.5,"ate":9.5,"kicker":"Como funciona","titulo":"Seu carro protegido","icone":"carro","fechaAt":5.6,"riscos":[{"txt":"Roubo","at":6.6},{"txt":"Batida","at":7.2},{"txt":"Incêndio","at":7.8},{"txt":"Enchente","at":8.4}]},
+  {"t":"destaque","de":9.8,"ate":11.6,"linhas":[{"txt":"Não deixe","at":9.9},{"txt":"para depois","cor":"amarelo","at":10.4}]},
+  {"t":"comparar","de":12,"ate":16,"kicker":"Na hora do imprevisto","titulo":"Faz diferença","esq":{"titulo":"Sem seguro","icone":"alerta","at":12.4,"itens":[{"txt":"Prejuízo no seu bolso","at":13},{"txt":"Resolve sozinho","at":13.5}]},"dir":{"titulo":"Com seguro","icone":"escudo","at":13.9,"itens":[{"txt":"Cobertura contratada","at":14.4},{"txt":"Apoio de quem entende","at":14.9}]}},
+  {"t":"destaque","de":16.3,"ate":18,"linhas":[{"txt":"É mais simples","at":16.4},{"txt":"do que parece","cor":"caixa","at":16.9}]},
+  {"t":"passos","de":18.3,"ate":22.3,"kicker":"Passo a passo","titulo":"Como contratar","itens":[{"txt":"Conversa","icone":"conversa","at":18.8},{"txt":"Cotação","icone":"documento","at":19.8},{"txt":"Proteção","icone":"escudo","at":20.8}]},
+  {"t":"numero","de":22.6,"ate":25.6,"kicker":"Exemplo de número","valor":24,"sufixo":"H","caixa":"de assistência","at":23,"caixaAt":24},
+  {"t":"destaque","de":25.9,"ate":27.4,"linhas":[{"txt":"Proteja quem","at":26},{"txt":"você ama","cor":"amarelo","at":26.4}]},
+  {"t":"lista","de":27.6,"ate":31.2,"kicker":"O que proteger","titulo":"Tudo que importa","itens":[{"txt":"Carro","icone":"carro","at":28.1},{"txt":"Casa","icone":"casa","at":28.7},{"txt":"Vida e família","icone":"familia","at":29.3},{"txt":"Empresa","icone":"empresa","at":29.9}]},
+  {"t":"cta","de":31.2,"ate":34,"kicker":"Quer se proteger?","titulo":"Fale com a Sin","botao":"Link na bio","botaoAt":32.2}
+ ]
+}
