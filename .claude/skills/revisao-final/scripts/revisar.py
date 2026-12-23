@@ -38,18 +38,14 @@ def falado(w):
             from num2words import num2words; w = re.sub(r"\d+", lambda k: num2words(int(k.group()), lang="pt_BR"), w)
         except Exception: pass
     return sem(w)
-def casar(ouv, alvo):
-    """letras ouvidas x texto certo → índices das letras ouvidas que são a 1ª e a última do texto"""
-    a = [(i, sem(c)) for i, (_, c) in enumerate(ouv) if sem(c)]; s = "".join(c for _, c in a)
-    n = min(len(alvo), 14)
-    def melhor(tr, fim):   # posição do trecho (começo/fim do texto) dentro do ouvido: alinhamento semi-global
-        A, B = (s[::-1], tr[::-1]) if fim else (s, tr)
-        D = np.zeros((len(B) + 1, len(A) + 1)); D[:, 0] = np.arange(len(B) + 1); O = np.zeros_like(D, int); O[0] = np.arange(len(A) + 1)
-        for i in range(1, len(B) + 1):
-            for j in range(1, len(A) + 1):
-                op = [(D[i-1, j-1] + (A[j-1] != B[i-1]) * 1.2, O[i-1, j-1]), (D[i-1, j] + 1, O[i-1, j]), (D[i, j-1] + 1, O[i, j-1])]; D[i, j], O[i, j] = min(op)
-        return D, O, len(A)
-    return s, a, n, melhor
+def grupos(alvo, h):
+    """trocas vizinhas juntas: letra a mais + letra a menos no mesmo lugar é só fala rápida; vale o saldo"""
+    G = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, alvo, h, False).get_opcodes():
+        if op == "equal": continue
+        if G and i1 - G[-1][1] <= 5: G[-1][1], G[-1][3] = i2, j2
+        else: G.append([i1, i2, j1, j2])
+    return G
 def analisa(P, audio=None):
     S = json.load(open(P + "/final/decupado_relatorio.json"))["segmentos_detalhe"]; A = json.load(open(P + "/trabalho/frases.json"))["arquivos"]; W = json.load(open(P + "/trabalho/final/palavras.json"))["palavras"]
     audio = audio or next(z for z in (P + "/edit/public/base.mp4", P + "/audio/voz_tratada.wav", P + "/audio/voz_df.wav", P + "/final/decupado.mp4") if os.path.exists(z)); F = load(audio); C, R, t = {}, [], 0.
@@ -118,9 +114,12 @@ def analisa(P, audio=None):
         fh = f"FINAL|{ch}|{os.path.getmtime(audio):.0f}"
         if fh not in K: K[fh] = letras(F[int(t * SR):int((t + d) * SR)])
         h = "".join(sem(c)[:1] for _, c in K[fh]); tm = [z for z, c in K[fh] if sem(c)]
-        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, alvo, h, False).get_opcodes():
-            if op == "insert" and j2 - j1 >= 4 or op == "replace" and (j2 - j1) - (i2 - i1) >= 4: p.append(f"A MAIS no áudio «{h[j1:j2]}» em {t + tm[j1]:.2f}s")
-            if op == "delete" and i2 - i1 >= 4 or op == "replace" and (i2 - i1) - (j2 - j1) >= 4: p.append(f"LEGENDA sem áudio «{alvo[i1:i2]}» em {t + tm[min(j1, len(tm) - 1)]:.2f}s")
+        G = grupos(alvo, h); hb = "".join(sem(c)[:1] for z, c in o if s["ini"] <= z <= s["fim"])   # o tratamento não inventa fala: o que sobra tem que sobrar também no bruto
+        sobra = max([(j2 - j1) - (i2 - i1) for i1, i2, j1, j2 in grupos(alvo, hb)], default=0) >= 3
+        for i1, i2, j1, j2 in G:
+            saldo = (j2 - j1) - (i2 - i1)
+            if sobra and saldo >= max(4, .3 * (i2 - i1)): p.append(f"A MAIS no áudio «{h[j1:j2]}» (texto «{alvo[i1:i2]}») em {t + tm[j1]:.2f}s")
+            if saldo <= -max(4, .3 * (i2 - i1)): p.append(f"LEGENDA sem áudio «{alvo[i1:i2]}» (ouvido «{h[j1:j2]}») em {t + tm[min(j1, len(tm) - 1)]:.2f}s")
         t += d
     json.dump(K, open(cp, "w"))
     # silêncios no áudio final (emenda e meio da fala), medidos no som entregue
@@ -143,7 +142,7 @@ def analisa(P, audio=None):
             if c.get("prova") and r.get("prob"): r["prova"] = f"{c['prova']} [{'; '.join(r['prob'])}]"; r["prob"] = []
     rot = J0.get("roteiro_repete", {}); chave = lambda z: " ".join(sem(i) for i in z.split(" (")[0].split())   # frase que o roteiro repete de propósito: sai da conta, mas aparece
     vis = [z for z in rep if any(chave(z) == " ".join(sem(i) for i in f.split()) for f in rot)]; rep = [z for z in rep if z not in vis]
-    if vis: R[0]["prova"] = "; ".join([R[0]["prova"]] * ("prova" in R[0]) + [f"repete no roteiro: {z}: {m}" for z in vis for f, m in rot.items() if chave(z) == " ".join(sem(i) for i in f.split())])
+    if vis: R[0]["prova"] = "; ".join(([R[0]["prova"]] if "prova" in R[0] else []) + [f"repete no roteiro: {z}: {m}" for z in vis for f, m in rot.items() if chave(z) == " ".join(sem(i) for i in f.split())])
     R[0].setdefault("prob", []).extend("REPETIDO (retake?): " + z for z in rep)
     sil = [z for z in sil if z[0] < W[-1]["fim"] - .3 and z[1] > W[0]["ini"] + .1]
     return R, sil, t

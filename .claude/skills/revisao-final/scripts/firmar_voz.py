@@ -6,7 +6,7 @@ P = sys.argv[1].rstrip("/"); SR = 48000
 L = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
 T, D, B = L(P + "/audio/voz_tratada.wav"), L(P + "/audio/voz_df.wav"), L(P + "/final/decupado.mp4"); n = min(map(len, (T, D, B))); D, B = D[:n], B[:n]
 S = json.load(open(P + "/final/decupado_relatorio.json"))["segmentos_detalhe"]; W = json.load(open(P + "/trabalho/final/palavras.json"))["palavras"]
-h = int(.02 * SR); q = lambda x: np.array([10 * np.log10((x[i:i + h] ** 2).mean() + 1e-10) for i in range(0, n - h, h)]); gt, gd, gb = q(T), q(D), q(B); w = np.zeros(len(gt)); g = np.zeros(len(gt)); t = 0.; feito = []
+h = int(.02 * SR); q = lambda x: np.array([10 * np.log10((x[i:i + h] ** 2).mean() + 1e-10) for i in range(0, n - h, h)]); gt, gd, gb = q(T), q(D), q(B); w = np.zeros(len(gt)); g = np.zeros(len(gt)); M = np.zeros(len(gt)); t = 0.; feito = []
 for s in S:
     a, b = int(t / .02), min(int((t + s["fim"] - s["ini"]) / .02), len(gt)); t += s["fim"] - s["ini"]
     if b - a < 10: continue
@@ -20,8 +20,12 @@ for s in S:
         if p["w"].strip(" .,?!:;").lower().endswith(("s", "z", "r", "l")) and ult: r.append((max(i, j - 7), j))
         for u, v in r:
             f = np.median((gt - gb)[u:v]) - mt; ouvivel = np.percentile(gb[u:v], 70) > np.percentile(gb[a:b], 85) - 27
-            if f < -6 and ouvivel and g[u:v].max() == 0: w[u:v] = 1; g[u:v] = mt - md; feito.append((p["w"], round(p["ini"], 2), round(float(f))))
+            if f < -6 and ouvivel:
+                w[u:v] = 1; g[u:v] = mt - md; feito.append((p["w"], round(p["ini"], 2), round(float(f))))
+                fd = np.convolve(np.pad(gd - gb, 2, "edge"), np.ones(5) / 5, "valid")[u:v] - md   # onde a DeepFilterNet também apagou a letra, vale o som original
+                som = (fd < -6) & (gb[u:v] > np.percentile(gb[a:b], 85) - 24); M[u:v][som] = 10 ** (md / 20)
 if feito:
+    M = np.repeat(np.convolve(M, [.25, .5, .25], "same"), h); M = np.pad(M, (0, max(0, n - len(M))))[:n]; D = D * np.clip(1 - M / max(M.max(), 1e-9), 0, 1) + B * M if M.any() else D
     x = np.arange(n) / h - .5; K = np.interp(x, np.arange(len(w)), np.convolve(w, [.25, .5, .25], "same")); gg = g.copy(); gg[w == 0] = np.interp(np.flatnonzero(w == 0), np.flatnonzero(w), g[w > 0]); H = 10 ** (np.interp(x, np.arange(len(gg)), gg) / 20)
     y = T.copy(); y[:n] = T[:n] * (1 - K) + D * H * K; y = np.where(abs(y) > .8, np.sign(y) * (.8 + .15 * np.tanh((abs(y) - .8) / .15)), y).astype(np.float32); o = P + "/audio/voz_firme.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s24le", o], input=y.tobytes(), check=True); os.replace(o, P + "/audio/voz_tratada.wav")
