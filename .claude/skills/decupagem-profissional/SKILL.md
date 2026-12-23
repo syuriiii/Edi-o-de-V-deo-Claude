@@ -20,15 +20,14 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 3. **Olhar os takes antes de decidir** (1 imagem, barato):
    `python3 $D/medir_inclinacao.py takes <brutos dos takes candidatos> --folha ~/projetos/<n>/takes.jpg` → olhe a folha.
    Descarte já aqui o take com pessoa/bagunça no fundo ou muito torto (> 4,5°), se houver outro bom.
-4. **Escrever `trabalho/cortes_mao.json`** (clipes `{"arq","ini","fim"}` + `rot/zx/cx/cy` quando precisar;
-   `fixo_ini`/`fixo_fim` só para tempo escolhido ouvindo) e rodar
-   `python3 $D/ajustar_cortes.py ~/projetos/<n>` → `trabalho/cortes.json` (fim de palavra pelo áudio, pausas cortadas,
-   sem invadir retake). Para frases pelo ID do mapa (`{"frase": "F012", ...}`) escreva direto em `cortes.json`.
+4. **Escrever `trabalho/cortes.json`** pelos IDs das frases (`{"frase": "F012"}`; `rot/zx/cx/cy` quando precisar). **Não calcule tempo
+   de corte:** o `decupar` passa tudo pelo `consertar_cortes.py`, que refaz cada borda pela voz (palavra inteira, sem silêncio nem
+   respiração). No clipe: `"manter_pausa": true` mantém uma pausa que deve ficar; `"fixo_ini"/"fixo_fim"` só para borda pedida pelo usuário.
 5. **Decupar** (`editar.py decupar --projeto ...`): renderiza e roda **`conferir_decupagem.py`** →
    `conferencia_decupagem.md` + `folha_decupagem.jpg`.
 6. **Resolver TODO alerta** (corrigir ou justificar por escrito) e **olhar a folha** (1 quadro por trecho).
    Repetir 4→6 até limpar. Só então seguir para o estilo do cliente.
-7. **Depois do render final**: conferir o final de novo (`conferir_decupagem.py` aceita `--video`, mas os cards/B-roll
+7. **Depois do render final**: skill **`revisao-final`** (`revisar.py`), que bloqueia a entrega. Antigo: conferir o final de novo (`conferir_decupagem.py` aceita `--video`, mas os cards/B-roll
    do cliente cobrem trechos: o que importa é o que aparece) + transcrição do final lida inteira.
 
 ## Catálogo de erros (o que a cliente já reclamou → como evitar)
@@ -55,6 +54,8 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 | 16 | **Motion/B-roll/tela dividida sobrando no take seguinte** | (estilo do cliente) | sai no corte, coberto pela transição; nada entra antes da fala que o chama |
 | 17 | **Legenda em cima do rosto** (tela dividida) | quadro do final | suba o rosto no painel de baixo (`faceShift`) ou mude a legenda de lugar no trecho |
 | 18 | **Texto de card/motion cortado** ("cortando a palavra inteiro": frase maior que a caixinha) | quadro do final no fim da animação | fonte que se ajusta ao comprimento (CheckRow da TAC já faz); texto longo → frase mais curta |
+| 19 | **Som falha e fica fora da boca nos últimos ~3 s** (buraco de 60–90 ms do `loudnorm`) | FALHA NO SOM / sincronia | já corrigido em todos os renders; em render novo use `apad=pad_dur=1,loudnorm=…,asetpts=N/SR/TB,atrim=end=<dur>` |
+| 20 | **Final seco** (sem ~1 s depois da última palavra; TAC não: vem a assinatura) | FINAL SECO | o `decupar` já põe; se o bruto acaba antes, avise o usuário |
 
 ### Regras fixas de enquadramento (todo cliente)
 - Sempre reto e proporcional; rosto no terço de cima; mesmo "tamanho de plano" entre takes vizinhos.
@@ -70,7 +71,9 @@ O `editar.py` (skill `fluxo-rapido`) usa estes scripts e roda a conferência soz
 
 | script | para quê |
 |---|---|
-| `ajustar_cortes.py <proj> [cortes_mao.json]` | cortes à mão → `cortes.json` ajustado pelo áudio |
+| `consertar_cortes.py` (automático no `decupar`) | refaz toda borda pela voz (`fala.py`) e tira silêncio/respiração |
+| `liberar_decupagem.py <proj> [--modelo]` | trava: sem alerta aberto e com a folha olhada |
+| `ajustar_cortes.py <proj> [cortes_mao.json]` | (antigo) cortes à mão ajustados pelo volume |
 | `medir_inclinacao.py takes|projeto|curva` | inclinação dos takes (folha), auditoria aplicado × original, curva para câmera na mão |
 | `conferir_decupagem.py <proj> [--video] [--sil 0.5] [--roteiro f] [--so-fala]` | conferência automática (áudio + fala + imagem + folha); `--so-fala` = só fala/áudio, em segundos |
 | `renderizar.py` | render do decupado: `rot` (número ou curva `[[t,graus],...]`), `zx/cx/cy` por take (config) ou por clipe |

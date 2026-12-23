@@ -25,4 +25,6 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
    <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: `scripts/audio_search.py music "corporate ..."`.
 6. Legenda por último: `scripts/legendar.py out/edit.mp4 --palavras ... --sem-legenda <motions>,<final>-99 --so-frames ...`,
    olhe os PNGs, depois rode sem `--so-frames`.
-7. Checklist do MANUAL §11 e transcrição do vídeo final antes de entregar. Grafia: sempre **TAC** (nunca "Taki"/"Tac"), "?" em toda pergunta.
+7. **Trava da entrega:** `python3 .claude/skills/revisao-final/scripts/revisar.py <final.mp4> --projeto ~/projetos/<nome>`. Só entregue com
+   `LIBERADO ✅`. O `legendar.py` já se recusa a rodar com a decupagem bloqueada.
+8. Checklist do MANUAL §11 e transcrição do vídeo final antes de entregar. Grafia: sempre **TAC** (nunca "Taki"/"Tac"), "?" em toda pergunta.

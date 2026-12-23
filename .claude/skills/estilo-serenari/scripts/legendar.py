@@ -773,7 +773,7 @@ def main():
     else:
         af += "[sc]anullsink;"
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.82:level=false[a]")
+           f"apad=pad_dur=1,loudnorm=I=-14:TP=-2:LRA=11,asetpts=N/SR/TB,atrim=end={dur:.3f},alimiter=limit=0.82:level=false[a]")
     cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
             "-movflags", "+faststart", "-shortest", a.saida]
     subprocess.run(cmd, check=True)

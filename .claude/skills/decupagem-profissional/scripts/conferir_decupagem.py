@@ -40,6 +40,7 @@ from PIL import Image, ImageDraw
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
+from fala import Fala  # noqa: E402
 from medir_inclinacao import inclinacao_fundo  # noqa: E402
 
 try:
@@ -95,7 +96,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("projeto")
     ap.add_argument("--video", default="final/decupado.mp4")
-    ap.add_argument("--sil", type=float, default=0.5, help="silêncio máximo aceito no decupado (s)")
+    ap.add_argument("--sil", type=float, default=0.45, help="silêncio máximo aceito no decupado (s)")
     ap.add_argument("--so-fala", action="store_true", help="só as checagens de fala/áudio (rápido; sem imagem)")
     ap.add_argument("--roteiro", default="trabalho/roteiro.txt", help="texto que a cliente mandou (se existir)")
     a = ap.parse_args()
@@ -125,35 +126,33 @@ def main():
 
     # ---------------- 1 e 3: cortes e voz de fundo, no áudio original de cada take
     cache = {}
+    fo = os.path.join(P, "trabalho", "cortes_ok.json")
+    ok = json.load(open(fo))["clipes"] if os.path.exists(fo) else []
     for i, s in enumerate(rel):
         k = s["arq"]
         if k not in cache:
             x = carregar(aud[k]); e = nivel(x); hh = agudos(x)
             cache[k] = (e, np.percentile(e, 10), np.percentile(e, 97), hh, np.percentile(hh, 20))
         e, nf, sp, hh, hnf = cache[k]
-        thr = max(nf + 12, sp - 26)
         d = s["fim"] - s["ini"]; tt = t0s[i]
-        j = int(round(s["fim"] * FR))
-        if len(e[j:j + 8]) and e[max(0, j - 3):j].max() > thr and e[j:j + 4].max() > thr:
-            q = j
-            while q < len(e) and e[q:q + 3].max() > thr - 4:
-                q += 1
-            if (q - j) * 20 < 150:   # rabicho de < 150 ms (reverberação/respiração): não é palavra
-                pass
-            elif e[j:j + 10].mean() < e[max(0, j - 8):j].max() - 9:   # depois do corte vem som bem mais baixo
-                al.append((tt + d, "FIM: SOM BAIXO DEPOIS DO CORTE", f"take {k} corte em {s['fim']:.2f}s: depois vem som baixo até {q / FR:.2f}s "
-                           f"(outra voz/produção? ok) — confirme que a última sílaba ficou inteira", perto(tt + d)))
-            else:
-                al.append((tt + d, "FIM DE PALAVRA CORTADO", f"take {k} corte em {s['fim']:.2f}s, a fala segue até {q / FR:.2f}s "
-                           f"(+{(q - j) * 20} ms) — estenda o fim ou corte na pausa anterior", perto(tt + d)))
-        elif len(hh[j:j + 3]) and hh[max(0, j - 2):j].max() > hnf + 12 and hh[j:j + 3].max() > hnf + 12:
-            al.append((tt + d, "FIM CORTADO (S/chiado)", f"take {k} corte em {s['fim']:.2f}s no meio do S final", perto(tt + d)))
-        j = int(round(s["ini"] * FR))
-        if e[j:j + 3].max(initial=-99) > thr and e[max(0, j - 6):j][-4:].max(initial=-99) > thr:
-            q = j
-            while q > 0 and e[q - 3:q].max() > thr - 4:
-                q -= 1
-            al.append((tt, "INÍCIO DE PALAVRA CORTADO", f"take {k} corte em {s['ini']:.2f}s, a fala começa em {q / FR:.2f}s", perto(tt + 0.3)))
+        fl = Fala.de(aud[k])
+        # a ilha de fala que atravessa a borda foi cortada no meio (emenda com o trecho seguinte do mesmo take não conta)
+        seg_ant = i and rel[i - 1]["arq"] == k and abs(rel[i - 1]["fim"] - s["ini"]) < 0.06
+        seg_prox = i + 1 < len(rel) and rel[i + 1]["arq"] == k and abs(rel[i + 1]["ini"] - s["fim"]) < 0.06
+
+        # corte em cima de fala só é aceito se o conserto automático registrou que parou numa palavra que ficou de fora
+        clipe = next((c for c in ok if c["arq"] == k and abs(c["ini"] - s["ini"]) < 0.05 and abs(c["fim"] - s["fim"]) < 0.08), {})
+        marca = clipe.get("emenda", "")
+        if marca:
+            al.append((tt + (d if "fim" in marca else 0), "FALA EMENDADA NO CORTE", f"take {k} {s['ini']:.2f}–{s['fim']:.2f}s: a fala é grudada numa palavra "
+                       "que ficou de fora — prefira outra take ou inclua a palavra", perto(tt + (d if "fim" in marca else 0))))
+        for x0, y0 in fl.ilhas(max(0, s["ini"] - 1.0), min(fl.dur, s["fim"] + 1.0)):
+            if x0 < s["fim"] - 0.05 and y0 > s["fim"] + 0.06 and not seg_prox and "fim" not in marca:
+                al.append((tt + d, "FIM DE PALAVRA CORTADO", f"take {k} corte em {s['fim']:.2f}s, a fala emendada vai até {y0:.2f}s "
+                           f"(+{(y0 - s['fim']) * 1000:.0f} ms)", perto(tt + d)))
+            if x0 < s["ini"] - 0.06 and y0 > s["ini"] + 0.05 and not seg_ant and "ini" not in marca and not clipe.get("resto_ini"):
+                al.append((tt, "INÍCIO DE PALAVRA CORTADO", f"take {k} corte em {s['ini']:.2f}s, a fala emendada começa em {x0:.2f}s",
+                           perto(tt + 0.3)))
         # voz de fundo: trecho com "fala" 14 dB+ abaixo da voz principal, por 0,35 s ou mais
         a0, a1 = int(s["ini"] * FR), int(s["fim"] * FR)
         seg = e[a0:a1]
@@ -174,21 +173,14 @@ def main():
                     r = m
                 else:
                     r += 1
-    # ---------------- 2: silêncio longo no decupado
-    voz = os.path.join(P, "audio", "voz_df.wav")
-    e = nivel(carregar(voz if os.path.exists(voz) and os.path.getmtime(voz) >= os.path.getmtime(V) else V))
-    nf, sp = np.percentile(e, 10), np.percentile(e, 97)
-    q = e < max(nf + 10, sp - 30); r = 0
-    while r < len(q):
-        if q[r]:
-            m = r
-            while m < len(q) and q[m]:
-                m += 1
-            if (m - r) / FR >= a.sil and r > 25 and m < len(q) - 25:
-                al.append((r / FR, "SILÊNCIO/RESPIRO LONGO", f"{(m - r) * 20} ms sem fala — corte a pausa", perto(r / FR)))
-            r = m
-        else:
-            r += 1
+    # ---------------- 2: silêncio OU respiração: tempo sem fala, medido pela voz (respiração tem volume e enganava)
+    il = []
+    for i, s in enumerate(rel):
+        il += [(t0s[i] + x - s["ini"], t0s[i] + y - s["ini"]) for x, y in Fala.de(aud[s["arq"]]).ilhas(s["ini"], s["fim"])]
+    for (_, y), (x, _) in zip(il, il[1:]):
+        if x - y >= a.sil:
+            al.append((y, "SILÊNCIO/RESPIRAÇÃO", f"{(x - y) * 1000:.0f} ms sem fala — tire (ou \"manter_pausa\" no clipe, se tirar soar pior)",
+                       perto(y)))
     # ---------------- 4: travada, gaguejo, retake que vazou
     ws = [norm(w["w"]) for w in seq]
     for i in range(1, len(seq)):
@@ -358,6 +350,17 @@ def main():
         md += ["## ✅ Nenhum alerta automático", "", "Falta só olhar a folha de contato."]
     out = os.path.join(P, "conferencia_decupagem.md")
     open(out, "w").write("\n".join(md) + "\n")
+
+    # JSON para a trava (liberar_decupagem.py): id estável = tipo + take + tempo no ORIGINAL do take,
+    # para a justificativa continuar valendo se outro corte do vídeo mudar
+    def ident(tt, tp):
+        for i, s in enumerate(rel):
+            if t0s[i] - 0.02 <= tt <= t0s[i] + s["fim"] - s["ini"] + 0.02:
+                return f"{tp.rstrip('?')}|take{s['arq']}|{s['ini'] + tt - t0s[i]:.1f}"
+        return f"{tp.rstrip('?')}|{tt:.1f}"
+    json.dump({"video": V, "video_mtime": os.path.getmtime(V), "so_fala": a.so_fala, "folha": folha,
+               "alertas": [{"id": ident(tt, tp), "tempo": round(tt, 2), "tipo": tp, "detalhe": dt, "fala": pt} for tt, tp, dt, pt in al]},
+              open(os.path.join(P, "conferencia_decupagem.json"), "w"), ensure_ascii=False, indent=1)
     print(f"{len(al)} alerta(s) → {out}\nfolha: {folha}")
     for tt, tp, dt, _ in al[:40]:
         print(f"  {tt:6.2f}s  {tp}: {dt}")

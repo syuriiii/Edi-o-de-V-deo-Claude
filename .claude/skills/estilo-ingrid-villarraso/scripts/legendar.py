@@ -343,7 +343,7 @@ def ler_quadros(path, desde=0.0, n=None):
         b = p.stdout.read(W * H * 3)
         if len(b) < W * H * 3:
             break
-        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+        yield np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
     p.terminate()
 
 
@@ -477,7 +477,7 @@ def main():
         mix.append("[lk]")
         prox += 1
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           f"loudnorm=I=-14:TP=-2:LRA=11,afade=t=out:st={max(0, dur - a.fade_final):.3f}:d={a.fade_final},"
+           f"apad=pad_dur=1,loudnorm=I=-14:TP=-2:LRA=11,asetpts=N/SR/TB,afade=t=out:st={max(0, dur - a.fade_final):.3f}:d={a.fade_final},"
            f"alimiter=limit=0.82:level=false[a]")
     cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
             "-t", f"{dur:.3f}", "-movflags", "+faststart", a.saida]

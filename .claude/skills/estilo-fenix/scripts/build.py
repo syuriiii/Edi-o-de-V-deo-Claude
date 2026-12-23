@@ -372,7 +372,7 @@ def build(cfg):
         inputs += ['-i', f'{P}/sfx/{f}.wav']
         vol = 0.55 if f == 'whoosh' else 0.4
         amix.append(f'[{n_in}:a]adelay={int(t * 1000)}|{int(t * 1000)},volume={vol}[x{i}]'); labels.append(f'[x{i}]'); n_in += 1
-    amix.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0:duration=first,highpass=f=70:poles=2,loudnorm=I=-14:TP=-1.5:LRA=11[aout]')
+    amix.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0:duration=first,highpass=f=70:poles=2,apad=pad_dur=1,loudnorm=I=-14:TP=-1.5:LRA=11,asetpts=N/SR/TB[aout]')
     fc += amix
     open(f'{work}/graph.txt', 'w').write(';\n'.join(fc))
     out = f"{P}/out/{name}.mp4"; os.makedirs(f'{P}/out', exist_ok=True)

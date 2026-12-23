@@ -237,12 +237,31 @@ def ler_args():
     ap.add_argument("--corrigir", action="append", default=[], help='"palavra=GRAFIA" (ex.: taki=TAC)')
     ap.add_argument("--roteiro", default="", help="texto do roteiro para ajudar a transcrição")
     ap.add_argument("--so-frames", default="")
+    ap.add_argument("--projeto", default="", help="pasta do projeto (para a trava da decupagem; senão é achada pelo caminho do vídeo)")
     a = ap.parse_args()
     C = {"video": a.video, "saida": a.saida, "palavras": a.palavras, "roteiro": a.roteiro,
          "correcoes": dict(x.split("=", 1) for x in a.corrigir),
          "sem_legenda": [[float(v) for v in x.split("-")] for x in a.sem_legenda.split(",") if x],
-         "so_frames": [float(x) for x in a.so_frames.split(",") if x]}
+         "so_frames": [float(x) for x in a.so_frames.split(",") if x], "projeto": a.projeto}
     return C
+
+
+def trava_decupagem(C):
+    """Render final só com a decupagem liberada (skill decupagem-profissional: alertas corrigidos/justificados + folha olhada)."""
+    P = C.get("projeto") or ""
+    if not P:
+        d = os.path.dirname(os.path.abspath(C["video"]))
+        for _ in range(5):
+            if os.path.exists(os.path.join(d, "final", "decupado.mp4")):
+                P = d
+                break
+            d = os.path.dirname(d)
+    if not P:
+        sys.exit("TRAVA: não achei o projeto (final/decupado.mp4) pelo caminho do vídeo — passe --projeto ~/projetos/<nome>")
+    lib = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                       "decupagem-profissional", "scripts", "liberar_decupagem.py")
+    if subprocess.run([sys.executable, lib, P]).returncode != 0:
+        sys.exit(1)
 
 
 def compor(fr, leg, t):
@@ -260,6 +279,8 @@ def compor(fr, leg, t):
 
 def main():
     C = ler_args()
+    if not C.get("so_frames"):
+        trava_decupagem(C)
     tmp = tempfile.mkdtemp(prefix="legenda_")
     base = os.path.join(tmp, "base.mp4")
     ar = W / H

@@ -376,7 +376,9 @@ def main():
     legendas(segs, W, H, base + ".ass", base + ".srt")
     edl(segs, fps, base + ".edl")
 
-    af = f"loudnorm=I={a.loudnorm}:TP=-1.5:LRA=11" if a.loudnorm else "anull"
+    # apad+asetpts: o loudnorm sozinho deixa um buraco de ~60-90 ms no som perto do fim (falha e boca fora de sincronia)
+    dur_af = sum(s["fim"] - s["ini"] for s in segs)
+    af = f"apad=pad_dur=1,loudnorm=I={a.loudnorm}:TP=-1.5:LRA=11,asetpts=N/SR/TB,atrim=end={dur_af:.4f}" if a.loudnorm else "anull"
     if a.legendas:
         ass = base + ".ass"
         run(["ffmpeg", "-y", "-v", "error", "-i", juntado, "-vf", f"ass={ass}", "-af", af,

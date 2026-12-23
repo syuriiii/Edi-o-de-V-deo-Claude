@@ -9,6 +9,8 @@
 - **Decupagem de qualquer cliente: skill `decupagem-profissional`** (leia o `SKILL.md` inteiro: catálogo de erros que as
   clientes já apontaram + conferência automática `conferir_decupagem.py`). Nenhum vídeo sai com alerta da conferência
   sem correção ou justificativa, nem sem olhar a folha de contato.
+- **Entrega de qualquer vídeo: skill `revisao-final`.** Só envie vídeo com `REVISÃO FINAL: LIBERADO ✅` (o `finalizar` já roda;
+  na TAC e em vídeo avulso, rode `revisar.py`). Escolha só as frases: o tempo de cada corte é refeito pelo som, sozinho, no `decupar`.
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).

@@ -564,7 +564,7 @@ def main():
         mix.append(f"[s{k}]")
         prox += 1
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           f"loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.82:level=false[a]")
+           f"apad=pad_dur=1,loudnorm=I=-14:TP=-2:LRA=11,asetpts=N/SR/TB,atrim=end={dur_v:.3f},alimiter=limit=0.82:level=false[a]")
     cmd += ["-filter_complex", vf + ";" + af, "-map", "[v]", "-map", "[a]"]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", a.saida]

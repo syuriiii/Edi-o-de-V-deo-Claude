@@ -19,15 +19,18 @@ não os logs nem o `mapa.md` inteiro.
      pelo cliente para sair, barulho. `--manter`: momento sem fala que deve ficar (abraço, aplauso).
    - **Gravação com retakes/roteiro**: escreva `trabalho/cortes.json` pelos IDs do `resumo.md` (melhor take de cada frase,
      manual da decupagem). Clipe manual preciso: `{"arq":0,"ini":..,"fim":..,"exato":true}`.
-4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
+   **Só escolha as frases; não ajuste tempo de corte.** O `decupar` refaz cada borda pelo som (palavra inteira, sem silêncio nem respiração).
+4. `python3 $E decupar --projeto ...` → conserto automático dos cortes, 4K automático nos takes com rotação/zoom, decupado
+   sincronizado, conferência da decupagem (resolva cada alerta e olhe a folha),
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).
 6. `python3 $E finalizar --projeto ... --so-frames 5,20,40` → olhe os PNGs. Depois sem `--so-frames`
    (`--musica trilha.mp3` se tiver trilha; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).
-   Ele renderiza, roda a conferência e copia para `/home/user/entregas/<nome>/`.
-   **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois `python3 $E conferir --projeto ... --video <final>`.
+   Ele renderiza, roda a conferência e a **revisão final** (skill `revisao-final`); só copia para `/home/user/entregas/<nome>/`
+   se não houver erro aberto. Bloqueou: corrija (ou justifique o que estiver certo) e rode de novo.
+   **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois a revisão final: `python3 .claude/skills/revisao-final/scripts/revisar.py <final> --projeto ...`.
    **Fênix**: pipeline próprio (SKILL da Fênix); só `conferir --cliente fenix --video <criativo>` no fim.
-7. Leia `conferencia.md`. Só entregue com "tudo certo ✅" ou explicando o item marcado.
+7. Só entregue com `REVISÃO FINAL: LIBERADO ✅`, dizendo ao usuário o que ficou com justificativa.
 
 ## Para economizar
 - Peça tudo na primeira mensagem: link, cliente, onde começa, o que sai, música sim/não, b-roll (arquivos), nomes.

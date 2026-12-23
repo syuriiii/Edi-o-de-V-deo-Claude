@@ -12,7 +12,10 @@ O Claude só decide o que é editorial: cortes de vídeos com retake, destaques 
                        → renderiza o decupado (sincronia exata), confere se alguma palavra foi cortada, leva as
                          palavras para a linha do tempo editada (com a grafia do cliente), limpa a voz → falas.txt
   editar.py finalizar  --projeto ~/projetos/x [--so-frames 5,20,40] [--musica trilha.mp3] [--extra "..."]
-                       → render final no estilo do cliente + conferir + copia para /home/user/entregas/<projeto>/
+                       → render final no estilo do cliente + conferir + REVISÃO FINAL (skill revisao-final); só copia para
+                         /home/user/entregas/ se não houver erro aberto
+  editar.py liberar    --projeto ~/projetos/x
+                       → TRAVA: só libera a finalização sem alerta de decupagem aberto (corrigido ou justificado) e com a folha olhada
   editar.py conferir   --projeto ~/projetos/x [--video final.mp4] [--offset 0]
                        → sincronia som/imagem, volume, palavras faltando, grafia proibida → conferencia.md
 
@@ -38,6 +41,7 @@ REPO = os.path.dirname(os.path.dirname(SKILLS))
 CLIENTES = json.load(open(os.path.join(os.path.dirname(AQUI), "clientes.json")))
 CONVERTER = os.path.join(SKILLS, "conversao-hdr", "scripts", "converter_hdr.py")
 DECUP = os.path.join(SKILLS, "decupagem-profissional", "scripts")   # decupagem única para todos os clientes
+REVISAR = os.path.join(SKILLS, "revisao-final", "scripts", "revisar.py")   # trava da entrega
 ENTREGAS = "/home/user/entregas"
 
 
@@ -155,7 +159,7 @@ def cmd_cortes_auto(a):
     from faster_whisper.vad import get_speech_timestamps, VadOptions
     P, cfg, C, K = projeto(a)
     trab = os.path.join(P, "trabalho")
-    T = sorted(x for x in glob.glob(os.path.join(trab, "*.json")) if os.path.basename(x) not in ("frases.json", "cortes.json"))
+    T = sorted(x for x in glob.glob(os.path.join(trab, "*.json")) if os.path.basename(x) not in ("frases.json", "cortes.json", "cortes_ok.json", "cortes_mao.json", "frases_render.json", "justificativas.json", "destaques.json"))
     clipes, total, removido = [], 0.0, 0.0
     for arq, tj in enumerate(T):
         d = json.load(open(tj))
@@ -202,7 +206,12 @@ def cmd_cortes_auto(a):
                 and not any(e0 <= w["ini"] < e1 for e0, e1 in excl)]
         if fora:
             print("ATENÇÃO, palavras fora:", [(round(w["ini"], 2), w["w"]) for w in fora])
-        clipes += [{"arq": arq, "ini": round(x0, 3), "fim": round(y, 3), "exato": True, "nota": "fala"} for x0, y in m]
+        man = intervalos(a.manter)
+        novos = [{"arq": arq, "ini": round(x0, 3), "fim": round(y, 3), "exato": True, "nota": "fala",
+                  **({"manter_pausa": True, "fixo_ini": True, "fixo_fim": True} if any(x0 < b and y > c for c, b in man) else {})} for x0, y in m]
+        if arq == len(T) - 1:
+            novos[-1]["fixo_fim"] = True   # respiro final
+        clipes += novos
         total += sum(y - x0 for x0, y in m); removido += (fim - ini) - sum(y - x0 for x0, y in m)
     json.dump({"config": {"formato": "vertical"}, "clipes": clipes}, open(os.path.join(trab, "cortes.json"), "w"),
               ensure_ascii=False, indent=1)
@@ -238,13 +247,78 @@ def mapear(P, C, segs, saida_json):
     return out
 
 
+def takes_4k(P, C, trab):
+    """Bruto 4K + take com rotação ou zoom (do take, do clipe ou o punch-in do cliente) → converte esse take em 4K
+    (cache em sdr4k/) e renderiza a partir dele: gira/recorta no 4K e só reduz para 1080 no fim. Sem isso a imagem
+    de 1080 é ampliada e fica mole (TAC 8A: "imagem embaçada"). Devolve o frases.json a usar no render."""
+    fj = os.path.join(trab, "frases.json")
+    cj = json.load(open(os.path.join(trab, "cortes.json")))
+    F = json.load(open(fj))
+    cfg = cj.get("config", {})
+    punch = 1.0
+    if "--zoom" in C["decupagem"]:
+        punch = float(C["decupagem"][C["decupagem"].index("--zoom") + 1])
+    arq_de = {f["id"]: f["arq"] for f in F["frases"]}
+    usados = {}
+    for c in cj["clipes"]:
+        k = c["arq"] if "arq" in c else arq_de.get(c.get("frase"))
+        if k is None:
+            continue
+        rot = c.get("rot", cfg.get("rot", {}).get(str(k), 0))
+        zx = float(c.get("zx", cfg.get("zx", {}).get(str(k), 1)) or 1)
+        mexe = (isinstance(rot, list) or abs(float(rot or 0)) >= 0.3) or zx > 1.001 or punch > 1.001
+        usados[k] = usados.get(k, False) or mexe
+    arquivo = {f["arq"]: f["arquivo"] for f in F["frases"]}
+    troca, conv = {}, []
+    for k, mexe in usados.items():
+        src = arquivo.get(k)
+        if not mexe or not src or not os.path.exists(src):
+            continue
+        stem = os.path.splitext(os.path.basename(src))[0]
+        brs = [x for x in glob.glob(os.path.join(P, "brutos", stem + ".*")) if not x.endswith(".json")]
+        if not brs:
+            continue
+        wh = saida(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", brs[0]])
+        sw = saida(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", src])
+        try:
+            bw, bh = (int(v) for v in wh.split(",")[:2]); w, h = (int(v) for v in sw.split(",")[:2])
+        except ValueError:
+            continue
+        if min(bw, bh) < 1600 or min(w, h) > 1300:
+            continue   # bruto não é 4K, ou o sdr já está em alta
+        alvo = os.path.join(P, "sdr4k", stem + ".mp4")
+        troca[src] = alvo
+        if not os.path.exists(alvo) or os.path.getmtime(alvo) < os.path.getmtime(brs[0]):
+            conv.append((brs[0], "2160x3840" if w < h else "3840x2160"))
+    for res in {r for _, r in conv}:
+        lote = [b for b, r in conv if r == res]
+        print(f"4K automático: {len(lote)} take(s) com rotação/zoom → sdr4k/ ({res})", flush=True)
+        sh(["python3", CONVERTER] + lote + ["--saida", os.path.join(P, "sdr4k"), "--resolucao", res, "--jobs", "2"])
+    if not troca:
+        return fj
+    for f in F["frases"]:
+        if f["arquivo"] in troca and os.path.exists(troca[f["arquivo"]]):
+            f["arquivo"] = troca[f["arquivo"]]
+    out = os.path.join(trab, "frases_render.json")
+    json.dump(F, open(out, "w"), ensure_ascii=False, indent=1)
+    return out
+
+
 def cmd_decupar(a):
     P, cfg, C, K = projeto(a)
     D = DECUP
     trab = os.path.join(P, "trabalho"); fin = os.path.join(P, "final"); os.makedirs(fin, exist_ok=True)
     dec = os.path.join(fin, "decupado.mp4")
-    sh(["python3", os.path.join(D, "renderizar.py"), os.path.join(trab, "cortes.json"), "--frases",
-        os.path.join(trab, "frases.json"), "--saida", dec, "--formato", "vertical"] + C["decupagem"])
+    frases_render = takes_4k(P, C, trab)   # take girado/com zoom sai do 4K (não amplia imagem de 1080)
+    # CONSERTO AUTOMÁTICO: toda borda é refeita pelo SOM (palavra inteira, sem silêncio nem respiração), venha o corte
+    # do ID da frase, do cortes-auto ou de tempo à mão. Não depende de ninguém lembrar.
+    ok = os.path.join(trab, "cortes_ok.json")
+    sh(["python3", os.path.join(D, "consertar_cortes.py"), os.path.join(trab, "cortes.json"), "--frases",
+        os.path.join(trab, "frases.json"), "--saida", ok,
+        # cliente com assinatura no fim (TAC) ou pipeline próprio não leva respiro aqui
+        "--cauda", str(C.get("respiro_final", 1.0) if C.get("final") else 0)] + [str(x) for x in C["decupagem"]])
+    sh(["python3", os.path.join(D, "renderizar.py"), ok, "--frases",
+        frases_render, "--saida", dec, "--formato", "vertical"] + C["decupagem"])
     rel = json.load(open(os.path.join(fin, "decupado_relatorio.json")))["segmentos_detalhe"]
     # 1) nenhuma palavra que devia ficar foi cortada pelo renderizador
     cortes = json.load(open(os.path.join(trab, "cortes.json")))["clipes"]
@@ -261,7 +335,7 @@ def cmd_decupar(a):
             arq = c["arq"]
             ws = [w for f in F["frases"] if f["arq"] == arq for w in f["palavras"] if c["ini"] <= w["ini"] < c["fim"]]
         for w in ws:
-            if not any(s["arq"] == arq and s["ini"] - 0.03 <= w["ini"] <= s["fim"] - 0.05 for s in rel):
+            if not any(s["arq"] == arq and s["ini"] < max(w["fim"], w["ini"] + 0.1) and s["fim"] > w["ini"] for s in rel):
                 perdidas.append(w)
     # 2) palavras na linha do tempo editada + texto para escolher destaques
     pal = os.path.join(trab, "final", "palavras.json"); os.makedirs(os.path.dirname(pal), exist_ok=True)
@@ -284,20 +358,35 @@ def cmd_decupar(a):
     sh(["python3", lv, dec, "--saida", voz])
     print(f"\nPRONTO: {dec} ({tempo(dur(dec))}) | falas: {P}/falas.txt | palavras: {pal}")
     if perdidas:
-        print("ATENÇÃO, o renderizador cortou o começo destas palavras (use \"exato\": true no clipe ou ajuste de/ate):",
+        print("ATENÇÃO, estas palavras escolhidas não entraram no vídeo (confira de/ate/pular em cortes.json):",
               [(round(w["ini"], 2), w["w"]) for w in perdidas])
     else:
         print("Conferido: nenhuma palavra escolhida foi cortada.")
     # 4) conferência profissional da decupagem (áudio + imagem + folha de contato)
     print("\nConferência da decupagem (skill decupagem-profissional):", flush=True)
     subprocess.run(["python3", os.path.join(D, "conferir_decupagem.py"), P])
-    print(f"LEIA {P}/conferencia_decupagem.md e OLHE {P}/folha_decupagem.jpg — resolva cada alerta antes de seguir.")
+    print(f"LEIA {P}/conferencia_decupagem.md e OLHE {P}/folha_decupagem.jpg — corrija cada alerta ou justifique em\n"
+          f"{P}/trabalho/justificativas.json (inclusive \"folha\"). O finalizar NÃO roda sem isso (editar.py liberar mostra o que falta).")
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
 
 
 # ------------------------------------------------------------------ finalizar
+def trava(P):
+    """Trava da decupagem (skill decupagem-profissional): sem alerta aberto e com a folha conferida."""
+    r = subprocess.run(["python3", os.path.join(DECUP, "liberar_decupagem.py"), P])
+    if r.returncode != 0:
+        sys.exit(1)
+
+
+def cmd_liberar(a):
+    P, cfg, C, K = projeto(a)
+    trava(P)
+
+
 def cmd_finalizar(a):
     P, cfg, C, K = projeto(a)
+    if not a.so_frames:
+        trava(P)
     if not C.get("final"):
         sys.exit(C.get("final_nota", "este cliente não tem render automático"))
     fin = os.path.join(P, "final")
@@ -318,11 +407,7 @@ def cmd_finalizar(a):
         return
     a.video = out; a.offset = 0.0
     cmd_conferir(a)
-    dst = os.path.join(ENTREGAS, nome); os.makedirs(dst, exist_ok=True)
-    for x in glob.glob(os.path.join(fin, f"{nome}.*")):
-        if x.endswith((".mp4", ".srt")):
-            shutil.copy(x, dst)
-    print(f"ENTREGA: {dst}/")
+    sys.exit(subprocess.run(["python3", REVISAR, out, "--projeto", P]).returncode)   # revisa e só então copia p/ entregas
 
 
 # ------------------------------------------------------------------ conferir
@@ -331,10 +416,21 @@ def sincronia(P, video, offset):
     rel = json.load(open(os.path.join(P, "final", "decupado_relatorio.json")))["segmentos_detalhe"]
     sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4")))
 
-    def frames(f, t, n):
+    if DECUP not in sys.path:
+        sys.path.insert(0, DECUP)
+    from renderizar import filtro_video
+
+    def frames(f, t, n, pre=""):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ss", f"{max(0, t):.4f}", "-frames:v", str(n), "-vf",
-                            "scale=90:160,format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+                            pre + "scale=90:160,format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
         return np.frombuffer(r, np.uint8).reshape(-1, 160, 90).astype(float)
+
+    def ampliar(q, k):
+        if k == 1:
+            return q
+        y = np.clip(((np.arange(160) - 79.5) / k + 79.5).round().astype(int), 0, 159)
+        x = np.clip(((np.arange(90) - 44.5) / k + 44.5).round().astype(int), 0, 89)
+        return q[np.ix_(y, x)]
 
     def aud(f, t, d):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ss", f"{max(0, t):.4f}", "-t", f"{d:.4f}", "-ac", "1", "-ar",
@@ -353,10 +449,18 @@ def sincronia(P, video, offset):
         q = frames(video, T, 1)
         if not len(q):
             continue
-        W = frames(src, g - 0.6, int(1.2 * fps) + 1)
-        tv = g - 0.6 + np.argmin([np.abs(w[:110] - q[0][:110]).mean() for w in W]) / fps
+        # o original passa pelo mesmo zoom/rotação do trecho: sem isso o quadro não casava e dava alerta falso
+        z = float(s.get("zoom", 1) or 1) * float(s.get("zx", 1) or 1); rot = s.get("rot", 0) or 0
+        pre = "" if z == 1 and not rot else \
+            filtro_video(1080, 1920, z, fps, s.get("cx", .5), s.get("cy", .4), rot) + ","
+        W = frames(src, g - 0.6, int(1.2 * fps) + 1, pre)
         x = aud(video, T, 0.6); S = aud(src, g - 0.8, 2.2); x = x - x.mean()
-        ta = g - 0.8 + np.argmax(np.correlate(S - S.mean(), x, "valid")) / 8000
+        S = S - S.mean(); en = np.cumsum(np.r_[0, S.astype(float) ** 2]); en = np.sqrt(np.maximum(en[len(x):] - en[:-len(x)], 1e-9))
+        ta = g - 0.8 + np.argmax(np.correlate(S, x, "valid") / (en + en.max() * 0.05)) / 8000   # normalizada: trecho alto não ganha à força
+        # imagem: em várias escalas (há cliente com zoom animado por take); empate técnico (≤3%) não prova desvio: vale o mais perto do som
+        er = np.min([[np.abs(ampliar(w, k)[10:110] - q[0][10:110]).mean() for w in W] for k in (1, 1.02, 1.04, 1.06, 1.08, 1.11)], axis=0)
+        cand = [g - 0.6 + i / fps for i in np.nonzero(er <= er.min() * 1.03)[0]]
+        tv = min(cand, key=lambda v: abs(v - ta))
         res.append((T, (ta - tv) * 1000, 1000 / fps))
     return res
 
@@ -383,7 +487,7 @@ def cmd_conferir(a):
             L.append(f"- {'OK' if s_ok else 'ALERTA'} sincronia som/imagem: pior {pior:.0f} ms em {len(res)} pontos "
                      f"(limite {lim:.0f} ms) → " + ", ".join(f"{tempo(T)} {d:+.0f}" for T, d, _ in res))
     except Exception as e:  # noqa: BLE001
-        L.append(f"- (sincronia não medida: {e})")
+        L.append(f"- CONFERIR sincronia não medida: ({e})")
     # palavras: o que foi legendado está no áudio final?
     pal_p = os.path.join(P, "trabalho", "final", "palavras.json")
     if os.path.exists(pal_p):
@@ -422,6 +526,9 @@ def cmd_conferir(a):
     L += ["", "RESULTADO: " + ("tudo certo ✅" if ok else "olhar os itens marcados ⚠️")]
     open(os.path.join(P, "conferencia.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
+    json.dump({"video": video, "video_mtime": os.path.getmtime(video), "ok": bool(ok),
+               "itens": [x for x in L if x.startswith(("- ALERTA", "- CONFERIR"))]},
+              open(os.path.join(P, "conferencia.json"), "w"), ensure_ascii=False, indent=1)
 
 
 # ------------------------------------------------------------------ main
@@ -436,12 +543,13 @@ def main():
     sub.add_parser("decupar")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
+    sub.add_parser("liberar")
     p = sub.add_parser("conferir"); p.add_argument("--video"); p.add_argument("--offset", type=float, default=0.0)
     for s in sub.choices.values():
         s.add_argument("--projeto", required=True); s.add_argument("--cliente", choices=[k for k in CLIENTES if not k.startswith("_")])
     a = ap.parse_args()
     {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar": cmd_decupar,
-     "finalizar": cmd_finalizar, "conferir": cmd_conferir}[a.etapa](a)
+     "finalizar": cmd_finalizar, "liberar": cmd_liberar, "conferir": cmd_conferir}[a.etapa](a)
 
 
 if __name__ == "__main__":
