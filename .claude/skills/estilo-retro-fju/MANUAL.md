@@ -38,6 +38,12 @@ Sempre a **logo oficial da FJU com a pomba** (`public/logo`, recortada de "FJU N
 Música "Space City" (CC0, opengameart.org/content/space-city), 115 BPM; cortes contados em batidas (`b(n)`). Não gerar trilha.
 Efeitos 8-bit sintetizados em `sons.py`, sempre com grave embaixo para não soar infantil. Com voz, ajustar o volume da música, sem deixá-la baixa.
 
+Sons reais gerados no Magnific em `motor/public/sfx_real` (ficha, TV, canal, fita): converter para `public/sfx/*.wav`. O usuário liberou o Magnific para PSD, elementos e efeitos sonoros (não para música).
+
+## Cuidado com as letras
+Texto nunca solto em cima de branco, roupa ou foto clara: tarja escura ou contorno. Palavra dentro da margem, inteira e sem encostar na marca d'água.
+Conferir cada texto num quadro grande antes de entregar.
+
 ## Material
 - Selfie espelhada (letreiro ao contrário): desvirar no `prep.py`.
 - Sem desfoque atrás das pessoas; sobra de tela vira cenário, janela.
