@@ -5,11 +5,11 @@ description: Estilo "Retro FJU" da retrospectiva da FJU (Força Jovem Universal)
 
 # Estilo Retro FJU
 
-**Situação: v1 enviada para aprovação em 2026-12-23. Confirme com o usuário o que ele aprovou antes de montar o vídeo final.**
+**Situação (2026-12-23): sistema visual aprovado; estrutura completa montada com bonecos no lugar das falas. Falta receber as gravações.**
 
 1. Leia o `MANUAL.md` inteiro.
 2. Fala: skill `decupagem-profissional` (bruto do iPhone: `conversao-hdr` antes). Voz: `tratamento-voz`.
 3. `mkdir -p ~/projetos/retro-fju/remotion && cp -r motor/. ~/projetos/retro-fju/remotion/ && cd ~/projetos/retro-fju/remotion && npm i`.
-   Copie `scripts/`, baixe o Drive em `drive/` e a música em `musica/`; rode `sons.py` e `prep.py`, converta `public/sfx_real/*.mp3` para `public/sfx/*.wav`; gere `public/musica.wav`.
+   Copie `scripts/`, baixe o Drive em `drive/` e a música em `musica/`; rode `sons.py`, `prep.py` e `prep2.py`, converta `public/sfx_real/*.mp3` para `public/sfx/*.wav`; gere `public/musica.wav`.
 4. `node render.mjs stills 20,150,300` (quadros) · `node render.mjs video saida.mp4`. Dúvida de Remotion: skill `remotion-best-practices`.
 5. Entrega só com a skill `revisao-final` liberada.

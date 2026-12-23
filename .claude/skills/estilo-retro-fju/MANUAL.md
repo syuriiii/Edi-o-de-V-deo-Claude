@@ -1,6 +1,7 @@
-# Manual Retro FJU (v1, aguardando aprovação)
+# Manual Retro FJU (sistema visual aprovado em 2026-12-23)
 
 ## Ideia
+Título: **Retrospectiva FJU 2026** (tudo que aparece aconteceu em 2026).
 O ano da FJU é um videogame: abre com "INSIRA A FICHA", cada evento é uma **fase** no **mapa do ano**, quem fala é um **jogador**
 e o final pergunta "CONTINUAR?". 1920×1080, 30 fps.
 
@@ -22,6 +23,20 @@ Blocos desenhados ("RETRO") · **Chango** com contorno, extrusão e retícula (p
 Sempre a **logo oficial da FJU com a pomba** (`public/logo`, recortada de "FJU NORTE SP"; o usuário pediu sem o NORTE SP). Só o material muda (blocos, extrusão).
 `LogoFJU` no letreiro, `MarcaDagua` no canto durante o vídeo. Nada cobre a pomba. Logo nova: `scripts/logo.py <arquivo>`.
 
+## Capa (pedido do usuário)
+**Sem ícones de videogame** (controle, portátil, fita). Quem ambienta é o cenário: `Cidade` em pixel (serra, prédios com janelas acesas, Ponte Estaiada, palmeiras, nuvens riscadas) no pôr do sol.
+O mesmo vale para o final.
+
+## Roteiro (`motor/src/roteiro.tsx`)
+O vídeo inteiro é a lista `ROTEIRO`: cada cena tem duração em batidas, sons e passagem; mudou a duração, tudo se reposiciona.
+Chegou a gravação: preencha o `src` em `F(n,'TEMA','fala/x.mp4')` (o boneco sai) e ajuste a duração ao tamanho da fala; o som da fala ainda precisa ser ligado na mixagem.
+A música inteira tem 224 batidas exatas: emenda sozinha em loop. `quadros.py folha.jpg .55` faz uma folha com 1 quadro por cena (precisa de `out/roteiro.json`).
+
+## Datas de 2026 (confira com o usuário)
+Luau 10/jan, Templo de Salomão · Projeto Esporte Jovem ("Olimpíadas") 16 e 17/mai, Centro Olímpico · Mega Dance 18/jul, Ibirapuera (15 mil) ·
+Mega Help 19/set, Anhembi (+300 mil, somando outros países) · FJU Sunset 24/out, Villa-Lobos · A Noite da Herança (FJU Night) 13/nov. Fontes: notícias da universal.org;
+a da vigília vem de post de rede social e dos arquivos. Parte das fotos de "Olimpíadas" tem arquivo de 22/nov e outra identidade: edição a confirmar.
+
 ## Peças (`motor/src/cenas.tsx`)
 | Peça | Quando |
 |---|---|
@@ -30,7 +45,8 @@ Sempre a **logo oficial da FJU com a pomba** (`public/logo`, recortada de "FJU N
 | `Mapa` | troca de evento importante |
 | `TelaArte` | arte oficial na TV e mergulho na tela |
 | `Cheia` | material bom, tela cheia; **vídeo vertical: 3 lado a lado**, nunca 1 no meio do preto |
-| `Dividida` | pessoa à esquerda, janelas à direita (material fraco fica pequeno aqui) |
+| `Dividida` | pessoa de um lado, janelas do outro (`lado`, `lug` A/B/C; alternar) (material fraco fica pequeno aqui) |
+| `Retratos` | momento sem fala: texto de um lado, janelas do outro |
 | `Canais` | vários eventos rápidos, trocando de canal |
 | `Passagem` | `tetris`, `mosaico`, `circulo`, `chiado`: não repetir a mesma em seguida |
 
@@ -48,7 +64,7 @@ Conferir cada texto num quadro grande antes de entregar.
 - Selfie espelhada (letreiro ao contrário): desvirar no `prep.py`.
 - Sem desfoque atrás das pessoas; sobra de tela vira cenário, janela.
 - Rosto e cabeça inteiros no quadro; não usar `VIGÍLIAS/VID-20261114-WA0061` (meme com imagem de terceiros).
-- Artes oficiais em `motor/public/arte` (universal.org e Sympla): Luau, Mega Dance, Mega Help, Sunset. Falta Olimpíadas.
+- Artes oficiais em `motor/public/arte` (universal.org e Sympla): Luau, Mega Dance, Mega Help, Sunset, Esporte Jovem; Noite da Herança foi montada de 36 quadros do telão (`arte_telao.py`). Sem arte achada: Encontro Jovem, Pé no Bairro, Batismos.
 - Pastas vazias no Drive em 2026-12-23: Atendimentos, IDE - Altar, Intellimen, Godllywood.
 
 ## Encaixe das letras (conferir em quadro grande antes de entregar)
