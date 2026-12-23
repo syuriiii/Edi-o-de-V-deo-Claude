@@ -21,6 +21,7 @@ python3 .claude/skills/revisao-final/scripts/revisar.py <P> [--audio X] [--ajust
 | VOZ VAZANDO | letras fora do texto na borda: quem sopra a fala, ou começo de outra tentativa | automático; se a pessoa fala **em cima** da palavra, trocar a tomada |
 | SILÊNCIO | buraco de 0,26 s ou mais na emenda ou no meio da fala | automático (deixa 0,16 s) |
 | «s» FINAL SUMIDO | o tratamento de voz comeu o "s" | `firmar_voz.py` (já roda no `revisao_completa.sh`) |
+| FINAL INCOMPLETO | a última palavra do corte não termina no som entregue (caso real: "abrangên" de "abrangência"; o "cia" tinha sido confundido com outra voz) | aumentar o `fim` do clipe até a palavra acabar e refazer (`revisao_completa.sh <P> dec`) |
 | LEGENDA sem áudio / A MAIS no áudio | texto não bate com o som, gaguejo, alguém falando junto | ouvir o trecho: outra tomada ou corrigir o texto |
 | REPETIDO | mesma frase duas vezes | se for retake, ficar com a última boa; se for repetição do roteiro, manter |
 

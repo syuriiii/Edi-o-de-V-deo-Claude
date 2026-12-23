@@ -46,6 +46,11 @@ def grupos(alvo, h):
         if G and i1 - G[-1][1] <= 5: G[-1][1], G[-1][3] = i2, j2
         else: G.append([i1, i2, j1, j2])
     return G
+def som(x):   # letras que soam igual em português viram a mesma
+    x = re.sub(r"qu(?=[ei])|c(?=[aouclrt]|$)", "k", re.sub(r"ch", "x", x)); x = re.sub(r"[cz]", "s", x).replace("m", "n").replace("h", "").replace("e", "i").replace("o", "u"); return re.sub(r"(.)\1+", r"\1", x)
+def falta_ponta(alvo, h):
+    """quantas letras do fim (ou começo, com os textos invertidos) não aparecem no som entregue"""
+    m = [x for x in difflib.SequenceMatcher(None, alvo[:8], h[:14], False).get_matching_blocks() if x.size >= 2]; return m[0].a if m else 9
 def analisa(P, audio=None):
     S = json.load(open(P + "/final/decupado_relatorio.json"))["segmentos_detalhe"]; A = json.load(open(P + "/trabalho/frases.json"))["arquivos"]; W = json.load(open(P + "/trabalho/final/palavras.json"))["palavras"]
     audio = audio or next(z for z in (P + "/edit/public/base.mp4", P + "/audio/voz_tratada.wav", P + "/audio/voz_df.wav", P + "/final/decupado.mp4") if os.path.exists(z)); F = load(audio); C, R, t = {}, [], 0.
@@ -114,6 +119,8 @@ def analisa(P, audio=None):
         fh = f"FINAL|{ch}|{os.path.getmtime(audio):.0f}"
         if fh not in K: K[fh] = letras(F[int(t * SR):int((t + d) * SR)])
         h = "".join(sem(c)[:1] for _, c in K[fh]); tm = [z for z, c in K[fh] if sem(c)]
+        fl = falta_ponta(som(alvo)[::-1], som(h)[::-1])   # a palavra tem que terminar no som entregue, letra por letra
+        if fl >= 2: p.append(f"FINAL INCOMPLETO «{ws[-1]['w']}»: ouvido «{h[-10:]}»")
         G = grupos(alvo, h); hb = "".join(sem(c)[:1] for z, c in o if s["ini"] <= z <= s["fim"])   # o tratamento não inventa fala: o que sobra tem que sobrar também no bruto
         sobra = max([(j2 - j1) - (i2 - i1) for i1, i2, j1, j2 in grupos(alvo, hb)], default=0) >= 3
         for i1, i2, j1, j2 in G:
