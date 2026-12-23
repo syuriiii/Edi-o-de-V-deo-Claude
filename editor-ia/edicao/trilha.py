@@ -199,8 +199,8 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
     final = np.stack([v + trilha + fx] * 2, 1).astype(np.float32)
     tmp = destino.replace(".wav", "_pre.wav")
     gravar_wav(tmp, final.reshape(-1), SR_MIX, canais=2)
-    sh(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", "loudnorm=I=-14:TP=-2:LRA=11,apad", "-ar", str(SR_MIX),
-        "-t", f"{total:.6f}", destino])
+    sh(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", f"loudnorm=I=-14:TP=-2:LRA=11,aresample={SR_MIX},apad=whole_dur={total:.6f}",
+        destino])   # loudnorm come o fim: completa até o tamanho exato da linha do tempo
     return destino
 
 
