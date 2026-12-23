@@ -13,9 +13,9 @@ import os
 import shutil
 import sys
 
-from . import cameras, conferencia, falantes, legenda, montagem, multicam, render, trilha
+from . import cameras, conferencia, falantes, legenda, montagem, motion, multicam, render, trilha
 from .transcrever import transcrever
-from .util import SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, tc
+from .util import ASSETS, SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, tc
 
 EXT = (".mp4", ".mov", ".m4v", ".mkv")
 
@@ -140,20 +140,32 @@ def montar(a):
             destaques.append({"ini": ini, "fim": max(pos[idx[-1]]["fim"] + 0.7, ini + 1.8), "linhas": d["linhas"]})
     fotos, livre = [], 0.0
     pasta_fotos = os.path.expanduser(hist.get("pasta_fotos", os.path.join(P, "fotos")))
-    for fo in hist.get("fotos", []):
+    pasta_broll = os.path.expanduser(hist.get("pasta_broll", os.path.join(P, "broll")))
+    padrao_gal = {"trevas": [os.path.join(ASSETS, "galeria", f"escura{i}.jpg") for i in (1, 2)],
+                  "luz": [os.path.join(ASSETS, "galeria", f"clara{i}.jpg") for i in (1, 2)]}
+    galeria = dict(padrao_gal, **hist.get("galeria", {}))   # paredes da galeria (padrão em assets/galeria)
+    for k, fo in enumerate(hist.get("fotos", [])):
         w = ancora(fo["s"], fo.get("palavra"), fo.get("de", 0))
         if not w:
-            print(f"  ⚠️ foto {fo['arq']}: fala {fo['s']} não entrou no corte")
+            print(f"  ⚠️ {fo.get('arq') or fo.get('video')}: fala {fo['s']} não entrou no corte")
             continue
         ini = max(w["ini"] - 0.25, livre)
         dur = fo.get("dur", cfg["fotos"]["dur"])
         fase = fo.get("fase") or ("virada" if virada and abs(ini - virada) < 1.0 else "antes" if not virada or ini < virada else "depois")
-        estilo = fo.get("estilo") or ("mural" if fase == "antes" else None)
-        viz = [os.path.join(pasta_fotos, g["arq"]) for g in hist.get("fotos", [])
-               if g["arq"] != fo["arq"] and g.get("fase", "antes") == "antes"][:4] if estilo == "mural" else []
-        fotos.append({"arq": os.path.join(pasta_fotos, fo["arq"]), "q0": round(ini * fps), "n": round(dur * fps),
-                      "fase": fase, "estilo": estilo, "vizinhas": viz,
-                      "fundo": fo.get("fundo") or hist.get("fundo_fotos")})
+        item = {"q0": round(ini * fps), "n": round(dur * fps), "fase": fase, "k": k}
+        if fo.get("video"):                      # B-roll curto (explica o que ele fala)
+            item.update(arq=os.path.join(pasta_broll, fo["video"]), clipe=os.path.join(pasta_broll, fo["video"]),
+                        ss=fo.get("ss", 0.0), broll=True)
+        else:
+            tom = "trevas" if fase == "antes" else "luz"
+            paredes = galeria[tom]
+            mesma = [os.path.join(pasta_fotos, g["arq"]) for g in hist.get("fotos", []) if g.get("arq") and g["arq"] != fo["arq"]
+                     and (g.get("fase", "antes") == "antes") == (fase == "antes")]
+            item.update(arq=os.path.join(pasta_fotos, fo["arq"]), tela={
+                "modo": "foto", "tom": tom, "fundo": os.path.expanduser(paredes[k % len(paredes)]),
+                "foto": os.path.join(pasta_fotos, fo["arq"]), "palavra": fo.get("rotulo", ""),
+                "vizinhas": (mesma[k % max(1, len(mesma)):] + mesma[:k % max(1, len(mesma))])[:6], "semente": k})
+        fotos.append(item)
         livre = ini + dur + 0.4
     for f in fotos:  # foto nunca briga com destaque: encurta até 0,2 s antes dele (ou sai, se ficar < 1,5 s)
         for d in destaques:
@@ -163,7 +175,33 @@ def montar(a):
     for f in [f for f in fotos if f["n"] < 1.5 * fps]:
         print(f"  ⚠️ foto {os.path.basename(f['arq'])} sem espaço (destaque em cima) — reposicione no historia.json")
         fotos.remove(f)
-    socos = [d["ini"] + 0.12 for d in destaques]
+    planos = cameras.segurar_apos_fotos(planos, fotos, fps, cfg["cameras"].get("segurar_apos_foto", 1.8), destaques)
+    planos = cameras.sem_troca_em_destaque(planos, destaques, fps)
+    planos = cameras.garantir_troca_nos_cortes(planos, cfg["cameras"])
+    # telas em motion (Remotion): fotos na galeria + telas de frase na mesma parede
+    telas_frase = []
+    for p in peds:
+        if "cartela" in p:
+            it = hist["sequencia"][p["item"]]
+            cima, baixo = p["cartela"] if isinstance(p["cartela"], list) else ["", p["cartela"]]
+            tom = it.get("tom") or ("trevas" if not virada or p["out_ini"] < virada else "luz")
+            paredes = galeria[tom]
+            viz = [f["arq"] for f in fotos if not f.get("broll") and (f["fase"] == "antes") == (tom == "trevas")] or \
+                  [f["arq"] for f in fotos if not f.get("broll")]
+            telas_frase.append((p, {"modo": "frase", "tom": tom, "fundo": os.path.expanduser(paredes[len(telas_frase) % len(paredes)]),
+                                    "cima": cima, "baixo": baixo, "vizinhas": viz[:6], "traco": it.get("traco", True), "semente": 100 + len(telas_frase),
+                                    "dur": p["quadros"] / fps}))
+    com_tela = [f for f in fotos if f.get("tela")]
+    for f in com_tela:
+        f["tela"]["dur"] = f["n"] / fps
+    clipes = motion.preparar([f["tela"] for f in com_tela] + [t for _, t in telas_frase], T, W, H, fps)
+    for f, c in zip(com_tela, clipes):
+        f["clipe"] = c
+    q_cartela = {round(p["out_ini"] * fps): c for (p, _), c in zip(telas_frase, clipes[len(com_tela):])}
+    for pl in planos:
+        if "cartela" in pl and pl["q0"] in q_cartela:
+            pl["clipe"] = q_cartela[pl["q0"]]
+    socos = []   # sem soco de zoom: o destaque 3D já é o movimento
     # 4. legenda, som, imagem
     titulos = []
     for tt in hist.get("titulos", []):  # nome na abertura / ano / lugar (como na referência)
@@ -175,7 +213,17 @@ def montar(a):
         if hist.get("legenda", True) else None
     print(f"[som] voz + trilha ({tc(total)})")
     v = trilha.voz(peds, os.path.join(T, "mestre48.wav"), fps, os.path.join(T, "voz.wav"), limpar=not a.rascunho)
-    marcos = {"cartelas": [p["out_ini"] for p in peds if "cartela" in p], "atos": marcos_atos, "virada": virada, "fotos": [(f["q0"] / fps, (f["q0"] + f["n"]) / fps) for f in fotos],
+    teclas, tracos = [], []
+    for f in com_tela:
+        tk, _ = motion.teclas(f["tela"])
+        teclas += [(f["q0"] / fps + t, tipo) for tipo, t in tk]
+    for p, tl in telas_frase:
+        tk, tr = motion.teclas(tl)
+        teclas += [(p["out_ini"] + t, tipo) for tipo, t in tk]
+        if tr is not None:
+            tracos.append(p["out_ini"] + tr)
+    marcos = {"cartelas": [p["out_ini"] for p in peds if "cartela" in p], "teclas": teclas, "tracos": tracos,
+              "brolls": [f["q0"] / fps for f in fotos if f.get("broll")], "atos": marcos_atos, "virada": virada, "fotos": [(f["q0"] / fps, (f["q0"] + f["n"]) / fps) for f in fotos if not f.get("broll")],
               "destaques": [d["ini"] for d in destaques]}
     musicas = [os.path.expanduser(m) if isinstance(m, str) else dict(m, arq=os.path.expanduser(m["arq"]))
                for m in hist.get("musicas", [])]
@@ -190,7 +238,8 @@ def montar(a):
         os.replace(tmp, saida)
     else:
         print(f"[imagem] {len(planos)} planos, {len(fotos)} fotos, {len(destaques)} destaques → {saida}")
-        render.renderizar(planos, fotos, mc, W, H, fps, round(total * fps), audio, saida, ass, socos, cfg["cameras"], a.rascunho)
+        render.renderizar(planos, fotos, mc, W, H, fps, round(total * fps), audio, saida, ass, socos, cfg["cameras"], a.rascunho,
+                          [{"q0": round(d["ini"] * fps), "n": round((d["fim"] - d["ini"]) * fps), "linhas": d["linhas"]} for d in destaques])
     # 5. quadros para o Claude olhar (1 por foto, destaque e alguns planos) + conferência
     tempos = sorted({round((f["q0"] + f["n"] * 0.5) / fps, 2) for f in fotos} | {round(d["ini"] + 0.6, 2) for d in destaques}
                     | {round((p["q0"] + 5) / fps, 2) for p in planos[:: max(1, len(planos) // 6)]})

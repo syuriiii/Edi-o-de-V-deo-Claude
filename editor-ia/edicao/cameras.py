@@ -82,3 +82,70 @@ def em_quadros(planos, peds, fps):
             restante -= n
         i += 1
     return out
+
+
+def segurar_apos_fotos(planos, fotos, fps, segurar=1.8, destaques=()):
+    """Quando uma foto/B-roll sai, a câmera que aparece por trás SEGURA o plano (>= `segurar` s).
+    Uma troca de ângulo logo depois da foto parece travamento: a troca é desfeita (o plano anterior continua).
+    Se o que vem logo depois é um corte da decupagem (não dá para desfazer), a foto é esticada para cobri-lo
+    e sair só depois dele, com dissolve."""
+    planos = [dict(p) for p in planos]
+    for f in sorted(fotos, key=lambda f: f["q0"]):
+        for _ in range(4):
+            fim = f["q0"] + f["n"]
+            j = next((j for j, p in enumerate(planos) if "cartela" not in p and fim - 0.3 * fps < p["q0"] < fim + segurar * fps), None)
+            if j is None or j == 0:
+                break
+            p, ant = planos[j], planos[j - 1]
+            if not p.get("corte") and p.get("ped") == ant.get("ped") and "cartela" not in ant:
+                ant["n"] += p["n"]                    # desfaz a troca: o plano anterior continua
+                ant["fim"] = p["fim"]
+                del planos[j]
+            elif p["q0"] - f["q0"] < (f["n"] / fps + 1.6) * fps and not any(
+                    f["q0"] < d["fim"] * fps and p["q0"] + 0.8 * fps > d["ini"] * fps for d in destaques):
+                f["n"] = p["q0"] - f["q0"] + round(0.6 * fps)   # a foto cobre o corte e sai depois dele
+                if f.get("tela"):
+                    f["tela"]["dur"] = f["n"] / fps
+            else:
+                break
+    return planos
+
+
+def sem_troca_em_destaque(planos, destaques, fps):
+    """Destaque nunca atravessa troca de ângulo (a frase está posicionada pelo lugar dele no quadro)."""
+    planos = [dict(p) for p in planos]
+    for d in destaques:
+        a, b = round(d["ini"] * fps), round(d["fim"] * fps)
+        j = 1
+        while j < len(planos):
+            p, ant = planos[j], planos[j - 1]
+            if a < p["q0"] < b and not p.get("corte") and p.get("ped") == ant.get("ped") and "cartela" not in ant:
+                ant["n"] += p["n"]
+                ant["fim"] = p["fim"]
+                del planos[j]
+                continue
+            j += 1
+    return planos
+
+
+def garantir_troca_nos_cortes(planos, cfg):
+    """Depois de desfazer trocas (fotos/destaques): dois pedaços seguidos do mesmo plano (mesma câmera e zoom, sem
+    corte) viram um plano só; e um corte que caiu na mesma câmera e zoom muda o zoom."""
+    j = 1
+    while j < len(planos):
+        p, ant = planos[j], planos[j - 1]
+        if (not p.get("corte") and "cartela" not in p and "cartela" not in ant and p.get("ped") == ant.get("ped")
+                and p.get("cam") == ant.get("cam") and p.get("zoom") == ant.get("zoom") and not isinstance(p.get("zoom"), str)):
+            ant["n"] += p["n"]
+            ant["fim"] = p["fim"]
+            del planos[j]
+            continue
+        j += 1
+    for j in range(1, len(planos)):
+        p, ant = planos[j], planos[j - 1]
+        if p.get("corte") and "cartela" not in p and p.get("cam") == ant.get("cam") and p.get("zoom") == ant.get("zoom"):
+            z = p["zoom"]
+            if isinstance(z, str):
+                z = float(z.split(":")[1].split("-")[0])
+            p["zoom"] = round(z * 1.16, 3) if z < 1.2 else round(z / 1.16, 3)
+    return planos

@@ -6,34 +6,52 @@ Referência aprovada: testemunho documental "1 ano caminhando" (16:9, entrevista
 - Ângulos: frente (médio) e lateral; zoom digital cria o 3º (aberto ↔ fechado).
 - Planos longos no começo (4,5–7 s), encurtam na luta, **frente + push-in** na virada e no clímax, assentam na mensagem.
 - Troca sempre numa respiração. Todo corte de decupagem = troca de ângulo (o corte some).
-- "Soco" de zoom (+6%) quando entra um destaque.
 
-## Fotos do cliente
-| Fase | Estilo | Por quê |
+## Padrão visual único: "a galeria da vida dele" (v0.3)
+Uma estética só no vídeo inteiro (o cliente: "não faz um Carnaval, pega o que tem de bom em cada estrutura").
+Referências: testemunho documental "1 ano caminhando" (texto de máquina de escrever + traço vermelho à mão) e o
+motion dos "pintores" (quadros pendurados sob a luminária, palavras soltas ao lado do quadro, parede de museu).
+Feito no **Remotion** (`motion/src/Galeria.tsx`, renderizado por `edicao/motion.py`, cache por conteúdo).
+
+### Fotos do cliente: todas no mesmo estilo (mural Vox)
+| Fase | Parede | Quadro |
 |---|---|---|
-| antes (o que ele passou) | **mural**: fotos impressas num quadro escuro, luz âmbar/vermelha de lado, fio vermelho, foco raso, câmera passeando até a foto | é a linguagem da referência |
-| virada (o momento que mudou) | **virada**: foto começa sem cor e uma faixa de luz revela a cor + riser + impacto | a "virada de chave" visível |
-| depois (transformação) | **kenburns** (igreja/FJU: nada de fundo desfocado atrás de pessoas); **moldura** só fora da igreja | leveza e cor = vida nova |
-- 3–4 s por foto, entra 0,25 s antes da palavra que a cita. Fotos em sequência: deixe ≥ 0,4 s de entrevista entre elas.
+| antes / luta | parede escura de museu, lambris, **uma luminária** (fundo gerado, sem pessoas) | moldura de madeira, foto quase sem cor, sob a luz |
+| virada / depois | parede **branca com sol da janela** | moldura clara com passe-partout, foto em cor |
+- Paredes geradas no Magnific (16:9, 2 de cada): *"Empty dark gallery room wall with classic wood wainscoting panels in
+  deep brown, a single brass picture lamp mounted at the top center casting a warm cone of light down onto an empty wall
+  area, dark moody museum interior, film grain, cinematic, no paintings, no people, no text"* e *"Empty bright white
+  gallery wall with soft warm morning sunlight coming from a window on the left, subtle light rays and gentle shadows on
+  the textured white plaster, calm hopeful atmosphere, cinematic, no paintings, no people, no text"*.
+- A foto da vez fica **nítida sob a luz**; as outras fotos da mesma fase ficam **em volta, fora de foco** (ambiência Vox).
+- A câmera entra de lado e avança devagar; o quadro balança e assenta. `"rotulo"`: palavra da fala datilografada ao lado.
+- Entra e sai com dissolve. **Depois de foto/B-roll a câmera segura ≥ 1,8 s** (troca logo depois parece travamento).
+- 2,6–3,6 s por foto; ≥ 0,4 s de entrevista entre elas.
 
-## Textos
-- Nome: grande, translúcido, deslizando atrás da cena, na 1ª vez que ele aparece.
-- Ano/lugar: Montserrat Light branco, canto inferior esquerdo, quando ele cita o ano/lugar.
-- Legenda da fala: Montserrat Bold branca, sem contorno, sombra suave, até 5 palavras, embaixo.
-- Destaque (viradas de chave): 2 linhas coladas, Apple Garamond itálica pequena + Creato ExtraBold grande
-  (a mesma linguagem da cartela), entra do desfoque e assenta.
-  Use 3 a 6 por vídeo, só nas frases que mudam a história.
+### B-roll curto (só quando falta imagem para explicar a fala)
+- 2,5–3 s, poucos (3–4 por vídeo): banco grátis (Mixkit) ou do cliente. No passado: cor apagada e escura; depois: cor.
+- Nunca: corpo exposto, conteúdo sensual, autolesão, símbolo religioso específico. Push-in lento.
 
-## Cartelas ("o vídeo para e mostra a frase")
-- 3 a 5 por vídeo, nas frases mais pesadas e na passagem para a virada ("até que um dia..."). 2,8–3,8 s, sem voz.
-- Fundo: arte do clima da frase, sem pessoas e sem símbolo religioso (trevas = fumaça/parede rachada em violeta;
-  virada/final = feixe de luz quente). Gerar no Magnific **só fundo de cartela** (B-roll continua só do cliente).
-  Sem arte: o próprio quadro congelado, escurecido no tom da cena. **Nunca fundo chapado.**
-- Texto: linha de cima em serifa itálica (Apple Garamond) pequena + frase em Creato ExtraBold, **coladas**; barra fina.
-- Som: impacto seco no congelamento + swoosh na frase; a trilha segue (na virada, o respiro cai na cartela).
+## Textos (uma família só: Cutive, a máquina de escrever da referência)
+- **Tela de frase** ("o vídeo para e mostra a frase"): a mesma parede da galeria; a frase datilografada letra a letra
+  (desfoque → nítida) na luz da luminária; linha pequena com espaçamento largo **logo acima** da grande (respiro curto,
+  sem encostar); nas trevas, **traço vermelho à mão** em volta (`"traco": false` para frases de passagem);
+  na luz, texto escuro na parede clara. Nada de barra, nada de segunda fonte. 3–5 por vídeo, 3,2–5,4 s
+  (tempo suficiente para a datilografia terminar e respirar ~1 s).
+- **Destaque na fala** (viradas de chave): a frase nasce **atrás dele** (recorte por IA, RVM) e sai para o lado livre
+  girando em 3D, assenta ao lado dele, legível, com sombra no fundo; ele fica sempre na frente. Nunca em cima do rosto
+  ou do corpo, nunca cortado pela borda. Câmera não troca durante o destaque. 3–6 por vídeo.
+- Nome e idade: datilografados no canto inferior esquerdo, discretos, sobre ele (não sobre foto).
+- Legenda da fala: Montserrat Bold branca, sombra suave, sempre visível (some só no destaque).
+- Abertura: frase forte (cold open) → tela-título → ele começa a história. **Nunca abrir com "Olá, meu nome é…"**.
+- Vinheta suave + grão de filme leve no vídeo inteiro (mesma ambiência das telas).
 
 ## Trilha (arco de clímax)
-- Uma faixa por fase, escolhida pelo que está sendo falado: antes = piano suave; luta/trevas = escura e contida;
-  virada → fim = esperança crescente. Troca suave (4 s); na virada, troca dentro do respiro. Música pronta, nunca gerada.
+- Uma faixa por fase, escolhida pelo que está sendo falado: trevas = cinematográfica melancólica que cresce devagar
+  (sem percussão marcada); virada → fim = esperança suave. Preferir 2 faixas no arco inteiro. Troca suave (4 s); na virada, troca dentro do respiro. Música pronta, nunca gerada.
 - Volume por ato (perfil): antes −12, luta −11, **respiro −30 por 1,2 s antes da virada**, virada −8, clímax −6, mensagem −10.
-- Efeitos: whoosh suave nas fotos, riser + impacto + brilho na virada, swoosh no destaque. Troca de câmera sem som.
+- Efeitos **cinematográficos e discretos** (`assets/sons/cinema/`, créditos lá): tecla de máquina de escrever em cada
+  letra datilografada; impacto grave nas telas de frase; rabisco no traço vermelho; papel na foto entrando; whoosh de
+  cinema no destaque que sai de trás dele e no B-roll; swell até a virada + impacto grave; vento grave na abertura.
+  **Proibido** pop, swoosh de interface, brilho/sparkle, "som de criança" (o cliente: "era melhor nem colocar").
+  Troca de câmera sem som.

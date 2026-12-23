@@ -46,6 +46,37 @@ def blocos(mapa, max_palavras, max_chars, correcoes):
     return res
 
 
+LETRA_CIMA, PAUSA, LETRA_BAIXO = 0.045, 0.15, 0.06
+
+
+def _datilo(txt, t0, passo, sombra=False):
+    """Letra a letra no ritmo da máquina de escrever: aparece, vem desfocada e assenta nítida."""
+    out, k = [], 0
+    for c in txt:
+        if c == " ":
+            out.append(" ")
+            continue
+        a = round((t0 + k * passo) * 1000)
+        k += 1
+        if sombra:
+            out.append(f"{{\\alpha&HFF&\\t({a},{a + 60},\\alpha&H50&)}}{c}")
+        else:
+            out.append(f"{{\\alpha&HFF&\\blur6\\t({a},{a + 50},\\alpha&H00&)\\t({a},{a + 260},\\blur0.5)}}{c}")
+    return "".join(out)
+
+
+def teclas(destaques):
+    """Instantes de cada letra dos destaques (a trilha põe uma tecla de máquina de escrever, bem baixinho)."""
+    out = []
+    for d in destaques:
+        linhas = d["linhas"] if len(d["linhas"]) > 1 else ["", d["linhas"][0]]
+        c, b = linhas[0].replace(" ", ""), linhas[1].replace(" ", "")
+        out += [(d["ini"] + k * LETRA_CIMA, "dcima") for k in range(len(c))]
+        tb = d["ini"] + (len(c) * LETRA_CIMA + PAUSA if c else 0)
+        out += [(tb + k * LETRA_BAIXO, "dbaixo") for k in range(len(b))]
+    return out
+
+
 def gerar(mapa, destaques, W, H, saida, cfg, correcoes=None, titulos=()):
     correcoes = {k.lower(): v for k, v in (correcoes or {}).items()}
     vertical = H > W
@@ -63,10 +94,11 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Fala,Montserrat Bold,{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,-0.5,0,1,0,2,2,60,60,{H - y_leg},1
-Style: DestCima,Apple Garamond,{round(tam * 1.45)},&H00FFE0EA,&H00FFFFFF,&H00000000,{sombra},-1,-1,0,0,100,100,0,0,1,0,2,5,60,60,0,1
-Style: Nome,Montserrat ExtraBold,{round(H * 0.16)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,0,0,4,0,0,0,1
-Style: Data,Montserrat Light,{round(tam * 1.5)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,1,0,1,0,2,1,0,0,0,1
-Style: DestBaixo,Creato Display ExtraBold,{round(tam * 2.6)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,0,0,1,0,3,5,60,60,0,1
+Style: DestCima,Cutive,{round(tam * 1.0)},&H00D3E5EC,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,{round(tam * 0.16)},0,1,0,0,2,60,60,0,1
+Style: DestBaixo,Cutive,{round(tam * 2.1)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,{round(tam * 0.06)},0,1,0,0,8,60,60,0,1
+Style: Sombra,Cutive,{round(tam * 2.1)},&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,60,60,0,1
+Style: Nome,Cutive,{round(tam * 1.9)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,{round(tam * 0.3)},0,1,0,0,1,0,0,0,1
+Style: Data,Cutive,{round(tam * 0.95)},&H00D3E5EC,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,{round(tam * 0.2)},0,1,0,0,1,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -77,23 +109,42 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if any(b["ini"] < f and b["fim"] > i for i, f in janelas):
             continue  # fala normal some durante o destaque
         ev.append(f"Dialogue: 0,{_t(b['ini'])},{_t(b['fim'])},Fala,,0,0,0,,{{\\blur0.6\\fad(80,60)}}{b['txt']}")
-    cx, cy = W // 2, round(H * (0.62 if vertical else 0.74))
-    for d in destaques:
-        cima, baixo = d["linhas"]
-        g = round(tam * 1.45 * 0.42 + tam * 2.6 * 0.36)  # linhas coladas (mesma linguagem da cartela)
-        ev.append(f"Dialogue: 1,{_t(d['ini'])},{_t(d['fim'])},DestCima,,0,0,0,,"
-                  f"{{\\pos({cx},{cy - g})\\fad(180,220)\\blur6\\t(0,260,\\blur0.6)\\fscx92\\fscy92\\t(0,300,\\fscx100\\fscy100)}}{cima}")
-        ev.append(f"Dialogue: 1,{_t(d['ini'] + 0.12)},{_t(d['fim'])},DestBaixo,,0,0,0,,"
-                  f"{{\\pos({cx},{cy + 4})\\fad(120,220)\\blur10\\t(0,220,\\blur0.8)\\fscx135\\fscy135"
-                  f"\\t(0,240,0.6,\\fscx97\\fscy97)\\t(240,420,\\fscx100\\fscy100)}}{baixo.upper()}")
-    for tt in titulos:
-        if tt["tipo"] == "nome":   # nome grande e translúcido "atrás" da cena, deslizando devagar (referência)
-            y = round(H * 0.52)
-            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Nome,,0,0,0,,{{\\move({round(W*0.06)},{y},{round(W*0.03)},{y})"
-                      f"\\alpha&H90&\\fad(600,600)\\blur2}}{tt['texto'].upper()}")
-        else:                      # ano / lugar: branco fino no canto inferior esquerdo
-            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Data,,0,0,0,,{{\\pos({round(W*0.045)},{round(H*0.93)})"
-                      f"\\fad(400,400)}}{tt['texto']}")
+    cx = W // 2
+    for d in ([] if cfg.get("destaque_3d", True) else destaques):   # (destaque 3D vai no render; aqui só a versão chapada)
+        # destaque = texto de cinema (máquina de escrever), a linha pequena COLADA sobre a grande
+        cima, baixo = (d["linhas"] + [""])[:2] if len(d["linhas"]) > 1 else ["", d["linhas"][0]]
+        cima, baixo = cima.upper(), baixo.upper()
+        sb = round(tam * 2.1)
+        while sb * 0.8 * len(baixo) > W * 0.82 and sb > tam:
+            sb = round(sb * 0.94)
+        sc = round(sb * 0.48)
+        y_top = round(H * (0.60 if vertical else 0.66))              # topo da caixa da linha grande
+        y_c = y_top + round(0.21 * sb - 0.07 * sb + 0.24 * sc)       # base da pequena logo acima das maiúsculas (respiro curto)
+        t0, tb = 0.0, (len(cima.replace(" ", "")) * LETRA_CIMA + PAUSA) if cima else 0.0
+        fim = d["fim"] - d["ini"]
+        dur_b = len(baixo.replace(" ", "")) * LETRA_BAIXO
+        # faixa escura macia atrás do bloco (leitura em qualquer fundo, como legenda de cinema)
+        lw, y0, y1 = round(min(W * 0.9, sb * 0.8 * len(baixo) + W * 0.12)), y_top - round(sc * 1.6), y_top + round(sb * 1.45)
+        ev.append(f"Dialogue: 0,{_t(d['ini'])},{_t(d['fim'])},Sombra,,0,0,0,,{{\\an7\\pos({cx - lw // 2},{y0})\\1c&H000000&"
+                  f"\\alpha&H60&\\blur{round(sb * 0.55)}\\fad(250,300)\\p1}}m 0 0 l {lw} 0 {lw} {y1 - y0} 0 {y1 - y0}{{\\p0}}")
+        # sombra larga e macia atrás das duas linhas (profundidade sem contorno)
+        ev.append(f"Dialogue: 1,{_t(d['ini'] + tb)},{_t(d['fim'])},Sombra,,0,0,0,,{{\\an8\\pos({cx + 3},{y_top + 8})\\fs{sb}"
+                  f"\\alpha&HFF&\\t(0,{round(dur_b * 1000) + 300},\\alpha&H70&)\\blur{round(sb * 0.16)}\\fad(0,250)}}{baixo}")
+        ev.append(f"Dialogue: 2,{_t(d['ini'] + tb)},{_t(d['fim'])},DestBaixo,,0,0,0,,{{\\an8\\pos({cx},{y_top})\\fs{sb}\\fad(0,250)}}"
+                  + _datilo(baixo, 0.0, LETRA_BAIXO))
+        if cima:
+            ev.append(f"Dialogue: 3,{_t(d['ini'])},{_t(d['fim'])},DestCima,,0,0,0,,{{\\an2\\pos({cx + 2},{y_c + 4})\\fs{sc}"
+                      f"\\1c&H000000&\\alpha&H50&\\blur{max(3, round(sc * 0.12))}\\fad(0,250)}}" + _datilo(cima, 0.0, LETRA_CIMA, sombra=True))
+            ev.append(f"Dialogue: 4,{_t(d['ini'])},{_t(d['fim'])},DestCima,,0,0,0,,{{\\an2\\pos({cx},{y_c})\\fs{sc}\\fad(0,250)}}"
+                      + _datilo(cima, 0.0, LETRA_CIMA))
+    for tt in titulos:   # nome e idade: datilografados no canto, discretos (documentário)
+        x = round(W * 0.06)
+        if tt["tipo"] == "nome":
+            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Nome,,0,0,0,,{{\\pos({x},{round(H * 0.86)})\\fad(0,500)"
+                      f"\\shad0}}" + _datilo(tt["texto"].upper(), 0.0, 0.07))
+        else:
+            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Data,,0,0,0,,{{\\pos({x + 4},{round(H * 0.915)})\\fad(0,500)}}"
+                      + _datilo(tt["texto"].upper(), 0.0, 0.07))
     with open(saida, "w") as f:
         f.write(cab + "\n".join(ev) + "\n")
     # libass acha as fontes pela pasta (fontsdir)

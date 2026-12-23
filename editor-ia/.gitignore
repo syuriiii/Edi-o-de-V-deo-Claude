@@ -8,3 +8,6 @@ __pycache__/
 brutos/
 trabalho/
 entregas/
+motion/node_modules/
+motion/public/proj/
+motion/out/

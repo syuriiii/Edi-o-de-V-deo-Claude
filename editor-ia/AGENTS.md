@@ -38,7 +38,7 @@ Só entregue com `conferencia.md` = **tudo certo ✅**, ou explicando ao usuári
 3. **Zero erro na história**: sai bastidor, outra voz, ditado (alguém lendo o roteiro para ele), retake, hesitação solta.
 4. **Todo corte muda o plano** (ângulo e/ou zoom). Jump cut aparente é erro.
 5. **Cor = conversão padrão** (HDR→SDR Rec.709, hable desat=0), sem LUT e sem look.
-6. **Material visual só do cliente** (vídeos e fotos enviados). Trilha e efeitos podem vir do catálogo licenciado (`./editar musica`).
+6. **Material visual do cliente primeiro** (vídeos e fotos enviados). B-roll curto de banco grátis só onde falta imagem para explicar a fala (regras/03). Fundos das telas podem ser gerados (sem pessoas). Trilha e efeitos: catálogo licenciado.
 7. **Vídeos, áudios e renders nunca vão para o Git.** Trabalhe em `~/projetos/<nome>/`.
 8. **Mudança de estilo passa pelo fluxo de mudança** (`regras/00-fluxo-de-mudanca.md`): perfil/regra → CHANGELOG → `testes/rodar.sh` → commit.
 

@@ -2,6 +2,23 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-23: v0.3 (direção de arte única: "a galeria da vida dele")
+- **Uma estética só** (Remotion, `motion/`): fotos penduradas sob a luminária numa parede de museu (escura no passado,
+  branca com sol na mudança), a foto da vez nítida e as outras fora de foco em volta (mural Vox), palavra datilografada
+  ao lado. Pedido: "não faz um Carnaval… um padrão visual pro vídeo inteiro", "gosto dessa estética dos pintores",
+  "colocar todas as fotos… várias fotos desfocadas e a foto do momento… estilo Vox", "senti falta nas telas".
+- **Telas de frase = texto de cinema**: fonte de máquina de escrever da referência (Cutive), datilografada, linha pequena
+  logo acima da grande, traço vermelho à mão nas trevas; sem barra e sem Garamond/Creato. Pedido: "tem que ser como se
+  fosse um texto de cinema… esse traço não combina… as fontes é muito feia", "usar essas mesmas fontes… padronizar".
+- **Destaque atrás dele saindo em 3D** (recorte RVM): "texto sobre o menino acho feio… atrás e vindo pra fora algo cinemático".
+- **Efeitos cinematográficos** (tecla, impacto grave, rabisco, papel, whoosh de cinema, swell, vento); fora pop/swoosh/
+  brilho. Pedido: "efeito sonoro tipo de criança… precisava de efeitos sonoros cinemáticos". Conferidos por espectro
+  com a biblioteca da skill HyperFrames media-use.
+- Câmera **segura ≥ 1,8 s depois de foto/B-roll** e não troca durante destaque: "a troca… não pode ser rápida, senão parece que está travando".
+- Abertura: cold open → tela-título → história; sem "Olá, meu nome é…": "o começo do vídeo… é um erro".
+- B-roll curto de banco grátis onde falta imagem: "quando ver que falta algo… colocar algum broll".
+- Trilha em 2 faixas cinematográficas (sem percussão na luta). Vinheta + grão de filme no vídeo inteiro.
+
 ## 2026-12-23: v0.2 (1º testemunho real)
 - **Cartela** ("o vídeo para e mostra a frase"): quadro congelado da gravação escurecido no violeta da cena, ou
   **fundo de arte gerado** para o clima da frase (fumaça / parede rachada / feixe de luz); flash + impacto na entrada;

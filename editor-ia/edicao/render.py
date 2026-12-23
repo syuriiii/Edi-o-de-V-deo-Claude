@@ -9,8 +9,9 @@ import subprocess
 import numpy as np
 from PIL import Image
 
+from .destaque3d import Destaque3D
 from .multicam import tempo_cam
-from .fotos import Cartela, Foto, Mural, _afim, _ease
+from .fotos import Cartela, Foto, Mural, _afim, _ease, _smooth
 from .util import filtro_cor, sonda
 
 SOBRA = 1.25  # a câmera é lida 25% maior que a saída, para o zoom não perder nitidez
@@ -52,9 +53,44 @@ def _leitor(cam, src, n, W, H, fps):
     p.wait()
 
 
+class Clipe:
+    """Clipe pronto (tela do Remotion ou B-roll) lido quadro a quadro, já no tamanho da saída.
+    B-roll: push-in lento e, no passado, cor apagada e mais escura (mesma ambiência da galeria).
+    Retorna (rgb float, alpha) como Foto/Mural: entra e sai com dissolve suave (nunca seco)."""
+
+    def __init__(self, arq, W, H, fps, n, ss=0.0, broll=False, fase="antes", fade=(0.35, 0.5)):
+        self.W, self.H, self.fps, self.n, self.broll = W, H, fps, n, broll
+        self.fade = fade
+        w, h = (int(W * 1.08) // 2 * 2, int(H * 1.08) // 2 * 2) if broll else (W, H)
+        look = ""
+        if broll:
+            look = ",eq=saturation=0.35:brightness=-0.06:contrast=1.08" if fase == "antes" else ",eq=saturation=0.9"
+        vf = f"fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}{look},format=rgb24"
+        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{ss:.3f}", "-i", arq, "-frames:v", str(n), "-vf", vf,
+                                   "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+        self.wh, self.ult = (w, h), None
+
+    def quadro(self, k):
+        w, h = self.wh
+        b = self.p.stdout.read(w * h * 3)
+        if len(b) == w * h * 3:
+            self.ult = np.frombuffer(b, np.uint8).reshape(h, w, 3)
+        fr = self.ult if self.ult is not None else np.zeros((h, w, 3), np.uint8)
+        if self.broll:
+            fr = np.asarray(_afim(Image.fromarray(fr), self.W, self.H, (self.W / w) * (1.0 + 0.06 * k / max(1, self.n))))
+        t, dur = k / self.fps, self.n / self.fps
+        a = 1.0 if not self.fade else min(1.0, _smooth(t / self.fade[0]), _smooth((dur - t) / self.fade[1]))
+        return fr.astype(np.float32), a
+
+    def fechar(self):
+        self.p.stdout.close()
+        self.p.wait()
+
+
 def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=None, socos=(), cfg_cam=None,
-               rascunho=False):
-    vf = [f"ass={ass}"] if ass else []
+               rascunho=False, destaques=()):
+    # ambiência do vídeo inteiro (mesma das telas): vinheta suave + grão de filme leve
+    vf = ["vignette=angle=PI/5.5", "noise=alls=4:allf=t"] + ([f"ass={ass}"] if ass else [])
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
          "-i", "-", "-i", audio, "-map", "0:v", "-map", "1:a", *(["-vf", ",".join(vf)] if vf else []),
@@ -67,6 +103,14 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
         fotos_ativas.append(f)
     escritos, ultimo_cam = 0, None
     for pl in planos:
+        if pl.get("clipe"):          # tela de frase pronta (Remotion): ocupa a tela inteira
+            ct = Clipe(pl["clipe"], W, H, fps, pl["n"], fade=None)
+            for k in range(pl["n"]):
+                out = ct.quadro(k)[0].astype(np.uint8)
+                enc.stdin.write(np.ascontiguousarray(out).tobytes())
+                escritos += 1
+            ct.fechar()
+            continue
         if "cartela" in pl:
             ct = Cartela(pl["cartela"], W, H, fps, pl["n"] / fps, ultimo_cam, pl.get("fundo"))
             for k in range(pl["n"]):
@@ -83,8 +127,20 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
             img = _afim(Image.fromarray(fr), W, H, z / SOBRA, min(max(cx, m), 1 - m), min(max(cy, m), 1 - m))
             ultimo_cam = img
             rgb = None
+            arr = None
+            for d in destaques:   # destaque atrás dele, saindo em 3D (pessoa sempre na frente)
+                if d["q0"] <= q < d["q0"] + d["n"]:
+                    if "obj" not in d:
+                        d["obj"] = Destaque3D(d["linhas"], W, H, fps, d["n"])
+                    arr = d["obj"].aplicar(np.asarray(img) if arr is None else arr, q - d["q0"])
+                elif "obj" in d and q >= d["q0"] + d["n"]:
+                    del d["obj"]
+            if arr is not None:
+                img = Image.fromarray(arr)
             for f in fotos_ativas:
                 if f["q0"] <= q < f["q0"] + f["n"]:
+                    if "obj" not in f and f.get("clipe"):
+                        f["obj"] = Clipe(f["clipe"], W, H, fps, f["n"], f.get("ss", 0.0), f.get("broll", False), f.get("fase", "antes"))
                     if "obj" not in f:
                         f["obj"] = (Mural([f["arq"], *f.get("vizinhas", [])], W, H, fps, f["n"] / fps, f["q0"], f.get("fundo"))
                                     if f.get("estilo") == "mural" else
@@ -93,6 +149,8 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
                     base = np.asarray(img, np.float32) if rgb is None else rgb
                     rgb = base * (1 - a) + fo * a
                 elif "obj" in f and q >= f["q0"] + f["n"]:
+                    if hasattr(f["obj"], "fechar"):
+                        f["obj"].fechar()
                     del f["obj"]
             out = np.asarray(img) if rgb is None else rgb.astype(np.uint8)
             enc.stdin.write(np.ascontiguousarray(out).tobytes())

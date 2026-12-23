@@ -182,20 +182,31 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
         sinal = sinal[: max(0, n - k)]
         fx[k: k + len(sinal)] += sinal * 10 ** (db / 20)
 
+    # efeitos CINEMATOGRÁFICOS e discretos (assunto sério): máquina de escrever no texto, impacto grave nas
+    # telas de frase, papel nas fotos, swell + impacto grave na virada, vento grave por baixo da abertura.
+    # Nada de pop/swoosh de interface. Volumes no perfil (trilha.sfx).
     sons = cfg["sfx"]
-    for i, (a, b) in enumerate(marcos.get("fotos", [])):
-        poe(_sfx("whoosh.mp3" if i % 2 == 0 else "sobe_1.mp3"), a, sons["foto_entra"], 0.15)
+    cin = lambda nome: _sfx(os.path.join("cinema", nome))
+    tec = [cin(f"tecla_{i}.mp3") for i in (1, 2)]
+    vol_tecla = {"cima": sons["tecla_cima"], "baixo": sons["tecla"], "palavra": sons["tecla_cima"],
+                 "dcima": sons["tecla_destaque"] - 2, "dbaixo": sons["tecla_destaque"]}
+    for i, (t, tipo) in enumerate(sorted(marcos.get("teclas", []))):
+        poe(tec[(i * 7 + int(t * 13)) % 2], t, vol_tecla.get(tipo, sons["tecla"]) + ((i * 5) % 3 - 1) * 0.8, 0.02)
+    for t in marcos.get("tracos", []):
+        poe(cin("rabisco.mp3"), t, sons["rabisco"], 0.05)
+    for t in marcos.get("cartelas", []):
+        poe(cin("impacto_grave.mp3"), t + 0.05, sons["impacto_tela"], 0.61)
+        poe(cin("whoosh_cinema.mp3"), t, sons["whoosh"], 0.62)
+    for a, b in marcos.get("fotos", []):
+        poe(cin("papel.mp3"), a + 0.1, sons["papel"], 0.36)
+    for t in marcos.get("brolls", []):
+        poe(cin("whoosh_cinema.mp3"), t + 0.1, sons["whoosh"] - 3, 0.62)
+    for t in marcos.get("destaques", []):   # a frase sai de trás dele: whoosh de cinema com o pico na saída
+        poe(cin("whoosh_cinema.mp3"), t + 0.35, sons["whoosh_destaque"], 2.91)
     if virada:
-        r = _riser()
-        poe(r, virada, sons["riser"], len(r) / SR_MIX)
-        poe(_sfx("impacto.mp3"), virada, sons["impacto"], 0.05)
-    for t in marcos.get("cartelas", []):  # o vídeo "para": impacto seco no congelamento + brilho na frase
-        poe(_sfx("impacto.mp3"), t, sons["impacto"] - 2, 0.03)
-        poe(_sfx("swoosh_up.mp3"), t + 0.2, sons["destaque"] - 2, 0.12)
-        poe(_sfx("brilho.mp3"), virada + 0.05, sons["brilho"])
-    for t in marcos.get("destaques", []):
-        if not virada or abs(t - virada) > 0.5:
-            poe(_sfx("swoosh_up.mp3"), t, sons["destaque"], 0.12)
+        poe(cin("swell.mp3"), virada, sons["swell"], 3.86)
+        poe(cin("impacto_grave.mp3"), virada, sons["impacto_virada"], 0.55)
+    poe(cin("vento_grave.mp3"), 0.0, sons["vento_abertura"])
     final = np.stack([v + trilha + fx] * 2, 1).astype(np.float32)
     tmp = destino.replace(".wav", "_pre.wav")
     gravar_wav(tmp, final.reshape(-1), SR_MIX, canais=2)
