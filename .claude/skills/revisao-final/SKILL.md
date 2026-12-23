@@ -24,6 +24,13 @@ python3 .claude/skills/revisao-final/scripts/revisar.py <P> [--audio X] [--ajust
 | FINAL INCOMPLETO | a última palavra do corte não termina no som entregue (caso real: "abrangên" de "abrangência"; o "cia" tinha sido confundido com outra voz) | aumentar o `fim` do clipe até a palavra acabar e refazer (`revisao_completa.sh <P> dec`) |
 | LEGENDA sem áudio / A MAIS no áudio | texto não bate com o som, gaguejo, alguém falando junto | ouvir o trecho: outra tomada ou corrigir o texto |
 | REPETIDO | mesma frase duas vezes | se for retake, ficar com a última boa; se for repetição do roteiro, manter |
+| VOZ COM A BOCA FECHADA | a pessoa não mexe a boca e tem voz: é quem está atrás da câmera ditando o texto (caso real: frase inteira do João era a Carol) | trocar pela repetição da própria pessoa, logo depois no bruto; sonzinho curto sai com `boca.py <P> --calar` |
+
+Imagem (também obrigatório):
+- **Flash na transição**: `estilo-sin/scripts/emendas.py` encosta a transição no corte (roda dentro do `preparar_remotion.sh`); nunca aparece outro take por milissegundos.
+- **Fim sem congelar**: o vídeo termina com imagem real do bruto debaixo da transição; se a pessoa vira o rosto, escolher o trecho com `"cauda": {"ini", "fim"}` no `cortes.json`.
+- **Take torto**: `~/.venvs/boca/bin/python scripts/endireitar.py entrada.mp4 saida.mp4 --de A --ate B` deixa portas e paredes retas.
+- Não terminar com take sem sentido ou mal enquadrado: acaba na última fala boa e entra a assinatura.
 
 Abertura sem fala e logo da parede no fim não contam como silêncio (ficam sem som de voz).
 

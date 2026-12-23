@@ -7,6 +7,7 @@ Uso: revisar.py <projeto> [--audio FINAL.mp4|wav] [--ajustar]
 Sai com erro 1 se achar problema (serve de trava antes da entrega)."""
 import argparse, difflib, json, os, re, subprocess, sys, unicodedata, hashlib
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from boca import fechada
 SR = 16000
 def load(f, ss=None, d=None):
     c = ["ffmpeg", "-v", "error"] + (["-ss", str(ss)] if ss is not None else []) + (["-t", str(d)] if d else []) + ["-i", f, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
@@ -100,6 +101,9 @@ def analisa(P, audio=None):
             if g[j - 1] < max(pk - 27, piso + 5): break
             j -= 1
         E0 = q + j * .02
+        bf = fechada(P, s)      # a boca fechou e não abriu mais: o que vem depois é voz de outra pessoa
+        for u, v in bf:
+            if u > T1 - .15 and u < E1 and v > min(E1, s["fim"]) - .1: E1 = max(T1, u + .1)
         r.update(E0=round(E0, 3), E1=round(E1, 3), lim0=round(lim0, 3), lim1=round(lim1, 3))
         ouve = lambda Z: "".join(c for _, c in sorted(Z))
         dentro_fora = [z for z in prox if z[0] < s["fim"] - .01 and nivel(x, z[0] - .02, z[0] + .05) > pk - 32]
@@ -119,6 +123,10 @@ def analisa(P, audio=None):
         fh = f"FINAL|{ch}|{os.path.getmtime(audio):.0f}"
         if fh not in K: K[fh] = letras(F[int(t * SR):int((t + d) * SR)])
         h = "".join(sem(c)[:1] for _, c in K[fh]); tm = [z for z, c in K[fh] if sem(c)]
+        gf = quadros(F[int(t * SR):int((t + d) * SR)]); pf = np.percentile(gf, 85)
+        for u, v in bf:         # voz com a boca fechada, medida no som entregue
+            u, v = max(u + .05, s["ini"]) - s["ini"], min(v - .03, s["fim"]) - s["ini"]; z = gf[int(u / .02):int(v / .02)]
+            if v - u >= .1 and ((z > pf - 22).sum() * .02 >= .35 or ((z > pf - 30) & (z < pf - 9)).sum() * .02 >= .1 and np.percentile(z, 90) < pf - 9): p.append(f"VOZ COM A BOCA FECHADA em {t + u:.2f}-{t + v:.2f}s (é de quem está atrás da câmera)")
         fl = falta_ponta(som(alvo)[::-1], som(h)[::-1])   # a palavra tem que terminar no som entregue, letra por letra
         if fl >= 2: p.append(f"FINAL INCOMPLETO «{ws[-1]['w']}»: ouvido «{h[-10:]}»")
         G = grupos(alvo, h); hb = "".join(sem(c)[:1] for z, c in o if s["ini"] <= z <= s["fim"])   # o tratamento não inventa fala: o que sobra tem que sobrar também no bruto
