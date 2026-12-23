@@ -382,6 +382,10 @@ def build(cfg):
                     '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', out], check=True)
     json.dump({'displays': displays, 'prints': events, 'total': total}, open(f'{work}/plan.json', 'w'), ensure_ascii=False, indent=1)
     print('OK', out, f'{total:.1f}s')
+    # revisão final (skill revisao-final): aponta palavra cortada, silêncio, respiração, retake, falha no som, qualidade
+    rev = _os.path.join(SKILL, '..', '..', 'revisao-final', 'scripts', 'revisar.py')
+    if subprocess.run([sys.executable, rev, out]).returncode:
+        print('REVISÃO FINAL: resolva os itens acima antes de entregar', out)
 
 if __name__ == '__main__':
     cfgs = json.load(open(sys.argv[1]))

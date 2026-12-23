@@ -5,6 +5,10 @@ description: Estilo de edição da Dra. Ingrid Villarraso (@dra.ingridvillarraso
 
 # Edição Reels: Dra. Ingrid Villarraso
 
+> **OBRIGATÓRIO, mesmo que o usuário não peça:** cortes pela skill `decupagem-profissional` e entrega só pela skill `revisao-final`.
+> Só entregue com `REVISÃO FINAL: LIBERADO ✅`. O `editar.py finalizar` já faz isso; se renderizar direto pelo `scripts/legendar.py`
+> (casos especiais), decupe pelo `editar.py decupar` e no fim rode `python3 .claude/skills/revisao-final/scripts/revisar.py <final.mp4> --projeto <pasta>`.
+
 > **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente ingrid`:
 > `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.
 > finalizar → render no estilo + conferência + entrega. Os passos abaixo continuam valendo como referência e para casos especiais.

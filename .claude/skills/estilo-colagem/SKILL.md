@@ -16,4 +16,6 @@ Não é estilo de um cliente: serve para qualquer tema contado como história. L
 6. **Prova**: `python3 .claude/skills/estilo-colagem/scripts/colagem.py --projeto P --quadros 0.9,2.4,...`
    (1 quadro por frase, com ela já completa). Corrija todo AVISO e olhe os PNGs de `P/quadros/`.
 7. **Render**: mesmo comando sem `--quadros` → `P/final.mp4`. Só som: `--so-audio`.
+   **Obrigatório, mesmo que o usuário não peça:** `python3 .claude/skills/revisao-final/scripts/revisar.py P/final.mp4` (skill `revisao-final`).
+   Ela aponta e não trava. Pausa de narração e quadro parado podem ser do estilo; o resto, corrija ou explique ao usuário.
 8. Confira a folha de quadros do final e entregue.

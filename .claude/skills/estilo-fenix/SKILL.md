@@ -5,6 +5,10 @@ description: Estilo de edição dos criativos (anúncios 9:16) da Mentoria Fêni
 
 # Criativos: Mentoria Fênix (Igor Kadooka)
 
+> **OBRIGATÓRIO, mesmo que o usuário não peça:** todo criativo passa pela skill `revisao-final` antes da entrega. O `build.py` já roda a
+> revisão no fim; se precisar repetir: `python3 .claude/skills/revisao-final/scripts/revisar.py <criativo.mp4>`. Aqui ela aponta e não trava:
+> corrija cada item (palavra cortada, silêncio, respiração, retake) no `decoupage.json` e refaça, ou diga ao usuário por que ficou.
+
 > **Fluxo rápido:** a Fênix tem pipeline próprio (abaixo). Ao terminar cada criativo, rode a conferência automática da skill
 > `fluxo-rapido`: `python3 .claude/skills/fluxo-rapido/scripts/editar.py conferir --cliente fenix --projeto <pasta> --video <criativo.mp4>`
 > (volume, grafia e, quando houver decupagem no padrão, sincronia e fala x legenda). B-roll aqui é desenho no Remotion (sem Magnific).
