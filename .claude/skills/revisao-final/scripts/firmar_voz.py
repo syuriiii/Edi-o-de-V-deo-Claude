@@ -28,4 +28,17 @@ if feito:
 # nada de som antes da 1ª palavra nem depois da última (logo da parede, abertura): só fala entra
 T = L(P + "/audio/voz_tratada.wav"); a, b = int(max(0, W[0]["ini"] - .1) * SR), int((W[-1]["fim"] + .12) * SR); e = np.zeros(len(T), np.float32); e[a:b] = 1; r = int(.05 * SR); e[b:b + r] = np.linspace(1, 0, len(e[b:b + r])); e[max(0, a - r // 2):a] = np.linspace(0, 1, a - max(0, a - r // 2))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s24le", P + "/audio/f.wav"], input=(T * e).tobytes(), check=True); os.replace(P + "/audio/f.wav", P + "/audio/voz_tratada.wav")
+# "s" final fraco antes da emenda some debaixo da música (caso real: "consulta(s)"): sobe só esse "s", até 7 dB
+T = L(P + "/audio/voz_tratada.wav"); gt = q(T); G = np.zeros(len(T)); t = 0.; esses = []
+for s in S:
+    a = t; t += s["fim"] - s["ini"]; z = [p for p in W if a - .02 <= p["ini"] < t - .02]
+    if not z or z[-1]["w"].strip(" .,?!:;").lower()[-1:] not in ("s", "z"): continue
+    pk = np.percentile(gt[int(a / .02):int(t / .02)], 85); j = min(int(t / .02), len(gt) - 1); i = j
+    while i > 0 and j - i < 16 and gt[i - 1] < pk - 9: i -= 1
+    m = [v for v in gt[i:j] if v > pk - 27]
+    if len(m) < 3: continue
+    ga = min(7., pk - 8 - float(np.median(m)))
+    if ga > 1.5: u, v = int((i * .02 + .01) * SR), int((t - .01) * SR); r = int(.015 * SR); G[u:v] = ga; G[u:u + r] = np.linspace(0, ga, r); G[v - r:v] = np.linspace(ga, 0, r); esses.append((z[-1]["w"], round(ga, 1)))
+if esses: subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s24le", P + "/audio/f.wav"], input=(T * 10 ** (G / 20)).astype(np.float32).tobytes(), check=True); os.replace(P + "/audio/f.wav", P + "/audio/voz_tratada.wav")
+print("s final reforçado:", esses)
 print("voz firmada em:", feito or "nada a corrigir")
