@@ -50,3 +50,9 @@ Conferir cada texto num quadro grande antes de entregar.
 - Rosto e cabeça inteiros no quadro; não usar `VIGÍLIAS/VID-20261114-WA0061` (meme com imagem de terceiros).
 - Artes oficiais em `motor/public/arte` (universal.org e Sympla): Luau, Mega Dance, Mega Help, Sunset. Falta Olimpíadas.
 - Pastas vazias no Drive em 2026-12-23: Atendimentos, IDE - Altar, Intellimen, Godllywood.
+
+## Encaixe das letras (conferir em quadro grande antes de entregar)
+- Nada de retícula, grão forte ou grade passando por cima de letra: a retícula do acabamento fica só na quina da tela.
+- Nome de quem fala não encosta na pessoa: o tamanho já se ajusta ao comprimento do nome; confira com a gravação real.
+- Rótulo do mapa e recado à mão sempre em tarja escura quando houver linha ou grade atrás.
+- A TV da arte oficial aparece inteira, sem botão cortado na borda.
