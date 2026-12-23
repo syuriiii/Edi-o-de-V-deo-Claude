@@ -20,3 +20,18 @@ Formato final: **1080x1440**. A 1ª versão ainda espera aprovação dele.
    Final: a arte completa remontada e parada por 3 s ou mais; marca d'água pequena nas cenas, que cresce até a assinatura.
 5. `audio.sh`: trilha pronta (usada: "Romantic Inspiration", FreePD, CC0) com a virada caindo no começo do final, efeitos graves e baixos, -14 LUFS.
 6. `revisao-final`: sem narração, os avisos de "silêncio" são esperados.
+
+## Quando vier só a frase ou o versículo (sem arte pronta)
+
+Exemplo completo: `exemplos/mateus-16/` (`prep.py` recorta as peças, `motion.py` anima, `audio.sh` mixa, `seg.py` desenha a margem na folha).
+Os caminhos são os do projeto `~/projetos/mateus-16/{img,fontes,trabalho,audio}`; ajuste ao projeto novo.
+
+- **Texto idêntico ao enviado**, palavra e pontuação. Confira juntando os textos das cenas e os da arte final.
+- **Fontes** (Google Fonts, as mais próximas da arte): Montserrat 390 (linhas finas, creme), Playfair Display 480 (palavra grande, creme),
+  Playfair Display Italic 480 (destaque dourado). Entreletra -0,03 nas serifadas e linhas bem coladas.
+- **Camadas**: fundo limpo da arte 1 → feixe de luz → névoa → letras → objeto principal → pessoa/primeiro plano desfocado → poeira.
+  A palavra grande nasce de trás do objeto. Cada peça é gerada isolada em fundo preto (ou cinza, se for escura) e recortada.
+- Objeto passa de uma cena para a outra (o mundo sobe, fica atrás da mão e pousa na balança): é isso que faz virar história.
+- **Margem de segurança do Instagram** (em 1080x1440): texto e marca entre x 80–1000 e y 110–1330. Fora disso só imagem.
+  Marca nas cenas em y 1284 (250 px), no final em y 1236 (440 px).
+- Entrega: `RS=2` renderiza 2160x2880 (master) e dele sai o 1080x1440; mande também a arte final parada em PNG.
