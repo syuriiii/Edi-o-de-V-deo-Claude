@@ -148,8 +148,8 @@ class Destaque3D:
         livre_e, livre_d = 1 - faixa[:, : W // 2].mean(), 1 - faixa[:, W // 2:].mean()
         self.lado = 1 if livre_d >= livre_e else -1
         th = self.tam[1]                          # borda do corpo só na altura onde a frase fica (cabeça/ombro)
-        band = m[int(H * 0.33 - th * 0.45):int(H * 0.33 + th * 0.45), :, 0]
-        ocup = np.flatnonzero((band > 0.5).mean(0) > 0.08)
+        band = m[max(0, int(H * 0.33 - th * 0.55)):int(H * 0.33 + th * 0.55), :, 0]   # altura toda da frase (+sombra)
+        ocup = np.flatnonzero((band > 0.5).mean(0) > 0.02)   # ombro que aparece só nas linhas de baixo também conta
         if len(ocup):
             self.borda = (ocup.max() if self.lado > 0 else ocup.min()) / W
         else:
