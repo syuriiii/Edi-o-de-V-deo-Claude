@@ -139,6 +139,9 @@ def montar(a):
         if idx:
             ini = pos[idx[0]]["ini"] - 0.05
             destaques.append({"ini": ini, "fim": max(pos[idx[-1]]["fim"] + 0.7, ini + 1.8), "linhas": d["linhas"]})
+    destaques.sort(key=lambda d: d["ini"])
+    for d1, d2 in zip(destaques, destaques[1:]):   # destaque nunca encosta no seguinte
+        d1["fim"] = min(d1["fim"], d2["ini"] - 0.15)
     fotos, livre = [], 0.0
     pasta_fotos = os.path.expanduser(hist.get("pasta_fotos", os.path.join(P, "fotos")))
     pasta_broll = os.path.expanduser(hist.get("pasta_broll", os.path.join(P, "broll")))
@@ -169,12 +172,15 @@ def montar(a):
         fotos.append(item)
         livre = ini + dur + 0.4
     for f in fotos:  # foto nunca briga com destaque: encurta até 0,2 s antes dele (ou sai, se ficar < 1,5 s)
+        f["_pedido"] = (round(f["q0"] / fps, 2), round((f["q0"] + f["n"]) / fps, 2))
         for d in destaques:
             fa, fb = f["q0"] / fps, (f["q0"] + f["n"]) / fps
             if fa < d["fim"] and fb > d["ini"]:
                 f["n"] = round((d["ini"] - 0.2 - fa) * fps) if fa < d["ini"] else 0
     for f in [f for f in fotos if f["n"] < 1.5 * fps]:
-        print(f"  ⚠️ foto {os.path.basename(f['arq'])} sem espaço (destaque em cima) — reposicione no historia.json")
+        bate = [f"{d['ini']:.1f}-{d['fim']:.1f}" for d in destaques if f["_pedido"][0] < d["fim"] and f["_pedido"][1] > d["ini"]]
+        print(f"  ⚠️ foto {os.path.basename(f['arq'])} sem espaço: queria {f['_pedido'][0]}-{f['_pedido'][1]} s, "
+              f"destaque em {', '.join(bate)} — reposicione no historia.json")
         fotos.remove(f)
     planos = cameras.segurar_apos_fotos(planos, fotos, fps, cfg["cameras"].get("segurar_apos_foto", 1.8), destaques)
     planos = cameras.sem_troca_em_destaque(planos, destaques, fps)
@@ -229,6 +235,8 @@ def montar(a):
         if w:
             titulos.append({"ini": w["ini"] - 0.1, "fim": w["ini"] - 0.1 + tt.get("dur", 2.8), "texto": tt["texto"],
                             "tipo": tt.get("tipo", "data")})
+    if "legenda_fala" in hist:
+        cfg["legenda"]["fala"] = bool(hist["legenda_fala"])
     ass = legenda.gerar(mapa, destaques, W, H, os.path.join(T, "legenda.ass"), cfg["legenda"], hist.get("correcoes"), titulos) \
         if hist.get("legenda", True) else None
     print(f"[som] voz + trilha ({tc(total)})")

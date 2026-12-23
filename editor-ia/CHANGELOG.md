@@ -2,6 +2,12 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-23: v0.5
+- Testemunho **sem legenda de baixo**; o texto vem nos destaques, que viram 10–14 por vídeo (toda frase forte).
+  Pedido: "a legenda de baixo pode remover… tá cheia de problema… se é algo que merece o efeito de destaque, pode botar".
+  `perfis/testemunho.json` legenda.fala=false; `"legenda_fala": true` no historia.json religa.
+- "e Deus veio sobre mim" volta como destaque (pedido do cliente).
+
 ## 2026-12-23: v0.4 (revisão do cliente no testemunho)
 - **Sem travada**: silêncio real (pela energia) > 0,5 s dentro da fala vira corte, e a sobra de silêncio nas bordas sai
   (`montagem.apertar_pausas`). Pedido: "após a fala na base dessa droga dá uma travada", "tirar as travadas".

@@ -67,7 +67,7 @@ def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaque
     # 5b. legenda sempre visível quando ele fala (fora do destaque)
     import re
     ass = os.path.join(proj, "trabalho", "legenda.ass")
-    if os.path.exists(ass):
+    if os.path.exists(ass) and cfg["legenda"].get("fala", True):
         def seg(x):
             h, m, r = x.split(":")
             return int(h) * 3600 + int(m) * 60 + float(r)

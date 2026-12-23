@@ -203,7 +203,7 @@ class Destaque3D:
         # escala para caber no lado livre (perto dele, sem invadir, margem de 5%)
         gap = W * 0.025
         livre = (W * 0.95 - (self.borda * W + gap)) if self.lado > 0 else (self.borda * W - gap - W * 0.05)
-        esc = min(1.0, max(0.8, livre / tw)) * (1 + 0.035 * t / dur)
+        esc = min(1.0, max(0.6, livre / (tw * 1.035))) * (1 + 0.035 * t / dur)   # cresce sem invadir
         meia = tw * esc / 2
         cx = (self.borda * W + gap + meia) if self.lado > 0 else (self.borda * W - gap - meia)
         cx = min(max(cx, W * 0.05 + meia), W * 0.95 - meia)

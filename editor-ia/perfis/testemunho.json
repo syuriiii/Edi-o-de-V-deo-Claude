@@ -11,6 +11,6 @@
    "mensagem": {"plano": [4.5, 7.5], "zooms": ["push:1.0-1.08", 1.1], "frente": true}
   }
  },
- "legenda": {"max_palavras": 5, "max_chars": 34},
+ "legenda": {"max_palavras": 5, "max_chars": 34, "fala": false},
  "trilha": {"duck_db": 4, "atos": {"antes": -12, "luta": -11, "virada": -8, "climax": -6, "depois": -9, "mensagem": -10}}
 }

@@ -120,6 +120,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if cur:
         trechos.append(cur)
     todos = [b for tr in trechos for b in blocos(tr, cfg["max_palavras"], cfg["max_chars"], correcoes)]
+    if not cfg.get("fala", True):   # testemunho: sem legenda de baixo, o texto vem nos destaques (pedido do cliente)
+        todos = []
     for b in todos:
         for i, f in janelas:     # nunca invade o destaque
             if b["ini"] < i < b["fim"]:

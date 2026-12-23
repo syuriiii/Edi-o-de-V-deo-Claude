@@ -25,14 +25,16 @@ A conferência automática (`conferencia.md`) cobre os itens marcados com 🤖. 
 Pedidos que viraram regra. Conferir cada um assistindo o final, não só pela conferência automática.
 - [ ] **Sem travada**: nenhum respiro/pausa longa (> 0,5 s) depois de frase, nenhuma imagem parada; gaguejo e
       palavra arrastada saem (ex.: "na base dessa droga" + pausa). Conferir com `conferir_decupagem.py --so-fala`.
-- [ ] **Legenda de baixo sempre aparece** quando ele fala, inclusive durante foto, B-roll e motion; só some no
-      destaque. 🤖
+- [ ] **Testemunho: sem legenda de baixo** (pedido de 2026-12-23: "a legenda de baixo pode remover… tá cheia de
+      problema"); o texto vem nos **destaques**, que ficam mais frequentes (toda frase forte). Em vídeo com legenda de
+      fala ligada (`"legenda_fala": true`), ela aparece em toda fala fora do destaque 🤖.
 - [ ] **Margem de segurança** (5% de cada lado) em todo texto do motion: rótulo da foto, frase, destaque, nome.
 - [ ] **Contraste**: texto sobre parede clara ou foto clara ganha fundo branco/escuro suave (fade), nunca solto;
       a legenda branca da fala também (faixa escura suave embaixo nas telas claras).
 - [ ] **Foto certa no assunto certo**: foto que não é daquilo que ele fala (ex.: "vigília" com foto que não é da
       vigília) sai ou vai para a parte da transformação dele.
-- [ ] **Frases fortes viram destaque**: toda frase-tese ("eu entreguei o meu tudo pelo tudo de Deus") tem destaque.
+- [ ] **Frases fortes viram destaque**: toda frase-tese ("eu entreguei o meu tudo pelo tudo de Deus", "e Deus veio
+      sobre mim") tem destaque; ~1 a cada 15–20 s nos momentos fortes, nunca autolesão/suicídio como destaque.
 - [ ] **Destaque cinematográfico, não básico**: letra por letra, perto dele (ao lado, sem ficar longe), com
       profundidade/luz; animação de testemunho sério.
 - [ ] **Transições** nos momentos de mudança (passagens de ato, entrada/saída de telas) com o efeito sonoro de

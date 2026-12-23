@@ -45,10 +45,11 @@ Feito no **Remotion** (`motion/src/Galeria.tsx`, renderizado por `edicao/motion.
   por IA, RVM) e vem para fora, desfocada e funda → nítida; o bloco assenta **colado ao lado do corpo dele** (na altura
   da cabeça), dentro da margem de 5%, levemente girado em 3D e respirando; quando completa, um brilho de luz passa pela
   frase. Whoosh de cinema com o pico quando a linha grande começa. Ele sempre na frente; nunca em cima do rosto, nunca
-  longe dele, nunca cortado pela borda. Câmera não troca durante o destaque. 3–6 por vídeo; toda frase-tese entra
+  longe dele, nunca cortado pela borda. Câmera não troca durante o destaque. Sem legenda de baixo, 10–14 por vídeo (cada frase forte); toda frase-tese entra
   (ex.: "eu entreguei meu tudo / pelo tudo de Deus").
 - Nome e idade: datilografados no canto inferior esquerdo, discretos, sobre ele (não sobre foto).
-- Legenda da fala: Montserrat Bold branca, sombra suave, sempre visível (some só no destaque).
+- Legenda da fala: **desligada no testemunho** (o texto vem nos destaques). Se ligada (`"legenda_fala": true`):
+  Montserrat Bold branca, sombra suave, sempre visível (some só no destaque).
 - Abertura: frase forte (cold open) → tela-título → ele começa a história. **Nunca abrir com "Olá, meu nome é…"**.
 - Vinheta suave + grão de filme leve no vídeo inteiro (mesma ambiência das telas).
 
