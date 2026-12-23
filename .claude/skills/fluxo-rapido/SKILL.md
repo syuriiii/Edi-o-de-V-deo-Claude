@@ -1,6 +1,6 @@
 ---
 name: fluxo-rapido
-description: Comando único de edição (editar.py) usado por TODAS as skills de cliente (estilo-rb, estilo-serenari, estilo-ingrid-villarraso, estilo-tac, estilo-sin; estilo-fenix só na conferência) para editar com o mínimo de passos e de tokens: preparar (download + cor padrão + transcrição + resumo curto), cortes-auto (tira só silêncio sem cortar fala), decupar (render com sincronia exata + conferência de palavras + voz limpa), finalizar (render no estilo do cliente + conferência + entrega) e conferir (sincronia, volume, fala x legenda, grafia). Use sempre que for editar vídeo de qualquer cliente.
+description: Comando único de edição (editar.py) usado por TODAS as skills de cliente (estilo-rb, estilo-serenari, estilo-ingrid-villarraso, estilo-tac, estilo-sin; estilo-fenix só na conferência) para editar com o mínimo de passos e de tokens: preparar (download + cor padrão + transcrição + resumo curto), cortes-auto (tira só silêncio sem cortar fala), decupar (render com sincronia exata + conferência de palavras + voz limpa), revisar (revisão final obrigatória de cada corte, corrige sozinho), finalizar (render no estilo do cliente + conferência + entrega) e conferir (sincronia, volume, fala x legenda, grafia). Use sempre que for editar vídeo de qualquer cliente.
 ---
 
 # Fluxo rápido (editar.py)
@@ -21,6 +21,8 @@ não os logs nem o `mapa.md` inteiro.
      manual da decupagem). Clipe manual preciso: `{"arq":0,"ini":..,"fim":..,"exato":true}`.
 4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
+   **4b. Revisão obrigatória, todo cliente** (skill `revisao-final`): `python3 $E revisar --projeto ...` → acha e corrige sozinho
+   palavra cortada, voz de quem sopra o texto na emenda e silêncio errado; acusa retake. Só siga com "REVISÃO OK". O `finalizar` não renderiza sem isso.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).
 6. `python3 $E finalizar --projeto ... --so-frames 5,20,40` → olhe os PNGs. Depois sem `--so-frames`
    (`--musica trilha.mp3` se tiver trilha; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).

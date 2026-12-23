@@ -10,7 +10,8 @@
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
-- **Nenhuma fala cortada** (a cliente já reclamou): `tratamento-voz/scripts/auditar_cortes.py <projeto>` tem que dar "nenhuma fala cortada" antes do render e antes de entregar.
+- **Revisão final obrigatória em TODO vídeo, de qualquer cliente** (skill `revisao-final`): `editar.py revisar --projeto <P>` tem que dar "PROBLEMAS: 0"
+  antes do render e da entrega: sem palavra cortada, sem voz de quem sopra o texto na emenda, sem silêncio errado, sem retake. Não liberar aviso "no olho".
 - Trabalhe fora do repositório (ex.: `~/projetos/<nome>/`): vídeos, áudios e renders **nunca** vão para o Git.
 - Quando a cliente aprovar uma mudança de estilo, atualize o `MANUAL.md`/scripts da skill aqui e faça commit e push,
   para a próxima conversa já sair com o padrão novo.

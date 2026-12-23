@@ -23,5 +23,5 @@ for v in sys.argv[1:]:
         g=[e(T,int(w["ini"]*100),int(w["fim"]*100))-e(D,int(w["ini"]*100),int(w["fim"]*100)) for w in ws]
         ab+=[(w["w"],round(w["ini"],2),round(float(x-np.median(g))),"dB") for w,x in zip(ws,g) if x<np.median(g)-9]
     print(v,"palavras abafadas:",ab or "nenhuma")
-    if ab and not os.path.exists(P+"trabalho/voz_ok"): ERRO=1   # ouviu e está bom? crie trabalho/voz_ok
+    if ab: ERRO=1
 sys.exit(ERRO)

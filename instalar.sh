@@ -5,6 +5,7 @@ command -v ffmpeg >/dev/null || (apt-get update -qq && apt-get install -y -qq ff
 P="python3 -m pip install -q --disable-pip-version-check"
 python3 -c "import faster_whisper, gdown, rapidfuzz, numpy, PIL" 2>/dev/null || $P faster-whisper gdown rapidfuzz numpy pillow
 python3 -c "import torch, torchaudio" 2>/dev/null || $P torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+python3 -c "import transformers, soundfile, num2words" 2>/dev/null || $P transformers soundfile num2words   # revisão final (revisao-final)
 python3 -c "import df" 2>/dev/null || $P deepfilternet "av==16.1.0"
 # acha a pasta do pacote SEM importar (o import é justamente o que quebra antes do patch)
 F=$(python3 -c "import importlib.util,os;print(os.path.dirname(importlib.util.find_spec('df').origin))")/io.py

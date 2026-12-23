@@ -238,8 +238,8 @@ def mapear(P, C, segs, saida_json):
 
 
 def auditar(P):
-    """Fala cortada em algum corte? Compara com o áudio bruto (tratamento-voz/scripts/auditar_cortes.py)."""
-    r = subprocess.run(["python3", os.path.join(SKILLS, "tratamento-voz", "scripts", "auditar_cortes.py"), P], capture_output=True, text=True)
+    """Revisão final universal (skill revisao-final): palavra cortada, voz vazando na emenda, silêncio errado, retake. Não tem liberação manual."""
+    r = subprocess.run(["python3", os.path.join(SKILLS, "revisao-final", "scripts", "revisar.py"), P, "--ajustar"], capture_output=True, text=True)
     return r.returncode == 0, (r.stdout or r.stderr[-400:]).strip()
 
 
@@ -293,8 +293,24 @@ def cmd_decupar(a):
               [(round(w["ini"], 2), w["w"]) for w in perdidas])
     else:
         print("Conferido: nenhuma palavra escolhida foi cortada.")
-    print("Auditoria do fim e do começo de cada fala (áudio bruto):\n" + auditar(P)[1])
+    if not getattr(a, "sem_revisao", False):
+        ok, txt = auditar(P); print("Revisão de cada corte:\n" + txt)
+        if not ok:
+            print("TEM ERRO DE DECUPAGEM: rode editar.py revisar --projeto", P)
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
+
+
+# ------------------------------------------------------------------ revisar (corrige sozinho os cortes)
+def cmd_revisar(a):
+    """Revisa, corrige os cortes, refaz o decupado e revisa de novo (até 3 voltas). O que sobrar precisa de outra tomada ou ajuste à mão."""
+    P, cfg, C, K = projeto(a); cor = os.path.join(SKILLS, "revisao-final", "scripts", "corrigir.py"); a.sem_revisao = True
+    for volta in range(4):
+        ok, txt = auditar(P); print(txt, flush=True)
+        if ok:
+            print("REVISÃO OK"); return
+        if volta == 3:
+            sys.exit("AINDA TEM ERRO: troque a tomada ou ajuste cortes.json à mão nos pontos acima")
+        sh(["python3", cor, P, "cortes"]); cmd_decupar(a); sh(["python3", cor, P, "tempos"])
 
 
 # ------------------------------------------------------------------ finalizar
@@ -302,6 +318,10 @@ def cmd_finalizar(a):
     P, cfg, C, K = projeto(a)
     if not C.get("final"):
         sys.exit(C.get("final_nota", "este cliente não tem render automático"))
+    if not a.so_frames:      # trava: nenhum cliente renderiza com erro de decupagem
+        ok, txt = auditar(P); print(txt, flush=True)
+        if not ok:
+            sys.exit("NÃO RENDERIZEI: corrija com editar.py revisar --projeto " + P)
     fin = os.path.join(P, "final")
     nome = a.nome or os.path.basename(P)
     out = os.path.join(fin, f"{nome}.mp4")
@@ -439,14 +459,14 @@ def main():
     p = sub.add_parser("cortes-auto"); p.add_argument("--inicio", type=float, default=0.0)
     p.add_argument("--excluir", default=""); p.add_argument("--manter", default="")
     p.add_argument("--max-pausa", type=float, default=0.25)
-    sub.add_parser("decupar")
+    sub.add_parser("decupar"); sub.add_parser("revisar")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
     p = sub.add_parser("conferir"); p.add_argument("--video"); p.add_argument("--offset", type=float, default=0.0)
     for s in sub.choices.values():
         s.add_argument("--projeto", required=True); s.add_argument("--cliente", choices=[k for k in CLIENTES if not k.startswith("_")])
     a = ap.parse_args()
-    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar": cmd_decupar,
+    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar": cmd_decupar, "revisar": cmd_revisar,
      "finalizar": cmd_finalizar, "conferir": cmd_conferir}[a.etapa](a)
 
 
