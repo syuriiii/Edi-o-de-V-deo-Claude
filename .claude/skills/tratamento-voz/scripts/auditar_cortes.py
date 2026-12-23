@@ -35,6 +35,7 @@ for n, s in enumerate(S):
     seg = n + 1 < len(S) and cont(s, S[n + 1]) and S[n + 1]["ini"] * 100 <= fim; ant = n and cont(S[n - 1], s) and S[n - 1]["fim"] * 100 >= ini
     e, i = (fim - b) / 100, (a - ini) / 100
     if len(C["clipes"]) == len(S) and C["clipes"][n].get("cauda_ok"): e = 0   # conferido no ouvido/espectro: é respiração ou outra fala
+    if len(C["clipes"]) == len(S) and C["clipes"][n].get("inicio_ok"): i = 0
     ruins = [f"FIM cortado: '{ws[-1]}' segue por {e:.2f}s"] * (e >= .04 and not seg) + [f"COMEÇO cortado: '{ws[0]}' começa {i:.2f}s antes"] * (i >= .04 and not ant)
     for m in ruins: ruim += 1; print(f"  {t if 'COM' in m else t + d:6.2f}s clipe {n + 1} ({s['arquivo'][-12:-4]} {s['ini']:.2f}-{s['fim']:.2f}) {m}")
     if "--corrigir" in sys.argv and len(C["clipes"]) == len(S):

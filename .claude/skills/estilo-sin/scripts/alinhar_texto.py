@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Alinha o texto CERTO (conferido à mão) com o áudio da base decupada e grava palavras.json com o tempo exato de cada palavra.
-Use quando o Whisper erra ou "corrige" a fala. textos.txt = 1 linha por clipe do cortes.json, na mesma ordem.
+Use quando o Whisper erra ou "corrige" a fala. textos.txt = 1 linha por clipe do cortes.json, na mesma ordem; clipe sem fala = "-".
 Uso: python3 alinhar_texto.py final/decupado.mp4 final/decupado_relatorio.json trabalho/textos.txt trabalho/final/palavras.json
 """
 import json, re, subprocess, sys, unicodedata
@@ -15,7 +15,9 @@ segs = json.load(open(rel))["segmentos_detalhe"]; L = [l.strip() for l in open(t
 assert len(L) == len(segs), f"{len(L)} linhas para {len(segs)} clipes"
 t, W = 0.0, []
 for s, l in zip(segs, L):
-    d = s["fim"] - s["ini"]; a = au[int(t * 16000):int((t + d) * 16000)]; a = a / max(1e-3, np.abs(a).max()) * .9
+    d = s["fim"] - s["ini"]
+    if l == "-": t += d; continue            # clipe sem fala (caixa, logo da parede)
+    a = au[int(t * 16000):int((t + d) * 16000)]; a = a / max(1e-3, np.abs(a).max()) * .9
     with torch.no_grad(): lp = m(pr(a, sampling_rate=16000, return_tensors="pt").input_values).logits.log_softmax(-1)
     ws = l.split(); ids, dono = [], []
     for i, w in enumerate(ws):

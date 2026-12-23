@@ -45,5 +45,5 @@ python3 $T/remapear.py $P                  # só se palavras.json e roteiro.json
 ## Fala cortada (obrigatório antes do render e da entrega)
 
 `python3 $T/auditar_cortes.py $P` compara cada corte com o áudio **bruto** e aponta palavra que acaba ou começa pela metade, e voz apagada junto com respiro. Transcrição não serve para isso: o Whisper completa a palavra cortada ("contrata…" vira "contratação").
-Para cada aviso: ouvir o trecho no bruto, esticar `fim`/`ini` em `cortes.json`, renderizar o decupado e auditar de novo. Se o que vem depois é respiração ou outra tentativa da fala, marcar o clipe com `"cauda_ok": "motivo"`.
+Para cada aviso: ouvir o trecho no bruto, esticar `fim`/`ini` em `cortes.json`, renderizar o decupado e auditar de novo. Se o que vem depois é respiração ou outra tentativa da fala, marcar o clipe com `"cauda_ok": "motivo"` (ou `"inicio_ok"`). Sala com gente conversando ao fundo gera muitos avisos: confira pelo volume quadro a quadro, um por um; no meio deles costuma haver corte de verdade.
 Depois do tratamento: `python3 $T/conferir_voz.py $P` (o tratamento não pode ter comido o final de nenhuma fala).
