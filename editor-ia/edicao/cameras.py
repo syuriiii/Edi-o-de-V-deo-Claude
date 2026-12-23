@@ -38,7 +38,9 @@ def planejar(peds, palavras, mc, atos_por_item, cfg):
     cams = mc["cameras"]
     frente = cfg.get("frente", 0)
     planos, cam_ant, zoom_ant = [], None, None
-    for p in peds:
+    for ip, p in enumerate(peds):
+        if "cartela" in p:
+            continue
         ato = atos_por_item.get(p["item"], "antes")
         regra = cfg["atos"].get(ato, cfg["atos"]["antes"])
         trocas = _pontos_de_troca(p, palavras, regra["plano"], cfg["plano_minimo"])
@@ -56,7 +58,7 @@ def planejar(peds, palavras, mc, atos_por_item, cfg):
             if cam == cam_ant and z == zoom_ant:      # sem outra câmera: pelo menos o zoom muda
                 z = zooms[-1] if z != zooms[-1] else zooms[0]
             planos.append({"cam": cam, "ini": round(a, 3), "fim": round(b, 3), "zoom": z, "ato": ato,
-                           "corte": k == 0})
+                           "corte": k == 0, "ped": ip})
             cam_ant, zoom_ant = cam, z
     return planos
 
@@ -64,8 +66,12 @@ def planejar(peds, palavras, mc, atos_por_item, cfg):
 def em_quadros(planos, peds, fps):
     """Converte os planos (tempo mestre) para quadros de saída, colados aos quadros dos pedaços."""
     out, i = [], 0
-    for p in peds:
-        dentro = [pl for pl in planos if pl["ini"] >= p["ini"] - 1e-3 and pl["fim"] <= p["fim"] + 1e-3]
+    for ip, p in enumerate(peds):
+        if "cartela" in p:
+            out.append({"cartela": p["cartela"], "fundo": p.get("fundo"), "cam": -1, "zoom": "cartela", "ato": "cartela", "corte": True,
+                        "q0": round(p["out_ini"] * fps), "n": p["quadros"], "src": 0.0, "ini": 0.0, "fim": 0.0})
+            continue
+        dentro = [pl for pl in planos if pl.get("ped") == ip]
         q0 = round(p["out_ini"] * fps)
         restante = p["quadros"]
         for j, pl in enumerate(dentro):

@@ -1,12 +1,77 @@
-{"nome":"teste","sequencia":[
- {"s":"S000","txt":"eu nasci"},
- {"s":"S003","txt":"eu morei na rua"},
- {"s":"S004","txt":"até que um dia"},
- {"s":"S005","txt":"hoje eu tenho"}],
- "atos":{"S000":"antes","S003":"luta","S004":"virada","S005":"depois"},
- "fotos":[{"arq":"foto0.jpg","s":"S003","palavra":"rua","dur":3.6,"fase":"antes"},
-          {"arq":"foto1.jpg","s":"S005","palavra":"família","dur":2.5}],
- "destaques":[{"s":"S004","de":3,"ate":5,"linhas":["até que um dia","tudo mudou"]}],
- "titulos":[{"s":"S000","texto":"Nome Sobrenome","tipo":"nome","dur":3},{"s":"S003","palavra":"anos","texto":"2019"}],
- "cameras":{"frente":0},
- "musicas":[]}
+{
+ "nome": "teste",
+ "sequencia": [
+  {
+   "s": "S000",
+   "txt": "eu nasci"
+  },
+  {
+   "s": "S003",
+   "txt": "eu morei na rua"
+  },
+  {
+   "cartela": [
+    "eu morei",
+    "na rua"
+   ],
+   "dur": 2.5
+  },
+  {
+   "s": "S004",
+   "txt": "até que um dia"
+  },
+  {
+   "s": "S005",
+   "txt": "hoje eu tenho"
+  }
+ ],
+ "atos": {
+  "S000": "antes",
+  "S003": "luta",
+  "S004": "virada",
+  "S005": "depois"
+ },
+ "fotos": [
+  {
+   "arq": "foto0.jpg",
+   "s": "S003",
+   "palavra": "rua",
+   "dur": 3.6,
+   "fase": "antes"
+  },
+  {
+   "arq": "foto1.jpg",
+   "s": "S005",
+   "palavra": "família",
+   "dur": 2.5
+  }
+ ],
+ "destaques": [
+  {
+   "s": "S004",
+   "de": 3,
+   "ate": 5,
+   "linhas": [
+    "até que um dia",
+    "tudo mudou"
+   ]
+  }
+ ],
+ "titulos": [
+  {
+   "s": "S000",
+   "texto": "Nome Sobrenome",
+   "tipo": "nome",
+   "dur": 3
+  },
+  {
+   "s": "S003",
+   "palavra": "anos",
+   "texto": "2019"
+  }
+ ],
+ "cameras": {
+  "frente": 0
+ },
+ "musicas": []
+}

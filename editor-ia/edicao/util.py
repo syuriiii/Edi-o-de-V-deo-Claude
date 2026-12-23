@@ -115,4 +115,6 @@ def perfil(nome):
 
 def tc(t):
     """Segundos → m:ss.d (curto, para os resumos)."""
-    return f"{int(t // 60)}:{t % 60:04.1f}"
+    s = "-" if t < 0 else ""
+    t = round(abs(t), 1)
+    return f"{s}{int(t // 60)}:{t % 60:04.1f}"

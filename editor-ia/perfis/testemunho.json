@@ -12,5 +12,5 @@
   }
  },
  "legenda": {"max_palavras": 5, "max_chars": 34},
- "trilha": {"atos": {"antes": -18, "luta": -16, "virada": -12, "climax": -11, "depois": -14, "mensagem": -15}}
+ "trilha": {"duck_db": 4, "atos": {"antes": -12, "luta": -11, "virada": -8, "climax": -6, "depois": -9, "mensagem": -10}}
 }

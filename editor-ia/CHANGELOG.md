@@ -2,6 +2,20 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-23: v0.2 (1º testemunho real)
+- **Cartela** ("o vídeo para e mostra a frase"): quadro congelado da gravação escurecido no violeta da cena, ou
+  **fundo de arte gerado** para o clima da frase (fumaça / parede rachada / feixe de luz); flash + impacto na entrada;
+  serifa itálica pequena + Creato ExtraBold grande **coladas**, revelação por máscara, barra fina violeta.
+  Pedido: "para e mostra a frase com relação àquilo"; a 1ª versão (fundo chapado, linhas longe) foi reprovada:
+  "não tem estética, não tem contraste… elas estão muito longe, não passa seriedade, o fundo é feio";
+  "gerar lá uma imagem background melhor… algo que traz peso… na hora que ele fala uma frase de algo horrível".
+- Trilha **por fase**, uma faixa por ato com troca suave (4 s); na virada a troca cai no respiro. Volume mais alto.
+  Pedido: "a música tem que estar combinando com o tipo de coisa que está sendo falado… vai mudando o clima de forma suave".
+- Sincronia **por trecho**: celular que perde segundos no meio da gravação (offset muda) é detectado; a câmera não é
+  usada na zona do salto. Motivo: no 1º vídeo a lateral pulou 3,7 s no meio.
+- Imagem ruim relativa à própria câmera (cena escura de propósito não é "ruim").
+- `historia.json`: `"ato"` no item (divide a fala no ponto exato da virada), `"cartela"` com `"fundo"`, músicas por ato.
+
 ## 2026-12-20: v0.1 (projeto novo)
 - Estrutura nova: comando único `./editar`, código em um pacote só (`edicao/`), regras numeradas, perfis em JSON,
   skills/agents/commands, teste ponta a ponta. Motivo: o repositório antigo tinha 4 cópias da mesma decupagem.

@@ -65,6 +65,11 @@ def preparar(a):
                    f"{c['confianca']} | {tc(c['cobre'][0])}–{tc(c['cobre'][1])} | {ruins:.0f}s |")
     lin += ["", f"Falas: {len(falas)} · duração bruta {tc(mestre['dur'])}", "Quadros das câmeras: trabalho/cam*.jpg "
             "(veja qual é FRENTE e qual é LATERAL e anote em historia.json → cameras).", "Próximo: ler falas.md e escrever trabalho/historia.json."]
+    for i, c in enumerate(mc["cameras"]):
+        if c.get("trechos"):
+            lin.append(f"⚠️ cam{i} perdeu/ganhou tempo no meio da gravação: sincronia por trecho "
+                       + ", ".join(f"desde {tc(t)} {o:+.3f}s" for t, o in c["trechos"])
+                       + ". Nas zonas de salto a câmera não é usada.")
     if any(c["confianca"] < 8 for c in mc["cameras"]):
         lin.append("⚠️ Sincronia com confiança baixa: confira o rascunho (boca x som) antes do final.")
     with open(os.path.join(P, "resumo.md"), "w") as f:
@@ -98,13 +103,14 @@ def montar(a):
     blocos = montagem.itens_para_palavras(hist, falas, palavras)
     peds = montagem.pedacos(blocos, palavras, en, cfg["decupagem"])
     fim_max = min(c["cobre"][1] for c in mc["cameras"] if c["cobre"][0] <= peds[-1]["ini"]) - 0.05
-    peds[-1]["fim"] = min(peds[-1]["fim"] + cfg["respiro_final"], fim_max)   # ~1 s de respiro no final
+    if "cartela" not in peds[-1]:
+        peds[-1]["fim"] = min(peds[-1]["fim"] + cfg["respiro_final"], fim_max)   # ~1 s de respiro no final
     peds, mapa, total = montagem.linha_do_tempo(peds, palavras, fps)
     # 2. atos → câmeras
     atos_item, atual = {}, "antes"
     for k, it in enumerate(hist["sequencia"]):
         chave = it.get("s", "").split("-")[0]
-        atual = hist.get("atos", {}).get(chave, atual)
+        atual = it.get("ato") or hist.get("atos", {}).get(chave, atual)   # "ato" no item vale mais
         atos_item[k] = atual
     planos = cameras.em_quadros(cameras.planejar(peds, palavras, mc, atos_item, cfg["cameras"]), peds, fps)
     marcos_atos, ult = [], None
@@ -135,7 +141,7 @@ def montar(a):
     fotos, livre = [], 0.0
     pasta_fotos = os.path.expanduser(hist.get("pasta_fotos", os.path.join(P, "fotos")))
     for fo in hist.get("fotos", []):
-        w = ancora(fo["s"], fo.get("palavra"))
+        w = ancora(fo["s"], fo.get("palavra"), fo.get("de", 0))
         if not w:
             print(f"  ⚠️ foto {fo['arq']}: fala {fo['s']} não entrou no corte")
             continue
@@ -146,7 +152,8 @@ def montar(a):
         viz = [os.path.join(pasta_fotos, g["arq"]) for g in hist.get("fotos", [])
                if g["arq"] != fo["arq"] and g.get("fase", "antes") == "antes"][:4] if estilo == "mural" else []
         fotos.append({"arq": os.path.join(pasta_fotos, fo["arq"]), "q0": round(ini * fps), "n": round(dur * fps),
-                      "fase": fase, "estilo": estilo, "vizinhas": viz})
+                      "fase": fase, "estilo": estilo, "vizinhas": viz,
+                      "fundo": fo.get("fundo") or hist.get("fundo_fotos")})
         livre = ini + dur + 0.4
     for f in fotos:  # foto nunca briga com destaque: encurta até 0,2 s antes dele (ou sai, se ficar < 1,5 s)
         for d in destaques:
@@ -168,9 +175,10 @@ def montar(a):
         if hist.get("legenda", True) else None
     print(f"[som] voz + trilha ({tc(total)})")
     v = trilha.voz(peds, os.path.join(T, "mestre48.wav"), fps, os.path.join(T, "voz.wav"), limpar=not a.rascunho)
-    marcos = {"atos": marcos_atos, "virada": virada, "fotos": [(f["q0"] / fps, (f["q0"] + f["n"]) / fps) for f in fotos],
+    marcos = {"cartelas": [p["out_ini"] for p in peds if "cartela" in p], "atos": marcos_atos, "virada": virada, "fotos": [(f["q0"] / fps, (f["q0"] + f["n"]) / fps) for f in fotos],
               "destaques": [d["ini"] for d in destaques]}
-    musicas = [os.path.expanduser(m) for m in hist.get("musicas", [])]
+    musicas = [os.path.expanduser(m) if isinstance(m, str) else dict(m, arq=os.path.expanduser(m["arq"]))
+               for m in hist.get("musicas", [])]
     audio = trilha.mix(v, total, marcos, musicas, cfg["trilha"], os.path.join(T, "mix.wav"))
     nome = hist.get("nome", os.path.basename(P.rstrip("/")))
     saida = os.path.join(P, f"{nome}_{'rascunho' if a.rascunho else 'final'}.mp4")

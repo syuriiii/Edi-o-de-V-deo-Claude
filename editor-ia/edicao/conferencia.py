@@ -15,9 +15,9 @@ def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaque
 
     # 1. nenhuma fala cortada: nas bordas de cada pedaço o áudio do mestre tem de estar sem voz
     cortadas = []
-    for p in peds:
+    for p in [p for p in peds if "cartela" not in p]:
         for t, lado in ((p["ini"] + 0.005, "início"), (p["fim"] - 0.005, "fim")):
-            if energia.voz(t):
+            if energia.voz(t) and not energia.no_vale(t):
                 viz = [w for w in palavras if w["ini"] - 0.1 <= t <= w["fim"] + 0.1]
                 cortadas.append(f"{lado} {tc(p['out_ini'] if lado == 'início' else p['out_fim'])} "
                                 f"('{viz[0]['w'] if viz else '?'}')")

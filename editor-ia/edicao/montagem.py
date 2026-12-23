@@ -22,6 +22,23 @@ class Energia:
         i = int(t / PASSO)
         return 0 <= i < len(self.d) and self.d[i] > self.limiar
 
+    def vale(self, a, b):
+        """Instante mais silencioso entre a e b, se for silêncio de verdade (abaixo do limiar); senão None."""
+        i, j = max(0, int(a / PASSO)), min(len(self.d), int(b / PASSO) + 1)
+        if j - i < 2:
+            return None
+        # suaviza 3 passos para não cair num buraco de 10 ms no meio de uma palavra
+        seg = np.convolve(self.d[i:j], np.ones(3) / 3, "same")
+        k = int(np.argmin(seg))
+        # silêncio de verdade, ou o ponto mais baixo de uma transição colada (≥ 8 dB abaixo do pico em volta)
+        return (i + k) * PASSO if seg[k] < self.limiar - 3 or (seg[k] < self.limiar + 4 and seg.max() - seg[k] >= 8) else None
+
+    def no_vale(self, t, raio=0.08):
+        """A borda está no ponto mais baixo da vizinhança (corte certo mesmo sem silêncio)."""
+        i, r = int(t / PASSO), max(1, int(raio / PASSO))
+        viz = self.d[max(0, i - r): i + r + 1]
+        return len(viz) > 0 and self.d[min(i, len(self.d) - 1)] <= viz.min() + 2 and viz.max() - viz.min() >= 8
+
     def estender(self, t, direcao, maximo, limite):
         """Anda a partir de t enquanto houver voz (até `maximo` s e sem passar de `limite`)."""
         passos = 0
@@ -44,6 +61,9 @@ def itens_para_palavras(historia, falas, palavras):
     por_id = {f["id"]: f for f in falas}
     blocos = []
     for k, it in enumerate(historia["sequencia"]):
+        if "cartela" in it:  # tela da frase: o vídeo "para" e mostra a frase (sem voz, a trilha respira)
+            blocos.append({"cartela": it["cartela"], "dur": it.get("dur", 3.2), "item": k, "fundo": it.get("fundo")})
+            continue
         if "t" in it:  # trecho manual em segundos do mestre
             a, b = it["t"]
             idx = [i for i, w in enumerate(palavras) if w["ini"] >= a - 0.05 and w["fim"] <= b + 0.05]
@@ -68,11 +88,15 @@ def itens_para_palavras(historia, falas, palavras):
 
 def pedacos(blocos, palavras, energia, cfg):
     """Gera os pedaços [ini, fim] do mestre. Une o que é contínuo; quebra pausa longa (vira corte de câmera)."""
-    sel = set(i for b in blocos for i in b["idx"])
+    sel = set(i for b in blocos for i in b.get("idx", []))
     pre, pos = cfg["respiro_ini"], cfg["respiro_fim"]
     max_pausa = cfg["max_pausa"]
     out = []
     for b in blocos:
+        if "cartela" in b:
+            out.append({"cartela": b["cartela"], "ini": 0.0, "fim": b["dur"], "palavras": [], "item": b["item"],
+                        "fundo": b.get("fundo")})
+            continue
         # quebra o bloco em corridas de palavras consecutivas e sem pausa longa
         corridas, cur = [], [b["idx"][0]]
         for i in b["idx"][1:]:
@@ -87,11 +111,23 @@ def pedacos(blocos, palavras, energia, cfg):
             a, z = c[0], c[-1]
             lim_a = palavras[a - 1]["fim"] + 0.03 if a > 0 else 0.0
             lim_z = palavras[z + 1]["ini"] - 0.03 if z + 1 < len(palavras) else 1e9
+            # vizinha que SAI: o tempo do Whisper às vezes come o fim da nossa palavra (ou começa a dela cedo).
+            # O limite real é o vale de silêncio entre as duas, se existir.
+            if z + 1 < len(palavras) and z + 1 not in sel:
+                nx = palavras[z + 1]
+                v = energia.vale(palavras[z]["fim"] - 0.02, min(nx["fim"], nx["ini"] + max(0.12, (nx["fim"] - nx["ini"]) / 2)))
+                if v is not None and v > lim_z:
+                    lim_z = v
+            if a > 0 and a - 1 not in sel:
+                pv = palavras[a - 1]
+                v = energia.vale(max(pv["ini"], pv["fim"] - max(0.12, (pv["fim"] - pv["ini"]) / 2)), palavras[a]["ini"] + 0.02)
+                if v is not None and v < palavras[a]["ini"]:
+                    lim_a = max(v, pv["ini"]) if v > lim_a else lim_a
             if a > 0 and a - 1 in sel and palavras[a]["ini"] - palavras[a - 1]["fim"] > max_pausa:
                 lim_a = (palavras[a - 1]["fim"] + palavras[a]["ini"]) / 2   # pausa longa: corta no meio do silêncio
             if z + 1 < len(palavras) and z + 1 in sel and palavras[z + 1]["ini"] - palavras[z]["fim"] > max_pausa:
                 lim_z = (palavras[z]["fim"] + palavras[z + 1]["ini"]) / 2
-            ini = energia.estender(palavras[a]["ini"], -1, 0.30, lim_a)
+            ini = energia.estender(palavras[a]["ini"], -1, 0.50, lim_a)
             fim = energia.estender(palavras[z]["fim"], +1, 0.45, lim_z)
             ini = max(lim_a, ini - pre)
             fim = min(lim_z, fim + pos)
@@ -100,6 +136,9 @@ def pedacos(blocos, palavras, energia, cfg):
     unidos = [out[0]] if out else []
     for p in out[1:]:
         q = unidos[-1]
+        if "cartela" in p or "cartela" in q:
+            unidos.append(p)
+            continue
         no_meio = [i for i in range(q["palavras"][-1] + 1, p["palavras"][0])]
         if p["ini"] >= q["fim"] - 0.001 and p["ini"] - q["fim"] < 0.4 and not no_meio:
             q["fim"], q["palavras"] = p["fim"], q["palavras"] + p["palavras"]

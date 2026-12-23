@@ -40,7 +40,7 @@ def _afim(img, W, H, escala, cx=0.5, cy=0.5, giro=0.0):
 
 
 class Foto:
-    def __init__(self, arq, W, H, fps, dur, fase="depois", estilo=None):
+    def __init__(self, arq, W, H, fps, dur, fase="depois", estilo=None, fundo_arte=None):
         self.W, self.H, self.fps, self.dur = W, H, fps, dur
         img = ImageOps.exif_transpose(Image.open(arq)).convert("RGB")
         self.cor = self._tom(img, "depois")
@@ -54,6 +54,10 @@ class Foto:
         self.fundo = Image.blend(Image.new("RGB", fundo.size, (8, 8, 10)), fundo, 0.42)
         self.fundo_cor = Image.blend(Image.new("RGB", fundo.size, (8, 8, 10)),
                                      _cover(self.cor, int(W * 1.3), int(H * 1.3)).filter(ImageFilter.GaussianBlur(W / 40)), 0.42)
+        if fundo_arte:  # fundo de arte (sem desfoque atrás de pessoas): mesma identidade das cartelas
+            import os
+            arte = _cover(Image.open(os.path.expanduser(fundo_arte)).convert("RGB"), int(W * 1.3), int(H * 1.3))
+            self.fundo = self.fundo_cor = Image.blend(Image.new("RGB", arte.size, (6, 5, 9)), arte, 0.75)
         self.cartao_pb, self.mask = self._cartao(self.pb)
         self.cartao_cor, _ = self._cartao(self.cor)
         self.full_pb = _cover(self.pb, int(W * 1.15), int(H * 1.15))
@@ -155,14 +159,18 @@ class Mural:
     luz vermelha/âmbar de lado, fios vermelhos ligando as fotos, foco raso (só a foto da vez nítida) e a
     câmera passeando devagar até ela. As fotos ganham tom envelhecido (pouca cor), não P&B puro."""
 
-    def __init__(self, arqs, W, H, fps, dur, semente=0):
+    def __init__(self, arqs, W, H, fps, dur, semente=0, fundo_arte=None):
         self.W, self.H, self.fps, self.dur = W, H, fps, dur
         rng = np.random.default_rng(semente + 11)
+        self.arte = fundo_arte
         CW, CH = int(W * 2.0), int(H * 2.0)
         fundo = rng.normal(0, 1, (CH // 8, CW // 8)).astype(np.float32)
         fundo = np.asarray(Image.fromarray(((fundo * 18) + 40).clip(0, 255).astype(np.uint8)).resize((CW, CH), Image.BICUBIC), np.float32)
         tela = np.stack([fundo * 0.55, fundo * 0.32, fundo * 0.28], 2)              # quadro de cortiça escuro
         canvas = Image.fromarray(tela.clip(0, 255).astype(np.uint8))
+        if fundo_arte:  # parede da identidade do vídeo (ex.: concreto rachado na luz violeta) no lugar da cortiça
+            import os
+            canvas = ImageOps.fit(Image.open(os.path.expanduser(fundo_arte)).convert("RGB"), (CW, CH), Image.LANCZOS)
         draw = ImageDraw.Draw(canvas)
         # posições: a foto principal perto do centro, as outras em volta
         n = len(arqs)
@@ -200,7 +208,7 @@ class Mural:
         d = np.sqrt(((xx - CW / 2) / (H * 0.55)) ** 2 + ((yy - CH / 2) / (H * 0.55)) ** 2)
         foco = np.clip(1.4 - d, 0, 1)[..., None]                                     # foco raso na principal
         luz = np.clip(1.25 - 0.9 * np.sqrt(((xx - CW * 0.35) / CW) ** 2 + ((yy - CH * 0.3) / CH) ** 2), 0.25, 1.15)[..., None]
-        tinta = np.array([1.0, 0.80, 0.68], np.float32)                               # luz âmbar/vermelha de lado
+        tinta = np.array([1.0, 0.80, 0.68], np.float32) if not fundo_arte else np.array([0.97, 0.92, 1.05], np.float32)
         self.canvas = Image.fromarray((nitido * foco + borrado * (1 - foco)) .__mul__(luz * tinta).clip(0, 255).astype(np.uint8))
         self.sentido = 1 if semente % 2 == 0 else -1
         self.graos = [rng.normal(0, 5, (H, W, 1)).astype(np.float32) for _ in range(3)]
@@ -215,3 +223,96 @@ class Mural:
         rgb = np.asarray(_afim(self.canvas, self.W, self.H, esc, cx, cy, self.sentido * 1.5 * (1 - p)), np.float32)
         alpha = min(_smooth(t / 0.35), _smooth((self.dur - t) / 0.4))
         return np.clip(rgb + self.graos[k % 3], 0, 255), alpha
+
+
+class Cartela:
+    """O vídeo PARA e mostra a frase (documentário): o último quadro congela, escurece e ganha a luz da
+    própria gravação (violeta), com push-in lento — sem desfoque. Entrada com flash curto (o impacto sonoro
+    vem da trilha). Linha de cima em serifa itálica (seriedade), frase em Creato ExtraBold grande, as duas
+    COLADAS; cada linha sobe por máscara, e uma barra fina violeta cresce embaixo.
+    texto: "frase" ou ["linha de cima", "FRASE FORTE"]. fundo: quadro RGB (H, W, 3) ou None."""
+
+    COR = np.array([150, 95, 255], np.float32)      # violeta da luz da gravação
+
+    def __init__(self, texto, W, H, fps, dur, fundo=None, imagem=None):
+        from PIL import ImageFont
+        from .util import ASSETS
+        import os
+        self.W, self.H, self.fps, self.dur = W, H, fps, dur
+        cima, baixo = (texto if isinstance(texto, list) else ["", texto])
+        f_cima = ImageFont.truetype(os.path.join(ASSETS, "fontes", "AppleGaramond-BoldItalic.ttf"), round(H * 0.074))
+        f_baixo = ImageFont.truetype(os.path.join(ASSETS, "fontes", "CreatoDisplay-ExtraBold.otf"), round(H * 0.118))
+        # fundo: quadro congelado → escuro, puxado para o violeta da cena, vinheta forte (o centro respira)
+        self.drift = 0.0
+        if imagem:   # fundo de arte (gerado para o clima da frase): cobre a tela, mantém a cor, deriva lateral
+            im = ImageOps.fit(Image.open(os.path.expanduser(imagem)).convert("RGB"), (W, H), Image.LANCZOS)
+            f = np.asarray(im, np.float32) * 0.85
+            self.drift = 0.025
+        else:        # quadro congelado da própria gravação, puxado para o violeta da cena
+            if fundo is None:
+                fundo = np.zeros((H, W, 3), np.uint8)
+            f = np.asarray(fundo, np.float32)
+            luma = f.mean(2, keepdims=True)
+            f = (0.55 * f + 0.45 * luma * self.COR / 200) * 0.42
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
+        f *= np.clip(1.15 - d ** 1.6, 0.12, 1)[..., None]
+        self.fundo = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8))
+        # texto: cada linha vira uma camada RGBA; linhas coladas (entrelinha curta)
+        self.linhas = []
+        topo = []
+        for txt, fonte, cor in ((cima, f_cima, (225, 210, 255)), (baixo.upper(), f_baixo, (255, 255, 255))):
+            if not txt:
+                continue
+            while fonte.getlength(txt) > W * 0.84 and fonte.size > 20:
+                fonte = fonte.font_variant(size=int(fonte.size * 0.94))
+            bb = fonte.getbbox(txt)
+            im = Image.new("RGBA", (bb[2] - bb[0] + 60, bb[3] - bb[1] + 60), (0, 0, 0, 0))
+            dr = ImageDraw.Draw(im)
+            # sombra suave embaixo (dá peso sem contorno)
+            sombra = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(sombra).text((30 - bb[0], 34 - bb[1]), txt, font=fonte, fill=(0, 0, 0, 170))
+            im.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(8)))
+            dr.text((30 - bb[0], 30 - bb[1]), txt, font=fonte, fill=cor + (255,))
+            topo.append(im)
+        gap = -int(H * 0.034)                                   # linhas coladas
+        alt = sum(i.height for i in topo) + gap * (len(topo) - 1)
+        y = (H - alt) // 2 - int(H * 0.02)
+        for i in topo:
+            self.linhas.append((i, (W - i.width) // 2, y))
+            y += i.height + gap
+        self.barra_y = y - gap + int(H * 0.022)
+        self.barra_w = int(max(i.width for i in topo) * 0.32)
+        self.graos = [np.random.default_rng(i).normal(0, 5, (H, W, 1)).astype(np.float32) for i in range(4)]
+
+    def quadro(self, k):
+        t, W, H = k / self.fps, self.W, self.H
+        # push-in lento do quadro congelado
+        z = 1.0 + (0.06 + self.drift * 2) * _smooth(t / self.dur)
+        bw, bh = int(W / z), int(H / z)
+        x0 = int((W - bw) / 2 + (W - bw) / 2 * (self.drift / 0.05) * (2 * _smooth(t / self.dur) - 1) * 0.6)
+        tela = self.fundo.crop((x0, (H - bh) // 2, x0 + bw, (H - bh) // 2 + bh)).resize((W, H), Image.BILINEAR)
+        tela = tela.convert("RGBA")
+        sai = _smooth((self.dur - t) / 0.45)                   # saída: texto sobe e some
+        for j, (im, x, y) in enumerate(self.linhas):
+            e = _ease((t - 0.18 - j * 0.16) / 0.55)
+            if e <= 0:
+                continue
+            # máscara: a linha sobe de dentro de uma "janela" do tamanho dela
+            dy = int((1 - e) * im.height * 0.9) - int((1 - sai) * H * 0.02)
+            camada = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            camada.alpha_composite(im, (0, max(0, dy)))
+            if sai < 1:
+                camada.putalpha(camada.split()[3].point(lambda v, f=sai: int(v * f)))
+            tela.alpha_composite(camada, (x, y))
+        # barra violeta cresce do centro
+        eb = _ease((t - 0.55) / 0.5) * sai
+        if eb > 0:
+            w = int(self.barra_w * eb)
+            ImageDraw.Draw(tela).rectangle([W // 2 - w // 2, self.barra_y, W // 2 + w // 2, self.barra_y + max(2, H // 270)],
+                                           fill=tuple(int(c) for c in self.COR) + (255,))
+        rgb = np.asarray(tela.convert("RGB"), np.float32)
+        flash = max(0.0, 1 - t / 0.16) * 0.55                   # flash de entrada (2-4 quadros)
+        rgb = rgb * (1 - flash) + 255 * flash
+        rgb *= 0.25 + 0.75 * min(1.0, sai + 0.35)               # escurece na saída
+        return np.clip(rgb + self.graos[k % 4], 0, 255).astype(np.uint8)

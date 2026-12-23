@@ -30,7 +30,7 @@ def voz(peds, audio48, fps, destino, limpar=True):
         a = int(round(p["ini"] * SR_MIX))
         n = int(round(p["quadros"] / fps * SR_MIX))
         q = np.zeros(n, np.float32)
-        seg = x[a: a + n]
+        seg = x[a: a + n] if "cartela" not in p else np.zeros(0, np.float32)
         q[: len(seg)] = seg
         f = int(0.006 * SR_MIX)
         q[:f] *= np.linspace(0, 1, f)
@@ -109,20 +109,37 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
     v[: min(n, len(voz_arr))] = voz_arr[:n]
     tv = cfg["atos"]
     virada = marcos.get("virada")
-    # trilha: 1 ou 2 faixas (dor → esperança, trocando na virada)
+    # trilha por fase: musicas = ["a.mp3", "b.mp3"] (troca na virada) ou
+    # [{"arq": "a.mp3", "ato": "antes"}, {"arq": "b.mp3", "ato": "luta"}, {"arq": "c.mp3", "ato": "virada"}]
+    # Cada faixa entra quando começa o ato dela. Troca SUAVE (crossfade de 4 s) em todo ato; na virada a troca
+    # cai dentro do respiro (trilha quase muda), então a nova entra limpa junto com o impacto.
     m = np.zeros(n, np.float32)
-    if musicas:
-        a = _nivelar(_carregar(musicas[0]))
-        if len(musicas) > 1 and virada:
-            b = _nivelar(_carregar(musicas[1]))
-            k = int(virada * SR_MIX)
-            f = int(0.08 * SR_MIX)
-            m[:k] = _loop(a, k)
-            m[k - f: k] *= np.linspace(1, 0, f)
-            m[k:] = _loop(b, n - k)
-            m[k: k + f] *= np.linspace(0, 1, f)
-        else:
-            m = _loop(a, n)
+    faixas = []
+    for i, mu in enumerate(musicas or []):
+        if isinstance(mu, str):
+            mu = {"arq": mu, "ato": None if i == 0 else "virada"}
+        t0 = 0.0 if i == 0 else next((t for t, at in marcos["atos"] if at == mu.get("ato")), None)
+        if t0 is not None:
+            faixas.append((mu["arq"], t0, mu.get("inicio", 0.0)))
+    faixas = [f for f in faixas if f]
+    faixas.sort(key=lambda f: f[1])
+    for j, f in enumerate(faixas):
+        arq, t0 = f[0], f[1]
+        ofs = f[2] if len(f) > 2 else 0.0
+        t1 = faixas[j + 1][1] if j + 1 < len(faixas) else total
+        na_virada = virada is not None and abs(t0 - virada) < 0.05
+        cf = 0.25 if na_virada else (4.0 if j else 0.0)            # crossfade de entrada
+        cf_sai = 0.25 if (j + 1 < len(faixas) and virada is not None and abs(t1 - virada) < 0.05) else (4.0 if j + 1 < len(faixas) else 0.0)
+        k0, k1 = int(max(0.0, t0 - cf / 2) * SR_MIX), min(n, int((t1 + cf_sai / 2) * SR_MIX))
+        sinal = _nivelar(_carregar(arq))[int(ofs * SR_MIX):]
+        trecho = _loop(sinal, k1 - k0)
+        g = np.ones(k1 - k0, np.float32)
+        fi, fo = int(cf * SR_MIX), int(cf_sai * SR_MIX)
+        if fi:
+            g[:fi] = np.sin(np.linspace(0, np.pi / 2, fi)) ** 2           # potência constante
+        if fo:
+            g[-fo:] = np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
+        m[k0:k1] += trecho * g
     pts = [(0.0, tv.get(marcos["atos"][0][1] if marcos["atos"] else "antes", -17))]
     for t, ato in marcos["atos"]:
         pts += [(max(0, t - 0.01), pts[-1][1]), (t + 2.0, tv.get(ato, -16))]
@@ -164,6 +181,9 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
         r = _riser()
         poe(r, virada, sons["riser"], len(r) / SR_MIX)
         poe(_sfx("impacto.mp3"), virada, sons["impacto"], 0.05)
+    for t in marcos.get("cartelas", []):  # o vídeo "para": impacto seco no congelamento + brilho na frase
+        poe(_sfx("impacto.mp3"), t, sons["impacto"] - 2, 0.03)
+        poe(_sfx("swoosh_up.mp3"), t + 0.2, sons["destaque"] - 2, 0.12)
         poe(_sfx("brilho.mp3"), virada + 0.05, sons["brilho"])
     for t in marcos.get("destaques", []):
         if not virada or abs(t - virada) > 0.5:
