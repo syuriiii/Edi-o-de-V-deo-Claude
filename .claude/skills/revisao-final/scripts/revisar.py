@@ -60,7 +60,7 @@ def analisa(P, audio=None):
         if s["arq"] not in C: C[s["arq"]] = load(A[s["arq"]])
         x = C[s["arq"]]; q = max(0, s["ini"] - 1.); y = x[int(q * SR):int((s["fim"] + 1.) * SR)]; ch = f"{A[s['arq']]}|{q:.3f}|{s['fim']:.3f}"
         if ch not in K: K[ch] = letras(y)
-        o = [(a + q, c) for a, c in K[ch]]; g = quadros(y); dur = lambda z: int((z - q) / .02)
+        o = [(a + q, c) for a, c in K[ch]]; g = quadros(y); dur = lambda z: max(0, int((z - q) / .02))
         pk = np.percentile(g[dur(s["ini"]):dur(s["fim"])], 85); piso = np.percentile(g, 6)
         # janela de letras com folga: até 0,30 s fora do corte ainda pode ser a própria fala
         alvo = "".join(falado(w["w"]) for w in ws)
@@ -136,11 +136,14 @@ def analisa(P, audio=None):
         for j in range(i + 1, min(len(q) - 3, i + 90)):
             if q[j][1] - q[i][1] < 25 and [z[0] for z in q[i:i+4]] == [z[0] for z in q[j:j+4]]: rep.append(f"{' '.join(w['w'] for w in W[i:i+4])} ({q[i][1]:.1f}s e {q[j][1]:.1f}s)")
         if q[i][0] == q[i+1][0] and len(q[i][0]) > 1: rep.append(f"palavra dobrada {W[i]['w']} ({q[i][1]:.1f}s)")
-    try: CJ = json.load(open(P + "/trabalho/cortes.json"))["clipes"]
-    except Exception: CJ = []
+    try: J0 = json.load(open(P + "/trabalho/cortes.json")); CJ = J0["clipes"]
+    except Exception: J0, CJ = {}, []
     if len(CJ) == len(R):
         for r, c in zip(R, CJ):
             if c.get("prova") and r.get("prob"): r["prova"] = f"{c['prova']} [{'; '.join(r['prob'])}]"; r["prob"] = []
+    rot = J0.get("roteiro_repete", {}); chave = lambda z: " ".join(sem(i) for i in z.split(" (")[0].split())   # frase que o roteiro repete de propósito: sai da conta, mas aparece
+    vis = [z for z in rep if any(chave(z) == " ".join(sem(i) for i in f.split()) for f in rot)]; rep = [z for z in rep if z not in vis]
+    if vis: R[0]["prova"] = "; ".join([R[0]["prova"]] * ("prova" in R[0]) + [f"repete no roteiro: {z}: {m}" for z in vis for f, m in rot.items() if chave(z) == " ".join(sem(i) for i in f.split())])
     R[0].setdefault("prob", []).extend("REPETIDO (retake?): " + z for z in rep)
     sil = [z for z in sil if z[0] < W[-1]["fim"] - .3 and z[1] > W[0]["ini"] + .1]
     return R, sil, t

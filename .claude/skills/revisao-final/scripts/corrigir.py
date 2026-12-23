@@ -13,7 +13,7 @@ if acao == "cortes":
     for k, c in enumerate(C):
         if not c["txt"]: N.append(dict(arq=c["arq"], ini=c["ini"], fim=c["fim"], exato=True, k=k)); continue
         ult, prox = k == len(C) - 1, C[k + 1] if k + 1 < len(C) else None
-        ini = c["ini"] if k == 0 else max(c["E0"] - .05, c["lim0"]); folga = .09 if c["txt"][-1] in ".?!:" else .05
+        ini = max(0, c["ini"] if k == 0 else max(c["E0"] - .05, c["lim0"])); folga = .09 if c["txt"][-1] in ".?!:" else .05
         fim = min(c["E1"] + folga, max(c["lim1"], c["E1"])); fim = max(fim, c["fim"]) if ult else fim
         if prox and prox["arq"] == c["arq"] and prox["ini"] >= c["fim"] - .05: fim = min(fim, max(c["fim"], prox["ini"]))
         ini, fim = round(ini, 3), round(fim, 3); cur = ini; first = True
@@ -23,7 +23,7 @@ if acao == "cortes":
             if y - x < .08 or x > fim or y > fim: continue
             N.append(dict(arq=c["arq"], ini=round(cur, 3), fim=round(x, 3), exato=True, cont=not first, k=k)); cur, first = y, False
         N.append(dict(arq=c["arq"], ini=round(cur, 3), fim=fim, exato=True, cont=not first, k=k))
-    G(P + "/trabalho/cortes.json", {"clipes": [{q: w for q, w in n.items() if q != "k"} for n in N]}); G(B + "/donos.json", [n["k"] for n in N])
+    G(P + "/trabalho/cortes.json", {**{q: w for q, w in J(P + "/trabalho/cortes.json").items() if q != "clipes"}, "clipes": [{q: w for q, w in n.items() if q != "k"} for n in N]}); G(B + "/donos.json", [n["k"] for n in N]); shutil.copy(P + "/trabalho/ajuste.json", B)   # o decupar grava outro ajuste.json; os tempos precisam deste
     print(os.path.basename(P), f"{sum(c['d'] for c in C):.1f}s → {sum(n['fim'] - n['ini'] for n in N):.1f}s,", len(C), "→", len(N), "pedaços")
 else:
     A = J(B + "/decupado_relatorio.json")["segmentos_detalhe"]; Z = J(P + "/final/decupado_relatorio.json")["segmentos_detalhe"]; dono = J(B + "/donos.json"); assert len(Z) == len(dono), "refaça o decupado"
@@ -36,7 +36,7 @@ else:
             if s < Z[i]["ini"]: return tz[i]
             if s <= Z[i]["fim"]: return tz[i] + s - Z[i]["ini"]
         return tz[q[-1] + 1] + (max(0, t - ta[-1]) if k == len(A) - 1 else 0)
-    W = J(B + "/palavras.json")["palavras"]; aj = J(P + "/trabalho/ajuste.json")["clipes"]
+    W = J(B + "/palavras.json")["palavras"]; aj = J(B + "/ajuste.json")["clipes"]
     k = lambda t: next((i for i in range(len(A)) if t < ta[i + 1] - .02), len(A) - 1)
     for i, w in enumerate(W):
         kk = k(w["ini"]); ult = i + 1 == len(W) or k(W[i + 1]["ini"]) != kk; a, b = m(w["ini"]), m(w["fim"]); z = [j for j, d in enumerate(dono) if d == kk][-1]
