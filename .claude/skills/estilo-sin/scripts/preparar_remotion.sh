@@ -22,7 +22,7 @@ dec = P + "/final/decupado.mp4"; w, h, r = q(dec, "stream=width,height,r_frame_r
 a = c.get("ini", s["fim"]); b = min(c.get("fim", a + T), fim - .02)
 if b - a < 1.5 / fps: a = max(0, b - .1)
 est = T / (b - a); cd = O + ".cauda.mp4"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", A, "-an", "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,setpts=(PTS-STARTPTS)*{est:.4f}" + (f",minterpolate=fps={r}:mi_mode=blend" if est > 1.15 else f",fps={r}") + f",tpad=stop_mode=clone:stop_duration=1,trim=duration={T:.4f},format=yuv420p", "-c:v", "libx264", "-crf", "14", cd], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", A, "-an", "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,setpts=(PTS-STARTPTS)*{est:.4f}" + f",fps={r}" + f",tpad=stop_mode=clone:stop_duration=1,trim=duration={T:.4f},format=yuv420p", "-c:v", "libx264", "-crf", "14", cd], check=True)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dec, "-i", cd, "-i", V, "-filter_complex", f"[0:v]setsar=1,format=yuv420p,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[v];[2:a]apad=pad_dur={T:.4f}[s]", "-map", "[v]", "-map", "[s]", "-r", r, "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-ar", "48000", "-c:a", "aac", "-b:a", "256k", O], check=True); os.remove(cd)
 print(f"fim: {b - a:.2f}s reais em {T:.2f}s")
 PY
