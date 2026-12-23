@@ -82,7 +82,7 @@ def itens_para_palavras(historia, falas, palavras):
                 if norm(trava) not in real and real not in norm(trava):
                     raise ValueError(f"item {k} ({it.get('s')}): trava '{trava}' ≠ '{real}'. Refaça historia.json.")
         if idx:
-            blocos.append({"idx": idx, "item": k})
+            blocos.append({"idx": idx, "item": k, "ato": bool(it.get("ato"))})
     return blocos
 
 
@@ -107,7 +107,7 @@ def pedacos(blocos, palavras, energia, cfg):
                 corridas.append(cur)
                 cur = [i]
         corridas.append(cur)
-        for c in corridas:
+        for nc, c in enumerate(corridas):
             a, z = c[0], c[-1]
             lim_a = palavras[a - 1]["fim"] + 0.03 if a > 0 else 0.0
             lim_z = palavras[z + 1]["ini"] - 0.03 if z + 1 < len(palavras) else 1e9
@@ -131,7 +131,8 @@ def pedacos(blocos, palavras, energia, cfg):
             fim = energia.estender(palavras[z]["fim"], +1, 0.45, lim_z)
             ini = max(lim_a, ini - pre)
             fim = min(lim_z, fim + pos)
-            out.append({"ini": round(ini, 3), "fim": round(fim, 3), "palavras": c, "item": b["item"]})
+            out.append({"ini": round(ini, 3), "fim": round(fim, 3), "palavras": c, "item": b["item"],
+                        "novo_ato": b.get("ato", False) and nc == 0})
     # junta pedaços vizinhos e contínuos no bruto (sem nada cortado no meio) → menos cortes à toa
     unidos = [out[0]] if out else []
     for p in out[1:]:
@@ -140,6 +141,12 @@ def pedacos(blocos, palavras, energia, cfg):
             unidos.append(p)
             continue
         no_meio = [i for i in range(q["palavras"][-1] + 1, p["palavras"][0])]
+        if p.get("novo_ato"):   # começo de ato fica separado (marca música/câmera); se for fala contínua, costura
+            if not no_meio and p["ini"] - q["fim"] < 0.4:
+                q["fim"] = p["ini"]
+                p["costura"] = True
+            unidos.append(p)
+            continue
         if p["ini"] >= q["fim"] - 0.001 and p["ini"] - q["fim"] < 0.4 and not no_meio:
             q["fim"], q["palavras"] = p["fim"], q["palavras"] + p["palavras"]
         else:
@@ -150,7 +157,9 @@ def pedacos(blocos, palavras, energia, cfg):
 def linha_do_tempo(peds, palavras, fps):
     """Arredonda cada pedaço a quadros inteiros (imagem e som com o MESMO tamanho) e mapeia as palavras."""
     t, quadro, mapa = 0.0, 0, []
-    for p in peds:
+    for k, p in enumerate(peds):
+        if p.get("costura") and k:          # continua do quadro exato onde o anterior parou (sem pular/repetir som)
+            p["ini"] = peds[k - 1]["fim"]
         n = max(1, round((p["fim"] - p["ini"]) * fps))
         p["fim"] = round(p["ini"] + n / fps, 6)
         p["out_ini"], p["out_fim"], p["quadros"] = quadro / fps, (quadro + n) / fps, n

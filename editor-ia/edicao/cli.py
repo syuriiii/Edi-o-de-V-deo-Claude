@@ -182,8 +182,15 @@ def montar(a):
     audio = trilha.mix(v, total, marcos, musicas, cfg["trilha"], os.path.join(T, "mix.wav"))
     nome = hist.get("nome", os.path.basename(P.rstrip("/")))
     saida = os.path.join(P, f"{nome}_{'rascunho' if a.rascunho else 'final'}.mp4")
-    print(f"[imagem] {len(planos)} planos, {len(fotos)} fotos, {len(destaques)} destaques → {saida}")
-    render.renderizar(planos, fotos, mc, W, H, fps, round(total * fps), audio, saida, ass, socos, cfg["cameras"], a.rascunho)
+    if getattr(a, "so_audio", False) and os.path.exists(saida):   # ajuste só de som: troca o áudio, imagem intacta
+        print(f"[som] trocando só o áudio de {saida}")
+        tmp = saida.replace(".mp4", "_tmp.mp4")
+        sh(["ffmpeg", "-y", "-v", "error", "-i", saida, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", tmp])
+        os.replace(tmp, saida)
+    else:
+        print(f"[imagem] {len(planos)} planos, {len(fotos)} fotos, {len(destaques)} destaques → {saida}")
+        render.renderizar(planos, fotos, mc, W, H, fps, round(total * fps), audio, saida, ass, socos, cfg["cameras"], a.rascunho)
     # 5. quadros para o Claude olhar (1 por foto, destaque e alguns planos) + conferência
     tempos = sorted({round((f["q0"] + f["n"] * 0.5) / fps, 2) for f in fotos} | {round(d["ini"] + 0.6, 2) for d in destaques}
                     | {round((p["q0"] + 5) / fps, 2) for p in planos[:: max(1, len(planos) // 6)]})
@@ -236,6 +243,7 @@ def main():
     p = sub.add_parser("montar")
     p.add_argument("--projeto", required=True)
     p.add_argument("--rascunho", action="store_true")
+    p.add_argument("--so-audio", action="store_true", help="refaz só voz/trilha e troca o áudio do vídeo já renderizado")
     p = sub.add_parser("musica")
     p.add_argument("termo", nargs="?", default="")
     p.add_argument("--efeito", action="store_true")

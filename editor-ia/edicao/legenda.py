@@ -63,10 +63,10 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Fala,Montserrat Bold,{tam},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,-0.5,0,1,0,2,2,60,60,{H - y_leg},1
-Style: DestCima,Montserrat Light,{round(tam * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,-1,0,1,0,2,5,60,60,0,1
+Style: DestCima,Apple Garamond,{round(tam * 1.45)},&H00FFE0EA,&H00FFFFFF,&H00000000,{sombra},-1,-1,0,0,100,100,0,0,1,0,2,5,60,60,0,1
 Style: Nome,Montserrat ExtraBold,{round(H * 0.16)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,0,0,4,0,0,0,1
 Style: Data,Montserrat Light,{round(tam * 1.5)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,1,0,1,0,2,1,0,0,0,1
-Style: DestBaixo,Montserrat ExtraBold,{round(tam * 2.3)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,-2,0,1,0,3,5,60,60,0,1
+Style: DestBaixo,Creato Display ExtraBold,{round(tam * 2.6)},&H00FFFFFF,&H00FFFFFF,&H00000000,{sombra},0,0,0,0,100,100,0,0,1,0,3,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -80,7 +80,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     cx, cy = W // 2, round(H * (0.62 if vertical else 0.74))
     for d in destaques:
         cima, baixo = d["linhas"]
-        g = round(tam * 1.25 * 0.5 + tam * 2.3 * 0.42)  # linhas coladas
+        g = round(tam * 1.45 * 0.42 + tam * 2.6 * 0.36)  # linhas coladas (mesma linguagem da cartela)
         ev.append(f"Dialogue: 1,{_t(d['ini'])},{_t(d['fim'])},DestCima,,0,0,0,,"
                   f"{{\\pos({cx},{cy - g})\\fad(180,220)\\blur6\\t(0,260,\\blur0.6)\\fscx92\\fscy92\\t(0,300,\\fscx100\\fscy100)}}{cima}")
         ev.append(f"Dialogue: 1,{_t(d['ini'] + 0.12)},{_t(d['fim'])},DestBaixo,,0,0,0,,"

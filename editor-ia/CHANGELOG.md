@@ -14,6 +14,11 @@ Uma linha por mudança de estilo/comportamento: data · o quê · por quê (pala
 - Sincronia **por trecho**: celular que perde segundos no meio da gravação (offset muda) é detectado; a câmera não é
   usada na zona do salto. Motivo: no 1º vídeo a lateral pulou 3,7 s no meio.
 - Imagem ruim relativa à própria câmera (cena escura de propósito não é "ruim").
+- Destaque sobre o vídeo na mesma linguagem da cartela (Apple Garamond itálica + Creato ExtraBold, maior, colado).
+- Fotos (antes): alterna mural na parede da identidade com P&B sobre fumaça; depois/virada sobre feixe de luz.
+- Começo de ato não se funde ao pedaço anterior (a música/câmera marcam o clímax); fala contínua vira **costura**
+  (quadro exato, sem fade nem som repetido). Voz limpa (DeepFilterNet) corrigida para o torchaudio novo.
+  Áudio travado no tamanho da linha do tempo (o loudnorm comia ~90 ms e cortava a imagem). `montar --so-audio`.
 - `historia.json`: `"ato"` no item (divide a fala no ponto exato da virada), `"cartela"` com `"fundo"`, músicas por ato.
 
 ## 2026-12-20: v0.1 (projeto novo)

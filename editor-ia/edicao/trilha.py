@@ -26,15 +26,17 @@ def _carregar(arq, sr=SR_MIX):
 def voz(peds, audio48, fps, destino, limpar=True):
     x = _carregar(audio48)
     partes = []
-    for p in peds:
+    for k, p in enumerate(peds):
         a = int(round(p["ini"] * SR_MIX))
         n = int(round(p["quadros"] / fps * SR_MIX))
         q = np.zeros(n, np.float32)
         seg = x[a: a + n] if "cartela" not in p else np.zeros(0, np.float32)
         q[: len(seg)] = seg
         f = int(0.006 * SR_MIX)
-        q[:f] *= np.linspace(0, 1, f)
-        q[-f:] *= np.linspace(1, 0, f)
+        if not p.get("costura"):                                   # costura = fala contínua: sem fade na emenda
+            q[:f] *= np.linspace(0, 1, f)
+        if not (k + 1 < len(peds) and peds[k + 1].get("costura")):
+            q[-f:] *= np.linspace(1, 0, f)
         partes.append(q)
     v = np.concatenate(partes)
     bruto = destino.replace(".wav", "_bruta.wav")
@@ -42,11 +44,17 @@ def voz(peds, audio48, fps, destino, limpar=True):
     fonte = bruto
     if limpar:
         try:  # DeepFilterNet3 limitado a 25 dB (limpeza total deixa as pausas "secas" e soa estalo)
-            from df.enhance import enhance, init_df, load_audio, save_audio
+            import torch
+            from df.enhance import enhance, init_df
             m, st, _ = init_df()
-            au, _ = load_audio(bruto, sr=st.sr())
+            # leitura/gravação pelo próprio projeto (torchaudio novo não tem mais info/load do jeito que o df usa)
+            fonte_sr = st.sr()
+            tmp48 = destino.replace(".wav", "_df_in.wav")
+            sh(["ffmpeg", "-y", "-v", "error", "-i", bruto, "-ac", "1", "-ar", str(fonte_sr), tmp48])
+            arr, _ = ler_wav(tmp48)
+            limpo = enhance(m, st, torch.from_numpy(np.asarray(arr, np.float32))[None], atten_lim_db=25)
             fonte = destino.replace(".wav", "_df.wav")
-            save_audio(fonte, enhance(m, st, au, atten_lim_db=25), st.sr())
+            gravar_wav(fonte, limpo.squeeze(0).numpy().astype(np.float32), fonte_sr)
         except Exception as e:  # noqa: BLE001
             print(f"  (sem DeepFilterNet: {e}) — seguindo com a voz original")
     sh(["ffmpeg", "-y", "-v", "error", "-i", fonte, "-af",
@@ -191,7 +199,7 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
     final = np.stack([v + trilha + fx] * 2, 1).astype(np.float32)
     tmp = destino.replace(".wav", "_pre.wav")
     gravar_wav(tmp, final.reshape(-1), SR_MIX, canais=2)
-    sh(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", "loudnorm=I=-14:TP=-2:LRA=11", "-ar", str(SR_MIX),
+    sh(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", "loudnorm=I=-14:TP=-2:LRA=11,apad", "-ar", str(SR_MIX),
         "-t", f"{total:.6f}", destino])
     return destino
 

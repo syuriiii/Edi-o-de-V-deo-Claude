@@ -20,7 +20,8 @@ Referência aprovada: testemunho documental "1 ano caminhando" (16:9, entrevista
 - Nome: grande, translúcido, deslizando atrás da cena, na 1ª vez que ele aparece.
 - Ano/lugar: Montserrat Light branco, canto inferior esquerdo, quando ele cita o ano/lugar.
 - Legenda da fala: Montserrat Bold branca, sem contorno, sombra suave, até 5 palavras, embaixo.
-- Destaque (viradas de chave): 2 linhas coladas, Light pequena + ExtraBold grande, entra do desfoque e assenta.
+- Destaque (viradas de chave): 2 linhas coladas, Apple Garamond itálica pequena + Creato ExtraBold grande
+  (a mesma linguagem da cartela), entra do desfoque e assenta.
   Use 3 a 6 por vídeo, só nas frases que mudam a história.
 
 ## Cartelas ("o vídeo para e mostra a frase")
