@@ -81,6 +81,7 @@ def analisa(P, audio=None):
         T1, T0 = ul[0][0] if ul else s["fim"] - .1, pl[0][0] if pl else s["ini"] + .08
         # letras coladas na última palavra (sem espaço e sem a voz subir de novo) são a cauda dela mesma; com espaço ou subida = outra fala
         seq = [(a_, c) for a_, c in o if a_ > T1 + .005]; u0 = T1; vale = lambda b_: min([nivel(x, z, z + .03) for z in np.arange(u0, max(u0 + .01, b_ - .01), .02)])
+        Tb = T1
         for a_, c in seq:
             if not sem(c) or a_ - T1 > .22 or nivel(x, a_, a_ + .05) > vale(a_ + .03) + 9: break
             T1 = a_
@@ -103,7 +104,7 @@ def analisa(P, audio=None):
         E0 = q + j * .02
         bf = fechada(P, s)      # a boca fechou e não abriu mais: o que vem depois é voz de outra pessoa
         for u, v in bf:
-            if u > T1 - .15 and u < E1 and v > min(E1, s["fim"]) - .1: E1 = max(T1, u + .1)
+            if u > Tb - .15 and u < E1 and v > min(E1, s["fim"]) - .1: E1 = max(Tb, u + .04)
         r.update(E0=round(E0, 3), E1=round(E1, 3), lim0=round(lim0, 3), lim1=round(lim1, 3))
         ouve = lambda Z: "".join(c for _, c in sorted(Z))
         dentro_fora = [z for z in prox if z[0] < s["fim"] - .01 and nivel(x, z[0] - .02, z[0] + .05) > pk - 32]
