@@ -1,4 +1,5 @@
 """Conferência automática. Só entrega com tudo ✅ (ou com o item explicado ao usuário)."""
+import os
 from rapidfuzz import fuzz
 
 from .falantes import norm
@@ -63,6 +64,18 @@ def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaque
     # 5. fotos não brigam com destaque e não passam do vídeo
     bate = [f["arq"].split("/")[-1] for f in fotos for d in destaques
             if f["q0"] / cfg["fps"] < d["fim"] and (f["q0"] + f["n"]) / cfg["fps"] > d["ini"]]
+    # 5b. legenda sempre visível quando ele fala (fora do destaque)
+    import re
+    ass = os.path.join(proj, "trabalho", "legenda.ass")
+    if os.path.exists(ass):
+        def seg(x):
+            h, m, r = x.split(":")
+            return int(h) * 3600 + int(m) * 60 + float(r)
+        evs = [(seg(a), seg(b)) for a, b in re.findall(r"Dialogue: 0,([\d:.]+),([\d:.]+),Fala,", open(ass).read())]
+        sem_leg = [tc(w["ini"]) for w in mapa
+                   if not any(d["ini"] - 0.05 <= (w["ini"] + w["fim"]) / 2 <= d["fim"] + 0.05 for d in destaques)
+                   and not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b + 0.02 for a, b in evs)]
+        item(not sem_leg, "legenda aparece em toda fala fora do destaque" + (f" — sem legenda em {', '.join(sem_leg[:6])}" if sem_leg else ""))
     item(not bate, "fotos sem sobrepor destaque" + (f" — {', '.join(bate)}" if bate else ""))
     # 6. técnica do arquivo final
     if video:

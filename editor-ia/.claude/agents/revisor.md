@@ -8,4 +8,5 @@ Leia `regras/01-qualidade.md`. No projeto indicado:
 2. Monte UMA grade de `trabalho/quadros/*.jpg` (`ffmpeg ... tile=4x4`) e olhe: legenda sobre o rosto? foto certa
    na fala certa? cor estranha? zoom pixelado?
 3. Opcional, se pedirem: transcreva o final com o modelo `small` e procure bastidor/repetição que escapou.
+4. Passe pela lista **Revisão do cliente** de `regras/01-qualidade.md`, item a item.
 Devolva uma lista curta: [ok] ou [corrigir] item → como. Nada de elogio, nada de resumo longo.

@@ -21,5 +21,24 @@ A conferência automática (`conferencia.md`) cobre os itens marcados com 🤖. 
 - Abertura forte nos primeiros 5 s (gancho). Final limpo, na mensagem, sem "é isso, tchau".
 - 🤖 Foto nunca em cima de destaque. Foto entra no momento exato em que ele fala daquilo.
 
+## Revisão do cliente (testemunho Fernando, 2026-12-23): conferir em TODO vídeo
+Pedidos que viraram regra. Conferir cada um assistindo o final, não só pela conferência automática.
+- [ ] **Sem travada**: nenhum respiro/pausa longa (> 0,5 s) depois de frase, nenhuma imagem parada; gaguejo e
+      palavra arrastada saem (ex.: "na base dessa droga" + pausa). Conferir com `conferir_decupagem.py --so-fala`.
+- [ ] **Legenda de baixo sempre aparece** quando ele fala, inclusive durante foto, B-roll e motion; só some no
+      destaque. 🤖
+- [ ] **Margem de segurança** (5% de cada lado) em todo texto do motion: rótulo da foto, frase, destaque, nome.
+- [ ] **Contraste**: texto sobre parede clara ou foto clara ganha fundo branco/escuro suave (fade), nunca solto;
+      a legenda branca da fala também (faixa escura suave embaixo nas telas claras).
+- [ ] **Foto certa no assunto certo**: foto que não é daquilo que ele fala (ex.: "vigília" com foto que não é da
+      vigília) sai ou vai para a parte da transformação dele.
+- [ ] **Frases fortes viram destaque**: toda frase-tese ("eu entreguei o meu tudo pelo tudo de Deus") tem destaque.
+- [ ] **Destaque cinematográfico, não básico**: letra por letra, perto dele (ao lado, sem ficar longe), com
+      profundidade/luz; animação de testemunho sério.
+- [ ] **Transições** nos momentos de mudança (passagens de ato, entrada/saída de telas) com o efeito sonoro de
+      passagem aprovado (o do final), sempre combinando.
+- [ ] **Trilha com arco**: tensão (não melancólica/arrastada) na fase escura → troca para trilha de transformação
+      (clássica/épica que cresce) na virada. Nunca a mesma música chata o vídeo todo.
+
 ## Entrega
 - `~/entregas/<nome>/<nome>_final.mp4`. Resumo curto ao usuário: duração bruta → final, o que saiu, ⚠️ restantes.

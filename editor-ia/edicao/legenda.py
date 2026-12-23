@@ -105,9 +105,29 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     janelas = [(d["ini"], d["fim"]) for d in destaques]
-    for b in blocos(mapa, cfg["max_palavras"], cfg["max_chars"], correcoes):
-        if any(b["ini"] < f and b["fim"] > i for i, f in janelas):
-            continue  # fala normal some durante o destaque
+    # legenda sempre visível: só as palavras DENTRO do destaque saem (antes cortava o bloco inteiro e sobrava fala sem
+    # legenda). Os trechos fora dos destaques viram blocos próprios, que nunca atravessam uma janela.
+    trechos, cur = [], []
+    for w in mapa:
+        meio = (w["ini"] + w["fim"]) / 2
+        dentro = any(i - 0.05 <= meio <= f + 0.05 for i, f in janelas)
+        if dentro or (cur and any(cur[-1]["fim"] <= i <= w["ini"] for i, f in janelas)):
+            if cur:
+                trechos.append(cur)
+            cur = []
+        if not dentro:
+            cur.append(w)
+    if cur:
+        trechos.append(cur)
+    todos = [b for tr in trechos for b in blocos(tr, cfg["max_palavras"], cfg["max_chars"], correcoes)]
+    for b in todos:
+        for i, f in janelas:     # nunca invade o destaque
+            if b["ini"] < i < b["fim"]:
+                b["fim"] = i
+            if b["ini"] < f < b["fim"] and b["ini"] >= i:
+                b["ini"] = f
+        if b["fim"] - b["ini"] < 0.2:
+            continue
         ev.append(f"Dialogue: 0,{_t(b['ini'])},{_t(b['fim'])},Fala,,0,0,0,,{{\\blur0.6\\fad(80,60)}}{b['txt']}")
     cx = W // 2
     for d in ([] if cfg.get("destaque_3d", True) else destaques):   # (destaque 3D vai no render; aqui só a versão chapada)

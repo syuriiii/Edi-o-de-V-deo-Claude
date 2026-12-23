@@ -87,8 +87,22 @@ class Clipe:
         self.p.wait()
 
 
+class Transicao:
+    """Transição do cliente (luz vazada / queimado de filme sobre preto), somada por cima em modo tela (screen):
+    o preto não aparece, só a luz. Centrada no corte."""
+
+    def __init__(self, arq, W, H, fps):
+        self.c = Clipe(arq, W, H, fps, 10 ** 6, fade=None)
+        self.n = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", arq],
+                                            capture_output=True, text=True).stdout or 1) * fps)
+
+    def aplicar(self, out, k):
+        tr = self.c.quadro(k)[0]
+        return 255 - (255 - out.astype(np.float32)) * (255 - tr) / 255
+
+
 def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=None, socos=(), cfg_cam=None,
-               rascunho=False, destaques=()):
+               rascunho=False, destaques=(), transicoes=()):
     # ambiência do vídeo inteiro (mesma das telas): vinheta suave + grão de filme leve
     vf = ["vignette=angle=PI/5.5", "noise=alls=4:allf=t"] + ([f"ass={ass}"] if ass else [])
     enc = subprocess.Popen(
@@ -102,12 +116,42 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
     for f in fotos:  # f: {q0, n, arq, fase, estilo}
         fotos_ativas.append(f)
     escritos, ultimo_cam = 0, None
+    trans = []
+    for t in transicoes:      # {"q": quadro do corte, "arq": clipe}: a transição fica centrada no corte
+        b = subprocess.run(["ffmpeg", "-v", "error", "-i", t["arq"], "-vf", f"fps={fps},scale=32:18,format=gray",
+                            "-f", "rawvideo", "-"], capture_output=True).stdout
+        brilho = np.frombuffer(b, np.uint8).reshape(-1, 18 * 32).mean(1)
+        trans.append(dict(t, q0=t["q"] - int(brilho.argmax())))   # o clarão máximo cai exatamente no corte
+    trans.sort(key=lambda x: x["q0"])
+    ativas = []
+
+    class _Saida:      # todo quadro passa aqui: aplica as transições ativas (pelo nº do quadro na saída)
+        def write(self, b):
+            while trans and trans[0]["q0"] <= escritos:
+                t = trans.pop(0)
+                t["obj"] = Transicao(t["arq"], W, H, fps)
+                ativas.append(t)
+            if ativas:
+                fr = np.frombuffer(b, np.uint8).reshape(H, W, 3)
+                for t in list(ativas):
+                    k = escritos - t["q0"]
+                    if k >= t["obj"].n:
+                        t["obj"].c.fechar()
+                        ativas.remove(t)
+                    elif k >= 0:
+                        fr = t["obj"].aplicar(fr, k)
+                b = np.ascontiguousarray(np.clip(fr, 0, 255).astype(np.uint8)).tobytes()
+            enc.stdin.write(b)
+
+        def close(self):
+            enc.stdin.close()
+    saida_q = _Saida()
     for pl in planos:
         if pl.get("clipe"):          # tela de frase pronta (Remotion): ocupa a tela inteira
             ct = Clipe(pl["clipe"], W, H, fps, pl["n"], fade=None)
             for k in range(pl["n"]):
                 out = ct.quadro(k)[0].astype(np.uint8)
-                enc.stdin.write(np.ascontiguousarray(out).tobytes())
+                saida_q.write(np.ascontiguousarray(out).tobytes())
                 escritos += 1
             ct.fechar()
             continue
@@ -115,7 +159,7 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
             ct = Cartela(pl["cartela"], W, H, fps, pl["n"] / fps, ultimo_cam, pl.get("fundo"))
             for k in range(pl["n"]):
                 out = ct.quadro(k)
-                enc.stdin.write(np.ascontiguousarray(out).tobytes())
+                saida_q.write(np.ascontiguousarray(out).tobytes())
                 escritos += 1
             continue
         cam = mc["cameras"][pl["cam"]]
@@ -153,12 +197,12 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
                         f["obj"].fechar()
                     del f["obj"]
             out = np.asarray(img) if rgb is None else rgb.astype(np.uint8)
-            enc.stdin.write(np.ascontiguousarray(out).tobytes())
+            saida_q.write(np.ascontiguousarray(out).tobytes())
             escritos += 1
     while escritos < total_quadros:  # nunca deveria acontecer; garante duração = áudio
-        enc.stdin.write(np.ascontiguousarray(out).tobytes())
+        saida_q.write(np.ascontiguousarray(out).tobytes())
         escritos += 1
-    enc.stdin.close()
+    saida_q.close()
     if enc.wait():
         raise RuntimeError("encode falhou")
     return saida

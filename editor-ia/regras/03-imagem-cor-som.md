@@ -24,7 +24,10 @@ Feito no **Remotion** (`motion/src/Galeria.tsx`, renderizado por `edicao/motion.
   gallery wall with soft warm morning sunlight coming from a window on the left, subtle light rays and gentle shadows on
   the textured white plaster, calm hopeful atmosphere, cinematic, no paintings, no people, no text"*.
 - A foto da vez fica **nítida sob a luz**; as outras fotos da mesma fase ficam **em volta, fora de foco** (ambiência Vox).
-- A câmera entra de lado e avança devagar; o quadro balança e assenta. `"rotulo"`: palavra da fala datilografada ao lado.
+- A câmera entra de lado e **avança sem parar até o fim** (parar no fim parece travada); o quadro balança e assenta.
+  `"rotulo"`: palavra da fala datilografada numa plaquinha **embaixo do quadro**, centralizada, dentro da margem de 5%,
+  com fundo suave (escuro na parede escura, branco na clara) para ter contraste.
+- Foto que não mostra aquilo que ele fala sai, ou vai para a parte da transformação.
 - Entra e sai com dissolve. **Depois de foto/B-roll a câmera segura ≥ 1,8 s** (troca logo depois parece travamento).
 - 2,6–3,6 s por foto; ≥ 0,4 s de entrevista entre elas.
 
@@ -38,17 +41,27 @@ Feito no **Remotion** (`motion/src/Galeria.tsx`, renderizado por `edicao/motion.
   sem encostar); nas trevas, **traço vermelho à mão** em volta (`"traco": false` para frases de passagem);
   na luz, texto escuro na parede clara. Nada de barra, nada de segunda fonte. 3–5 por vídeo, 3,2–5,4 s
   (tempo suficiente para a datilografia terminar e respirar ~1 s).
-- **Destaque na fala** (viradas de chave): a frase nasce **atrás dele** (recorte por IA, RVM) e sai para o lado livre
-  girando em 3D, assenta ao lado dele, legível, com sombra no fundo; ele fica sempre na frente. Nunca em cima do rosto
-  ou do corpo, nunca cortado pela borda. Câmera não troca durante o destaque. 3–6 por vídeo.
+- **Destaque na fala** (viradas de chave e frases-tese): **letra por letra**, cada letra nasce **atrás dele** (recorte
+  por IA, RVM) e vem para fora, desfocada e funda → nítida; o bloco assenta **colado ao lado do corpo dele** (na altura
+  da cabeça), dentro da margem de 5%, levemente girado em 3D e respirando; quando completa, um brilho de luz passa pela
+  frase. Whoosh de cinema com o pico quando a linha grande começa. Ele sempre na frente; nunca em cima do rosto, nunca
+  longe dele, nunca cortado pela borda. Câmera não troca durante o destaque. 3–6 por vídeo; toda frase-tese entra
+  (ex.: "eu entreguei meu tudo / pelo tudo de Deus").
 - Nome e idade: datilografados no canto inferior esquerdo, discretos, sobre ele (não sobre foto).
 - Legenda da fala: Montserrat Bold branca, sombra suave, sempre visível (some só no destaque).
 - Abertura: frase forte (cold open) → tela-título → ele começa a história. **Nunca abrir com "Olá, meu nome é…"**.
 - Vinheta suave + grão de filme leve no vídeo inteiro (mesma ambiência das telas).
 
+## Transições (passagens)
+- Nas passagens (entrada e saída de cada tela de frase, a virada) entra uma **transição do cliente** (luz vazada /
+  filme queimado, pasta em `"transicoes"` do historia.json), somada em modo tela, com o clarão máximo exatamente no
+  corte. Passado: fumaça azul / riscos de filme; abertura: filme; virada: clarão branco; depois: luz quente dourada.
+- Som de toda passagem: o whoosh de cinema aprovado ("o efeito sonoro do final ficou lindo"), pico no clarão.
+
 ## Trilha (arco de clímax)
-- Uma faixa por fase, escolhida pelo que está sendo falado: trevas = cinematográfica melancólica que cresce devagar
-  (sem percussão marcada); virada → fim = esperança suave. Preferir 2 faixas no arco inteiro. Troca suave (4 s); na virada, troca dentro do respiro. Música pronta, nunca gerada.
+- Uma faixa por fase, escolhida pelo que está sendo falado: trevas = **tensão** orquestral que cresce (nunca melancólica e arrastada);
+  virada → fim = **transformação**: orquestral clássica em tom maior que cresce e termina no acorde final dela
+  (`"loop": false`). 2 faixas no arco inteiro. Nunca a mesma música o vídeo todo. Troca suave (4 s); na virada, troca dentro do respiro. Música pronta, nunca gerada.
 - Volume por ato (perfil): antes −12, luta −11, **respiro −30 por 1,2 s antes da virada**, virada −8, clímax −6, mensagem −10.
 - Efeitos **cinematográficos e discretos** (`assets/sons/cinema/`, créditos lá): tecla de máquina de escrever em cada
   letra datilografada; impacto grave nas telas de frase; rabisco no traço vermelho; papel na foto entrando; whoosh de

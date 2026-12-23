@@ -169,3 +169,93 @@ def linha_do_tempo(peds, palavras, fps):
                          "fim": round(p["out_ini"] + min(p["fim"], w["fim"]) - p["ini"], 3)})
         quadro += n
     return peds, mapa, quadro / fps
+
+
+def apertar_pausas(peds, palavras, energia, cfg):
+    """Tira a "travada": silêncio de verdade (pela energia, não pelo Whisper, que estica a palavra por cima da pausa)
+    maior que `pausa_real_max` dentro de um pedaço vira corte; sobra e falta de respiro nas bordas também.
+    Cliente: "após a fala 'na base dessa droga' dá uma travada"."""
+    lim = cfg.get("pausa_real_max", 0.5)
+    pre, pos = cfg["respiro_ini"], cfg["respiro_fim"]
+    # respiração (~piso+10 dB) conta como silêncio aqui: a pausa com um respiro no meio também é travada
+    voz = np.convolve(energia.d > energia.piso + cfg.get("pausa_db", 16), np.ones(5) / 5, "same") > 0.2
+    out = []
+    for p in peds:
+        if "cartela" in p or p["fim"] - p["ini"] < 2 * lim:
+            out.append(p)
+            continue
+        i0, i1 = int(p["ini"] / PASSO), min(len(voz), int(p["fim"] / PASSO))
+        v = voz[i0:i1]
+        if not v.any():
+            out.append(p)
+            continue
+        on = np.flatnonzero(v)
+        brando = lambda t: energia.voz(t)            # limiar normal: protege começo/fim fraco de palavra (S, sussurro)
+        # bordas: no máximo o respiro depois da última voz / antes da primeira (sobra de silêncio vira travada)
+        ult = energia.estender((i0 + on[-1] + 1) * PASSO, +1, 0.45, p["fim"])
+        pri = energia.estender((i0 + on[0]) * PASSO, -1, 0.5, p["ini"])
+        # borda pelo SOM de verdade com limiar bem baixo (pega S e começo soprado), margem curta: ~0,3 s de pausa no corte
+        fraco = energia.piso + cfg.get("borda_db", 4)
+        def anda(t, d, maximo, folga=0.08):
+            """Anda enquanto houver som acima do limiar fraco, atravessando buraquinhos (≤ 80 ms) de dentro da palavra
+            (ex.: o S de "Só" separado do "ó" por 40 ms)."""
+            ult_som, n = t, 0
+            while n * PASSO < maximo:
+                tt = t + d * n * PASSO
+                i = int(tt / PASSO)
+                if not 0 <= i < len(energia.d):
+                    break
+                if energia.d[i] > fraco:
+                    ult_som = tt
+                elif abs(tt - ult_som) > folga:
+                    break
+                n += 1
+            return ult_som
+        ini = max(p["ini"], anda(pri, -1, 0.45) - 0.07) if not p.get("costura") else p["ini"]
+        fim = min(p["fim"], anda(ult, +1, 0.25) + 0.10)
+        while fim < p["fim"] and energia.voz(fim):    # borda nunca dentro de som
+            fim += PASSO
+        while not p.get("costura") and ini > p["ini"] and energia.voz(ini):
+            ini -= PASSO
+        # buracos internos: achados com o limiar alto (respiro = silêncio), bordas do corte com o limiar normal
+        cortes, k = [], 0
+        while k < len(on) - 1:
+            if (on[k + 1] - on[k]) * PASSO > lim:
+                a_ = (i0 + on[k] + 1) * PASSO
+                b_ = (i0 + on[k + 1]) * PASSO
+                z = energia.estender(a_, +1, 0.45, b_) + pos
+                b2 = energia.estender(b_, -1, 0.5, a_) - pre
+                if b2 - z > 0.12 and not energia.voz(z) and not energia.voz(b2):   # as duas bordas em silêncio real
+                    cortes.append((z, b2))
+            k += 1
+        # cada pedaço vira um plano de câmera: pedaço curto (< plano mínimo) não pode existir → desfaz o corte
+        # com a menor pausa até todos caberem (a pausa curta fica; a longa sai)
+        minimo = cfg.get("pedaco_minimo", 1.7)
+        while cortes:
+            bordas = [ini] + [x for c in cortes for x in c] + [fim]
+            durs = [bordas[2 * i + 1] - bordas[2 * i] for i in range(len(cortes) + 1)]
+            if min(durs) >= minimo:
+                break
+            i = int(np.argmin(durs))
+            viz = [j for j in (i - 1, i) if 0 <= j < len(cortes)]
+            j = min(viz, key=lambda j: cortes[j][1] - cortes[j][0])
+            del cortes[j]
+        pedaco = []
+        a = ini
+        for (z, b) in cortes:
+            pedaco.append((a, z))
+            a = b
+        pedaco.append((a, fim))
+        dono = {}
+        for i in p["palavras"]:   # palavra vai para o pedaço onde começa (ou o seguinte, se o Whisper a pôs no buraco)
+            dono[i] = next((n for n, (a, z) in enumerate(pedaco) if palavras[i]["ini"] < z - 0.02), len(pedaco) - 1)
+        for n, (a, z) in enumerate(pedaco):
+            q = dict(p)
+            q["ini"], q["fim"] = round(a, 3), round(z, 3)
+            q["palavras"] = [i for i in p["palavras"] if dono[i] == n]
+            if n:
+                q["novo_ato"], q["costura"] = False, False
+            if q["palavras"] and z - a > 0.15:
+                q["apertado"] = n > 0
+                out.append(q)
+    return out

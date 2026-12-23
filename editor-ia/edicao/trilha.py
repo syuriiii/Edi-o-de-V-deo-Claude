@@ -128,7 +128,7 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
             mu = {"arq": mu, "ato": None if i == 0 else "virada"}
         t0 = 0.0 if i == 0 else next((t for t, at in marcos["atos"] if at == mu.get("ato")), None)
         if t0 is not None:
-            faixas.append((mu["arq"], t0, mu.get("inicio", 0.0)))
+            faixas.append((mu["arq"], t0, mu.get("inicio", 0.0), mu.get("loop", True)))
     faixas = [f for f in faixas if f]
     faixas.sort(key=lambda f: f[1])
     for j, f in enumerate(faixas):
@@ -140,7 +140,8 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
         cf_sai = 0.25 if (j + 1 < len(faixas) and virada is not None and abs(t1 - virada) < 0.05) else (4.0 if j + 1 < len(faixas) else 0.0)
         k0, k1 = int(max(0.0, t0 - cf / 2) * SR_MIX), min(n, int((t1 + cf_sai / 2) * SR_MIX))
         sinal = _nivelar(_carregar(arq))[int(ofs * SR_MIX):]
-        trecho = _loop(sinal, k1 - k0)
+        trecho = _loop(sinal, k1 - k0) if (len(f) < 4 or f[3]) else np.pad(sinal, (0, max(0, k1 - k0 - len(sinal))))[: k1 - k0]
+        # "loop": false = a faixa termina no final dela (com o acorde final), nunca recomeça no fim do vídeo
         g = np.ones(k1 - k0, np.float32)
         fi, fo = int(cf * SR_MIX), int(cf_sai * SR_MIX)
         if fi:
@@ -196,13 +197,15 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
         poe(cin("rabisco.mp3"), t, sons["rabisco"], 0.05)
     for t in marcos.get("cartelas", []):
         poe(cin("impacto_grave.mp3"), t + 0.05, sons["impacto_tela"], 0.61)
-        poe(cin("whoosh_cinema.mp3"), t, sons["whoosh"], 0.62)
+        poe(cin("whoosh_cinema.mp3"), t, sons["whoosh"], 2.91)      # o pico do whoosh cai no corte para a tela
     for a, b in marcos.get("fotos", []):
         poe(cin("papel.mp3"), a + 0.1, sons["papel"], 0.36)
     for t in marcos.get("brolls", []):
-        poe(cin("whoosh_cinema.mp3"), t + 0.1, sons["whoosh"] - 3, 0.62)
+        poe(cin("whoosh_cinema.mp3"), t + 0.2, sons["whoosh"] - 3, 2.91)
+    for t in marcos.get("passagens", []):    # saída das telas: o mesmo whoosh de cinema (aprovado), pico no clarão
+        poe(cin("whoosh_cinema.mp3"), t, sons["whoosh"] - 1, 2.91)
     for t in marcos.get("destaques", []):   # a frase sai de trás dele: whoosh de cinema com o pico na saída
-        poe(cin("whoosh_cinema.mp3"), t + 0.35, sons["whoosh_destaque"], 2.91)
+        poe(cin("whoosh_cinema.mp3"), t + 0.05, sons["whoosh_destaque"], 2.91)   # pico quando a linha grande começa a sair
     if virada:
         poe(cin("swell.mp3"), virada, sons["swell"], 3.86)
         poe(cin("impacto_grave.mp3"), virada, sons["impacto_virada"], 0.55)

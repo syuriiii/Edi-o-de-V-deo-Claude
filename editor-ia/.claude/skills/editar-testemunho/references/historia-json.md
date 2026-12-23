@@ -24,11 +24,13 @@
  "destaques": [{"s": "S055", "de": 2, "ate": 6, "linhas": ["a minha vida", "mudou"]}],
  "titulos": [{"s": "S012", "texto": "João da Silva", "tipo": "nome"}, {"s": "S020", "palavra": "2019", "texto": "2019"}],
  "correcoes": {"jesus": "Jesus", "deus": "Deus"},
- "musicas": ["~/projetos/joao/trilha_dor.mp3", "~/projetos/joao/trilha_esperanca.mp3"],   // troca na virada
+ "musicas": ["~/projetos/joao/trilha_tensao.mp3", {"arq": "~/projetos/joao/trilha_transformacao.mp3", "ato": "virada", "loop": false}],
  // ou por fase, com troca suave (4 s) em cada ato: [{"arq": "suave.mp3", "ato": "antes"}, {"arq": "trevas.mp3", "ato": "luta"},
  //                                                {"arq": "esperanca.mp3", "ato": "virada", "inicio": 0}]
  "pasta_fotos": "~/projetos/joao/fotos",
  "pasta_broll": "~/projetos/joao/broll",
+ "transicoes": {"pasta": "~/projetos/joao/transicoes", "abertura": [13], "trevas": [7, 2, 18], "virada": [11], "luz": [19, 8]},
+   // nº = "Transição -N.mp4" da pasta do cliente (ou nome do arquivo); entram na entrada/saída de cada tela de frase
  "galeria": {"trevas": ["~/projetos/joao/fundos/galeria_escura1.png"], "luz": ["~/projetos/joao/fundos/galeria_clara1.png"]},
  "legenda": true
 }

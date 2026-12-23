@@ -135,7 +135,7 @@ def garantir_troca_nos_cortes(planos, cfg):
     while j < len(planos):
         p, ant = planos[j], planos[j - 1]
         if (not p.get("corte") and "cartela" not in p and "cartela" not in ant and p.get("ped") == ant.get("ped")
-                and p.get("cam") == ant.get("cam") and p.get("zoom") == ant.get("zoom") and not isinstance(p.get("zoom"), str)):
+                and p.get("cam") == ant.get("cam") and p.get("zoom") == ant.get("zoom")):
             ant["n"] += p["n"]
             ant["fim"] = p["fim"]
             del planos[j]

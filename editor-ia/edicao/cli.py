@@ -13,7 +13,7 @@ import os
 import shutil
 import sys
 
-from . import cameras, conferencia, falantes, legenda, montagem, motion, multicam, render, trilha
+from . import destaque3d, cameras, conferencia, falantes, legenda, montagem, motion, multicam, render, trilha
 from .transcrever import transcrever
 from .util import ASSETS, SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, tc
 
@@ -102,6 +102,7 @@ def montar(a):
     # 1. decupagem → pedaços com bordas seguras
     blocos = montagem.itens_para_palavras(hist, falas, palavras)
     peds = montagem.pedacos(blocos, palavras, en, cfg["decupagem"])
+    peds = montagem.apertar_pausas(peds, palavras, en, cfg["decupagem"])
     fim_max = min(c["cobre"][1] for c in mc["cameras"] if c["cobre"][0] <= peds[-1]["ini"]) - 0.05
     if "cartela" not in peds[-1]:
         peds[-1]["fim"] = min(peds[-1]["fim"] + cfg["respiro_final"], fim_max)   # ~1 s de respiro no final
@@ -202,6 +203,25 @@ def montar(a):
         if "cartela" in pl and pl["q0"] in q_cartela:
             pl["clipe"] = q_cartela[pl["q0"]]
     socos = []   # sem soco de zoom: o destaque 3D já é o movimento
+    # transições do cliente (luz vazada / filme queimado) nas passagens: entrada e saída de cada tela de frase
+    transicoes, passagens = [], []
+    ct = hist.get("transicoes")
+    if ct:
+        pasta_t = os.path.expanduser(ct["pasta"])
+        arq_t = lambda n: os.path.join(pasta_t, n if isinstance(n, str) else f"Transição -{n}.mp4")
+        uso = {}
+        def escolhe(tipo):
+            lista = ct.get(tipo) or ct.get("trevas")
+            k = uso.get(tipo, 0)
+            uso[tipo] = k + 1
+            return arq_t(lista[k % len(lista)])
+        for n, (p, tl) in enumerate(telas_frase):
+            ent = "abertura" if n == 0 else tl["tom"]
+            sai = "virada" if virada and abs(p["out_fim"] - virada) < 0.6 else tl["tom"]
+            transicoes.append({"q": round(p["out_ini"] * fps), "arq": escolhe(ent)})
+            if p["out_fim"] < total - 0.5:
+                transicoes.append({"q": round(p["out_fim"] * fps), "arq": escolhe(sai)})
+                passagens.append(p["out_fim"])
     # 4. legenda, som, imagem
     titulos = []
     for tt in hist.get("titulos", []):  # nome na abertura / ano / lugar (como na referência)
@@ -224,7 +244,8 @@ def montar(a):
             tracos.append(p["out_ini"] + tr)
     marcos = {"cartelas": [p["out_ini"] for p in peds if "cartela" in p], "teclas": teclas, "tracos": tracos,
               "brolls": [f["q0"] / fps for f in fotos if f.get("broll")], "atos": marcos_atos, "virada": virada, "fotos": [(f["q0"] / fps, (f["q0"] + f["n"]) / fps) for f in fotos if not f.get("broll")],
-              "destaques": [d["ini"] for d in destaques]}
+              "destaques": [d["ini"] + destaque3d.tempos(d["linhas"], d["fim"] - d["ini"])[2] for d in destaques],
+              "passagens": passagens}
     musicas = [os.path.expanduser(m) if isinstance(m, str) else dict(m, arq=os.path.expanduser(m["arq"]))
                for m in hist.get("musicas", [])]
     audio = trilha.mix(v, total, marcos, musicas, cfg["trilha"], os.path.join(T, "mix.wav"))
@@ -239,7 +260,7 @@ def montar(a):
     else:
         print(f"[imagem] {len(planos)} planos, {len(fotos)} fotos, {len(destaques)} destaques → {saida}")
         render.renderizar(planos, fotos, mc, W, H, fps, round(total * fps), audio, saida, ass, socos, cfg["cameras"], a.rascunho,
-                          [{"q0": round(d["ini"] * fps), "n": round((d["fim"] - d["ini"]) * fps), "linhas": d["linhas"]} for d in destaques])
+                          [{"q0": round(d["ini"] * fps), "n": round((d["fim"] - d["ini"]) * fps), "linhas": d["linhas"]} for d in destaques], transicoes)
     # 5. quadros para o Claude olhar (1 por foto, destaque e alguns planos) + conferência
     tempos = sorted({round((f["q0"] + f["n"] * 0.5) / fps, 2) for f in fotos} | {round(d["ini"] + 0.6, 2) for d in destaques}
                     | {round((p["q0"] + 5) / fps, 2) for p in planos[:: max(1, len(planos) // 6)]})

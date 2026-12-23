@@ -2,6 +2,21 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-23: v0.4 (revisão do cliente no testemunho)
+- **Sem travada**: silêncio real (pela energia) > 0,5 s dentro da fala vira corte, e a sobra de silêncio nas bordas sai
+  (`montagem.apertar_pausas`). Pedido: "após a fala na base dessa droga dá uma travada", "tirar as travadas".
+- **Legenda sempre**: só as palavras dentro do destaque saem (antes caía o bloco inteiro); conferência 🤖 nova.
+  Pedido: "tem momentos que a legenda embaixo não aparece mesmo sem o destaque".
+- **Rótulo da foto** vira plaquinha embaixo do quadro, com margem de 5% e fundo suave. Pedido: "rodeado de amigos sai
+  pra fora da tela, tem que ter margem de segurança", "convite fica sem contraste… um fade branco bem suave".
+- **Destaque letra por letra** saindo de trás dele, colado ao lado do corpo, brilho de luz. Pedido: "animação mais
+  cinematográfica letra por letra e não tão longe dele", "falta ser mais inteligente… ficou bem básica".
+- **Transições do cliente** nas passagens com o whoosh aprovado. Pedido: "o efeito sonoro do final ficou lindo, por
+  que não colocou em todas essas passagens", "faltou umas transições legais".
+- **Trilha tensão → transformação**. Pedido: "tava melancólica… trilha de tensão e na transformação troca pra música
+  de transformação clássica… ele não fica com essa música chata atrás o tempo todo".
+- Câmera da galeria não para no fim (parecia travar). Checklist "Revisão do cliente" em regras/01.
+
 ## 2026-12-23: v0.3 (direção de arte única: "a galeria da vida dele")
 - **Uma estética só** (Remotion, `motion/`): fotos penduradas sob a luminária numa parede de museu (escura no passado,
   branca com sol na mudança), a foto da vez nítida e as outras fora de foco em volta (mural Vox), palavra datilografada

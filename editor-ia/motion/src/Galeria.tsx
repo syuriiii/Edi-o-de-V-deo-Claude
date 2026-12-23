@@ -82,9 +82,10 @@ export const Galeria: React.FC<GaleriaProps> = (p) => {
   const prog = interpolate(t, [0, dur], [0, 1]);
   const lado = random(`lado-${p.semente}`) > 0.5 ? 1 : -1;
   // câmera: entra de lado e avança devagar até a parede (dolly + arco)
-  const zoom = interpolate(prog, [0, 1], [1.0, 1.12], {easing: Easing.inOut(Easing.sin)});
-  const giro = interpolate(prog, [0, 1], [7 * lado, 0], {easing: ease});
-  const pan = interpolate(prog, [0, 1], [-0.035 * lado * W, 0], {easing: ease});
+  // sem parar no fim (câmera parada no final da foto parecia "travada"): avanço contínuo
+  const zoom = interpolate(prog, [0, 1], [1.0, 1.13], {easing: Easing.in(Easing.sin)}) ;
+  const giro = interpolate(prog, [0, 1], [7 * lado, -1.5 * lado], {easing: Easing.out(Easing.quad)});
+  const pan = interpolate(prog, [0, 1], [-0.035 * lado * W, 0.01 * lado * W]);
   const sai = interpolate(t, [dur - 0.4, dur], [1, 0], cl);
 
   // texto
@@ -138,13 +139,6 @@ export const Galeria: React.FC<GaleriaProps> = (p) => {
           background: escuro
             ? `radial-gradient(ellipse 30% 48% at 50% ${(yLuz / H) * 100 - 8}%, rgba(255,235,200,1) 0%, rgba(150,115,85,1) 45%, rgba(85,70,60,1) 100%)`
             : 'linear-gradient(115deg, rgba(255,220,170,0.9) 0%, rgba(255,255,255,0.4) 50%, rgba(255,230,190,0.7) 100%)'}} />
-        {p.modo === 'foto' && p.palavra ? (
-          <div style={{position: 'absolute', left: W / 2 + altQ * 0.48, top: yLuz + altQ * 0.28, fontFamily: 'Cutive',
-            fontSize: H * 0.034, letterSpacing: '0.14em', color: corTexto,
-            textShadow: escuro ? '0 2px 8px rgba(0,0,0,0.9)' : 'none'}}>
-            <Datilo texto={p.palavra.toUpperCase()} t0={TEMPO.palavra} passo={TEMPO.letraPalavra} t={t} />
-          </div>
-        ) : null}
         {p.modo === 'frase' ? (
           <div style={{position: 'absolute', left: W / 2, top: yLuz, transform: 'translate(-50%, -50%)', textAlign: 'center',
             fontFamily: 'Cutive', whiteSpace: 'nowrap'}}>
@@ -172,6 +166,25 @@ export const Galeria: React.FC<GaleriaProps> = (p) => {
           </div>
         ) : null}
       </AbsoluteFill>
+      {/* faixa escura suave embaixo: a legenda branca da fala sempre lê, até na parede clara */}
+      <AbsoluteFill style={{pointerEvents: 'none', background: `linear-gradient(180deg, rgba(0,0,0,0) 80%, rgba(0,0,0,${escuro ? 0.35 : 0.5}) 100%)`}} />
+      {/* rótulo da foto: plaquinha de museu embaixo do quadro, FORA da câmera (margem de segurança de 5%) e com fundo
+          suave para ter contraste em qualquer parede */}
+      {p.modo === 'foto' && p.palavra ? (() => {
+        const txt = p.palavra.toUpperCase();
+        const tam = Math.min(H * 0.036, (W * 0.9) / Math.max(4, txt.length * 0.86));
+        const apar = interpolate(t, [TEMPO.palavra - 0.2, TEMPO.palavra + 0.2], [0, 1], cl);
+        return (
+          <div style={{position: 'absolute', left: W / 2, top: H * 0.775, transform: 'translate(-50%, -50%)', maxWidth: W * 0.9,
+            whiteSpace: 'nowrap', fontFamily: 'Cutive', fontSize: tam, letterSpacing: '0.16em', color: corTexto,
+            padding: `${tam * 0.55}px ${tam * 1.6}px`, opacity: apar,
+            background: escuro ? 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0) 100%)'
+                               : 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.6) 55%, rgba(255,255,255,0) 100%)',
+            textShadow: escuro ? '0 2px 8px rgba(0,0,0,0.9)' : '0 1px 3px rgba(255,255,255,0.9)'}}>
+            <Datilo texto={txt} t0={TEMPO.palavra} passo={TEMPO.letraPalavra} t={t} />
+          </div>
+        );
+      })() : null}
       {/* grão de filme + vinheta + fade de saída */}
       <AbsoluteFill style={{opacity: 0.13, mixBlendMode: 'overlay'}}>
         <svg width={W} height={H}>
