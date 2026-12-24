@@ -6,6 +6,8 @@ P="python3 -m pip install -q --disable-pip-version-check"
 python3 -c "import faster_whisper, gdown, rapidfuzz, numpy, PIL" 2>/dev/null || $P faster-whisper gdown rapidfuzz numpy pillow
 python3 -c "import cv2; cv2.CascadeClassifier" 2>/dev/null || $P "opencv-python-headless<5"   # rosto/enquadramento na conferência
 python3 -c "import torch, torchaudio" 2>/dev/null || $P torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+# OpenCV (detecção de rosto do pos:auto nos destaques); <4.11 mantém numpy<2, que o DeepFilterNet exige
+python3 -c "import cv2" 2>/dev/null || $P "opencv-python-headless<4.11" "numpy<2"
 python3 -c "import df" 2>/dev/null || $P deepfilternet "av==16.1.0"
 python3 -c "import cv2" 2>/dev/null || $P "opencv-python-headless<4.11"   # rosto p/ destaque "pos": "auto"
 # acha a pasta do pacote SEM importar (o import é justamente o que quebra antes do patch)

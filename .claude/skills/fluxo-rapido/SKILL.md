@@ -22,6 +22,10 @@ não os logs nem o `mapa.md` inteiro.
    **Só escolha as frases; não ajuste tempo de corte.** O `decupar` refaz cada borda pelo som (palavra inteira, sem silêncio nem respiração).
 4. `python3 $E decupar --projeto ...` → conserto automático dos cortes, 4K automático nos takes com rotação/zoom, decupado
    sincronizado, conferência da decupagem (resolva cada alerta e olhe a folha),
+   - **Gravação com retakes/roteiro**: escolha a melhor take de cada frase pelo `resumo.md` e escreva `trabalho/spans.json`
+     (`[{"arq":0,"de":2.3,"ate":7.0}]`); depois `python3 scripts/cortes_precisos.py <projeto> trabalho/spans.json` gera o
+     `cortes.json` cortando pela voz principal (sem sílaba comida, sem pausa > 0,2 s, sem voz de fundo/contagem).
+4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).
 6. `python3 $E finalizar --projeto ... --so-frames 5,20,40` → olhe os PNGs. Depois sem `--so-frames`
@@ -38,3 +42,16 @@ não os logs nem o `mapa.md` inteiro.
 - Mostre os PNGs (`--so-frames`) antes do render completo. Ajuste depois do render custa um render inteiro.
 - Correção de áudio (música, volume, trecho de som) não precisa renderizar a imagem de novo: refaça só a mixagem.
 - B-roll: **material do cliente** (arquivo/pasta/link do Drive). Não há mais busca de B-roll no Magnific.
+
+## Erros que a cliente já reprovou (vale para todo cliente)
+- Voz de quem lê o roteiro fora de quadro no lugar da pessoa em quadro (frase dita 2× no take: a 1ª costuma ser a leitura).
+- Voz de fundo ("1, 2, 3", "beleza, gente", um "e" solto) no começo do clipe.
+- Começo/fim de palavra comido (deixe 0,10–0,15 s antes do ataque; confira o fim com o Whisper se usar `fim_max`).
+- "Estalo": frase do mesmo take picada em 2 clipes por pausa curta (< 0,6 s).
+- Mini silêncios > 0,22 s; take de erro emendado para "completar" frase.
+- Legenda engolindo a palavra depois do destaque; pergunta sem "?".
+- B-roll com fade ou saindo antes da frase acabar (fica até o próximo take); vídeo congelado no final.
+- Pico acima de -1 dB (o `finalizar` agora corrige sozinho).
+Detalhes e como evitar: `estilo-serenari/MANUAL.md` §3, §4, §7, §8, §9.
+- Corte em cima da palavra: `cortes_precisos.py` já deixa 0,15 s antes / 0,30 s depois; confira com `conferir_bordas.py <projeto>`.
+- Item citado sem o B-roll dele (escalda pés, massagem em dupla…): peça/procure o material antes de trocar por outro.

@@ -40,11 +40,16 @@ def main():
     ap.add_argument("--saida", required=True)
     ap.add_argument("--item", action="append", required=True)
     ap.add_argument("--zoom", type=float, default=0.07, help="quanto a imagem 'assenta' (0.07 = 7%%)")
+    ap.add_argument("--fade", action="store_true",
+                    help="fusão de entrada/saída (padrão: corte seco — a cliente não quer fade no b-roll)")
     a = ap.parse_args()
     its = sorted((parse(s) for s in a.item), key=lambda i: i["ini"])
     # sequência: o item anterior fica por baixo até o próximo terminar de entrar
     for k, it in enumerate(its):
         nxt = its[k + 1] if k + 1 < len(its) else None
+        if not a.fade:
+            it["fade_out"], it["vis"] = False, it["dur"]
+            continue
         it["fade_out"] = not (nxt and abs(nxt["ini"] - (it["ini"] + it["dur"])) < 0.06)
         it["vis"] = it["dur"] + (0 if it["fade_out"] else FADE)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.base]
@@ -70,7 +75,7 @@ def main():
             f"crop={2 * W}:{2 * H}:(iw-{2 * W})*{x}:(ih-{2 * H})*{y},setsar=1,"
             f"zoompan=z='{zexp}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s={W}x{H}:fps={FPS},"
             f"format=yuva420p,trim=duration={it['vis']:.3f},"
-            f"fade=t=in:st=0:d={FADE}:alpha=1{fo},setpts=PTS-STARTPTS+{it['ini']:.3f}/TB[b{k}]")
+            f"{f'fade=t=in:st=0:d={FADE}:alpha=1,' if a.fade else ''}{fo.lstrip(',') + ',' if fo else ''}setpts=PTS-STARTPTS+{it['ini']:.3f}/TB[b{k}]")
         fc.append(f"{last}[b{k}]overlay=eof_action=pass:enable='between(t,{it['ini']:.3f},"
                   f"{it['ini'] + it['vis']:.3f})'[o{k}]")
         last = f"[o{k}]"

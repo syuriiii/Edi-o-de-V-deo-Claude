@@ -34,6 +34,42 @@ Skill `decupagem-profissional/` (leia o `SKILL.md` e o `references/manual_decupa
    renderize com `--zoom 1`. Enquadramento exatamente como gravado.
 6. Ordem final segue o roteiro; abertura com a take mais firme.
 
+**Corte pela voz principal (obrigatório, pedido da cliente: "não pode haver silencinho, travamentinho"):**
+- Gere os cortes com `python3 .claude/skills/fluxo-rapido/scripts/cortes_precisos.py <projeto> trabalho/spans.json`
+  (cada span = `{"arq", "de", "ate"}` da fala escolhida). Ele mede o nível da **voz principal** e corta no ataque/final
+  dela: não come sílaba, não deixa pausa > 0,2 s (entre frases sobra ~0,1 s) e **não pega voz de fundo**.
+- **Voz de fundo**: quem grava costuma contar "um, dois, três" ou falar "beleza, gente" ~20 dB abaixo da fala, colado
+  no começo do take. Isso NÃO pode entrar. O Whisper às vezes atribui essa voz à fala (ex.: "Aqui" em 0,0 s); confira
+  isolando o trecho e transcrevendo.
+- Retake colado ("supermercado. Você enfrenta…"): corte no vale de energia entre as duas (`ini_min`/`fim_max` no span).
+- Frase inteira de um take = um span só (não picotar "Ritual / escalda pés / frutas" em clipes separados).
+- Nunca emendar pedaço de take de erro/risada para "completar" uma frase: se nenhuma take tem a frase inteira, tire a
+  frase e mantenha o roteiro corrido.
+- Depois do decupado: transcreva o áudio inteiro (large-v3-turbo, sem VAD) e liste os silêncios > 0,22 s. Zero.
+- **Quem está em quadro fala** (cliente: "a pessoa está de boca fechada e o som rodando"): se a frase aparece 2× no
+  mesmo take, a 1ª costuma ser quem lê o roteiro fora de quadro (mais alta, boca parada). Use a da pessoa em quadro:
+  compare nível da voz e movimento da boca (diferença de quadros na região da boca) antes de escolher.
+- **Respiro natural em todo corte** (cliente, dez/2026: "cortes muito em cima da palavra, todo vídeo"): o
+  `cortes_precisos.py` deixa 0,15 s antes do ataque e 0,30 s depois do fim da fala (sem encostar na voz vizinha).
+  Pausa de 0,25–0,45 s entre frases é natural e fica. Depois do `cortes.json`, rode
+  `python3 .claude/skills/fluxo-rapido/scripts/conferir_bordas.py <projeto>` (o Whisper estica a 1ª palavra até o
+  silêncio, então alerta de começo se confirma pela energia; alerta de fim é sério).
+- **Batida no microfone** antes da fala (grave forte <200 Hz, ex.: "o início o áudio dela está ruim"): comece o
+  clipe depois dela (`ini_min`).
+- **Take que perde o foco** (ex.: ele aproxima o voucher e o rosto desfoca): use outro take ou outro trecho do mesmo
+  take com o rosto nítido; meça a nitidez (variância do Laplaciano no rosto) quando houver dúvida.
+- **Não comer o fim da palavra** ("supermercado" cortado): quando usar `fim_max`, transcreva o trecho com 1 s a mais e
+  confira onde a última palavra termina de verdade; o corte fica depois dela.
+- **Não comer o começo** ("Falta", "Vive"): deixe 0,10–0,15 s antes do ataque da voz (F, V, S quase não aparecem na
+  energia). Se o `decupar` avisar "cortou o começo", recue o `ini` do clipe.
+- **Nada de voz de fundo no começo do clipe** (o "e" antes do "Temos"): olhe a energia dos primeiros ~1 s do take; voz
+  ~20 dB abaixo da principal fica fora (`ini_min` no ataque da voz principal).
+- **"Estalo"/take picado**: não divida uma frase do mesmo take por pausa < 0,6 s (padrão do `cortes_precisos.py`);
+  um pulo de imagem no meio da frase é pior que a pausa curta.
+- **Abertura = o roteiro**: se a cliente diz onde o vídeo começa, tudo antes sai, e os destaques daquele trecho também
+  (senão o `legendar.py` para com "não achei a fala").
+- Depois de re-transcrever, confira os destaques contra o texto novo (o Whisper alterna "pra"/"para", "Duo"/"Du").
+
 Cuidados aprendidos:
 - O mapa pode marcar como "retake" duas frases que são **continuação** uma da outra (ex.: "90 minutos de massagem" +
   "escalda pés…"). Leia o texto, não só a etiqueta.
@@ -52,7 +88,8 @@ Cuidados aprendidos:
 | **Animação** | a legenda entra seca (sem fade). A caixinha fica atrás da palavra falada e **desliza e muda de largura** até a próxima em **0,10 s** (ease-out) |
 | Palavras por vez | **1 a 3** (até ~16 letras). Quebra em vírgula/ponto ou pausa > 0,4 s. Não termina em conectivo ("E", "DE", "COM"…) quando a próxima tem espaço; **nunca passa de 3 palavras** |
 | Posição | **fixa**, sempre: centralizada, centro da linha a **78% da altura (y = 1501)**. Nunca muda |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: o destaque sai antes da próxima palavra falada |
+| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: só as palavras que o destaque mostra saem da legenda (a palavra seguinte aparece mesmo com o destaque saindo) |
+| Pergunta | **"?" sempre** na legenda e no destaque (`"base": "especial?"`) |
 
 ## 5. Legenda destaque ("cascata 3D"), sempre ABAIXO da pessoa
 | Linha | Fonte | Caixa | Tamanho |
@@ -106,8 +143,9 @@ Cuidados aprendidos:
 
 ## 7. Final / respiro
 - Depois da última palavra, **~1 s** de imagem antes de acabar (padrão do repositório). Nunca corte colado na fala.
-- Mesmo procedimento da skill estilo-rb (§5, `decupado_cauda.mp4`): use o resto real do clipe e, se faltar, congele o
-  último quadro (`tpad=stop_mode=clone`), com a trilha em fade-out (o `legendar.py` já faz o fade de 1,2 s).
+- **Nunca congelar o último quadro** (cliente reprovou, dez/2026). O respiro é **imagem real** do último take:
+  no `spans.json` do último trecho use `"cauda": 0.75` (o clipe termina 0,75 s depois da última palavra) e finalize
+  direto do `decupado.mp4`, sem `tpad`. A trilha faz fade-out de 1,2 s (o `legendar.py` já faz).
 - O último destaque (CTA, ex.: "Reservar um tempo / PARA VOCÊ") pode segurar 0,9 s.
 
 ## 8. Áudio: voz, música e efeitos sonoros
@@ -116,9 +154,17 @@ Cuidados aprendidos:
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-1 dB com `--duck 3`** (cliente reclamou de música baixa 3 vezes, dez/2026; fica ~12 dB abaixo da fala; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor. Clima: "calm spa ambient piano".
+- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **música de Natal de verdade**, uma
+  **diferente em cada vídeo** da campanha. O lo-fi sintetizado com guizos foi reprovado ("está sem música de Natal").
+  Gere no Magnific (`audio_music_generate`, `elevenlabs-music-generation-v2`, `instrumental`, duração ≥ vídeo + 5 s),
+  pedindo uma canção natalina de domínio público ("Jingle Bells", "We Wish You a Merry Christmas", "Noite Feliz")
+  com sinos/celesta, **melodia já no 1º segundo**, sem intro lenta. Confira o nível dos primeiros segundos.
+- Só se o Magnific falhar, sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
+  ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
+- Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
 
@@ -147,14 +193,23 @@ Para usar um pacote de SFX próprio, troque os `.mp3` em `assets/sons/` mantendo
 - Aplicação: **modo Tela (screen)** por cima do vídeo (o preto some), **pico de brilho exatamente no corte**, empurrão
   de zoom de 3,5% só no corte. O som original da transição entra 9 dB abaixo da voz (`--transicao-db`;
   `--transicao-sem-som` desliga).
-- Só nas trocas de frase/take, **3 a 4 por vídeo**: `--transicoes 3.18,7.42,17.54` (instantes dos cortes, do
+- **Onde:** entre dois B-rolls seguidos **e na saída do B-roll** para o próximo take de fala (o B-roll acompanha a
+  frase até o fim e a transição esconde a troca). Não no começo do B-roll. Use **luz** (`--transicoes-arq luz,...`):
+  o queimado "lava" o rosto de quem fala.
+- Instantes: `--transicoes 3.18,7.42,17.54` (instantes dos cortes, do
   `decupado_relatorio.json`). `--transicoes-arq auto` (padrão) alterna luz → queimado sem repetir; ou
   `--transicoes-arq luz_20,queimado_54,luz` (nome ou categoria).
 - **Nunca** usar as transições procedurais de "fumaça" (light leak + tinta sintetizados): a cliente reprovou.
   Se o pacote não estiver disponível, use corte seco ou um blur simples, nunca fumaça.
 
 **B-roll:** `scripts/broll.py` **antes** do `legendar.py` (legenda e destaques ficam por cima), só no trecho em que a
-fala cita o que a imagem mostra (ofurô, sala, massagem). Pode usar câmera lenta para cobrir um take com problema.
+fala cita o que a imagem mostra (ofurô, sala, massagem). **Entra na palavra citada e só sai depois que a frase termina**
+(nunca acaba no meio da fala): **fica até o próximo take de fala começar** (corte do `decupado_relatorio.json`,
+≤ ~1 s depois da frase). **Sem fade** de entrada/saída: o `broll.py` faz corte seco por padrão (`--fade` só se pedirem).
+Dois B-rolls colados → transição do pacote nesse ponto (som da transição `--transicao-db 15`, para não encobrir fala).
+**Cada item citado tem o seu B-roll** (massagem → massagem; escalda pés → escalda pés; frutas/suco → bandeja; ofurô
+→ ofurô; "em dupla" → massagem em dupla). Material da captação 07/12: escalda pés = pasta "Cópia de Sem edição"
+(final: IMG_8386, 8393, 8409 é o melhor); massagem em dupla = IMG_7593–7683 (melhor: 7683, 7614). Use o take que mostra exatamente o citado (frutas → bandeja de frutas, ofurô → ofurô). Pode usar câmera lenta para cobrir um take com problema.
 
 ## 10. Fluxo completo
 Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissional/scripts`, `R=$K/scripts`. Trabalhe **fora do repositório**
@@ -212,6 +267,14 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
     takes + 3–4 do pacote nas viradas de assunto; take casado com o que a locução fala; retake da locução cortado;
     destaque na melhor composição de cada take (posição livre). (Correção técnica) palavra falada logo depois de
     um destaque sumia da legenda durante a saída dele → agora só as palavras do próprio destaque saem da legenda.
+13. Vídeos de Natal/fim de ano (dez/2026): "tem travamento, mini silêncio, palavra cortada em cima, voz de fundo
+    '1, 2, 3', legenda sem a fala depois do destaque, pergunta sem '?', B-roll acabando antes da fala, meio do vídeo sem
+    continuidade (take de erro emendado)". → corte pela voz principal (`cortes_precisos.py`), regras do §3, legenda e
+    B-roll do §4/§9.
+14. Natal (2ª rodada): "a voz é da pessoa atrás lendo o roteiro, a da câmera está de boca fechada" → quando a frase
+    aparece duas vezes no mesmo take, a 1ª é quem lê fora de quadro (mais alta, boca parada); use a da pessoa em
+    quadro (confira nível + movimento de boca). Também: B-roll sem fade e até o próximo take, transição só entre
+    B-rolls e na saída do B-roll, "estalo" de take picado (não dividir frase por pausa < 0,6 s), música lo-fi, final sem congelar.
 12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
 
@@ -233,3 +296,15 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).
 - `exemplos/`: `destaques_referencia.json` e quadros do visual aprovado (`aprovado_*.jpg`).
+
+## Revisão dez/2026 (vídeos 1–3, campanha de Natal) — não repetir
+- **Música desde o 1º quadro, do começo da canção:** passe `--musica-ini` com o ataque real da trilha (meça o
+  envelope; a trilha "Noite Feliz" só começa em 0,82 s) e confira que o 1º quadro do vídeo final já tem música.
+- **Poucas transições:** "luz" só na saída de um bloco de B-roll para a fala, no máximo ~1 a cada 10 s, com
+  `--transicao-db 24` (som discreto). Entre B-rolls seguidos: corte seco. A cliente achou "muita transição com som".
+- **Take que acaba logo depois da última palavra** (< 0,75 s): não congele; corte e acrescente ~1 s de B-roll
+  do tema (ex.: massagem em dupla) para ter respiro no final.
+- **Take com foco que some no meio da frase:** use o take com a frase inteira e cubra só a parte desfocada com
+  B-roll; não emende começo cortado de outro take (vídeo 2: 7892 inteiro + voucher 7519 por cima).
+- **Take gravado com a voz baixa** (≈10 dB abaixo dos outros; abertura do vídeo 1): iguale o nível e aplique EQ
+  (-3 dB em 300 Hz, +3 dB em 3,5 kHz) só nesse trecho do `audio/voz_df.wav` antes do finalizar.
