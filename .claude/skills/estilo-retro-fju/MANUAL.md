@@ -100,13 +100,16 @@ Batismos e reflexão up-in-the-sky (AntumDeluge) · virada "ainda há tempo de r
 
 Mixagem: `scripts/mixar.py saida.wav -2.5 -9` (lê `out/mix.json`, gravado pelo `render.mjs`): voz -14 LUFS, 10 a 12 dB acima de trilha + efeitos; imprime a medida por fala.
 `scripts/ouvir.py` transcreve a mixagem pronta: toda frase tem de sair inteira. Trilhas em `public/mus/m0..m10.wav`, niveladas a -16 LUFS.
-Render em partes: `node render.mjs partes partes 0-452,453-932,...` (`out/partes.txt`), depois junta com o som; mudou uma cena, refaz só a parte dela.
+Render em partes: `node render.mjs partes partes 0-452,453-932,...` (`out/partes.txt`), depois junta com o som; mudou uma cena, refaz só a parte dela. Juntar e comprimir (2 passagens, menos de 100 MB em 3:30): `scripts/juntar.sh partes out/mix.wav saida.mp4 3300`. Mudou cena ou som, rode o `mixar.py` de novo antes.
 
 ## Efeitos gerados no Magnific em 2026-12-24 (baixar pela criação, sem gerar de novo; áudio não vai para o Git)
 mergulho `fHdJwj8CDY` · passos `TdRqFaQVNR` · galera `lJqWnRkgv9` · mar `p8Gk5Qyehw` · agua `Sy50WGJUb8` · subida `mEMSlxRhJQ` → `public/sfx/<nome>.wav`
 
 ## Conferir sempre
 - Destaque grande não encosta na marca d'água (canto direito de baixo): largura máxima 1400 e fim do texto acima de 960.
+- Pessoa do lado direito: a marca d'água sobe para o canto de cima (`MarcaDagua alto`), senão bate no FJU da camisa.
+- Foto parada em tela cheia: no máximo uns 3 s; passou disso, divide em duas cenas com destaque próprio.
+- Gravação em tela cheia (`Fita`) não leva linhas de TV por cima: elas já vêm no acabamento.
 - Vídeo mais curto que a cena congela no último quadro: compare a duração do arquivo com a da cena.
 - Cabeça inteira na filmadora (`Fita` ancora no topo).
 - Primeira panorâmica também se move (vem da ilha inteira); mapa parado parece imagem fixa.

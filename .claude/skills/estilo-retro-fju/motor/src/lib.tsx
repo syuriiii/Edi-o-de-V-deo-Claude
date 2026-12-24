@@ -80,7 +80,7 @@ export const LogoFJU:React.FC<{x:number;y:number;l:number;ini:number;vel?:number
  const cam=(n:string,d:number)=>T.forEach(([a,b2,q])=>{const w=Math.min(k,W-a),h=Math.min(k,H-b2);c.drawImage(LG[n],a,b2,w,h,x+a*e+d,y+b2*e+d-q,w*e+.6,h*e+.6)});
  for(let d=20;d>14;d-=3)cam('noite',d);cam('noite',0);for(let d=14;d>0;d-=2)cam(d>8?'vinho':'magenta',d);cam('face',0)}}/>};
 export const logoPix=(c:CanvasRenderingContext2D,x:number,y:number,w:number)=>{c.imageSmoothingEnabled=true;c.drawImage(LG.fju,x,y,w,w*194/531);c.imageSmoothingEnabled=false};
-export const MarcaDagua:React.FC=()=><Img src={staticFile('logo/fju.png')} style={{position:'absolute',right:48,bottom:40,width:170,opacity:.88,filter:`drop-shadow(4px 4px 0 ${C.noite})`}}/>;
+export const MarcaDagua:React.FC<{alto?:boolean}>=({alto})=><Img src={staticFile('logo/fju.png')} style={{position:'absolute',right:48,...(alto?{top:44}:{bottom:40}),width:170,opacity:.88,filter:`drop-shadow(4px 4px 0 ${C.noite})`}}/>;
 
 // Cidade retrô em pixel: serra, prédios com janelas, ponte estaiada, nuvens riscadas e palmeiras. Ambienta a capa sem ícone nenhum.
 const predios=(c:CanvasRenderingContext2D,sem:number,hor:number,alt:number,cor:string,luz:string[],f:number,dx:number,vao:number)=>{let x=-30-Math.floor(dx),i=0;while(x<500){const lg=12+Math.floor(rnd(i+sem)*17),meio=Math.abs(x+lg/2-240)/240,h=Math.round((8+rnd(i*3+sem)*alt)*(vao+(1-vao)*meio));c.fillStyle=cor;c.fillRect(x,hor-h,lg,h);if(rnd(i*7+sem)>.6)c.fillRect(x+Math.floor(lg/2),hor-h-7,1,7);if(rnd(i*5+sem)>.7)c.fillRect(x+3,hor-h-3,lg-6,3);
