@@ -1,0 +1,113 @@
+{
+ "formato": "cartao",
+ "nome": "exemplo_cartao",
+ "dur": 10.45,
+ "audio": "audio/mix.wav",
+ "vinheta": {
+  "arquivo": "modelos/vinheta.mp4",
+  "ini": 0,
+  "t0": 6.07
+ },
+ "logo": false,
+ "batida": 0.4667,
+ "cheio_em": 4.67,
+ "linhas": [
+  {
+   "t": "NÃO TEM ARMAZENAMENTO",
+   "em": 0.15
+  },
+  {
+   "t": "SUFICIENTE PARA TUDO",
+   "em": 0.5
+  },
+  {
+   "t": "O QUE DEUS FEZ",
+   "em": 1.05,
+   "forte": true
+  },
+  {
+   "t": "EM NOSSO MEIO",
+   "em": 1.7
+  }
+ ],
+ "cenas": [
+  {
+   "take": "take01",
+   "de": 0.0,
+   "ate": 0.467,
+   "ini": 1
+  },
+  {
+   "take": "take02",
+   "de": 0.467,
+   "ate": 0.933,
+   "ini": 1
+  },
+  {
+   "take": "take03",
+   "de": 0.933,
+   "ate": 1.4,
+   "ini": 1
+  },
+  {
+   "take": "take04",
+   "de": 1.4,
+   "ate": 1.867,
+   "ini": 1
+  },
+  {
+   "take": "take05",
+   "de": 1.867,
+   "ate": 2.333,
+   "ini": 1
+  },
+  {
+   "take": "take06",
+   "de": 2.333,
+   "ate": 2.8,
+   "ini": 1
+  },
+  {
+   "take": "take07",
+   "de": 2.8,
+   "ate": 3.267,
+   "ini": 1
+  },
+  {
+   "take": "take08",
+   "de": 3.267,
+   "ate": 3.734,
+   "ini": 1
+  },
+  {
+   "take": "take09",
+   "de": 3.734,
+   "ate": 4.2,
+   "ini": 1
+  },
+  {
+   "take": "take10",
+   "de": 4.2,
+   "ate": 4.667,
+   "ini": 1
+  },
+  {
+   "take": "take11",
+   "de": 4.667,
+   "ate": 5.134,
+   "ini": 1
+  },
+  {
+   "take": "take12",
+   "de": 5.134,
+   "ate": 5.6,
+   "ini": 1
+  },
+  {
+   "take": "take13",
+   "de": 5.6,
+   "ate": 6.067,
+   "ini": 1
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "formato": "pausa",
+ "nome": "exemplo_pausa",
+ "dur": 13.5,
+ "audio": "audio/mix.wav",
+ "vinheta": {
+  "arquivo": "modelos/vinheta.mp4",
+  "ini": 0,
+  "t0": 8.2
+ },
+ "textos": [
+  {
+   "de": 0.35,
+   "ate": 4.3,
+   "linhas": [
+    "Para ouvir",
+    "*a voz",
+    "*de Deus,"
+   ]
+  },
+  {
+   "de": 4.75,
+   "ate": 8.1,
+   "linhas": [
+    "*é preciso…"
+   ]
+  }
+ ],
+ "cenas": [
+  {
+   "take": "take01",
+   "de": 0,
+   "ate": 4.4,
+   "ini": 0.3,
+   "zoom": [
+    1,
+    1.09
+   ],
+   "entrada": "preto",
+   "dur": 0.45,
+   "sai": 0.3
+  },
+  {
+   "take": "take02",
+   "de": 4.4,
+   "ate": 8.2,
+   "ini": 0,
+   "zoom": [
+    1,
+    1.09
+   ],
+   "entrada": "preto",
+   "dur": 0.45,
+   "sai": 0.3
+  }
+ ]
+}
