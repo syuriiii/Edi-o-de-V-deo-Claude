@@ -70,7 +70,7 @@ def mostra(F,G,t,t0,st,sai=99.,dsai=.7,sobe=None,dy=0,dx=0):
         if n<1: blit(F,o['b'],x,y,o['qb'],0,a*(1-n))
         blit(F,o['L'],x,y,o['q'],0,a*n)
 
-FA=im('A'); FF=im('F'); FE=im('E'); FEF=im('Ef'); FD=im('D'); BI=im('biblia')
+FA=im('A'); FF=im('F'); FE=im('E'); FEF=im('Ef'); FD=im('D'); FP=im('Fp'); BI=im('biblia')
 _y,_x=np.mgrid[-150:151,-300:301].astype(np.float32); _e=np.exp(-((_x/165)**2+(_y/52)**2)**1.3); ESC=mips(np.dstack([_e*6,_e*3,_e*1,_e]).astype(np.float32))
 V='Não importa o quanto a pessoa conheça a Bíblia, se não a pratica, não é de Deus.'
 C1=[palavras('Não importa','g',168,540,330,tr=-.025)]
@@ -109,7 +109,7 @@ def quadro(t):
     # 5 bispo orando -> 6 frase inteira
     a=io((t-T5+.08)/.8)
     if a>0:
-        k=io((t-T6+.2)/2.2); u=t-T5; s=mix(.88,.735,k)*(1+.006*u); X=mix(545,555,k); Yb=mix(1500,1496,k); blit(F,HALO,560,mix(760,900,k),3.0,0,.17*a,add=True)
+        k=io((t-T6+.2)/2.2); u=t-T5; s=mix(.88,.735,k)*(1+.006*u); X=mix(545,555,k); Yb=mix(1500,1496,k); blit(F,FP,X,Yb,s,0,a,1035/2352,1.); F+=cv2.resize((R1+R2*.7)*(62*a),(W,H),interpolation=cv2.INTER_LINEAR)
         mostra(F,C5[0],t,T5+.5,.07,T6-.4); mostra(F,C5[1],t,T5+.95,.10,T6-.3)
         for G,t0,st in FIM: mostra(F,G,t,t0,st,sobe=16)
         blit(F,FF,X,Yb,s,0,a,1035/2352,1.)

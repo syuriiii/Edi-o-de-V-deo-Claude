@@ -18,3 +18,9 @@ cena('D',10,430,.86); cena('E',0,620,.46)
 # Biblia
 a=cv2.imread(I+'biblia.png').astype(np.float32); m=cv2.GaussianBlur(a.max(2),(0,0),2)>15; m=nd.binary_fill_holes(nd.binary_closing(m,iterations=8)); l,k=nd.label(m); m=l==1+np.argmax(nd.sum(m,l,range(1,k+1))); al=np.clip((cv2.GaussianBlur(m.astype(np.float32),(0,0),2)-.4)/.5,0,1)
 h=cv2.cvtColor((a/255).astype(np.float32),cv2.COLOR_BGR2HSV); h[...,0]=37+(h[...,0]-37)*.25; h[...,1]*=.72; c=cv2.cvtColor(h,cv2.COLOR_HSV2BGR)*255*.9; cv2.imwrite(I+'biblia_c.png',np.dstack([c.clip(0,255),al*255]).astype(np.uint8)); y,x=np.where(m); print('biblia',x.min(),x.max(),y.min(),y.max())
+# parede real da foto do Bispo (F): espelhada para cima para dar espaco a frase
+a=cv2.imread(I+'F.jpg').astype(np.float32); al=cv2.imread(I+'F_c.png',-1)[...,3]; UP=560
+mk=nd.binary_dilation(al>8,iterations=20); mk[1200:,:950]=1; ii=nd.distance_transform_edt(mk,return_distances=False,return_indices=True); f_=cv2.GaussianBlur(a[ii[0],ii[1]],(0,0),45); w_=cv2.GaussianBlur(mk.astype(np.float32),(0,0),6)[...,None]; w_=np.where(mk[...,None],1,w_); a=a*(1-w_)+f_*w_
+par=np.concatenate([a[1:UP+1][::-1],a],0); H,W=par.shape[:2]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); luz=np.exp(-(((xx-1720)/900)**2+((yy-300)/900)**2)); g=.27+.27*luz; L=par.mean(2,keepdims=True)
+esc=L*np.array([.60,.80,.98],np.float32); esc=esc+(par-L)*.6; esc=esc*g[...,None]; esc=esc*(1-.35*(1-luz[...,None]))+np.array([30,14,6],np.float32)*(1-luz[...,None])*.75
+k=np.clip(yy/260,0,1); k=k*k*(3-2*k); cv2.imwrite(I+'Fp_c.png',np.dstack([esc.clip(0,255),k*255]).astype(np.uint8))
