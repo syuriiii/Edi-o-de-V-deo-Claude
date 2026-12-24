@@ -74,3 +74,7 @@
   (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
 - Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
+- Chamada de evento/futebol com legenda 3D que atravessa a câmera e bola voando ("estilo do festival", "Festinal"): skill **`estilo-festival`**.
+- Fala com gancho polêmico e imagens virais atrás da pessoa ("estilo Uchoa"): skill **`estilo-uchoa`**.
+- Vídeo de reunião/igreja nos 7 formatos virais, ou adaptar um Reel de referência aos takes: skill **`formatos-reuniao`**.
+  Nas três, leia o `SKILL.md` e o `MANUAL.md` inteiros antes de editar.
