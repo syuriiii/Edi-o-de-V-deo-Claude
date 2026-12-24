@@ -56,3 +56,4 @@ não os logs nem o `mapa.md` inteiro.
 Detalhes e como evitar: `estilo-serenari/MANUAL.md` §3, §4, §7, §8, §9.
 - Corte em cima da palavra: `cortes_precisos.py` já deixa 0,15 s antes / 0,30 s depois; confira com `conferir_bordas.py <projeto>`.
 - Item citado sem o B-roll dele (escalda pés, massagem em dupla…): peça/procure o material antes de trocar por outro.
+- B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (`estilo-tac/scripts/broll_stock.py`: Mixkit Free License, Coverr). **Nunca Magnific.**

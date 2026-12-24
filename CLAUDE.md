@@ -19,6 +19,7 @@
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
   Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
+- B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (Mixkit Free License, Coverr; `estilo-tac/scripts/broll_stock.py`). Nunca buscar B-roll no Magnific.
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
 - **Nenhuma fala cortada** (a cliente já reclamou): `tratamento-voz/scripts/auditar_cortes.py <projeto>` tem que dar "nenhuma fala cortada" antes do render e antes de entregar.
@@ -35,6 +36,7 @@
   música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final;
   enquadramento sempre reto e proporcional, sem zoom exagerado, sem pessoa ou bagunça no fundo (troque o take, não dê zoom);
   cortes conferidos pelo áudio (fim de palavra inteiro, sem silêncio); voz de IA escreve "Taque" (MANUAL 2.1).
+  música corporativa em volume 0,12; no máximo 2 motions por vídeo (contando o CTA), todos com efeito sonoro; só a fala do apresentador (voz baixa de fundo lendo o roteiro sai sempre); assinatura TAC no final.
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
 - Vídeos da Sin Seguros: use a skill **`estilo-sin`** (`.claude/skills/estilo-sin/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.

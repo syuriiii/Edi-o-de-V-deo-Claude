@@ -1,6 +1,6 @@
 ---
 name: estilo-tac
-description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de saúde; "skill da TAC", "vídeo da TAC", "vídeo da TAC Saúde"). Edita Reels 9:16 no padrão TAC — legenda estilo CapCut em Staatliches com caixinha roxa #502382, poucos motions explicativos roxo/branco (Bebas Neue + Inter), B-roll (clipes/fotos enviados pelo cliente ou por você) que mostra exatamente o que é falado, efeito sonoro em todo motion, música corporativa e assinatura TAC no final. Use quando pedirem vídeo da TAC, mandarem bruto do corretor da TAC (arquivo ou link do Drive) ou falarem em "padrão TAC".
+description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de saúde; "skill da TAC", "vídeo da TAC", "vídeo da TAC Saúde"). Edita Reels 9:16 no padrão TAC — legenda estilo CapCut em Staatliches com caixinha roxa #502382, no máximo 2 motions explicativos roxo/branco (Bebas Neue + Inter), B-roll (do cliente ou de bancos gratuitos Mixkit/Coverr com uso comercial) que mostra exatamente o que é falado, efeito sonoro em todo motion, música corporativa e assinatura TAC no final. Use quando pedirem vídeo da TAC, mandarem bruto do corretor da TAC (arquivo ou link do Drive) ou falarem em "padrão TAC".
 ---
 
 # Edição Reels TAC Saúde e Seguros
@@ -22,7 +22,9 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
 5. Motions + B-roll + música + SFX + assinatura: `bash scripts/preparar_remotion.sh ~/projetos/<nome>/edit`, edite
    `src/Edit.tsx` (template = vídeo de Natal aprovado; outros cards em `Scenes*.tsx`) e renderize
    `npx remotion render src/index.ts Edit out/edit.mp4`. B-roll: `scripts/broll_preparar.py <arquivo|pasta|link do Drive>
-   <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: `scripts/audio_search.py music "corporate ..."`.
+   <segundos> public/broll/bN.mp4` com material do cliente ou de banco gratuito achado com `scripts/broll_stock.py` (MANUAL §7;
+   nunca Magnific). Trilha corporativa do Mixkit (MANUAL §8). **No máximo 2 motions por vídeo, contando o CTA.**
+   Voz baixa de fundo lendo o roteiro: sai sempre (MANUAL §3, o Whisper pula a fala dele e transcreve a leitura).
 6. Legenda por último: `scripts/legendar.py out/edit.mp4 --palavras ... --sem-legenda <motions>,<final>-99 --so-frames ...`,
    olhe os PNGs, depois rode sem `--so-frames`.
 7. **Trava da entrega:** `python3 .claude/skills/revisao-final/scripts/revisar.py <final.mp4> --projeto ~/projetos/<nome>`. Só entregue com
