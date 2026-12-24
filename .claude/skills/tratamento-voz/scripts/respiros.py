@@ -38,6 +38,8 @@ def pulo(t0, t1):                                   # diferença visual, descont
 novos, mapa, mudo, info, t, novo, pares = [], [], [], [], 0.0, 0.0, []
 for n, s in enumerate(S):
     d = s["fim"] - s["ini"]; ws = [w for w in W if t - .02 <= w["ini"] < t + d - .02]; ult = n == len(S) - 1
+    if not ws:                                      # clipe sem fala (caixa, logo da parede): fica a imagem, sem som
+        novos.append({"arq": s["arq"], "ini": s["ini"], "fim": s["fim"], "exato": True}); mapa.append([t, t + d, novo]); mudo.append([t, t + d]); novo += d; t += d; continue
     q0 = ini_voz(ws[0]["ini"], t); tira = []
     if n == 0 and a.manter_inicio: mudo.append([0, q0 - .02])
     elif q0 - t > .08: tira.append([t, q0 - .05]); mudo.append([q0 - .05, q0 - .015])

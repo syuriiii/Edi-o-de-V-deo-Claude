@@ -129,6 +129,9 @@ class Legendas:
             m = (w["ini"] + w["fim"]) / 2
             return any(a - 0.15 <= m <= b and (txt is None or limpa(w["w"]) in txt or limpa(w["txt"]) in txt) for a, b, txt in bloqueios)
         ws = [dict(w, some=coberta(w)) for w in ws]
+        LIG = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "QUE", "EM", "NO", "NA"}
+        for p, w, q in zip(ws, ws[1:], ws[2:]):      # "A" sozinho no meio do destaque não vira legenda solta
+            if not w["some"] and w["txt"] in LIG and p["some"] and q["some"]: w["some"] = True; print("letra solta escondida:", w["txt"], round(w["ini"], 2))
         self.baixo = baixo   # motions, destaques e assinatura: a legenda desce para não encostar
         grupos, g = [], []
         for w in ws:

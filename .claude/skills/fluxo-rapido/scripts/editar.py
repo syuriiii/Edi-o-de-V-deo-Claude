@@ -528,6 +528,26 @@ def cmd_decupar(a):
     print("Próximo: escreva trabalho/destaques.json (exemplos/ da skill) e rode editar.py finalizar --so-frames ...")
 
 
+# ------------------------------------------------------------------ revisar (corrige sozinho os cortes)
+def auditar_letra(P):
+    """Revisão letra por letra (revisao-final/scripts/letra): palavra cortada, voz vazando na emenda, silêncio, retake."""
+    r = subprocess.run(["python3", os.path.join(SKILLS, "revisao-final", "scripts", "letra", "revisar.py"), P, "--ajustar"],
+                       capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout or r.stderr[-400:]).strip()
+
+
+def cmd_revisar(a):
+    """Revisa, corrige os cortes, refaz o decupado e revisa de novo (até 3 voltas). O que sobrar precisa de outra tomada ou ajuste à mão."""
+    P, cfg, C, K = projeto(a); cor = os.path.join(SKILLS, "revisao-final", "scripts", "letra", "corrigir.py"); a.sem_revisao = True
+    for volta in range(4):
+        ok, txt = auditar_letra(P); print(txt, flush=True)
+        if ok:
+            print("REVISÃO OK"); return
+        if volta == 3:
+            sys.exit("AINDA TEM ERRO: troque a tomada ou ajuste cortes.json à mão nos pontos acima")
+        sh(["python3", cor, P, "cortes"]); cmd_decupar(a); sh(["python3", cor, P, "tempos"])
+
+
 # ------------------------------------------------------------------ finalizar
 def trava(P):
     """Trava da decupagem (skill decupagem-profissional): sem alerta aberto e com a folha conferida."""
@@ -725,6 +745,7 @@ def main():
     p.add_argument("--excluir", default=""); p.add_argument("--manter", default="")
     p.add_argument("--max-pausa", type=float, default=0.25)
     p = sub.add_parser("decupar-auto"); p.add_argument("--manter", default=""); p.add_argument("--excluir", default="")
+    sub.add_parser("revisar")
     p = sub.add_parser("decupar"); p.add_argument("--crf", type=int, help="qualidade do decupado (10 = máxima)")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
@@ -733,7 +754,7 @@ def main():
     for s in sub.choices.values():
         s.add_argument("--projeto", required=True); s.add_argument("--cliente", choices=[k for k in CLIENTES if not k.startswith("_")])
     a = ap.parse_args()
-    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar-auto": cmd_decupar_auto, "decupar": cmd_decupar,
+    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar-auto": cmd_decupar_auto, "decupar": cmd_decupar, "revisar": cmd_revisar,
      "finalizar": cmd_finalizar, "liberar": cmd_liberar, "conferir": cmd_conferir}[a.etapa](a)
 
 

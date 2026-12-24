@@ -15,7 +15,9 @@ segs = json.load(open(rel))["segmentos_detalhe"]; L = [l.strip() for l in open(t
 assert len(L) == len(segs), f"{len(L)} linhas para {len(segs)} clipes"
 t, W = 0.0, []
 for s, l in zip(segs, L):
-    d = s["fim"] - s["ini"]; a = au[int(t * 16000):int((t + d) * 16000)]; a = a / max(1e-3, np.abs(a).max()) * .9
+    d = s["fim"] - s["ini"]
+    if l == "-": t += d; continue            # clipe sem fala (caixa, logo da parede)
+    a = au[int(t * 16000):int((t + d) * 16000)]; a = a / max(1e-3, np.abs(a).max()) * .9
     with torch.no_grad(): lp = m(pr(a, sampling_rate=16000, return_tensors="pt").input_values).logits.log_softmax(-1)
     ws = l.split(); ids, dono = [], []
     for i, w in enumerate(ws):

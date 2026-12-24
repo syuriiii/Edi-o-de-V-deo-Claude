@@ -42,3 +42,8 @@ dividida · fala errada que não se repete (com `trabalho/roteiro.txt` o program
 
 ## Erro novo apontado por cliente
 Acrescente a checagem no script que cabe (ou a linha acima, se não der para medir), teste num vídeo com o erro e num sem, commit e push.
+
+## Revisão letra por letra (caso difícil)
+Voz de quem sopra o texto vazando, "s" final sumido, palavra que não termina ou retake teimoso: leia `REVISAO_LETRA.md` e use
+`editar.py revisar --projeto <P>` (corrige os cortes sozinho) ou `scripts/letra/revisao_completa.sh <P>` (Sin e estilos com Remotion).
+Ela complementa a trava acima, não substitui.

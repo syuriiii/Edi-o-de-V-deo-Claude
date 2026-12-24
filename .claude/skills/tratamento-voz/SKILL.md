@@ -44,6 +44,10 @@ python3 $T/remapear.py $P                  # só se palavras.json e roteiro.json
 
 ## Fala cortada (obrigatório antes do render e da entrega)
 
-`python3 $T/auditar_cortes.py $P` compara cada corte com o áudio **bruto** e aponta palavra que acaba ou começa pela metade, e voz apagada junto com respiro. Transcrição não serve para isso: o Whisper completa a palavra cortada ("contrata…" vira "contratação").
-Para cada aviso: ouvir o trecho no bruto, esticar `fim`/`ini` em `cortes.json`, renderizar o decupado e auditar de novo. Se o que vem depois é respiração ou outra tentativa da fala, marcar o clipe com `"cauda_ok": "motivo"`.
-Depois do tratamento: `python3 $T/conferir_voz.py $P` (o tratamento não pode ter comido o final de nenhuma fala).
+Use a skill **`revisao-final`** (`revisar.py`): palavra cortada, voz vazando, silêncio errado e retake, corte por corte, no som final. `auditar_cortes.py` ficou como segunda opinião e **não aceita mais** `cauda_ok`/`inicio_ok` (foi por essa liberação manual que a voz da cliente passou 2 vezes). Transcrição não serve: o Whisper completa a palavra cortada.
+Depois do tratamento: `python3 $T/conferir_voz.py $P` (o tratamento não pode ter comido o final de nenhuma fala). Ele também acusa **palavra abafada** no meio da fala (caso real: "ou empresa" saiu 20 dB mais baixo) e trava o render da Sin: conserte com `python3 $T/remendar_voz.py $P <ini> <fim do clipe>` e rode o `preparar_remotion.sh` de novo.
+
+## Áudio enviado à parte (lapela/gravador)
+- Costuma ser a gravação corrida do dia: achar cada tomada pela correlação da forma de onda com o som da câmera e conferir o encaixe corte a corte (erro bom: menos de 10 ms; pico fraco ou espalhado = tomada errada).
+- **Comparar câmera x áudio enviado fala por fala antes de trocar** (nível, ruído de fundo, agudos). Com duas pessoas, o arquivo pode ser do microfone de só uma delas: usar em cada fala o som do microfone de quem está falando (caso real: Vídeo 1 da Sin, lapela para ela e câmera para ele).
+- Gravar a tomada com o som novo em um `.mov` (imagem copiada, som PCM), apontar `trabalho/frases.json` para ele e rodar `revisao-final/scripts/letra/revisao_completa.sh <P> dec`: com som mais limpo aparecem começos de palavra cortados que antes não dava para ver.

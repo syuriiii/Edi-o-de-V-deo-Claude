@@ -1,4 +1,4 @@
-# Edição de vídeos — Studio RB
+# Edição de vídeos: skills e estilos
 
 - Vídeos da cliente Studio RB (estúdio de beleza): use a skill **`estilo-rb`** (`.claude/skills/estilo-rb/`).
   Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
@@ -14,36 +14,32 @@
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
 - **Aftermovie / vídeo de evento no ritmo da música** (qualquer cliente, ex.: Lips Day): use a skill **`aftermovie`**
   (`.claude/skills/aftermovie/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar; as regras fixas do cliente continuam valendo.
-- Música de fundo: procurar na internet (Mixkit, licença livre) com `.claude/skills/fluxo-rapido/scripts/buscar_trilha.py`. Não gerar música no Magnific.
-- **Decupagem (todo cliente com retake/takes separados): skill `decupagem`**, via `editar.py decupar-auto` → `decupar`
+- **Escolha automática dos takes (vídeo com retake/takes separados): skill `decupagem`**, via `editar.py decupar-auto` → `decupar`
   (só a fala principal, sem retake/erro/voz de fundo/repetição, take até a última sílaba, sem travada, conferência
   automática do decupado). Leia o `decupagem.md` que ele grava; não decupe "no olho".
-- B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
   Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
 - B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (Mixkit Free License, Coverr; `estilo-tac/scripts/broll_stock.py`). Nunca buscar B-roll no Magnific.
-- Música: **pronta, pesquisada na internet e baixada** (`.claude/skills/fluxo-rapido/scripts/buscar_musica.py`, ex.: `--estilo lofi`).
-  Nunca gerar música e nunca usar o Magnific para música (exceto trilha própria que o cliente mandar).
 - Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
   (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
-- **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
-- **Nenhuma fala cortada** (a cliente já reclamou): `tratamento-voz/scripts/auditar_cortes.py <projeto>` tem que dar "nenhuma fala cortada" antes do render e antes de entregar.
+- **Música: buscar pronta, nunca gerar** (exceto trilha própria que o cliente mandar): internet com licença livre para uso comercial, anotando a fonte
+  (`fluxo-rapido/scripts/buscar_musica.py --estilo lofi` ou `buscar_trilha.py listar`), ou a busca do Magnific
+  (`estilo-sin/scripts/audio_search.py music "<clima>"`; se der erro 401, avise o editor).
+- Palavra cortada, voz de quem sopra o texto ou retake que insiste: `editar.py revisar --projeto <P>` revisa letra por letra e corrige (tem que dar "PROBLEMAS: 0"). Na Sin é obrigatório.
 - Trabalhe fora do repositório (ex.: `~/projetos/<nome>/`): vídeos, áudios e renders **nunca** vão para o Git.
 - Quando a cliente aprovar uma mudança de estilo, atualize o `MANUAL.md`/scripts da skill aqui e faça commit e push,
   para a próxima conversa já sair com o padrão novo.
-- Regras fixas: "estúdio" se escreve sempre **Studio** ("Studio RB" / "STUDIO RB"); cor = conversão padrão, sem LUT;
-  música -6 dB com ducking leve (`--duck 2`, ~11 dB abaixo da voz; -15 ficou quase inaudível), começando cheia no 1º quadro; ~1 s de respiro no final.
+- Regras fixas da RB: "estúdio" se escreve sempre **Studio** ("Studio RB" / "STUDIO RB"); cor = conversão padrão, sem LUT;
   música -1 dB (~6 dB abaixo da voz) com ducking leve 1.5, começando no trecho cheio contínuo da faixa já no 1º quadro; efeitos sonoros audíveis acima da música e abaixo da voz (-9 dB, whoosh na máscara);
   ~1 s de respiro no final; takes tortos endireitados; destaques com máscara e 1ª letra maiúscula; voz limpa
   pelo VEED Clean Speech só se não distorcer (MANUAL da RB).
 - Vídeos da TAC Saúde e Seguros (TAC Corretora): use a skill **`estilo-tac`** (`.claude/skills/estilo-tac/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da TAC (as de cima são da RB): marca sempre **TAC**; "?" em toda pergunta; cor = conversão padrão, sem LUT;
-  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final;
+  música corporativa em volume 0,12; no máximo 2 motions por vídeo (contando o CTA), todos com efeito sonoro; só a fala do apresentador (voz baixa de fundo lendo o roteiro sai sempre); assinatura TAC no final;
   enquadramento sempre reto e proporcional, sem zoom exagerado, sem pessoa ou bagunça no fundo (troque o take, não dê zoom);
   cortes conferidos pelo áudio (fim de palavra inteiro, sem silêncio); voz de IA escreve "Taque" (MANUAL 2.1).
-  música corporativa em volume 0,12; no máximo 2 motions por vídeo (contando o CTA), todos com efeito sonoro; só a fala do apresentador (voz baixa de fundo lendo o roteiro sai sempre); assinatura TAC no final.
 - Criativos/anúncios da Mentoria Fênix (Igor Kadooka): use a skill **`estilo-fenix`** (`.claude/skills/estilo-fenix/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Fênix: print de comissão só quando ele fala "comissão"; zero retake (conferir com o verbatim); nomes/@ de aluno embaçados.
 - Vídeos da Sin Seguros: use a skill **`estilo-sin`** (`.claude/skills/estilo-sin/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
@@ -51,7 +47,6 @@
   música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,30); legenda de fala sempre visível e sempre branca com sombra; voz sempre pela skill `tratamento-voz`; assinatura animada da Sin no final.
 - Vídeo narrado no **estilo colagem documental 2.5D** (referência "Work with us", história do elevador): use a skill **`estilo-colagem`** (`.claude/skills/estilo-colagem/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
   Aqui as ilustrações podem ser geradas no Magnific (não é busca de B-roll); material do cliente tem prioridade.
-  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
 - **Edição reversa / refazer vídeo a partir de referência** (cliente manda link dos brutos + vídeo de referência):
   use a skill **`edicao-reversa`** e **RECONSTRUA** o vídeo sobre os brutos (`rebuild.py`). A referência serve só para
   aprender cortes, tempos, zoom e textos; nunca componha em cima dela. Textos (legendas e destaques) sempre novos, com
@@ -64,8 +59,8 @@
 - Vídeos 100% motion graphics (sem filmagem, "estilo motion", "motion nesse estilo"): use a skill **`estilo-motion`** (`.claude/skills/estilo-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de criar.
   Tem comandos próprios (não usa o `editar.py`); música ~11 dB abaixo da voz.
 - Animação 3D explicativa com personagem ("vídeo 3D", "estilo Zack D Films", "/zach-d-films", "e se..."): use a skill **`estilo-3d`** (`.claude/skills/estilo-3d/`). Leia o `SKILL.md` dela inteiro antes de criar.
-- **Testemunho (2 câmeras, mesmo áudio) e todo projeto novo**: use o projeto `editor-ia/` (leia `editor-ia/AGENTS.md`).
-  Ele é o novo padrão estruturado (comando único `editor-ia/editar`, regras em `editor-ia/regras/`, fluxo de mudança).
+- **Testemunho (2 câmeras, mesmo áudio)**: use o projeto `editor-ia/` (leia `editor-ia/AGENTS.md`).
+  Tem estrutura própria (comando único `editor-ia/editar`, regras em `editor-ia/regras/`, fluxo de mudança).
 - Animação estilo Vox (colagem de papel, sem filmagem) e **engenharia reversa** de vídeo de referência: use a skill **`estilo-vox`** (`.claude/skills/estilo-vox/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
   Regras fixas do Vox: título vermelho atrás do recorte; toda entrada cai na palavra falada; música 9 dB abaixo da voz (nunca baixa); foto com fonte e licença anotadas.
 - Retrospectiva da FJU / vídeo retrô, pixel, videogame: use a skill **`estilo-retro-fju`** (`.claude/skills/estilo-retro-fju/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
@@ -77,3 +72,5 @@
   **`estilo-editorial`** (`.claude/skills/estilo-editorial/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas: texto sempre logo abaixo do queixo e acima de 78% da altura; cenas escolhidas pelo conteúdo, nunca em ordem fixa
   (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
+- Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
+- Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
