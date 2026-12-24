@@ -115,19 +115,27 @@ class Legendas:
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for i, w in enumerate(palavras):
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:…").lstrip("!?¿¡").upper()  # mantém ? e ! no fim (pedido do cliente)
             t = t.rstrip("!?") + ("?" if w["w"].rstrip().endswith("?") else "!" if w["w"].rstrip().endswith("!") else "")
             if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
-        # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…", i=i))
+        # Fala do MEIO de um motion fica sem legenda (o motion ocupa a tela). Mas a fala do FINAL do motion
+        # (ainda sendo dita quando ele sai, ou dita nos últimos 0,5 s dele) não pode sumir: ela entra na legenda
+        # assim que o motion some, começando por essa palavra. O CTA final (<ini>-99) continua sem legenda.
+        def escondida(w):
+            for a, b in bloqueios:
+                if a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b:
+                    return b >= 90 or w["fim"] <= b - 0.5
+            return False
+        ws = [w for w in ws if not escondida(w)]
         grupos, g = [], []
         for w in ws:
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
                 if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
+                        or w["i"] != g[-1]["i"] + 1          # trecho escondido no meio: legenda nova
                         or w["ini"] - g[-1]["fim"] > 0.40):
                     grupos.append(g); g = []
             g.append(w)
@@ -141,16 +149,41 @@ class Legendas:
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
+        # ---- tempo de cada legenda: nunca junto com motion, e nenhuma fala do fim do motion perdida
+        blq = sorted((max(0.0, b0), b1) for b0, b1 in bloqueios)
+        livres, t0 = [], 0.0
+        for b0, b1 in blq:
+            if b0 > t0:
+                livres.append((t0, b0))
+            t0 = max(t0, b1)
+        livres.append((t0, 1e9))
+        por_janela = {}
+        for g in grupos:
+            ini = g[0]["ini"]
+            j = next((k for k, (f0, f1) in enumerate(livres) if ini < f1), len(livres) - 1)
+            por_janela.setdefault(j, []).append(g)
         self.grupos = []
-        for i, g in enumerate(grupos):
-            fim = g[-1]["fim"] + 0.45
-            if i + 1 < len(grupos):
-                fim = min(fim, grupos[i + 1][0]["ini"])
-            fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
-                if g[0]["ini"] < b0 < fim:
-                    fim = b0
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
+        for j, gs in sorted(por_janela.items()):
+            f0, f1 = livres[j]
+            nat = [max(g[0]["ini"], f0) for g in gs]
+            minimo = min(0.40, (f1 - nat[0]) / len(gs)) if f1 < 1e8 else 0.40
+            ini = []
+            for k, n in enumerate(nat):
+                ini.append(n if k == 0 else max(n, ini[-1] + minimo))
+            for k in range(len(ini) - 1, -1, -1):
+                lim = (f1 if k == len(ini) - 1 else ini[k + 1]) - minimo
+                ini[k] = max(f0, min(ini[k], lim))
+            for k, g in enumerate(gs):
+                fim = max(g[-1]["fim"] + 0.45, ini[k] + minimo)
+                if k + 1 < len(gs):
+                    fim = min(fim, ini[k + 1])
+                fim = min(fim, f1)
+                self.grupos.append({"ws": g, "ini": ini[k], "fim": fim, "img": None})
+        juntos = [f'{gr["ini"]:.2f}' for gr in self.grupos for b0, b1 in bloqueios
+                  if gr["ini"] < b1 - 0.01 and gr["fim"] > b0 + 0.01]
+        curtas = [" ".join(x["txt"] for x in gr["ws"]) for gr in self.grupos if gr["fim"] - gr["ini"] < 0.25]
+        print("legenda: " + ("ATENÇÃO, junto com motion em " + ", ".join(juntos) if juntos else "nunca junto com motion ✅")
+              + (" | aviso, legendas rápidas (<0,25 s): " + ", ".join(curtas) if curtas else ""), flush=True)
 
     def _render(self, gr):
         E = ESTILO

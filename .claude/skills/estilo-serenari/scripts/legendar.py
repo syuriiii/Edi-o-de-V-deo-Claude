@@ -181,16 +181,42 @@ class Legendas:
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
+        # ---- tempo de cada legenda: nunca junto com destaque, e nenhuma palavra perdida
+        # Janelas livres = tempo fora dos destaques (entrada → fim da saída). Cada legenda vai para a janela em que a
+        # 1ª palavra é falada; se ela foi falada durante um destaque (fala colada nele), vai para a janela seguinte e
+        # entra assim que o destaque some, começando por essa palavra. Dentro da janela as legendas vêm em sequência,
+        # dividindo o tempo quando a janela é curta, e nenhuma passa do início do próximo destaque.
+        blq = sorted((max(0.0, b0), b1) for b0, b1 in bloqueios)
+        livres, t0 = [], 0.0
+        for b0, b1 in blq:
+            if b0 > t0:
+                livres.append((t0, b0))
+            t0 = max(t0, b1)
+        livres.append((t0, 1e9))
+        por_janela = {}
+        for g in grupos:
+            ini = g[0]["ini"]
+            j = next((k for k, (f0, f1) in enumerate(livres) if ini < f1), len(livres) - 1)
+            por_janela.setdefault(j, []).append(g)
         self.grupos = []
-        for i, g in enumerate(grupos):
-            fim = g[-1]["fim"] + 0.45
-            if i + 1 < len(grupos):
-                fim = min(fim, grupos[i + 1][0]["ini"])
-            fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
-                if g[0]["ini"] < b0 < fim:
-                    fim = b0
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
+        for j, gs in sorted(por_janela.items()):
+            f0, f1 = livres[j]
+            nat = [max(g[0]["ini"], f0) for g in gs]
+            minimo = min(0.40, (f1 - nat[0]) / len(gs)) if f1 < 1e8 else 0.40
+            ini = []
+            for k, n in enumerate(nat):
+                ini.append(n if k == 0 else max(n, ini[-1] + minimo))
+            # se passou do fim da janela, comprime de trás para frente
+            for k in range(len(ini) - 1, -1, -1):
+                lim = (f1 if k == len(ini) - 1 else ini[k + 1]) - minimo
+                ini[k] = max(f0, min(ini[k], lim))
+            for k, g in enumerate(gs):
+                fim = g[-1]["fim"] + 0.45
+                fim = max(fim, ini[k] + minimo)
+                if k + 1 < len(gs):
+                    fim = min(fim, ini[k + 1])
+                fim = min(fim, f1)
+                self.grupos.append({"ws": g, "ini": ini[k], "fim": fim, "img": None})
 
     def _render(self, gr):
         E = ESTILO
