@@ -12,6 +12,8 @@
 - **Entrega de qualquer vídeo: skill `revisao-final`.** Só envie vídeo com `REVISÃO FINAL: LIBERADO ✅` (o `finalizar` já roda;
   na Sin, o `finalizar.sh`; na TAC, na Fênix e em vídeo avulso, rode `revisar.py`). Escolha só as frases: o tempo de cada corte é refeito pelo som, sozinho, no `decupar`.
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
+- **Aftermovie / vídeo de evento no ritmo da música** (qualquer cliente, ex.: Lips Day): use a skill **`aftermovie`**
+  (`.claude/skills/aftermovie/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar; as regras fixas do cliente continuam valendo.
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
   Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
