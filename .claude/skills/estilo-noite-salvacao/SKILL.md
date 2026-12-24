@@ -55,3 +55,5 @@ Estilo em camadas aprovado pelo usuário ("amei esse estilo"). Pedido dele: **va
 - Falta espaço em cima? A parede some no navy e vira área de texto; não precisa gerar fundo.
 - Troca de cena: a foto sai no escuro antes de a outra entrar (nunca dois rostos sobrepostos).
 - Não colocar frase de reprovação ("não é de Deus") em cima de membro da igreja; ela fica com quem está pregando.
+- **Recorte com cara de recorte foi reprovado** ("tava mal recortada"). Use `prep2.py`: a foto inteira, com a **parede real** dela em penumbra;
+  a máscara recua 2 px e a luz da parede é descontada na borda (sem contorno claro nem escuro). Confira as bordas ampliadas antes do render.

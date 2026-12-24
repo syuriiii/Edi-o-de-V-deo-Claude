@@ -70,7 +70,7 @@ def mostra(F,G,t,t0,st,sai=99.,dsai=.7,sobe=None,dy=0,dx=0):
         if n<1: blit(F,o['b'],x,y,o['qb'],0,a*(1-n))
         blit(F,o['L'],x,y,o['q'],0,a*n)
 
-FA=im('A'); FF=im('F'); FE=im('E'); FEF=im('Ef'); FD=im('D'); FP=im('Fp'); BI=im('biblia')
+FA=im('Ai'); FF=im('Fi'); FE=im('Ei'); FD=im('D'); BI=im('biblia')
 _y,_x=np.mgrid[-150:151,-300:301].astype(np.float32); _e=np.exp(-((_x/165)**2+(_y/52)**2)**1.3); ESC=mips(np.dstack([_e*6,_e*3,_e*1,_e]).astype(np.float32))
 V='Não importa o quanto a pessoa conheça a Bíblia, se não a pratica, não é de Deus.'
 C1=[palavras('Não importa','g',168,540,330,tr=-.025)]
@@ -85,6 +85,7 @@ yb=np.clip((np.arange(H)/RS-1060)/330,0,1); yb=(yb*yb*(3-2*yb))[:,None,None].ast
 def poeira(F,t,n,x0,x1,y0,y1,vy,a,s0=.2,s1=.5):
     for i in range(n):
         u=(rnd(i,11)*.5+.5+t*.006*rnd(i,12))%1; v=(rnd(i,13)*.5+.5+t*vy*(1+rnd(i,15)*.5))%1; e=min(1,v*6,(1-v)*6); blit(F,PO,mix(x0,x1,u),mix(y0,y1,v),s0+s1*abs(rnd(i,16))**2,0,a*e*(.65+.35*math.sin(t*1.1+i*2)),add=True)
+def RAIO(): return cv2.resize(R1+R2*.7,(W,H),interpolation=cv2.INTER_LINEAR)
 def quadro(t):
     F=BG*.66; tr=sum(math.exp(-((t-x)/.55)**2) for x in(T2,T3,T4,T5)); lz=mix(.35,.82,io((t-.2)/2.6))+.22*tr
     F+=cv2.resize((R1*(1+.08*math.sin(t*1.1))+R2*(.7+.3*math.sin(t*.8+2)))*(lz*150),(W,H),interpolation=cv2.INTER_LINEAR)
@@ -92,7 +93,7 @@ def quadro(t):
     # 1 bispo ensinando
     a=(1-io((t-T2+.62)/.7)) if t<T2+1 else 0
     if a>0:
-        u=t/T2; s=.90*(1+.045*u); blit(F,HALO,520,760,2.6,0,.13*a,add=True); mostra(F,C1[0],t,.45,.085,T2-.65,sobe=70); blit(F,FA,430-10*u,800,s,0,a*io((t+.35)/.8),500/1568,740/2352)
+        u=t/T2; s=.90*(1+.045*u); blit(F,HALO,520,760,2.6,0,.13*a,add=True); blit(F,FA,430-10*u,800,s,0,a*io((t+.35)/.8),500/1568,1160/2772); F+=RAIO()*(55*a); mostra(F,C1[0],t,.45,.085,T2-.65,sobe=40)
     # 2 pessoas ouvindo
     a=ent(t,T2,T3)
     if a>0:
@@ -105,14 +106,13 @@ def quadro(t):
     # 4 maos abertas
     a=ent(t,T4,T5)
     if a>0:
-        u=(t-T4)/(T5-.65); s=.56*(1+.035*u); X=566; Y=1050+12*(1-a); blit(F,FEF,X-10*u,Y,s*1.02,0,a,.5,.5); mostra(F,C4[0],t,T4+.55,.055,T5-.7); mostra(F,C4[1],t,T4+.95,.085,T5-.4); blit(F,HALO,880,700,2.0,0,.12*a,add=True); blit(F,FE,X+14*u,Y,s,0,a,.5,.5); poeira(F,t,22,120,620,620,1150,-.07,.6*a)
+        u=(t-T4)/(T5-.65); s=.56*(1+.035*u); X=566; Y=1050+12*(1-a); blit(F,FE,X+14*u,Y,s,0,a,.5,.5); F+=RAIO()*(45*a); mostra(F,C4[0],t,T4+.55,.055,T5-.7); mostra(F,C4[1],t,T4+.95,.085,T5-.4); poeira(F,t,22,120,620,620,1150,-.07,.6*a)
     # 5 bispo orando -> 6 frase inteira
     a=io((t-T5+.08)/.8)
     if a>0:
-        k=io((t-T6+.2)/2.2); u=t-T5; s=mix(.88,.735,k)*(1+.006*u); X=mix(545,555,k); Yb=mix(1500,1496,k); blit(F,FP,X,Yb,s,0,a,1035/2352,1.); F+=cv2.resize((R1+R2*.7)*(62*a),(W,H),interpolation=cv2.INTER_LINEAR)
+        k=io((t-T6+.2)/2.2); u=t-T5; s=mix(.88,.735,k)*(1+.006*u); X=mix(545,555,k); Yb=mix(1500,1496,k); blit(F,FF,X,Yb,s,0,a,1035/2352,1.); F+=RAIO()*(60*a)
         mostra(F,C5[0],t,T5+.5,.07,T6-.4); mostra(F,C5[1],t,T5+.95,.10,T6-.3)
         for G,t0,st in FIM: mostra(F,G,t,t0,st,sobe=16)
-        blit(F,FF,X,Yb,s,0,a,1035/2352,1.)
     poeira(F,t,26,60,1020,60,1200,.012,.34)
     F*=1-.93*yb; F+=NAVY*.93*yb
     k=io((t-T6-.3)/1.8); blit(F,ESC,540,1284,1.1,0,(.5+.3*ent(t,T2,T3))*io((t-.2)/1)); blit(F,MARCA,540,mix(1284,1262,k),mix(250,430,k)/2125,0,mix(.85*io((t-.2)/1),1,k))
