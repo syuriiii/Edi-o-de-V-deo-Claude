@@ -1,9 +1,10 @@
 # Complemento do 24_horas.py (salve aquele como roteiro.py na mesma pasta). Precisa de img/logo.png e fin/fNNN.png (finalização do cliente em 1080x1920, 30 fps).
+# DIA=SÁBADO troca o dia do convite.
 """Versões com logo FJU + (v2) convite Encontro Jovem Retro + finalização da FJU por último. VERSAO=1|2"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roteiro as R, vox
 from roteiro import *
-V2 = os.environ.get('VERSAO', '1') == '2'; AZUL = (30, 32, 112)
+DIA = os.environ.get('DIA', 'DOMINGO'); V2 = os.environ.get('VERSAO', '1') == '2'; AZUL = (30, 32, 112)
 T0 = 42.5; O1 = 42.42; OFF1 = .2; O2 = 47.0; O = O2 if V2 else O1-OFF1; FIM = O+3.5+.55   # O = instante do quadro 0 da finalização
 def fim_fju(t): return cv2.cvtColor(cv2.imread(os.path.join(P, f'fin/f{int(min(104, max(0, (t-O)*30+.01)))+1:03d}.png')), cv2.COLOR_BGR2RGB)
 def limpo(q, k, t):   # desconta grão/vinheta do acabamento: a finalização sai com a cor original
@@ -100,7 +101,7 @@ def c8():
     for r, c in ((940, VIN), (840, LAR), (740, MOS), (640, CRE), (540, TEA)): cv2.circle(arcos, (950, 950), r, (*c, 255), -1, cv2.LINE_AA)
     arcos[..., :3] = (arcos[..., :3]*tex_papel(1900, 1900, 21)[..., None]).clip(0, 255); arcos = sombra(arcos, 0, 6, 22, .4); vin = vinil(); r = VZ
     L = [C(raios((250, 206, 108), (242, 178, 70), 16), 540, 1300, 4, esc=1.45, rot=lambda t: t*7, foco=False), C(arcos, 540, lambda t: 1525+(1-mola((t-T0)/.6))*900, 2.4, foco=False), C(vin, kf((r+.9, 1500), (r+1.35, 890, sai)), 1010, 2.3, rot=lambda t: t*200, ini=r+.9, foco=False),
-         T('DOMINGO', 1000, 560, 540, 420, r+.06, r+.76, 700, 1.6, seed=71), T('ENCONTRO', 1000, 235, 540, 165, r+1.0, de=600, d=1.6, seed=72), T('JOVEM', 1000, 235, 540, 430, r+1.38, de=600, d=1.5, c=VIN, seed=73),
+         T(DIA, 1000, *((640, 540, 400) if DIA != 'DOMINGO' else (560, 540, 420)), r+.06, r+.76, 700, 1.6, seed=71), T('ENCONTRO', 1000, 235, 540, 165, r+1.0, de=600, d=1.6, seed=72), T('JOVEM', 1000, 235, 540, 430, r+1.38, de=600, d=1.5, c=VIN, seed=73),
          C(tela, bx, lambda t: by+(1-mola((t-T0)/.5))*1300, 2.2, foco=False), C(extrudado('RETRO', 880, 262, (LAR, VIN, TEA)), 530, 795, 1.12, rot=-3, ini=r+1.9, esc=kf((r+1.9, 2.4), (r+2.08, 1, entra)), alfa=kf((r+1.9, 0), (r+1.98, 1)), foco=False),
          C(fita(), kf((r+.3, -500), (r+.75, 235, sai)), 1725, .95, rot=kf((r+.3, -60), (r+.75, -10, sai)), ini=r+.3, tremor=.12, foco=False)]
     K = 1080/LF; zf = 2.2*(1-1/K); X, Y = (sx-540)*2.2, (sy-960)*2.2; m = kf((O2-.35, 0), (O2+.3, 1, lambda k: entrasai(k, 2.4))); base = kf((T0, (0, 0, -.5, 0)), (T0+.55, (0, 0, 0, 0), sai), (O2-.3, (0, 0, .04, 0), lim))
