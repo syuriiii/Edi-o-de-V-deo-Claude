@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Comando único do projeto (ver AGENTS.md). Ex.: ./editar preparar --fonte brutos/ --projeto ~/projetos/joao
+PYTHONPATH="$(cd "$(dirname "$0")" && pwd)${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m edicao.cli "$@"
