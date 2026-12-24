@@ -53,3 +53,5 @@
 - Animação 3D explicativa com personagem ("vídeo 3D", "estilo Zack D Films", "/zach-d-films", "e se..."): use a skill **`estilo-3d`** (`.claude/skills/estilo-3d/`). Leia o `SKILL.md` dela inteiro antes de criar.
 - **Testemunho (2 câmeras, mesmo áudio) e todo projeto novo**: use o projeto `editor-ia/` (leia `editor-ia/AGENTS.md`).
   Ele é o novo padrão estruturado (comando único `editor-ia/editar`, regras em `editor-ia/regras/`, fluxo de mudança).
+- Animação estilo Vox (colagem de papel, sem filmagem) e **engenharia reversa** de vídeo de referência: use a skill **`estilo-vox`** (`.claude/skills/estilo-vox/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
+  Regras fixas do Vox: título vermelho atrás do recorte; toda entrada cai na palavra falada; música 9 dB abaixo da voz (nunca baixa); foto com fonte e licença anotadas.
