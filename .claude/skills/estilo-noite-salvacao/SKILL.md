@@ -47,3 +47,11 @@ Estilo em camadas aprovado pelo usuário ("amei esse estilo"). Pedido dele: **va
   atrás do horizonte. A luz da arte começa apagada e só acende na virada; o final é a arte dele.
 - A marca sobe para y 1284 (margem do Instagram), mesmo quando na arte está mais embaixo; avise o usuário.
 - Linhas coladas: confira se o pingo do "i" não encosta no "c" de cima (vira "ç").
+
+## Com fotos da reunião: `exemplos/fotos/`
+
+- Fotos no tom da série (navy nas sombras, luz quente), **pele sempre natural**; recorte com `images_remove_background` (3 créditos) só para
+  a frase passar entre a parede e a pessoa. Nada de mexer em rosto, corpo ou expressão.
+- Falta espaço em cima? A parede some no navy e vira área de texto; não precisa gerar fundo.
+- Troca de cena: a foto sai no escuro antes de a outra entrar (nunca dois rostos sobrepostos).
+- Não colocar frase de reprovação ("não é de Deus") em cima de membro da igreja; ela fica com quem está pregando.
