@@ -165,6 +165,8 @@ Cuidados aprendidos:
 - Só se o Magnific falhar, sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
   ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
 - Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
+- Achar: música da internet (Mixkit), **não gerar no Magnific**: `python3 .claude/skills/fluxo-rapido/scripts/buscar_trilha.py` `listar --tags relaxation,lifestyle` →
+  `conferir <ids> --saida trilha/` e use o groove em `--musica-ini`.
   Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
 
