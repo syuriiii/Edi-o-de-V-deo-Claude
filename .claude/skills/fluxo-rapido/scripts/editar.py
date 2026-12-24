@@ -627,7 +627,7 @@ def main():
     p = sub.add_parser("cortes-auto"); p.add_argument("--inicio", type=float, default=0.0)
     p.add_argument("--excluir", default=""); p.add_argument("--manter", default="")
     p.add_argument("--max-pausa", type=float, default=0.25)
-    sub.add_parser("decupar")
+    p = sub.add_parser("decupar"); p.add_argument("--crf", type=int, help="qualidade do decupado (10 = máxima)")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
     sub.add_parser("liberar")

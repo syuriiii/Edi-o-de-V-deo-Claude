@@ -23,7 +23,10 @@ def main():
             if "/folders/" in link:
                 r = gdown.download_folder(url=link, output=a.saida, quiet=False)
             else:
-                r = gdown.download(url=link, output=a.saida + os.sep, quiet=False, fuzzy=True)
+                try:
+                    r = gdown.download(url=link, output=a.saida + os.sep, quiet=False, fuzzy=True)
+                except TypeError:  # gdown >= 6 já aceita link de compartilhamento sem 'fuzzy'
+                    r = gdown.download(url=link, output=a.saida + os.sep, quiet=False)
             if not r:
                 falhas.append(link)
         except Exception as e:  # noqa: BLE001

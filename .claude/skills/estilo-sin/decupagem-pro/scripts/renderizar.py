@@ -267,6 +267,7 @@ def main():
     ap.add_argument("--pad-fim", type=float, default=0.10, help="folga depois da última palavra")
     ap.add_argument("--loudnorm", type=float, default=-14.0, help="LUFS alvo (0 desliga)")
     ap.add_argument("--rascunho", action="store_true", help="meia resolução e encode rápido para revisar")
+    ap.add_argument("--crf", type=int, default=18, help="qualidade do encode (menor = melhor; 10 = máxima)")
     a = ap.parse_args()
 
     D = json.load(open(a.cortes))
