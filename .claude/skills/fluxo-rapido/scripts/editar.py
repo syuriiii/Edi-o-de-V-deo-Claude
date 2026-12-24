@@ -8,6 +8,9 @@ O Claude só decide o que é editorial: cortes de vídeos com retake, destaques 
                        → baixa, converte a cor (conversão padrão), transcreve, monta o mapa → resumo.md
   editar.py cortes-auto --projeto ~/projetos/x [--inicio 10] [--excluir 41.6-42.7,248.9-250.5] [--manter 179-181.6]
                        → (vídeo de fala contínua, "manter todas as falas") corta só silêncio, por detecção de voz
+  editar.py decupar-auto --projeto ~/projetos/x [--manter 2:0-1.5] [--excluir 3:4-6]
+                       → DECUPAGEM INTELIGENTE (skill decupagem): só a fala principal, tira retake, erro falado,
+                         voz de fundo, repetição e gaguejo; take começa/termina no som → decupagem.md + cortes.json
   editar.py decupar    --projeto ~/projetos/x
                        → renderiza o decupado (sincronia exata), confere se alguma palavra foi cortada, leva as
                          palavras para a linha do tempo editada (com a grafia do cliente), limpa a voz → falas.txt
@@ -194,7 +197,7 @@ def cmd_preparar(a):
                      "transcreva esse trecho isolado e use clipe manual exato)")
     L += ["", "Próximo passo:",
           "- vídeo de fala contínua (manter todas as falas): editar.py cortes-auto --projeto ... [--inicio S] [--excluir a-b]",
-          "- vídeo com retakes: escreva trabalho/cortes.json pelos IDs (manual da decupagem) e rode editar.py decupar"]
+          "- vídeo com retakes / erros / gente no fundo (PADRÃO): editar.py decupar-auto --projeto ... e depois decupar"]
     open(os.path.join(P, "resumo.md"), "w").write("\n".join(L) + "\n")
     print(f"\nPRONTO: {P}/resumo.md ({len(F['frases'])} frases)")
 
@@ -270,6 +273,33 @@ def cmd_cortes_auto(a):
               ensure_ascii=False, indent=1)
     print(f"PRONTO: trabalho/cortes.json — {len(clipes)} trechos, fica {tempo(total)}, sai {removido:.1f}s de silêncio/bastidor."
           " Nenhuma palavra de fala ficou de fora (exceto as excluídas de propósito).")
+
+
+# ------------------------------------------------------------------ decupar-auto
+DECUP = os.path.join(SKILLS, "decupagem", "scripts")
+
+
+def prompt_cliente(C):
+    return C.get("prompt", "")   # curto! prompt longo faz o Whisper "ouvir" o prompt em trecho fraco
+
+
+def cmd_decupar_auto(a):
+    """decupagem inteligente (skill decupagem): fala principal, sem retake/erro/fundo, takes até a última sílaba."""
+    P, cfg, C, K = projeto(a)
+    trab = os.path.join(P, "trabalho"); sd = os.path.join(trab, "decupagem")
+    sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4")))
+    if not sdr:
+        sys.exit("rode o preparar antes (falta sdr/)")
+    cmd = ["python3", "-I", os.path.join(DECUP, "analisar.py")] + sdr + [
+        "--saida", sd, "--prompt", prompt_cliente(C), "--respiro", str(C.get("respiro_final", 1.0))]
+    if a.manter:
+        cmd += ["--manter", a.manter]
+    if a.excluir:
+        cmd += ["--excluir", a.excluir]
+    sh(cmd)
+    shutil.copy(os.path.join(sd, "cortes.json"), os.path.join(trab, "cortes.json"))
+    print(f"\nPRONTO: {sd}/decupagem.md (o que FICA / SAI / avisos) → trabalho/cortes.json")
+    print("Leia o decupagem.md; se concordar rode editar.py decupar (renderiza + confere).")
 
 
 # ------------------------------------------------------------------ decupar
@@ -426,6 +456,15 @@ def cmd_decupar(a):
         frases_render, "--saida", dec, "--formato", "vertical"] + C["decupagem"]
        + (["--crf", str(a.crf)] if getattr(a, "crf", None) else []))
     rel = json.load(open(os.path.join(fin, "decupado_relatorio.json")))["segmentos_detalhe"]
+    cj = json.load(open(os.path.join(trab, "cortes.json")))
+    cong = float(cj.get("respiro_congelar", 0) or 0)
+    if cong > 0.02:   # o take acabou antes de ~1 s de respiro: congela o último quadro (áudio em silêncio)
+        tmp = dec + ".tmp.mp4"
+        sh(["ffmpeg", "-v", "error", "-y", "-i", dec, "-vf", f"tpad=stop_mode=clone:stop_duration={cong:.3f}",
+            "-af", f"apad=pad_dur={cong:.3f}", "-c:v", "libx264", "-crf", "16", "-preset", "fast",
+            "-c:a", "aac", "-b:a", "192k", tmp])
+        os.replace(tmp, dec)
+        print(f"respiro final: último quadro congelado {cong:.2f}s")
     # 1) nenhuma palavra que devia ficar foi cortada pelo renderizador
     cortes = json.load(open(os.path.join(trab, "cortes.json")))["clipes"]
     F = json.load(open(os.path.join(trab, "frases.json")))

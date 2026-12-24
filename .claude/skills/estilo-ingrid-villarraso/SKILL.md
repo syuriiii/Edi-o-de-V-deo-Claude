@@ -21,6 +21,7 @@ description: Estilo de edição da Dra. Ingrid Villarraso (@dra.ingridvillarraso
    HLG/Dolby Vision do iPhone → Rec.709, tone mapping hable a 100 nits, desat=0, **sem LUT e sem filtro por cima**.
    Depois disso, use **só os arquivos de `sdr/`**.
 3. Decupe com `decupagem-profissional/`: tire silêncios, erros e repetições e deixe dinâmico.
+3. Decupe com `decupagem-pro/`: tire silêncios, erros e repetições e deixe dinâmico. **Escolha dos takes: `editar.py decupar-auto` (skill `decupagem`)**; o `decupagem-pro` fica para o render.
    Use `--max-pausa 0.30 --respiro 0.12 --zoom 1 --formato vertical`, sem `--legendas`. O zoom do estilo é feito pelo `legendar.py`.
    No final, deixe ~0,5 s de respiro: nunca termine seco nem com silêncio longo.
 4. Transcreva o decupado, escolha os destaques (1 por ideia, de 2 linhas C+G ou 1 linha G) e escreva

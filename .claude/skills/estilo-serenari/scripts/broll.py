@@ -12,6 +12,11 @@ Uso:
       --item clipes/pes.mp4:15.9:2.6:4.0          # vídeo: caminho:início:duração:ponto_do_clipe
   opções do item (depois de @): @x=0.6 (enquadramento horizontal 0..1, padrão 0.5), @y=0.4
 Regra: b-roll só no trecho em que a fala cita aquilo que a imagem mostra; 1,2–2,6 s por imagem.
+
+REGRA FIXA (cliente Serenari): o b-roll nunca deixa aparecer um pedacinho de take. Com --cortes (instantes dos
+cortes do decupado, do decupado_relatorio.json) o fim do b-roll é ESTICADO até o próximo corte se faltar menos de
+1,2 s, e o início RECUA até o corte anterior se estiver a menos de 1,2 s dele. Nesses lados não há fade: troca seca
+no corte (a transição do pacote cobre). Assim a imagem do b-roll vai até o fim da fala e o próximo take entra limpo.
 """
 import argparse
 import subprocess
@@ -44,6 +49,17 @@ def main():
                     help="fusão de entrada/saída (padrão: corte seco — a cliente não quer fade no b-roll)")
     a = ap.parse_args()
     its = sorted((parse(s) for s in a.item), key=lambda i: i["ini"])
+    cortes = sorted(float(x) for x in a.cortes.split(",") if x.strip())
+    for it in its:
+        it["fade_in"] = True
+        fim = it["ini"] + it["dur"]
+        ant = [c for c in cortes if it["ini"] - a.encosta <= c <= it["ini"] + 0.02]
+        if ant:
+            it["ini"] = ant[-1]; it["fade_in"] = False
+        prox = [c for c in cortes if fim - 0.02 <= c <= fim + a.encosta]
+        if prox:
+            fim = prox[0]; it["corte_fim"] = True
+        it["dur"] = fim - it["ini"]
     # sequência: o item anterior fica por baixo até o próximo terminar de entrar
     for k, it in enumerate(its):
         nxt = its[k + 1] if k + 1 < len(its) else None
@@ -53,11 +69,11 @@ def main():
         it["fade_out"] = not (nxt and abs(nxt["ini"] - (it["ini"] + it["dur"])) < 0.06)
         it["vis"] = it["dur"] + (0 if it["fade_out"] else FADE)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.base]
-    fc, last = [], "[0:v]"
+    fc, last = [f"[0:v]fps={FPS},setpts=N/{FPS}/TB[base]"], "[base]"
     for k, it in enumerate(its):
         n = int(round(it["vis"] * FPS)) + 1
         if it["video"]:
-            cmd += ["-ss", f"{it['src']:.3f}", "-t", f"{it['vis'] + 0.1:.3f}", "-i", it["path"]]
+            cmd += ["-ss", f"{it['src']:.3f}", "-t", f"{it['vis'] + 0.5:.3f}", "-i", it["path"]]
             pre = "fps=30,"
         else:
             cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{it['vis'] + 0.1:.3f}", "-i", it["path"]]
@@ -85,7 +101,8 @@ def main():
             "-colorspace", "bt709", "-movflags", "+faststart", a.saida]
     subprocess.run(cmd, check=True)
     for it in its:
-        print(f"b-roll {it['ini']:.2f}–{it['ini'] + it['dur']:.2f}s  {it['path'].split('/')[-1]}")
+        print(f"b-roll {it['ini']:.2f}–{it['ini'] + it['dur']:.2f}s  {it['path'].split('/')[-1]}"
+              + ("  (entra no corte)" if not it["fade_in"] else "") + ("  (vai até o corte)" if it.get("corte_fim") else ""))
     print("PRONTO:", a.saida)
 
 

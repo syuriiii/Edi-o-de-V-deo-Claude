@@ -1,5 +1,5 @@
 {
- "_leia": "Configuração por cliente do editar.py. 'grafia' = troca de palavra na legenda (chave = como o Whisper escreve, minúsculas, sem pontuação). 'proibido' = textos que nunca podem aparecer na legenda final (conferir avisa). 'final' = comando do render final; {R}=scripts do cliente, {A}=assets do cliente, {video} {palavras} {destaques} {voz} {relatorio} {saida} {musica} {extra} são preenchidos pelo editar.py.",
+ "_leia": "Configuração por cliente do editar.py. 'grafia' = troca de palavra na legenda (chave = como o Whisper escreve, minúsculas, sem pontuação). 'proibido' = textos que nunca podem aparecer na legenda final (conferir avisa). 'final' = comando do render final; {R}=scripts do cliente, {A}=assets do cliente, {video} {palavras} {destaques} {voz} {relatorio} {saida} {musica} {extra} são preenchidos pelo editar.py. 'prompt' = nomes do cliente para o Whisper da decupagem-auto (curto: só marca e termos raros).",
  "rb": {
   "skill": "estilo-rb",
   "decupagem": [
@@ -24,7 +24,8 @@
    "ESTÚDIO RB",
    "R&B"
   ],
-  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --sons {A}/sons --saida {saida} {musica} {extra}"
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --sons {A}/sons --saida {saida} {musica} {extra}",
+  "prompt": "Studio RB."
  },
  "serenari": {
   "skill": "estilo-serenari",
@@ -74,7 +75,8 @@
    "Lips day",
    "Dra Ingrid"
   ],
-  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --relatorio {relatorio} --voz {voz} --saida {saida} {musica} {extra}"
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --relatorio {relatorio} --voz {voz} --saida {saida} {musica} {extra}",
+  "prompt": "Dra. Ingrid Villarraso, Lips Day."
  },
  "tac": {
   "skill": "estilo-tac",
@@ -97,7 +99,8 @@
    "Tac "
   ],
   "final": null,
-  "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir."
+  "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir.",
+  "prompt": "TAC Saúde e Seguros."
  },
  "sin": {
   "skill": "estilo-sin",

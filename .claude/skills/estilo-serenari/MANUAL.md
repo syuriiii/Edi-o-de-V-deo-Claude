@@ -7,6 +7,21 @@ e convertidas para a entrega em **1080×1920**.
 > Regra mestra: **converter a cor → decupar → legendar.** A cor sai da conversão padrão, o áudio e o vídeo saem limpos
 > da `decupagem-profissional` e só então recebem a identidade visual Serenari pelo `scripts/legendar.py`.
 
+> **REGRAS OBRIGATÓRIAS DE DECUPAGEM E MONTAGEM (pedido da cliente; erro aqui = refazer o vídeo):**
+> 1. **Só a fala principal**: nada de voz de fundo, take errado, falso começo, fala repetida ou silêncio travado.
+> 2. **Take termina depois da última sílaba** (~0,08 s depois do último som) e começa ~0,04 s antes da 1ª.
+> 3. **B-roll vai ATÉ o corte**: se o B-roll termina a menos de 1,2 s de um corte, ele é esticado até o quadro exato
+>    do corte (e começa no corte se estiver perto dele). **Nunca** aparece um pedacinho do take anterior/seguinte
+>    entre o B-roll e o próximo take. Use `broll.py --cortes $(python3 scripts/cortes_reais.py final/decupado_cauda.mp4 final/decupado_relatorio.json)` (cortes medidos no próprio vídeo,
+>    quadro a quadro) e confira que só há UMA troca de imagem em cada corte. A transição entra nesse corte.
+> 4. **Toda palavra falada aparece na tela**: ou na legenda de fala ou no destaque. A legenda nunca junta palavras
+>    de antes e de depois de um destaque. O `legendar.py` para com erro se alguma palavra ficar sem texto.
+> 5. **Música mais alta**: `--musica-db -9` (padrão do `legendar.py`; antes era -15 e a cliente achou baixa).
+> 6. **Pergunta → "?" no destaque**: se a frase do destaque é pergunta, a linha de baixo termina com "?"
+>    (`"base": "duas horas?"`; a fala é achada igual, a pontuação é ignorada na busca). Ex.: "VIVER JUNTOS?",
+>    "DUAS HORAS?", "SERENARI SPA?".
+> 7. Abrir o vídeo inteiro mentalmente pela transcrição final + conferir os quadros dos cortes antes de entregar.
+
 ---
 
 ## 1. Formato
@@ -87,6 +102,18 @@ Cuidados aprendidos:
   O `editar.py decupar` agora avisa "fim de palavra cortado" (som agudo de "s"/"ch" depois do corte): estenda o `fim`.
 - Endireitar: `python3 .claude/skills/fluxo-rapido/scripts/endireitar.py --projeto ... --ref <arq>:<s> --area 0,0,0.65,0.47`
   (régua = quadro reto, área só parede/logo, sem árvore nem pessoa). Rode `--so-medir` antes.
+- **Decupagem rigorosa (pedido da cliente, vídeos 3 e 4):** só a fala principal. Sai: voz de pessoa no fundo
+  (ex.: "Onde este é?" antes do take, "É isso aí", contagem "um, dois, três"), takes quebrados ("Já sabe?",
+  "imaginou viver uma… ah, não"), retake inferior mais baixo/abafado. Takes gravados um por arquivo: use clipe
+  **`exato`** com início/fim medidos na energia do áudio (10 ms): início ~0,04 s antes do 1º som, fim ~0,08 s depois
+  do último som (o "s" final some devagar, não cortar). Sem corte interno quando as pausas do take são ≤ 0,30 s
+  (cortar dentro do take dá a "travada"). Confirme transcrevendo trechos isolados (o Whisper erra o tempo da 1ª
+  palavra e inventa palavra em ruído de fundo).
+- Depois do `decupar`, confira se o `falas.txt` começa cada take pela 1ª palavra; se faltar, gere as palavras da
+  legenda transcrevendo o próprio decupado.
+- B-roll de massagem/ofurô: pasta de takes da cliente no Drive; escolher os melhores pelo contact sheet (3 quadros
+  por arquivo, só verticais), converter a cor (`converter_hdr.py`) e pôr **em tela cheia** (`broll.py`) só onde a
+  fala cita massagem/ofurô. A subpasta "Cópia de Sem edição" é atalho sem acesso público: baixe os arquivos pelo ID.
 - Quando a mesma frase é repetida, o Whisper às vezes "engole" a repetição numa palavra só (ex.: "Agora é o momento"
   sumiu dentro do "de"). Use um clipe manual por tempo (`{"arq":0,"ini":31.06,"fim":34.40}`).
 
@@ -135,6 +162,7 @@ Cuidados aprendidos:
 - **Quando usar:** um destaque a cada 3–5 s, na palavra-chave (benefício, produto, CTA). Na referência:
   "Agora / É HORA DE RELAXAR", "Nossa sala / EXCLUSIVA", "Noventa minutos / DE MASSAGEM",
   "Nosso exclusivo / OFURÔ", "Reservar um tempo / PARA VOCÊ".
+- **Pergunta leva "?"** no fim da linha de baixo (`"base": "viver juntos?"`).
 - O texto mostrado pode diferir do falado: fala "90 minutos", destaque "Noventa minutos" (`fala_topo`).
 - **Pergunta leva "?" no destaque** ("Um momento / PRA CUIDAR DE VOCÊ?"): escreva o `?` no `base`/`topo`.
 
@@ -172,6 +200,7 @@ Cuidados aprendidos:
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
 - **-1 dB com `--duck 3`** (cliente reclamou de música baixa 3 vezes, dez/2026; fica ~12 dB abaixo da fala; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+- **-9 dB** (pedido da cliente: estava baixa em -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
   forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor. Clima: "calm spa ambient piano".
 - **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **música de Natal de verdade**, uma
@@ -276,6 +305,9 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
 - [ ] Só a voz da apresentadora (nenhum trecho da pessoa do roteiro; sem 🔈VOZ BAIXA no corte).
 - [ ] Voz limpa; trilha lo-fi pronta (buscar_musica.py) sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
 - [ ] Master -11 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
+- [ ] B-roll vai até o quadro do corte (nenhum pedacinho de outro take); toda palavra com legenda ou destaque.
+- [ ] Voz limpa; trilha instrumental sem voz a -9 dB com ducking; ~1 s de respiro no final com fade-out.
+- [ ] Master -14 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 
 ## 12. Histórico de preferências e correções da cliente
 1. Fontes e animação **iguais à referência**; decupar sempre, sem fala repetida e sem silêncio, bem dinâmico.
@@ -321,6 +353,11 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
     no rosto** (nas cenas com pessoa use `pos` fixo embaixo: `pe-centro`/`baixo-*`; o `auto` não acha rosto de perfil ou
     de olhos fechados); **atendimento** = terapeuta concentrada na massagem (não cena na porta); **fechar com a melhor
     cena dela no ofurô**. Trilha lo-fi de banco livre (ex.: HoliznaCC0 "Fire Place", CC0) um pouco mais alta (-11 dB).
+13. Vídeos 3 e 4: decupagem "profissional": nada de fala de fundo, take errado, fala repetida, silêncio travado; o
+    take não pode acabar colado na última sílaba. B-roll de ofurô/massagem **em tela cheia** quando citar.
+14. Correção dos vídeos 3 e 4: B-roll acabava antes do corte e aparecia um pedacinho do outro take ("travada") →
+    B-roll vai até o quadro do corte. Legenda de fala sumia depois dos destaques ("POR ISSO", "ENQUANTO", "VOCÊ
+    RELAXA") → corrigido no `legendar.py` + trava. Música estava baixa → -9 dB.
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas

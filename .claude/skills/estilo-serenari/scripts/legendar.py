@@ -150,6 +150,9 @@ class Legendas:
     def __init__(self, palavras, bloqueios, correcoes, cobertas=None):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
+        no_destaque = set()
+        for d in destaques:
+            no_destaque.update(range(d.primeira, d.ultima + 1))
         ws = []
         for i_w, w in enumerate(palavras):
             if cobertas is not None and i_w in cobertas:
@@ -172,7 +175,8 @@ class Legendas:
             g.append(w)
         if g:
             grupos.append(g)
-        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO")
+        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO"),
+        # mas só junta com a próxima se forem palavras seguidas (nunca atravessa um destaque)
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]

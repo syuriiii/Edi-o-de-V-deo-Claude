@@ -15,6 +15,9 @@
 - **Aftermovie / vídeo de evento no ritmo da música** (qualquer cliente, ex.: Lips Day): use a skill **`aftermovie`**
   (`.claude/skills/aftermovie/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar; as regras fixas do cliente continuam valendo.
 - Música de fundo: procurar na internet (Mixkit, licença livre) com `.claude/skills/fluxo-rapido/scripts/buscar_trilha.py`. Não gerar música no Magnific.
+- **Decupagem (todo cliente com retake/takes separados): skill `decupagem`**, via `editar.py decupar-auto` → `decupar`
+  (só a fala principal, sem retake/erro/voz de fundo/repetição, take até a última sílaba, sem travada, conferência
+  automática do decupado). Leia o `decupagem.md` que ele grava; não decupe "no olho".
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
   Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
@@ -70,3 +73,7 @@
   Regras fixas: headline e legenda em **Bebas Neue** (headline encorpada, com sombrinha, caixa vermelha arredondada); gancho (melhor frase, polêmica/contraintuitiva) no começo em P&B, começando no silêncio; acelerar 1,2x (máx. 1,3x); zero pausa/respiro/erro/repetição/sílaba picotada; fim em frase completa; português da legenda conferido; música viral da pasta do cliente começando no ponto viral (`musica.py`).
 - Reels da Carol Alves (marketing): use a skill **`estilo-carol`** (`.claude/skills/estilo-carol/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas da Carol: Creato Display Medium (destaque BRANCO em caixa alta + legenda branca minúscula ao lado do rosto, texto fixo na composição e dentro da margem; zoom suave; SEM telas cheias com escrita/cards; tela dividida mostra ela + a foto; destaque estilo Ingrid em alguns momentos); som de câmera nos destaques e whoosh na troca de take; corte medido pelo som (nunca cortar fim de palavra), final sem congelar; entrega 4K + 1080 num .zip; vídeo de REFERÊNCIA do Drive não entra no corte.
+- Vídeos no **estilo editorial** (serif stack: "A Subida" / Encontro Jovem FJU, "estilo editorial", "igual ao A Subida"): use a skill
+  **`estilo-editorial`** (`.claude/skills/estilo-editorial/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+  Regras fixas: texto sempre logo abaixo do queixo e acima de 78% da altura; cenas escolhidas pelo conteúdo, nunca em ordem fixa
+  (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
