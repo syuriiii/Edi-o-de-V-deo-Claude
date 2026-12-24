@@ -8,3 +8,6 @@ brutos/
 sdr/
 final/
 trabalho/
+
+# entregas locais (vídeos/renders/LUTs gerados) não vão para o Git
+entregas/

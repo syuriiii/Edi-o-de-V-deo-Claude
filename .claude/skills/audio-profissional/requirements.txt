@@ -1,0 +1,9 @@
+# Professional Audio Restoration — dependências (todas gratuitas / código aberto)
+clearvoice==0.1.2          # ClearerVoice-Studio (MossFormer2_SE_48K) — pesos baixados do HuggingFace na 1ª execução
+deepfilternet==0.5.6       # DeepFilterNet3 — pesos espelhados no HuggingFace (fal/DeepFilterNet3)
+safetensors
+huggingface_hub
+faster-whisper             # validação de palavras (original x tratado)
+soundfile
+scipy
+# opcional (Python <=3.11, GPU recomendada): resemble-enhance
