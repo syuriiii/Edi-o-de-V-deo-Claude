@@ -10,11 +10,11 @@ qual palavra destacar, que imagem mostra o que é dito e onde a cena muda.
 
 `E=.claude/skills/fluxo-rapido/scripts/editar.py` · `K=.claude/skills/estilo-editorial` · trabalhe em `~/projetos/<nome>/`.
 
-## 1. Decupagem (inteligência da decupagem-pro)
+## 1. Decupagem (inteligência da decupagem-profissional)
 1. `bash instalar.sh` (raiz do repo, 1x por conversa).
 2. `python3 $E preparar --cliente editorial --fonte "<link|pasta|arquivos>" --projeto ~/projetos/<nome>` → leia `resumo.md`.
    A cor passa pela conversão padrão (vídeo de iPhone/HDR, skill `conversao-hdr`).
-3. Cortes, seguindo `decupagem-pro/SKILL.md` e `decupagem-pro/references/manual_decupagem.md`:
+3. Cortes, seguindo `decupagem-profissional/SKILL.md` e `decupagem-profissional/references/manual_decupagem.md`:
    - gravação com retakes: `trabalho/cortes.json` com a **melhor take de cada frase** (completa > fluida > energia > recente),
      sem falso começo, sem "ééé", nunca cortando no meio de palavra;
    - fala contínua: `python3 $E cortes-auto --projeto ...` (tira só silêncio).

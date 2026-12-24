@@ -276,7 +276,7 @@ def cmd_cortes_auto(a):
 
 
 # ------------------------------------------------------------------ decupar-auto
-DECUP = os.path.join(SKILLS, "decupagem", "scripts")
+ESCOLHA = os.path.join(SKILLS, "decupagem", "scripts")   # escolha automática dos takes
 
 
 def prompt_cliente(C):
@@ -290,7 +290,7 @@ def cmd_decupar_auto(a):
     sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4")))
     if not sdr:
         sys.exit("rode o preparar antes (falta sdr/)")
-    cmd = ["python3", "-I", os.path.join(DECUP, "analisar.py")] + sdr + [
+    cmd = ["python3", "-I", os.path.join(ESCOLHA, "analisar.py")] + sdr + [
         "--saida", sd, "--prompt", prompt_cliente(C), "--respiro", str(C.get("respiro_final", 1.0))]
     if a.manter:
         cmd += ["--manter", a.manter]
@@ -724,6 +724,7 @@ def main():
     p = sub.add_parser("cortes-auto"); p.add_argument("--inicio", type=float, default=0.0)
     p.add_argument("--excluir", default=""); p.add_argument("--manter", default="")
     p.add_argument("--max-pausa", type=float, default=0.25)
+    p = sub.add_parser("decupar-auto"); p.add_argument("--manter", default=""); p.add_argument("--excluir", default="")
     p = sub.add_parser("decupar"); p.add_argument("--crf", type=int, help="qualidade do decupado (10 = máxima)")
     p = sub.add_parser("finalizar"); p.add_argument("--so-frames"); p.add_argument("--musica")
     p.add_argument("--extra"); p.add_argument("--nome")
@@ -732,7 +733,7 @@ def main():
     for s in sub.choices.values():
         s.add_argument("--projeto", required=True); s.add_argument("--cliente", choices=[k for k in CLIENTES if not k.startswith("_")])
     a = ap.parse_args()
-    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar": cmd_decupar,
+    {"preparar": cmd_preparar, "cortes-auto": cmd_cortes_auto, "decupar-auto": cmd_decupar_auto, "decupar": cmd_decupar,
      "finalizar": cmd_finalizar, "liberar": cmd_liberar, "conferir": cmd_conferir}[a.etapa](a)
 
 

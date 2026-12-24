@@ -11,7 +11,7 @@ Leia o `MANUAL.md` inteiro antes de editar. Fluxo:
 2. `E=.claude/skills/fluxo-rapido/scripts/editar.py` →
    `python3 $E preparar --cliente carol --fonte "<link Drive>" --projeto ~/projetos/<nome>` (cor padrão + transcrição).
    Se o Drive tiver um vídeo de REFERÊNCIA, tire ele de `brutos/` antes (não é material de corte).
-3. Decupagem (manual da `decupagem-pro`): `trabalho/cortes.json` → `python3 $E decupar --projeto ...`.
+3. Decupagem (manual da `decupagem-profissional`): `trabalho/cortes.json` → `python3 $E decupar --projeto ...`.
    Use `{"arq":N,"ini":..,"fim":..,"exato":true}` sempre que o decupar avisar palavra cortada, e para pular
    um erro no meio da frase (ex.: "Realize o plan…" → retomada certa). Confira o RMS se o Whisper juntar o erro na palavra.
 4. Retranscreva o `audio/voz_df.wav` (faster-whisper large-v3-turbo, word_timestamps, sem VAD) → tempos exatos

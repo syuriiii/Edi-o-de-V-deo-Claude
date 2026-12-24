@@ -150,9 +150,6 @@ class Legendas:
     def __init__(self, palavras, bloqueios, correcoes, cobertas=None):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
-        no_destaque = set()
-        for d in destaques:
-            no_destaque.update(range(d.primeira, d.ultima + 1))
         ws = []
         for i_w, w in enumerate(palavras):
             if cobertas is not None and i_w in cobertas:

@@ -47,6 +47,8 @@ def main():
     ap.add_argument("--zoom", type=float, default=0.07, help="quanto a imagem 'assenta' (0.07 = 7%%)")
     ap.add_argument("--fade", action="store_true",
                     help="fusão de entrada/saída (padrão: corte seco — a cliente não quer fade no b-roll)")
+    ap.add_argument("--cortes", default="", help="instantes dos cortes entre takes (s), ex.: 5.58,9.50")
+    ap.add_argument("--encosta", type=float, default=1.2, help="distância máx. (s) para grudar no corte")
     a = ap.parse_args()
     its = sorted((parse(s) for s in a.item), key=lambda i: i["ini"])
     cortes = sorted(float(x) for x in a.cortes.split(",") if x.strip())
@@ -66,8 +68,8 @@ def main():
         if not a.fade:
             it["fade_out"], it["vis"] = False, it["dur"]
             continue
-        it["fade_out"] = not (nxt and abs(nxt["ini"] - (it["ini"] + it["dur"])) < 0.06)
-        it["vis"] = it["dur"] + (0 if it["fade_out"] else FADE)
+        it["fade_out"] = not it.get("corte_fim") and not (nxt and abs(nxt["ini"] - (it["ini"] + it["dur"])) < 0.06)
+        it["vis"] = it["dur"] + (0 if it["fade_out"] or it.get("corte_fim") else FADE)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.base]
     fc, last = [f"[0:v]fps={FPS},setpts=N/{FPS}/TB[base]"], "[base]"
     for k, it in enumerate(its):
@@ -91,7 +93,7 @@ def main():
             f"crop={2 * W}:{2 * H}:(iw-{2 * W})*{x}:(ih-{2 * H})*{y},setsar=1,"
             f"zoompan=z='{zexp}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s={W}x{H}:fps={FPS},"
             f"format=yuva420p,trim=duration={it['vis']:.3f},"
-            f"{f'fade=t=in:st=0:d={FADE}:alpha=1,' if a.fade else ''}{fo.lstrip(',') + ',' if fo else ''}setpts=PTS-STARTPTS+{it['ini']:.3f}/TB[b{k}]")
+            f"{f'fade=t=in:st=0:d={FADE}:alpha=1,' if a.fade and it['fade_in'] else ''}{fo.lstrip(',') + ',' if fo else ''}setpts=PTS-STARTPTS+{it['ini']:.3f}/TB[b{k}]")
         fc.append(f"{last}[b{k}]overlay=eof_action=pass:enable='between(t,{it['ini']:.3f},"
                   f"{it['ini'] + it['vis']:.3f})'[o{k}]")
         last = f"[o{k}]"

@@ -373,7 +373,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
   as 77 analisadas (categoria, pico, aprovada/motivo).
 - `scripts/gerar_sfx.py`: recria os SFX de `assets/sons/`.
 - Copiados da skill estilo-rb: `decupagem-profissional/`, `scripts/limpar_voz.py`, `broll.py`, `sons_magnific.py`, `montar.py`,
-- Copiados da skill estilo-rb: `decupagem-pro/`, `scripts/limpar_voz.py`, `broll.py`, `montar.py`,
+- Copiados da skill estilo-rb: `decupagem-profissional/`, `scripts/limpar_voz.py`, `broll.py`, `montar.py`,
   `montagem_musical.py`, `pele_suave.py` (+ `igualar_tom.py`, de que ele depende) e `lightleak.py` (reserva; o padrão é o pacote).
 - `fontes/`: Staatliches, Bebas Neue (OFL) e Creato Display ExtraBold (informada como OFL pelo site de download; confirmar
   com a Lafontype para uso comercial).
