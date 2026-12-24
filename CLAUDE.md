@@ -33,3 +33,9 @@
   música escolhida pelo tema do vídeo e **nunca baixa** (`vol` 0,30); legenda de fala sempre visível e sempre branca com sombra; voz sempre pela skill `tratamento-voz`; assinatura animada da Sin no final.
 - Vídeo narrado no **estilo colagem documental 2.5D** (referência "Work with us", história do elevador): use a skill **`estilo-colagem`** (`.claude/skills/estilo-colagem/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
   Aqui as ilustrações podem ser geradas no Magnific (não é busca de B-roll); material do cliente tem prioridade.
+  música corporativa em volume 0,12; todo motion com efeito sonoro; assinatura TAC no final.
+- **Edição reversa / refazer vídeo a partir de referência** (cliente manda link dos brutos + vídeo de referência):
+  use a skill **`edicao-reversa`** e **RECONSTRUA** o vídeo sobre os brutos (`rebuild.py`). A referência serve só para
+  aprender cortes, tempos, zoom e textos; nunca componha em cima dela. Textos (legendas e destaques) sempre novos, com
+  animação; transição de papel = pacote da cliente; troca entre cenas = "combinar" suave (mix de ~0,3 s), nada travado;
+  aplique só as alterações pedidas e **revise o português** das legendas (ex.: "desvenda", concordância).
