@@ -46,3 +46,4 @@
   aplique só as alterações pedidas e **revise o português** das legendas (ex.: "desvenda", concordância).
 - Áudio: para deixar a voz em nível profissional (ruído, chiado, eco, voz abafada) use a skill **`audio-profissional`**
   (`restaurar.py` na voz montada, antes de mixar a música). Ela valida original × tratado e mantém o original se a IA piorar.
+- Copiar o estilo de um vídeo de referência, ou editar no estilo **papel-reticula** (colagem P&B com mostarda e retícula): use a skill **`reverse-edit`** (`.claude/skills/reverse-edit/`). Leia o `SKILL.md` e o `styles/<estilo>/STYLE.md` inteiros antes de editar.

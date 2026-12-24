@@ -1,0 +1,21 @@
+{"roteiro": {"dur": 6, "cenas": [
+ {"de": 0, "ate": 2.6, "zoom0": 1.0, "camadas": [
+  {"tipo": "rotulo", "texto": "SEU RÓTULO 2026", "size": 29, "x": 180, "y": 1370, "dx": 165},
+  {"tipo": "forma", "forma": "circulo", "x": 420, "y": 760, "w": 620, "cor": "#1d1f1d", "dx": 550},
+  {"tipo": "forma", "forma": "quadrado", "x": 500, "y": 680, "w": 36, "dx": 200, "giro": 38},
+  {"tipo": "forma", "forma": "asterisco", "x": 185, "y": 1045, "w": 40, "dx": 470, "giro": 25},
+  {"tipo": "texto", "papel": "serif", "size": 50, "x": 109, "y": 165, "dx": 190, "palavras": [{"w": "A linha", "at": 0.15}, {"w": "fina", "at": 0.4}, {"w": "abre", "at": 0.6}]},
+  {"tipo": "texto", "papel": "linha", "size": 58, "x": 107, "y": 209, "dx": 138, "palavras": [{"w": "a pesada", "at": 0.8}, {"w": "conduz", "at": 1.1}]},
+  {"tipo": "texto", "papel": "hero", "size": 130, "caixa": true, "x": 109, "y": 276, "dx": 46, "palavras": [{"w": "destaque", "at": 1.45}]}
+ ]},
+ {"de": 2.6, "ate": 4.6, "zoom0": 1.15, "sai": "dissolve", "camadas": [
+  {"tipo": "forma", "forma": "barra", "x": 103, "y": 175, "w": 9, "h": 170, "at": 2.75},
+  {"tipo": "texto", "papel": "serif", "size": 58, "x": 122, "y": 175, "dy": -70, "palavras": [{"w": "TAMBÉM", "at": 2.75}, {"w": "FUNCIONA", "at": 2.95}, {"w": "COM", "at": 3.2}]},
+  {"tipo": "texto", "papel": "hero", "size": 120, "x": 128, "y": 232, "dy": -35, "palavras": [{"w": "letra", "at": 3.3}, {"w": "mostarda", "at": 3.5}]},
+  {"tipo": "paragrafo", "x": 103, "y": 385, "w": 673, "size": 21, "at": 3.3, "texto": "Parágrafo de textura, pequeno e justificado, com duas ou três linhas ligadas ao assunto da cena. Ninguém precisa ler: ele dá a cara de página de revista."},
+  {"tipo": "forma", "forma": "painel", "x": 90, "y": 620, "w": 640, "h": 460, "cor": "#2a2c2a", "dx": -46}
+ ]},
+ {"de": 4.6, "ate": 6, "entra": "corte", "sai": "corte", "zoom0": 1.0, "camadas": [
+  {"tipo": "texto", "papel": "caps", "letras": true, "size": 74, "x": 425, "y": 900, "palavras": [{"w": "SEMPRE.", "at": 4.9}]}
+ ]}
+]}}

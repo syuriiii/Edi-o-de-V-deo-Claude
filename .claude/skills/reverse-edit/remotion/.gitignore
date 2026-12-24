@@ -1,0 +1,7 @@
+node_modules/
+public/broll/
+public/ref/
+*.mp4
+*.m4a
+*.mp3
+*.wav
