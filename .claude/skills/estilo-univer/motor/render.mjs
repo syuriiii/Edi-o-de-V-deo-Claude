@@ -1,0 +1,4 @@
+import {bundle} from '@remotion/bundler';import {renderMedia,selectComposition} from '@remotion/renderer';import path from 'path';
+const ex=process.env.CH||'/opt/pw-browsers/chromium';const u=await bundle({entryPoint:path.resolve('src/index.tsx')});const o={browserExecutable:ex,chromeMode:'chrome-for-testing'};
+const c=await selectComposition({serveUrl:u,id:'V',...o});let l=0;const r=process.argv[3]?process.argv[3].split('-').map(Number):undefined;
+await renderMedia({serveUrl:u,composition:c,codec:'h264',outputLocation:process.argv[2],crf:15,x264Preset:'medium',imageFormat:'jpeg',jpegQuality:95,concurrency:4,colorSpace:'bt709',muted:true,timeoutInMilliseconds:120000,frameRange:r,offthreadVideoCacheSizeInBytes:1.5e9,...o,onProgress:p=>{const q=Math.floor(p.progress*20);if(q>l){l=q;console.log(new Date().toISOString().slice(11,19),q*5+'%')}}});console.log('PRONTO');

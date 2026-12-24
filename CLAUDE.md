@@ -76,6 +76,7 @@
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
 - Chamada de evento/futebol com legenda 3D que atravessa a câmera e bola voando ("estilo do festival", "Festinal"): skill **`estilo-festival`**.
 - Fala com gancho polêmico e imagens virais atrás da pessoa ("estilo Uchoa"): skill **`estilo-uchoa`**.
+- `estilo-univer`: vídeos do Univer Vídeo (entrevista e povo fala com painel em arco, títulos azuis e cartela final).
 - Vídeo de reunião/igreja nos 7 formatos virais, ou adaptar um Reel de referência aos takes: skill **`formatos-reuniao`**.
   Nas três, leia o `SKILL.md` e o `MANUAL.md` inteiros antes de editar.
 - Motion de torneio/campeonato a partir da arte com os elementos separados: skill **`estilo-motion-torneio`**. Leia o `SKILL.md` e o `MANUAL.md`.

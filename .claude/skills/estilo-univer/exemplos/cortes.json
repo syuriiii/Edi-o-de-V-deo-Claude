@@ -1,0 +1,9 @@
+{"vinheta_depois_de":"abre",
+ "nao_quebrar":["sao"],
+ "ajustes":[],
+ "cortes":[
+  {"src":"IMG_0001","ini":0.0,"fim":4.6,"cam":[1.12,0.52,0.5],"sec":"abre"},
+  {"src":"IMG_0001","ini":4.8,"fim":9.5,"cam":[1.5,0.6,0.47],"sec":"abre"},
+  {"src":"IMG_0002","ini":0.0,"fim":4.5,"cam":[1.12,0.52,0.46],"sec":"entrevista1"},
+  {"src":"IMG_0002","ini":4.8,"fim":8.0,"cam":[1.6,0.62,0.54],"sec":"entrevista1"},
+  {"src":"IMG_0003","ini":1.0,"fim":6.0,"cam":[1.15,0.52,0.42],"sec":"cta"}]}
