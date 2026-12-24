@@ -17,7 +17,7 @@ for k,(f,h) in F.items():
 Image.open(R/'oficial/v2/i/esp2_0.img').convert('RGB').save(P/'arte/esporte.jpg',quality=94)
 Image.open(R/'oficial/heranca_telao.png').convert('RGB').save(P/'arte/heranca.jpg',quality=94)
 V={'vluau1':('LUAL/VID-20260110-WA0071.mp4',5,6,0),'vluau2':('LUAL/VID-20260110-WA0072.mp4',7,6,0),
-'vmasc':('OLIMPÍADAS/VID-20261122-WA0014.mp4',8,6,0),'vol1':('OLIMPÍADAS/VID-20261122-WA0015.mp4',3,6,0),'vol2':('OLIMPÍADAS/VID-20261222-WA0107.mp4',13.5,3.5,0),'vol3':('OLIMPÍADAS/VID-20261222-WA0106.mp4',0,6,0),
+'vmasc':('OLIMPÍADAS/VID-20261122-WA0014.mp4',8,6,0),'vol1':('OLIMPÍADAS/VID-20261122-WA0015.mp4',3,6,0),'vol2':('OLIMPÍADAS/VID-20261222-WA0107.mp4',9,4.8,0),'vol3':('OLIMPÍADAS/VID-20261222-WA0106.mp4',0,6,0),
 'vdance2':('MEGA DANCE/VID-20261222-WA0114.mp4',20,6,0),'vdance3':('MEGA DANCE/VID-20261222-WA0112.mp4',1,6,0),
 'vvig1':('VIGÍLIAS/VID-20261114-WA0073.mp4',2,6,1),'vvig2':('VIGÍLIAS/VID-20261114-WA0083.mp4',10.5,6,0),'vvig3':('VIGÍLIAS/VID-20261114-WA0078.mp4',2,6,0),
 'vb1':('PÉ NO BAIRRO/VID-20261212-WA0085.mp4',0,6,0),'vb2':('PÉ NO BAIRRO/VID-20261212-WA0084.mp4',2.5,6,0),'vb3':('PÉ NO BAIRRO/VID-20261212-WA0087.mp4',5,6,0)}

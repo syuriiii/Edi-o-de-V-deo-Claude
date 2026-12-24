@@ -1,16 +1,22 @@
-"""Insumos do motor retrô: texturas, fotos (1 = desvirar selfie espelhada), vídeos e fase da batida da música.
-Projeto em ~/projetos/retro-fju: drive/ (material), musica/, remotion/ (cópia de motor/)."""
 import subprocess,numpy as np
 from pathlib import Path
 from PIL import Image,ImageOps,ImageFilter
 from concurrent.futures import ThreadPoolExecutor
 R=Path.home()/'projetos/retro-fju';D=R/'drive';P=R/'remotion/public'
-[(P/d).mkdir(exist_ok=True) for d in('tex','ev','arte','sfx')]
+(P/'tex').mkdir(exist_ok=True)
 rng=np.random.default_rng(7)
 B=np.array([[0,2],[3,1]])
 for _ in range(2): B=np.block([[4*B,4*B+2],[4*B+3,4*B+1]])
 B=(B+.5)/64
 hexa=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)])
+# TV com tela vazada
+a=np.array(Image.open(P/'obj/tv.png').convert('RGBA')).astype(np.int32)
+g=(a[...,1]>a[...,0]*1.35+25)&(a[...,1]>a[...,2]*1.35+25)
+m=Image.fromarray((g*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
+ys,xs=np.mgrid[:a.shape[0],:a.shape[1]];jan=(xs>380)&(xs<1665)&(ys>430)&(ys<1430)
+al=np.where(jan,a[...,3]*(255-np.array(m))//255,a[...,3])
+sp=g&~jan;a[...,1]=np.where(g,(a[...,0]+a[...,2])//2,a[...,1]);a[...,3]=al
+Image.fromarray(a.clip(0,255).astype('uint8')).resize((1752,1314),Image.LANCZOS).save(P/'obj/tv.png')
 # texturas: grão de papel (3 variações), retícula, linhas de tubo, preenchimento das letras
 for k in range(3):
     n=rng.normal(0,1,(540,960));f=np.array(Image.fromarray((rng.random((68,120))*255).astype('uint8')).resize((960,540),Image.BICUBIC))/255-.5
@@ -35,10 +41,13 @@ F={'help1':('MEGA HELP/IMG-20260922-WA0021.jpg',0),'help2':('MEGA HELP/IMG-20261
 'olimp1':('OLIMPÍADAS/IMG-20261122-WA0011.jpg',1),'encontro1':('ENCONTRO JOVEM/IMG-20260201-WA0016.jpg',0),'encontro2':('ENCONTRO JOVEM/IMG-20260201-WA0032.jpg',0),'vigilia1':('VIGÍLIAS/IMG-20261222-WA0092.jpg',0),'bairro1':('PÉ NO BAIRRO/IMG-20261222-WA0163.jpg',0)}
 for k,(f,h) in F.items():
     i=ImageOps.exif_transpose(Image.open(D/f)).convert('RGB');i=ImageOps.mirror(i) if h else i;i.thumbnail((1400,1100));i.save(P/f'ev/{k}.jpg',quality=90)
-# vídeos em pé, limpos e a 30 fps
+for k,f in {'luau':'luau1_0','dance':'megadance2_0','help':'megahelp4_1','sunset':'sunset1_0'}.items():
+    Image.open(R/f'oficial/{f}.img').convert('RGB').save(P/f'arte/{k}.jpg',quality=93)
+# vídeos: versão tela cheia com laterais em mosaico + versão limpa
 V={'vbus2':('MEGA HELP/VID-20260922-WA0006.mp4',4,6),'vhelp':('MEGA HELP/VID-20261223-WA0006.mp4',9.5,6),'vbus':('MEGA HELP/VID-20260920-WA0056.mp4',2,6),'vdance':('MEGA DANCE/VID-20261222-WA0113.mp4',38,6),'vpalco':('MEGA HELP/VID_20260919_121020.mp4',1,6)}
 def enc(kv):
     k,(f,s,d)=kv;b=['ffmpeg','-y','-v','error','-ss',str(s),'-t',str(d),'-i',str(D/f)];e=['-an','-r','30','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-g','15','-threads','2']
+    subprocess.run(b+['-filter_complex','[0]scale=48:27:force_original_aspect_ratio=increase:flags=area,crop=48:27,eq=saturation=1.5:brightness=-0.1,scale=1920:1080:flags=neighbor[b];[0]scale=-2:1080:flags=lanczos,unsharp=5:5:0.6[f];[b][f]overlay=(W-w)/2:0']+e+[str(P/f'ev/{k}_cheia.mp4')],check=True)
     subprocess.run(b+['-vf','scale=720:-2:flags=lanczos,unsharp=5:5:0.5']+e+[str(P/f'ev/{k}.mp4')],check=True)
 with ThreadPoolExecutor(2) as ex:list(ex.map(enc,V.items()))
 # música: fase da batida

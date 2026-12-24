@@ -64,7 +64,7 @@ Conferir cada texto num quadro grande antes de entregar.
 - Selfie espelhada (letreiro ao contrário): desvirar no `prep.py`.
 - Sem desfoque atrás das pessoas; sobra de tela vira cenário, janela.
 - Rosto e cabeça inteiros no quadro; não usar `VIGÍLIAS/VID-20261114-WA0061` (meme com imagem de terceiros).
-- Artes oficiais em `motor/public/arte` (universal.org e Sympla): Luau, Mega Dance, Mega Help, Sunset, Esporte Jovem; Noite da Herança foi montada de 36 quadros do telão (`arte_telao.py`). Sem arte achada: Encontro Jovem, Pé no Bairro, Batismos.
+- Artes oficiais em `motor/public/arte` (site oficial, universal.org, Sympla e enviadas pelo usuário); Noite da Herança foi montada de 36 quadros do telão (`arte_telao.py`). Pé no Bairro: sem o texto de baixo. Encontro Jovem: a **logo oficial** (`logo/encontro_branco.png`) é o nome da fase.
 - Pastas vazias no Drive em 2026-12-23: Atendimentos, IDE - Altar, Intellimen, Godllywood.
 
 ## Encaixe das letras (conferir em quadro grande antes de entregar)
@@ -72,3 +72,41 @@ Conferir cada texto num quadro grande antes de entregar.
 - Nome de quem fala não encosta na pessoa: o tamanho já se ajusta ao comprimento do nome; confira com a gravação real.
 - Rótulo do mapa e recado à mão sempre em tarja escura quando houver linha ou grade atrás.
 - A TV da arte oficial aparece inteira, sem botão cortado na borda.
+
+
+## Vídeo com fala (pedidos de 2026-12-24)
+- **O mapa aparece sempre**: acabou um evento, vai para o próximo mapa. Ordem fixa de cada fase: `Voo` no mapa → `ArteTV` → pessoa + material → próximo `Voo`.
+- **Mapa em 3D** (`mundo.tsx`, three.js a 480×270 ampliado 4×): sai do telão → panorâmica com os dois bonequinhos andando → mergulha em **primeira pessoa** (`Bracos`) até o telão com a arte → a arte vira a TV.
+  `NOS` = fases; cada uma tem telão, letreiro, plateia, cenário e clima próprios. `voo`, `dentro` (fundo atrás de quem fala) e `geral` (ilha inteira) são as câmeras.
+- **Voz sempre por cima e em alta qualidade**; trilha **combinando com cada evento**, trocada no começo de cada voo e audível sob a fala (cheia nos voos). Tudo CC0 do OpenGameArt; lista abaixo.
+- A frase de passagem ("E o Mega Help, hein?") toca **sobre o mapa**, com a pessoa na frente; ela sai antes do mergulho.
+- Quem fala varia: recorte na fase (`Fase`), janela (`JanFala`), filmadora em tela cheia (`Fita`), dentro da TV (`NaTV`).
+
+## Recorte (sem tela verde)
+`recorte.py <parte> <de>` (RobustVideoMatting ResNet50, ONNX) grava `public/fala/<bloco>/0000.webp` (figurinha com contorno) e `r0000.jpg` (quadro normal). Depois:
+- `maos.py`: tira pedaço solto. **Mão que entra pela borda de baixo fica solta no ar**: ali use `Fita` ou `JanFala` (quadro normal), não o recorte. Procure com `tira.py`.
+- `centros.py`: centro da cabeça por quadro; a figurinha acompanha quem se mexe. O corpo que encosta na borda da gravação fica encostado na borda da tela (`Pessoa` já cuida), senão aparece o corte reto.
+- Não usar Real-ESRGAN em rosto: muda a pessoa.
+
+## Montagem (`filme.tsx`)
+`fala(bloco, t0, t1, [[cena, até, elemento, sons, passagem]...], sobra)`: tempos em segundos da própria fala; o resto se recalcula. `musica('m3')` troca a trilha ali.
+`voz.sh` (trata cada pessoa separada, para não igualar os timbres) → `vozblocos.py` (um wav por bloco, chiado das pausas abaixado).
+**Começo de fala: medir no som, não na transcrição.** O Whisper completou um "Não" cortado pela metade ("Não queremos que você apenas assista"), o que inverteria a frase; `auditar_cortes.py` acusou.
+
+## Trilhas (opengameart.org/content/<nome>, todas CC0)
+abertura space-city · Luau sandy-seaside-2 (CosmicCrystal) · Olimpíadas winning-the-race (Tozan) · Mega Dance funky-house (ali_kilinc) · Mega Help elevate (Fupi) ·
+Sunset the-past-8-bit-lofi-hip-hop (Bobjt) · FJU Night midnight-drive (Pro Sensory) · Encontro Jovem summer-sunday (josepharaoh99) · Pé no Bairro slampe-synthwave-house (Fupi) ·
+Batismos e reflexão up-in-the-sky (AntumDeluge) · virada "ainda há tempo de recomeçar" e final elevate-instrument-tracks (Fupi)
+
+Mixagem: `scripts/mixar.py saida.wav -2.5 -9` (lê `out/mix.json`, gravado pelo `render.mjs`): voz -14 LUFS, 10 a 12 dB acima de trilha + efeitos; imprime a medida por fala.
+`scripts/ouvir.py` transcreve a mixagem pronta: toda frase tem de sair inteira. Trilhas em `public/mus/m0..m10.wav`, niveladas a -16 LUFS.
+Render em partes: `node render.mjs partes partes 0-452,453-932,...` (`out/partes.txt`), depois junta com o som; mudou uma cena, refaz só a parte dela.
+
+## Efeitos gerados no Magnific em 2026-12-24 (baixar pela criação, sem gerar de novo; áudio não vai para o Git)
+mergulho `fHdJwj8CDY` · passos `TdRqFaQVNR` · galera `lJqWnRkgv9` · mar `p8Gk5Qyehw` · agua `Sy50WGJUb8` · subida `mEMSlxRhJQ` → `public/sfx/<nome>.wav`
+
+## Conferir sempre
+- Destaque grande não encosta na marca d'água (canto direito de baixo): largura máxima 1400 e fim do texto acima de 960.
+- Vídeo mais curto que a cena congela no último quadro: compare a duração do arquivo com a da cena.
+- Cabeça inteira na filmadora (`Fita` ancora no topo).
+- Primeira panorâmica também se move (vem da ilha inteira); mapa parado parece imagem fixa.

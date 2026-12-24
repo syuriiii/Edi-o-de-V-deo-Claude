@@ -41,9 +41,9 @@ export const Blocos:React.FC<{txt:string;x:number;y:number;cel:number;ini:number
    for(let k=0;k<4;k++){c.fillStyle=k%2?'rgba(120,40,10,.35)':'rgba(255,255,230,.5)';c.fillRect(o.px+e+rnd(o.i*7+k)*(s-3*e),o.py+e+rnd(o.i*5+k+3)*(s-3*e),e*(k?.8:2),e*.8)}});
  }}/>};
 // Palavra forte: contorno creme, extrusão dura e retícula por dentro
-export const Forte:React.FC<{txt:string;tam:number;tex?:string;ext?:string;prof?:number;contorno?:string;ini?:number;style?:React.CSSProperties}>=({txt,tam,tex='ret_fogo',ext=C.verm,prof=9,contorno=C.creme,ini=0,style})=>{const f=passo(useCurrentFrame())-ini,sw=tam*.13;
+export const Forte:React.FC<{txt:string;tam:number;tex?:string;ext?:string;prof?:number;contorno?:string;ini?:number;vel?:number;style?:React.CSSProperties}>=({txt,tam,tex='ret_fogo',ext=C.verm,prof=9,contorno=C.creme,ini=0,vel=1.3,style})=>{const f=passo(useCurrentFrame())-ini,sw=tam*.13;
  const base:React.CSSProperties={gridArea:'1/1',fontFamily:'Chango',fontSize:tam,lineHeight:1,whiteSpace:'pre',letterSpacing:'-.01em',paintOrder:'stroke',WebkitTextStrokeLinejoin:'round'} as any;
- const letras=(s:React.CSSProperties)=>[...txt].map((ch,i)=>{const p=it(f,[i*1.3,i*1.3+5],[0,1]);return <span key={i} style={{display:'inline-block',whiteSpace:'pre',transform:`translateY(${(1-quica(p))*-.55*tam}px) scale(${p?1+(1-p)*.5:0})`,...s}}>{ch}</span>});
+ const letras=(s:React.CSSProperties)=>[...txt].map((ch,i)=>{const p=it(f,[i*vel,i*vel+5],[0,1]);return <span key={i} style={{display:'inline-block',whiteSpace:'pre',transform:`translateY(${(1-quica(p))*-.55*tam}px) scale(${p?1+(1-p)*.5:0})`,...s}}>{ch}</span>});
  return <div style={{display:'grid',...style}}>
   {Array.from({length:prof},(_,k)=>prof-k).map(k=><div key={k} style={{...base,transform:`translate(${k*tam*.012}px,${k*tam*.014}px)`}}>{letras({color:k>prof-2?C.noite:ext,WebkitTextStroke:`${sw+(k>prof-2?6:0)}px ${k>prof-2?C.noite:ext}`})}</div>)}
   <div style={base}>{letras({color:contorno,WebkitTextStroke:`${sw}px ${contorno}`})}</div>

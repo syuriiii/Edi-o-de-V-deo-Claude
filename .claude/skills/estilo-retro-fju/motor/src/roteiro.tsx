@@ -8,7 +8,7 @@ type Som=[number,string,number];type Pas='tetris'|'mosaico'|'circulo'|'chiado';
 type Cena={id:string;d:number;el:React.ReactNode;som:Som[];sai?:[Pas,string[]?];marca?:boolean;fala?:boolean};
 const mix=(...c:string[])=>c;
 const mapa=(id:string,de:number,ate:number):Cena=>({id,d:5,el:<Mapa de={de} ate={ate}/>,som:[...(de==ate?[]:[[1,'bloco',.5],[1.6,'bloco',.5],[2.3,'bloco',.5]] as Som[]),[3,'fase',.6]],sai:['circulo',[C.noite]]});
-const arte=(id:string,p:Omit<React.ComponentProps<typeof TelaArte>,'sai'>):Cena=>({id,d:5,el:<TelaArte {...p} sai={b(5)}/>,som:[[0,'real_canal',.6],[.4,'impacto',.6],[1.1,'bloco',.4],[3.5,'zoom',.75]],sai:['chiado'],marca:true});
+const arte=(id:string,p:Omit<React.ComponentProps<typeof TelaArte>,'sai'>):Cena=>({id,d:5,el:<TelaArte {...p} sai={b(5)}/>,som:[[0,'real_canal',.6],[.4,'impacto',.6],[1.1,'bloco',.4],...(p.arte.includes('|')?(p.trocaEm??[2.6]).map(t=>[t,'real_canal',.6] as Som):[]),[3.5,'zoom',.75]],sai:['chiado'],marca:true});
 const cheia=(id:string,d:number,p:React.ComponentProps<typeof Cheia>,sai:Cena['sai']):Cena=>({id,d,el:<Cheia {...p}/>,som:[[.2,'chiado',.3],[1.5,'impacto',.75]],sai,marca:true});
 const div=(id:string,d:number,p:React.ComponentProps<typeof Dividida>,sai:Cena['sai']):Cena=>({id,d,el:<Dividida {...p}/>,som:[[1,'passa',.5],[1.4,'escolhe',.4],[2.5,'escolhe',.4],...(p.jan.length>2?[[4,'escolhe',.4]] as Som[]:[]),[(p.t2??5)+.7,'encaixa',.65]],sai,marca:true,fala:true});
 const retr=(id:string,d:number,p:React.ComponentProps<typeof Retratos>,sai:Cena['sai']):Cena=>({id,d,el:<Retratos {...p}/>,som:[[.2,'escolhe',.4],[1.2,'escolhe',.4],[1.1,'encaixa',.6]],sai,marca:true});
@@ -25,12 +25,13 @@ export const ROTEIRO:Cena[]=[
  div('fala2_luau',13,{fala:F(2,'LUAU'),longo:true,lug:'A',jan:[{src:'ev/vluau1.mp4',tit:'luau.avi',cor:C.ciano},{src:'ev/luau3.jpg',tit:'saída.jpg',cor:C.sol},{src:'ev/luau2.jpg',tit:'galera.jpg',cor:C.magenta,pos:'50% 62%'}],peq:'MAIS DE 160 MIL',gra:'JOVENS',tex:'ret_mar',ext:'#1B4E9E'},['tetris',mix(C.magenta,C.violeta,C.ciano)]),
  // FEVEREIRO
  mapa('mapa_encontro',0,1),
+ arte('arte_encontro',{arte:'encontro|encontro2',pos:'50% 42%',trocaEm:[2.2],fase:'FASE 02',nome:'ENCONTRO|JOVEM',canal:'CH 02',cor:C.magenta,tex:'ret_creme',ext:'#7A1C5E',data:'Um tema novo a cada encontro',ceu2:['#2B0D2E','#7A1F5E']}),
  cheia('cheia_encontro',6,{srcs:['ev/encontro6.jpg'],peq:'ENCONTRO',gra:'JOVEM',tex:'ret_fogo',ext:'#7A1C5E'},['tetris',mix(C.magenta,C.laranja,C.sol)]),
  div('fala3_encontro',12,{fala:F(3,'ENCONTRO JOVEM'),lado:'dir',lug:'B',jan:[{src:'ev/encontro3.jpg',tit:'tribos.jpg',cor:C.lima,pos:'50% 80%'},{src:'ev/encontro2.jpg',tit:'mídia.jpg',cor:C.ciano},{src:'ev/encontro4.jpg',tit:'domingo.jpg',cor:C.magenta,pos:'50% 70%'}],peq:'NOSSA',gra:'FAMÍLIA',tex:'ret_fogo',ext:'#7A1C5E',cor:C.magenta},['chiado']),
  retr('algo',7,{lug:'B',jan:[{src:'ev/algo1.jpg',tit:'algo_1.jpg',cor:C.sol},{src:'ev/algo2.jpg',tit:'algo_2.jpg',cor:C.ciano}],peq:'SEMPRE TEM',gra:'ALGO|A MAIS',cor:C.laranja},['mosaico',mix(C.sol,C.laranja,C.violeta)]),
  // MAIO
  mapa('mapa_olimp',1,2),
- arte('arte_olimp',{arte:'esporte',fase:'FASE 03',nome:'OLIMPÍADAS|FJU',canal:'CH 05',todo:'#3B0F6B',cor:C.violeta,tex:'ret_creme',ext:C.roxo,data:'Centro Olímpico · 16 e 17 de maio',ceu2:['#24115C','#3A1D8A']}),
+ arte('arte_olimp',{arte:'esporte|esporte2',trocaEm:[2.2],fase:'FASE 03',nome:'OLIMPÍADAS|FJU',canal:'CH 05',cor:C.violeta,tex:'ret_creme',ext:C.roxo,data:'Centro Olímpico · maio e novembro',ceu2:['#24115C','#3A1D8A']}),
  cheia('cheia_olimp',7,{srcs:['ev/vol1.mp4','ev/vol2.mp4','ev/vol3.mp4'],peq:'VAI,',gra:'BLOCO NORTE',tex:'ret_fogo',ext:'#7A1030'},['mosaico',mix(C.verm,'#7A1030',C.creme)]),
  jog('fala4_olimp',11,{nome:'YURI',num:'2',fala:F(4,'OLIMPÍADAS')},['tetris',mix(C.laranja,C.violeta,C.sol)]),
  // JULHO
@@ -39,7 +40,8 @@ export const ROTEIRO:Cena[]=[
  cheia('cheia_dance',7,{srcs:['ev/vdance2.mp4','ev/vdance.mp4','ev/vdance3.mp4'],peq:'15 MIL JOVENS NO',gra:'IBIRAPUERA',tex:'ret_fogo',ext:'#7A1C5E'},['mosaico',mix(C.magenta,C.violeta,C.laranja)]),
  div('fala5_dance',13,{fala:F(5,'MEGA DANCE'),longo:true,lug:'B',jan:[{src:'ev/dance1.jpg',tit:'chegada.jpg',cor:C.magenta},{src:'ev/dance2.jpg',tit:'torcida.jpg',cor:C.sol},{src:'ev/dance3.jpg',tit:'palco.jpg',cor:C.violeta}],peq:'LUZ, SOM E',gra:'MISSÃO',tex:'ret_fogo',ext:'#7A1C5E',cor:C.magenta},['tetris',mix(C.ciano,'#1F6FA8',C.creme)]),
  // SETEMBRO
- retr('batismos',9,{lug:'C',jan:[{src:'ev/batismo1.jpg',tit:'dia_1.jpg',cor:C.ciano},{src:'ev/batismo2.jpg',tit:'dia_2.jpg',cor:C.creme}],peq:'O DIA DE UMA',gra:'NOVA|VIDA',tex:'ret_mar',ext:'#1B4E9E',cor:C.ciano,data:'Batismos nas águas'},['mosaico',mix(C.ciano,C.creme,C.violeta)]),
+ arte('arte_batismo',{arte:'batismo',fase:'FASE 05',nome:'BATISMO|NAS ÁGUAS',canal:'CH 08',cor:C.ciano,tex:'ret_mar',ext:'#1B4E9E',data:'O dia da decisão',ceu2:['#1B2A6B','#1F6FA8']}),
+ retr('batismos',8,{lug:'C',jan:[{src:'ev/batismo1.jpg',tit:'dia_1.jpg',cor:C.ciano},{src:'ev/batismo2.jpg',tit:'dia_2.jpg',cor:C.creme}],peq:'O DIA DE UMA',gra:'NOVA|VIDA',tex:'ret_mar',ext:'#1B4E9E',cor:C.ciano},['mosaico',mix(C.ciano,C.creme,C.violeta)]),
  mapa('mapa_help',4,5),
  arte('arte_help',{arte:'help',fase:'FASE 06',nome:'MEGA|HELP',canal:'CH 09',cor:C.lima,tex:'ret_help',data:'Distrito Anhembi · 19 de setembro'}),
  cheia('cheia_help',7,{srcs:['ev/vbus2.mp4','ev/vhelp.mp4','ev/vpalco.mp4'],peq:'NÃO TE JULGO,',gra:'TE AJUDO'},['mosaico',mix(C.lima,'#1F5A3A',C.sol)]),
