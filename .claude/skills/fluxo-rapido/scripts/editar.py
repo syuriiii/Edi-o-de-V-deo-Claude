@@ -357,6 +357,36 @@ def takes_4k(P, C, trab):
     return out
 
 
+def fim_cortado(trab, sdr, rel):
+    """depois de cada corte, ainda tem som de fala no bruto? (o "s"/"ch" final é agudo e fraco: o detector de
+    palavras não vê). Devolve [(arq, fim do clipe, até onde vai o som)]."""
+    import numpy as np
+    avisos, cache = [], {}
+    for k, s in enumerate(rel):
+        nx = rel[k + 1] if k + 1 < len(rel) else None
+        if nx and nx["arq"] == s["arq"] and abs(nx["ini"] - s["fim"]) < 0.05:
+            continue  # continua no mesmo arquivo, sem corte de verdade
+        v = sdr[s["arq"]] if s["arq"] < len(sdr) else None
+        if not v:
+            continue
+        if s["arq"] not in cache:
+            def banda(af):
+                r = subprocess.run(["ffmpeg", "-nostdin", "-v", "quiet", "-i", v, "-ac", "1", "-ar", "32000", "-af", af,
+                                    "-f", "s16le", "-"], capture_output=True).stdout
+                y = np.frombuffer(r, np.int16) / 32768.0; J = 640
+                return np.array([20 * np.log10(np.sqrt((y[i:i + J] ** 2).mean()) + 1e-9) for i in range(0, len(y) - J, J)])
+            hf, lf = banda("highpass=f=4000"), banda("lowpass=f=1500")
+            cache[s["arq"]] = (hf, lf, np.percentile(hf, 15), np.percentile(lf[lf > -45], 80) if (lf > -45).any() else -20)
+        hf, lf, piso, ref = cache[s["arq"]]
+        i0 = int(s["fim"] / 0.02)
+        j = i0
+        while j < min(len(hf), i0 + 10) and hf[j] > piso + 12 and lf[j] < ref - 6:
+            j += 1  # sibilante sem voz grave forte (grave forte = já é outra fala)
+        if j - i0 >= 3:  # >= 60 ms de sibilante depois do corte
+            avisos.append((s["arq"], round(s["fim"], 2), round(j * 0.02, 2)))
+    return avisos
+
+
 def auditar(P):
     """Fala cortada em algum corte? Compara com o áudio bruto (tratamento-voz/scripts/auditar_cortes.py)."""
     r = subprocess.run(["python3", os.path.join(SKILLS, "tratamento-voz", "scripts", "auditar_cortes.py"), P], capture_output=True, text=True)
@@ -377,7 +407,8 @@ def cmd_decupar(a):
         # cliente com assinatura no fim (TAC) ou pipeline próprio não leva respiro aqui
         "--cauda", str(C.get("respiro_final", 1.0) if C.get("final") else 0)] + [str(x) for x in C["decupagem"]])
     sh(["python3", os.path.join(D, "renderizar.py"), ok, "--frases",
-        frases_render, "--saida", dec, "--formato", "vertical"] + C["decupagem"])
+        frases_render, "--saida", dec, "--formato", "vertical"] + C["decupagem"]
+       + (["--crf", str(a.crf)] if getattr(a, "crf", None) else []))
     rel = json.load(open(os.path.join(fin, "decupado_relatorio.json")))["segmentos_detalhe"]
     # 1) nenhuma palavra que devia ficar foi cortada pelo renderizador
     cortes = json.load(open(os.path.join(trab, "cortes.json")))["clipes"]

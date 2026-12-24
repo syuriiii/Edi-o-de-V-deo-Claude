@@ -167,7 +167,7 @@ Cuidados aprendidos:
 
 ## 8. Áudio: voz, música e efeitos sonoros
 **Voz:** `scripts/limpar_voz.py` (DeepFilterNet3, 8% do original de volta) → `--voz` no `legendar.py`. A cadeia do
-`legendar.py` (igual à RB): passa-alta 80 Hz, -1,5 dB em 250 Hz, +2 dB em 3,2 kHz, compressor 2,5:1. Master -14 LUFS / -2 dBTP.
+`legendar.py` (igual à RB): passa-alta 80 Hz, -1,5 dB em 250 Hz, +2 dB em 3,2 kHz, compressor 2,5:1. Master -11 LUFS / -2 dBTP.
 
 **Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
 - Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).

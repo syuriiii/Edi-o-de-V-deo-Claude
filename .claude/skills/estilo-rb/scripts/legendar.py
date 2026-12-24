@@ -496,10 +496,10 @@ def main():
     ap.add_argument("--logo", default=os.path.join(AQUI, "..", "assets", "logo.png"))
     ap.add_argument("--saida", required=True)
     ap.add_argument("--musica", help="trilha de fundo (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-6, help="volume base da trilha antes do ducking (padrão: -6; -15 ficou quase inaudível)")
+    ap.add_argument("--musica-db", type=float, default=-1, help="volume base da trilha antes do ducking (-1 = música ~6 dB abaixo da voz; -6 a cliente achou baixa)")
     ap.add_argument("--musica-ini", type=float, default=None,
-                    help="ponto da trilha (s) onde ela começa no vídeo; padrão: auto (1ª batida forte nos 2 s iniciais)")
-    ap.add_argument("--duck", type=float, default=2, help="força do ducking sob a voz (ratio; 2 = abaixa pouco, música sempre presente)")
+                    help="ponto da trilha (s) onde ela começa no vídeo; padrão: auto (início do 1º trecho cheio da faixa, na batida forte)")
+    ap.add_argument("--duck", type=float, default=1.5, help="força do ducking sob a voz (ratio; 1.5 = leve, música sempre presente)")
     ap.add_argument("--musica-fade-in", type=float, default=0.05, help="fade de entrada da trilha (s); 0.05 = já começa cheia")
     ap.add_argument("--voz", help="áudio da voz já limpo (ex.: saída do DeepFilterNet); substitui o do vídeo")
     ap.add_argument("--sons", help="pasta com os efeitos (impacto, whoosh, swoosh_up, pop, brilho, leak .mp3)")
