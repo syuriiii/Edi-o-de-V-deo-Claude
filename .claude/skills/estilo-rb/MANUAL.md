@@ -371,3 +371,12 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
   zoom lento 1,00 → 1,06 em cada take. Nesse formato não usa light leak.
 - Depois: `limpar_voz.py` na narração, `palavras.json` (`{"palavras":[{"w","ini","fim"}]}`), destaques e
   `legendar.py base.mov --voz audio/voz_df.wav --sons ... --musica ...` com ~1 s de respiro após a última palavra.
+
+## Gancho antes e depois (cílios, sobrancelha)
+Pedidos: "antes e depois no gancho", "mesmo esquema do antes e depois". Vale **só para o gancho** (~4 s); o resto do vídeo segue o padrão da RB.
+- `python3 scripts/gancho_antes_depois.py --antes <take>:<s>:<x>:<y>:<largura> --depois <take>:<s>:<x>:<y>:<largura>:<velocidade> --saida gancho.mp4`
+  (`--quadros 0.3,1.3,2.5,3.8` primeiro, e olhe). Antes em cima, depois embaixo, linha branca no meio, aproximação lenta de 4%.
+- **Olhos na mesma posição e no mesmo tamanho** nas duas metades; o resultado fica acima da legenda, sem cruzar com ela.
+- **DEPOIS nítido**: meça o foco dos takes de resultado e use o melhor, sem mão na frente. Take desfocado já foi reprovado.
+- Letreiro em área vazia (bochecha, cabelo), nunca sobre olho, cílio ou sobrancelha.
+- O gancho continua com a frase em destaque ("Quer destacar…") por cima.

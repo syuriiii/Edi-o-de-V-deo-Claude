@@ -78,3 +78,4 @@
 - Fala com gancho polêmico e imagens virais atrás da pessoa ("estilo Uchoa"): skill **`estilo-uchoa`**.
 - Vídeo de reunião/igreja nos 7 formatos virais, ou adaptar um Reel de referência aos takes: skill **`formatos-reuniao`**.
   Nas três, leia o `SKILL.md` e o `MANUAL.md` inteiros antes de editar.
+- Motion de torneio/campeonato a partir da arte com os elementos separados: skill **`estilo-motion-torneio`**. Leia o `SKILL.md` e o `MANUAL.md`.

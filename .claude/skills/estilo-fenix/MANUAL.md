@@ -146,3 +146,17 @@ Pacote "Roteiro_NN" (decupagem 1080p + Reel de referência + PDF + PNGs do ganch
 - **Tela dividida o vídeo INTEIRO** (pedido do cliente, v4): animação sempre no painel de cima (0–952), linha amarela fixa, Igor sempre embaixo (964–1920). Nada de tela cheia do falante nem gráfico em tela cheia; trecho sem animação planejada ganha círculos novos (ex.: "Sonho: emagrecer" × "Personal/nutricionista"; fechamento "Produto melhor → Resultado palpável → Melhor pra mim / Melhor pra ela"). Jump cuts embaixo escondidos com zoom alternado (~100% ↔ ~112%) a cada corte.
 - **Trecho em que a fonte não tem o Igor** (cards do YouTube na decupagem): gerar o Igor falando com **lip-sync por IA** (Magnific `video_speak`, modelo `lipsync-2.0`, 30 fps; o `veed-sync-2-v2v` sai em 25 fps). Doador: trecho real dele, espelhado, recortado 1080×1080 no rosto; áudio = o trecho JÁ decupado da voz final. Conferir boca fechando nas pausas e nos "m/p/b" com a tira da boca.
 - **Respiros e pausas — cortar TODOS** (v4): rode `scripts/decupar_respiros.py` (frases por energia a −36 dB em 10 ms, extensão até −42 dB por no máx. 80 ms para não comer fim/começo de palavra, margem 40 ms, corta toda pausa/respiro que sobre ≥ 0,10 s; no trecho de lip-sync aceita ≥ 0,05 s). Erros entram como cortes manuais conferidos em 5 ms (tropeço d→d, palavrão, "é" após o gancho). No final, nenhum silêncio ≥ 0,25 s e transcrição Whisper do áudio final sem tropeço nem palavrão.
+
+## Janela cinema (Roteiro 02, referência Alex Hormozi)
+Pedidos: "janela cinema", "estilo Hormozi", "vídeo na janela arredondada", "igual ao Roteiro 02". Código: `motion/src/janela_cinema.tsx`
+(escreva o seu `Roteiro`, modelo em `EXEMPLO`; fontes Montserrat 800/900 e Kalam 400/700 em `motion/public/`).
+- **Fundo preto e janela de cantos arredondados** (1048×680, raio 30, borda escurecida de filme), com o topo em **y=460**: centralizada na área livre
+  do Reels. Em 622 o cliente achou "muito pra baixo".
+- **Gancho escrito dentro da janela**, à esquerda: letra pesada branca + manuscrita amarela, palavras entrando secas, uma a uma, até ~3,9 s.
+- **Legenda amarela** (#FBF43E) embaixo da janela, blocos de 1 a 3 palavras, sem animação.
+- **~1/3 do tempo em imagem de apoio dentro da janela**, só no que é falado, em desenho de traço da Fênix. **Um** trecho em preto e branco com aproximação lenta.
+- **Fecho**: a última expressão em manuscrita amarela, riscada em laranja junto com a palavra. O vídeo **acaba logo depois da última palavra**, sem
+  congelar e sem fade.
+- **Som**: impactos nas trocas de cena e música entrando forte no fim; ela abaixa sozinha enquanto ele fala. Trilha tirada de Reel de outra pessoa pode ser
+  bloqueada em anúncio: prefira licenciada.
+- Desenhos animados sempre dentro de `<Sequence>` (tempo local); com tempo global os traços aparecem já prontos.
