@@ -13,6 +13,9 @@
   na Sin, o `finalizar.sh`; na TAC, na Fênix e em vídeo avulso, rode `revisar.py`). Escolha só as frases: o tempo de cada corte é refeito pelo som, sozinho, no `decupar`.
 - **Edição de qualquer cliente: use o comando único da skill `fluxo-rapido`** (`editar.py preparar → cortes → decupar → finalizar`, com conferência automática). Leia só os resumos que ele grava. Uma conversa nova por vídeo economiza tokens.
 - B-roll: só material enviado pelo cliente (arquivo/pasta/link do Drive). Não usar busca de B-roll no Magnific.
+- B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
+  Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
+  Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
 - **Nenhuma fala cortada** (a cliente já reclamou): `tratamento-voz/scripts/auditar_cortes.py <projeto>` tem que dar "nenhuma fala cortada" antes do render e antes de entregar.
