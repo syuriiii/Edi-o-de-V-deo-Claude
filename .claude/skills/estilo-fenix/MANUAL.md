@@ -94,11 +94,11 @@ O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
 - **Limpeza de voz com IA (DeepFilterNet3)** em todos os clipes já decupados: remove o zumbido/ar-condicionado/ruído de sala da gravação mantendo o brilho da voz. Usar **redução limitada a ~25 dB** (não total): limpeza total deixa as pausas em silêncio digital e a palavra seguinte entra "seca", soando como estalo. A duração não muda, então legenda/prints/transições continuam sincronizados.
 - **Ordem obrigatória**: decupar → renderizar → **limpar com IA** → **só então reparar estalos** (a IA realça o resto de um estalo reparado antes).
 - Voz em alta qualidade: filtro de graves suave abaixo de 70 Hz, normalização −14 LUFS, AAC 256 kbps.
-- **Sem efeitos sonoros** por enquanto (nada de whoosh/pop) — só a voz.
+- **Efeitos sonoros: sim, discretos** (o cliente passou a pedir em dez/2026; antes eram proibidos): swoosh na transição, clique no destaque, whoosh no motion e nos prints, "ding" suave no círculo, sempre abaixo da voz.
 - Detector de estalos: considerar só picos fortes **e** grandes em valor absoluto; em áudio limpo, início de consoante ("p", "c") depois de pausa gera razão alta mas pico pequeno — não é estalo.
 - **Ruídos de impacto** ("som de panela", batida na mesa, toque no microfone): rodar o detector de ruído de impacto (ataque brusco nos agudos, bem acima do nível da voz, com decaimento longo ~0,3 s) em todos os clipes. Ruído entre palavras → **cortar** o trecho (do fim da palavra até o fim do decaimento). Não confundir com consoante ("p", "t", "c", "s"): consoante dura ~0,1 s e cai dentro da palavra.
 - **Estalos**: verificar o áudio inteiro atrás de cliques (estalo de boca/lapela, "track"). Detectar picos curtos que fogem muito do nível local e **reparar cirurgicamente** (reconstruir ~3 ms + suavizar em volta), sem mexer na fala. Conferir de novo no vídeo final.
-- **Não usar "pop"/tique sintético** nem whoosh.
+- **Não usar "pop"/tique sintético** com cara de plástico: prefira sons gravados e suaves.
 - Áudio normalizado em −14 LUFS.
 - Formato 1080×1920 (9:16), H.264, 29,97 fps.
 
@@ -138,7 +138,7 @@ Pacote "Roteiro_NN" (decupagem 1080p + Reel de referência + PDF + PNGs do ganch
 - **Gancho escrito (headline)**: caixa vermelha (#FB0200) com texto branco em Bebas Neue, sobre a linha divisória. **Já começa na tela no 1º quadro, sem animação de entrada.**
 - **Zero som solto**: depois do gancho (e em toda emenda da decupagem) conferir o envelope em 10 ms. "é", "ã", respiro ou estalo entre frases → **corta**, colando a próxima fala (pausa ≈0,05–0,2 s).
 - **Palavrão**: não legendar censurado — **cortar a frase do palavrão** no fim da palavra anterior, mantendo uma pausa curta, e esconder o pulo com zoom seco (~112%).
-- **Música nesses roteiros: SIM, mixada.** Trilha instrumental emocionante/inspiradora (piano + cordas, build com bateria), licenciada (gerada no Magnific ou banco licenciado). Volume ≈17 dB abaixo da voz na fala, ducking leve (sidechain), fade de ~1,6 s no fim; master −14 LUFS. Se a referência tiver trilha, tentar separar (`audio_separate_tracks`); se vier vazia, gerar.
+- **Música nesses roteiros: SIM, mixada.** Trilha instrumental emocionante/inspiradora (piano + cordas, build com bateria), das pastas do cliente ou de banco licenciado (**nunca gerada por IA: foi reprovada**). Volume ≈17 dB abaixo da voz na fala, ducking leve (sidechain), fade de ~1,6 s no fim; master −14 LUFS. Se a referência tiver trilha, tentar separar (`audio_separate_tracks`); se vier vazia, buscar uma pronta parecida.
 - Texto queimado no vídeo-base (lower third do YouTube) → remover por inpainting antes de reenquadrar.
 - **Tropeço de valor** ("produto de mil… de 100 reais"): cortar do início da 1ª tentativa até o início da boa, para soar como se ele tivesse falado certo. Conferir no áudio final com Whisper isolado no trecho.
 - **Sincronia A/V (corrigido na v4)**: NÃO adiantar o áudio pelo `start_time` do vídeo — na v3 isso deixou o áudio 1 quadro adiantado e o cliente reclamou. Monte vídeo e áudio pelo mesmo mapa de cortes (quadro de saída k = quadro-fonte mais próximo do instante-fonte do áudio) e **meça**: `scripts/conferir_sincronia_boca.py <video> <audio> 0 tira.png "t:palavra,..."` gera tiras da boca quadro a quadro com a onda embaixo, em inícios de frase depois de pausa ("mas", "me", "e com"). O som tem que começar no mesmo ponto relativo à abertura da boca que no arquivo original. Faça a tira no original e no final e compare.

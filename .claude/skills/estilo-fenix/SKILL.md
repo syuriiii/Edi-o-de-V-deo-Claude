@@ -59,4 +59,6 @@ Exemplos reais de configuração: `exemplos/criativos_fenix.json` (10 criativos)
 - Alunos citados: perfil do Instagram **com o nome/@ embaçado** (a foto e os números aparecem) + prova + selo do resultado.
   Cenas de alunos em sequência **emendadas, sem o Kadoka piscar entre uma e outra**.
 - Prova de "uma única venda" precisa mostrar uma venda única (ex.: até R$ 5 mil), e não faturamento total.
-- Sem lens flare, sem whoosh/pop, sem legenda amarela, sem contorno. Música: nos criativos, sugestão separada (Mixkit), não mixada; nos **roteiros com referência**, trilha emocionante mixada (ver MANUAL).
+- Sem lens flare, sem legenda amarela, sem contorno. Música: nos criativos, sugestão separada (Mixkit), não mixada; nos **roteiros com referência**, trilha emocionante mixada (ver MANUAL).
+- Efeitos sonoros: o cliente passou a pedir mais (dez/2026). Swoosh nas transições, clique no destaque, whoosh no motion e nos prints,
+  "ding" suave no círculo. Discretos, sempre abaixo da voz.

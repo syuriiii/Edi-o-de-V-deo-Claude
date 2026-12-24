@@ -157,7 +157,7 @@ class Legendas:
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
             if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
+                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…", k=i_w))
         # palavras que estão dentro de um destaque não aparecem na legenda de fala
         # (com `cobertas`, só as palavras do próprio destaque saem; nenhuma outra fica sem legenda)
         if cobertas is None:
@@ -650,7 +650,8 @@ def main():
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--musica-db", type=float, default=-1,
+                    help="volume base da trilha antes do ducking (-1 = ~12 dB abaixo da fala; a cliente achou -15 e -9 baixas)")
     ap.add_argument("--master-lufs", type=float, default=-11,
                     help="volume final (a cliente pediu mais alto que -14: padrão -11 LUFS, pico <= -2 dBTP)")
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
@@ -694,6 +695,15 @@ def main():
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
     cobertas = {i for d in destaques for i in range(d.primeira, d.ultima + 1)}
     leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, cobertas)
+    # conferência: toda palavra falada aparece no destaque ou na legenda de baixo
+    na_leg = {x["k"] for gr in leg.grupos if gr["fim"] - gr["ini"] >= 0.15 for x in gr["ws"]}
+    faltam = [f'{w["w"]}@{w["ini"]:.2f}' for i, w in enumerate(palavras)
+              if i not in cobertas and i not in na_leg and any(ch.isalnum() for ch in w["w"])]
+    curtas = [f'{" ".join(x["txt"] for x in gr["ws"])}@{gr["ini"]:.2f}' for gr in leg.grupos if gr["fim"] - gr["ini"] < 0.25]
+    if curtas:
+        print("aviso legenda: legendas rápidas (<0,25 s), tire ou troque um destaque: " + ", ".join(curtas), flush=True)
+    print("ATENÇÃO legenda: palavras faladas sem legenda: " + ", ".join(faltam) if faltam else
+          f"legenda: todas as {len(palavras)} palavras aparecem ✅", flush=True)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]

@@ -10,7 +10,7 @@ description: Estilo de edição do Serenari Spa (spa / sala de ofurô e massagem
 > (casos especiais), decupe pelo `editar.py decupar` e no fim rode `python3 .claude/skills/revisao-final/scripts/revisar.py <final.mp4> --projeto <pasta>`.
 > **OBRIGATÓRIO (MANUAL, topo):** só a fala principal; take acaba depois da última sílaba; **B-roll vai até o quadro
 > do corte** (`broll.py --cortes`), nunca mostra pedacinho de outro take; **toda palavra tem legenda ou destaque**;
-> música a **-9 dB**; destaque de pergunta termina com **"?"**.
+> música a **-1 dB** (~12 dB abaixo da fala); destaque de pergunta termina com **"?"**.
 
 > **Modo rápido (padrão, economiza tokens):** use a skill `fluxo-rapido` com `--cliente serenari`:
 > `preparar` → `cortes-auto` (fala contínua) ou `cortes.json` (retakes) → `decupar` → destaques → `finalizar --so-frames` → `finalizar`.

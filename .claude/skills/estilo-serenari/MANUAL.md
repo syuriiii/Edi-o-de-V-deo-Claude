@@ -16,7 +16,7 @@ e convertidas para a entrega em **1080×1920**.
 >    quadro a quadro) e confira que só há UMA troca de imagem em cada corte. A transição entra nesse corte.
 > 4. **Toda palavra falada aparece na tela**: ou na legenda de fala ou no destaque. A legenda nunca junta palavras
 >    de antes e de depois de um destaque. O `legendar.py` para com erro se alguma palavra ficar sem texto.
-> 5. **Música mais alta**: `--musica-db -9` (padrão do `legendar.py`; antes era -15 e a cliente achou baixa).
+> 5. **Música mais alta**: `--musica-db -1` (padrão do `legendar.py`; antes era -15, depois -9, e a cliente achou baixa).
 > 6. **Pergunta → "?" no destaque**: se a frase do destaque é pergunta, a linha de baixo termina com "?"
 >    (`"base": "duas horas?"`; a fala é achada igual, a pontuação é ignorada na busca). Ex.: "VIVER JUNTOS?",
 >    "DUAS HORAS?", "SERENARI SPA?".
@@ -129,10 +129,8 @@ Cuidados aprendidos:
 | **Animação** | a legenda entra seca (sem fade). A caixinha fica atrás da palavra falada e **desliza e muda de largura** até a próxima em **0,10 s** (ease-out) |
 | Palavras por vez | **1 a 3** (até ~16 letras). Quebra em vírgula/ponto ou pausa > 0,4 s. Não termina em conectivo ("E", "DE", "COM"…) quando a próxima tem espaço; **nunca passa de 3 palavras** |
 | Posição | **fixa**, sempre: centralizada, centro da linha a **78% da altura (y = 1501)**. Nunca muda |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: só as palavras que o destaque mostra saem da legenda (a palavra seguinte aparece mesmo com o destaque saindo) |
 | Pergunta | **"?" sempre** na legenda e no destaque (`"base": "especial?"`) |
 | Convivência | some enquanto um destaque está na tela (**nunca aparece junto com o destaque**). **Nenhuma palavra fica sem legenda**: só as palavras que o próprio destaque mostra saem da legenda de baixo. Se a fala continua colada no destaque (ex.: "…de Natal **para a** última hora"), essas palavras entram na legenda de baixo **assim que o destaque some**, começando por elas, mesmo que tenham sido ditas um pouquinho antes. Se a fala entre dois destaques é curta demais para ler (o script avisa `aviso legenda: legendas rápidas`), **tire ou troque um dos destaques** em vez de mostrar legenda junto com destaque. O `legendar.py` confere sozinho e imprime `legenda: todas as N palavras aparecem ✅` ou `ATENÇÃO legenda: palavras faladas sem legenda: ...` (não entregue com ATENÇÃO) |
-| Convivência | some enquanto um destaque está na tela. **Nenhuma palavra fica sem legenda**: só as palavras do próprio destaque saem da legenda de baixo; a palavra colada logo depois dele ("compromissos / **EM** dezembro", "Serenari / **CADA** detalhe") sempre aparece |
 
 ## 5. Legenda destaque ("cascata 3D"), sempre ABAIXO da pessoa
 | Linha | Fonte | Caixa | Tamanho |
@@ -197,32 +195,19 @@ Cuidados aprendidos:
 **Voz:** `scripts/limpar_voz.py` (DeepFilterNet3, 8% do original de volta) → `--voz` no `legendar.py`. A cadeia do
 `legendar.py` (igual à RB): passa-alta 80 Hz, -1,5 dB em 250 Hz, +2 dB em 3,2 kHz, compressor 2,5:1. Master -11 LUFS / -2 dBTP.
 
-**Música** (padrão do repositório; a cliente ainda não definiu uma trilha própria):
-- Instrumental, **sem voz cantada**, **calma e elegante, clima de spa** (ambient/lo-fi suave, piano, pads; ~70–100 bpm).
-- **-1 dB com `--duck 3`** (cliente reclamou de música baixa 3 vezes, dez/2026; fica ~12 dB abaixo da fala; nunca acima da voz) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
-- **-9 dB** (pedido da cliente: estava baixa em -15) com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
-  forte), fade-out de 1,2 s no final. O script nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume.
-- **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor. Clima: "calm spa ambient piano".
-- **Lo-fi** em todo vídeo (pedido da cliente, dez/2026). Vídeo de Natal/fim de ano: **música de Natal de verdade**, uma
-  **diferente em cada vídeo** da campanha. O lo-fi sintetizado com guizos foi reprovado ("está sem música de Natal").
-  Gere no Magnific (`audio_music_generate`, `elevenlabs-music-generation-v2`, `instrumental`, duração ≥ vídeo + 5 s),
-  pedindo uma canção natalina de domínio público ("Jingle Bells", "We Wish You a Merry Christmas", "Noite Feliz")
-  com sinos/celesta, **melodia já no 1º segundo**, sem intro lenta. Confira o nível dos primeiros segundos.
-- Só se o Magnific falhar, sintetize sem licença: `python3 scripts/lofi.py trilha/lofi.wav 66`
-  ou `python3 scripts/lofi.py trilha/lofi_natal.wav 20 --natal` (duração ≥ a do vídeo).
-- Gerar: `scripts/sons_magnific.py --saida trilha/ --pedido trilha "calm elegant spa ambient instrumental loop, soft piano and pads, 80 bpm, no vocals" 22 loop`.
-- Achar: música da internet (Mixkit), **não gerar no Magnific**: `python3 .claude/skills/fluxo-rapido/scripts/buscar_trilha.py` `listar --tags relaxation,lifestyle` →
-  `conferir <ids> --saida trilha/` e use o groove em `--musica-ini`.
-  Conferir com o Whisper que não tem voz cantada e que a fala continua 100% clara.
 **Música: lo-fi PRONTA, pesquisada na internet** (pedido da cliente: nada de gerar música, nada de Magnific):
-- Instrumental, **sem voz cantada**, **lo-fi calma que combine com o vídeo** (lo-fi/chillhop suave, piano, pads; ~70–100 bpm).
+- Instrumental, **sem voz cantada**, lo-fi calma que combine com o vídeo (chillhop suave, piano, pads; ~70–100 bpm).
+- **Volume: -1 dB com ducking leve (`--musica-db -1 --duck 3`, padrão do `legendar.py`)**: fica ~12 dB abaixo da fala, nunca acima da voz.
+  A cliente reclamou de música baixa 3 vezes. Histórico: -15 → -11 → -9 → **-1** (dez/2026).
+- Começa cheia no 1º quadro (`--musica-fade-in 0.05`, na 1ª batida forte) e faz fade-out de 1,2 s no final. O script nivela qualquer
+  trilha para -19 dBFS RMS antes, então o mesmo número dá sempre o mesmo volume.
 - Buscar e baixar: `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo lofi --saida trilha/`
-  (Mixkit: licença livre para uso comercial em vídeo, sem crédito). Ele baixa as candidatas, descarta as com voz e
-  diz onde a faixa "entra cheia" → `--musica trilha/<faixa>.mp3 --musica-ini <segundos>` no render.
-  **Vídeo de Natal/fim de ano: música natalina** (`--estilo tag/christmas`). Aprovada: **Christmas Stars** (Mixkit #866)
-  a partir de 8,1 s (a lo-fi Sweet September, #282, foi trocada a pedido da cliente). Alternativas: Sleepy Cat (#135),
-  Serene View (#443). Pixabay/Chosic bloqueiam download automático; FMA só carrega por JavaScript.
-- **-15 dB** com ducking leve (`--duck 3`), começando cheia no 1º quadro (`--musica-fade-in 0.05`, entrada na 1ª batida
+  (Mixkit: licença livre para uso comercial em vídeo, sem crédito). Descarta as com voz e diz onde a faixa "entra cheia" →
+  `--musica trilha/<faixa>.mp3 --musica-ini <segundos>`. Alternativa: `buscar_trilha.py listar --tags relaxation,lifestyle` → `conferir <ids>`.
+- **Vídeo de Natal/fim de ano: música de Natal de verdade** (`--estilo tag/christmas`), **uma diferente em cada vídeo** da campanha. Aprovada:
+  **Christmas Stars** (Mixkit #866) a partir de 8,1 s. Alternativas: Sleepy Cat (#135), Serene View (#443). O lo-fi sintetizado com
+  guizos foi reprovado ("está sem música de Natal"). Pixabay/Chosic bloqueiam download automático.
+- Sem internet: `python3 scripts/lofi.py trilha/lofi.wav 66` sintetiza uma base simples (só último caso; avise o editor).
 - Conferir com o Whisper que a fala continua 100% clara com a música (transcrever o final).
 - Trilha própria/licenciada da cliente: `--musica arquivo.mp3`.
 
@@ -303,11 +288,9 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
 - [ ] Transições só do pacote aprovado (luz/queimado), 3–4 por vídeo, nada de "fumaça".
 - [ ] Grafia: Serenari Spa, ofurô, escalda pés, estresses.
 - [ ] Só a voz da apresentadora (nenhum trecho da pessoa do roteiro; sem 🔈VOZ BAIXA no corte).
-- [ ] Voz limpa; trilha lo-fi pronta (buscar_musica.py) sem voz a -15 dB com ducking; ~1 s de respiro no final com fade-out.
+- [ ] Voz limpa; trilha lo-fi pronta (buscar_musica.py) sem voz a -1 dB com ducking; ~1 s de respiro no final com fade-out.
 - [ ] Master -11 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 - [ ] B-roll vai até o quadro do corte (nenhum pedacinho de outro take); toda palavra com legenda ou destaque.
-- [ ] Voz limpa; trilha instrumental sem voz a -9 dB com ducking; ~1 s de respiro no final com fade-out.
-- [ ] Master -14 LUFS, pico ≤ -2 dBTP; transcrição do final 100% correta.
 
 ## 12. Histórico de preferências e correções da cliente
 1. Fontes e animação **iguais à referência**; decupar sempre, sem fala repetida e sem silêncio, bem dinâmico.
