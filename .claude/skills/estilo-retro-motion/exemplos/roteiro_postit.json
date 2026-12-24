@@ -1,0 +1,44 @@
+{
+ "voz":"som/voz.wav","musica":"som/musica.mp3","palavras":"palavras.json","respiro":2.6,"musica_db":-8,"sfx_db":-6,
+ "cenas":[
+  {"tipo":"camadas","ini":0,"fundo":"img/lab.png","filtroFundo":"saturate(1.15) contrast(1.05)",
+   "cam":{"de":{"y":520,"z":0.7},"dur":1.7},
+   "camadas":[
+     {"img":"img/quimico.png","x":750,"y":1330,"w":500,"prof":0.9,"em":0.35,"entra":"dir","filtro":"brightness(.92) sepia(.18)"},
+     {"img":"img/mesa.png","x":400,"y":1580,"w":1050,"prof":1.25,"em":0.7,"entra":"baixo","balanco":0,"filtro":"brightness(1.02)"}],
+   "textos":[
+     {"t":"Quase toda","em":"@Quase","x":330,"y":300,"tam":84},
+     {"t":"grande invenção","em":"@grande","x":525,"y":396,"tam":114,"cor":"#ffe21f"},
+     {"t":"nasce de um","em":"@nasce","x":350,"y":500,"tam":84},
+     {"t":"acerto.","em":"@acerto","x":740,"y":508,"tam":140,"cor":"#ffe21f"}]},
+  {"tipo":"camadas","ini":"@Essa-0.1","entra":"sobe","fundo":"img/parede.png","cam":{"de":{"y":300,"z":0.4},"dur":1.2},
+   "camadas":[{"img":"img/nota.png","x":540,"y":1130,"w":470,"prof":1.1,"em":"@aqui","entra":"baixo","r":-6,"gira":[-540,-14]}],
+   "textos":[
+     {"estilo":"bloco","t":"ESSA AQUI","em":"@Essa","x":540,"y":700,"tam":150,"cor":"#f0141b"},
+     {"t":"nasceu de um","em":"@nasceu","x":400,"y":1480,"tam":92},
+     {"estilo":"bloco","t":"ERRO","em":"@erro","x":560,"y":1640,"tam":230,"cor":"#f0141b"}]},
+  {"tipo":"polaroid","ini":"@Em-0.05","entra":"fenda","ano":{"t":"1968","em":"@1968","sai":"@um-0.1"},
+   "foto":{"img":"img/quimico.png","zoom":190,"pos":"60% 1%"},"nome":"O químico","em":"@um-0.1","legenda":{"y":1420,"de":"@um"},
+   "vira":[{"em":"@saiu","foto":{"img":"img/quimico.png","zoom":420,"pos":"22% -1%","nome":"A cola fraca"}}]},
+  {"tipo":"camadas","ini":"@Anos-0.05","entra":"zoom","fundo":"img/madeira.png","cam":{"de":{"y":120,"z":0.35}},
+   "camadas":[
+     {"img":"img/livro.png","x":500,"y":900,"w":860,"prof":0.9,"em":"@Anos","entra":"baixo","r":-5},
+     {"img":"img/mao.png","x":820,"y":1010,"w":760,"prof":1.2,"em":"@colega","entra":"dir"}],
+   "legenda":{"y":1500}},
+  {"tipo":"faixa","ini":"@E#1-0.05","entra":"sobe","objetos":[
+     {"img":"img/nota.png","em":"@papel","r":-4},
+     {"img":"img/nota.png","em":"@bloco","r":5,"filtro":"hue-rotate(285deg) saturate(.9)"},
+     {"img":"img/nota.png","em":"@lembrete","r":-3,"filtro":"hue-rotate(130deg) saturate(.8)"}]},
+  {"tipo":"neon","ini":"@O-0.05","entra":"sobe","linhas":[
+     {"t":"O ERRO DELE","em":"@O","tam":84},
+     {"t":"HOJE ESTÁ","em":"@hoje","cor":"#35d6f5","tam":112},
+     {"t":"GRUDADO","em":"@grudado","cor":"#f5333c","tam":150},
+     {"t":"NO MUNDO","em":"@no","cor":"#ffdf2b","tam":120},
+     {"t":"INTEIRO","em":"@inteiro","cor":"#33e83b","tam":150}]},
+  {"tipo":"dispersas","ini":"@E#1-0.1","entra":"corte","palavras":[
+     {"t":"E a","em":"@E","x":300,"y":720,"r":6},{"t":"parte","em":"@parte","x":690,"y":900,"r":-4},
+     {"t":"mais","em":"@mais","x":350,"y":1090,"r":3},{"t":"estranha?","em":"@estranha","x":660,"y":560,"tam":130,"r":2}]},
+  {"tipo":"papel","ini":"@Ninguém-0.1","entra":"zoom","foto":{"img":"img/quimico.png","zoom":190,"pos":"60% 1%"},"nome":"Ninguém queria",
+   "vira":"@Às","escada":[{"t":"Às vezes,","em":"@vezes"},{"t":"o erro","em":"@erro"},{"t":"só","em":"@só"},{"t":"precisa","em":"@precisa"},{"t":"do lugar","em":"@lugar"},{"t":"certo.","em":"@certo","tam":120}]},
+  {"tipo":"busca","ini":31.0,"entra":"painel","texto":"siga para mais histórias"}
+ ]}

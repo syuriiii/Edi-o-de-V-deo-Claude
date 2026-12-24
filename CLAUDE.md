@@ -47,3 +47,4 @@
 - Áudio: para deixar a voz em nível profissional (ruído, chiado, eco, voz abafada) use a skill **`audio-profissional`**
   (`restaurar.py` na voz montada, antes de mixar a música). Ela valida original × tratado e mantém o original se a IA piorar.
 - Copiar o estilo de um vídeo de referência, ou editar no estilo **papel-reticula** (colagem P&B com mostarda e retícula): use a skill **`reverse-edit`** (`.claude/skills/reverse-edit/`). Leia o `SKILL.md` e o `styles/<estilo>/STYLE.md` inteiros antes de editar.
+- Vídeos de história/curiosidade em motion retrô (sem gravação, estilo da referência da escova de dentes): use a skill **`estilo-retro-motion`** (`.claude/skills/estilo-retro-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
