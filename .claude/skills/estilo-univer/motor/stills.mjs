@@ -1,0 +1,4 @@
+import {bundle} from '@remotion/bundler';import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';import path from 'path';
+const ex=process.env.CH||'/opt/pw-browsers/chromium'; const u=await bundle({entryPoint:path.resolve('src/index.tsx')});const b=await openBrowser('chrome',{browserExecutable:ex,chromeMode:'chrome-for-testing'});
+const c=await selectComposition({serveUrl:u,id:'V',timeoutInMilliseconds:90000,puppeteerInstance:b});const L=process.argv.slice(2).map(Number);
+let k=0;const w=async()=>{while(k<L.length){const t=L[k++];await renderStill({serveUrl:u,composition:c,frame:Math.round(t*30),output:`../st/${t.toFixed(2).padStart(6,'0')}.jpg`,timeoutInMilliseconds:90000,imageFormat:'jpeg',jpegQuality:92,scale:Number(process.env.ESC||.5),puppeteerInstance:b})}};await Promise.all([w(),w(),w()]);await b.close({silent:true});
