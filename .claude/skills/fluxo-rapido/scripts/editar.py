@@ -280,16 +280,32 @@ def mapear(P, C, segs, saida_json):
     por_arq = {}
     for f in F["frases"]:
         por_arq.setdefault(f["arq"], []).extend(f["palavras"])
+    def sobre(w, x):   # palavra com duração ~0 no Whisper vale como 0,05 s
+        return min(max(w["fim"], w["ini"] + 0.05), x["fim"]) - max(w["ini"], x["ini"])
+
+    def vizinho(a, b):   # trechos seguidos no vídeo E contínuos na gravação (o renderizador só tirou uma pausa)
+        return a["arq"] == b["arq"] and -0.05 <= (b["ini"] - a["fim"] if b["ini"] >= a["ini"] else a["ini"] - b["fim"]) < 1.0
+
     out, t = [], 0.0
-    for s in segs:
+    for k_s, s in enumerate(segs):
         d = s["fim"] - s["ini"]
+        viz = [segs[q] for q in (k_s - 1, k_s + 1) if 0 <= q < len(segs) and vizinho(s, segs[q])]
         ws = sorted(por_arq.get(s["arq"], []), key=lambda w: w["ini"])
         for k, w in enumerate(ws):
-            if s["ini"] - 0.02 <= w["ini"] < s["fim"]:
-                prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
-                fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
-                out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),
-                            "fim": round(t + fim - s["ini"], 3), "orig": round(w["ini"], 3), "arq": s["arq"]})
+            # o Whisper erra o tempo das palavras nas emendas (adianta/atrasa ~0,2 s): cada palavra vai para o trecho
+            # com que mais se sobrepõe entre ele e os vizinhos contínuos; sem vizinho, precisa de 40% dela dentro
+            # (senão é palavra de fora do corte — "MAS MAS ELE" — ou some palavra que está no áudio)
+            o = sobre(w, s); dw = max(w["fim"] - w["ini"], 0.05)
+            if o <= 0:
+                continue
+            if viz and any(sobre(w, v) > o for v in viz):
+                continue
+            if o / dw < (0.15 if any(sobre(w, v) > 0 for v in viz) else 0.4):
+                continue
+            prox = ws[k + 1]["ini"] if k + 1 < len(ws) else w["fim"]
+            fim = min(w["fim"], prox, s["fim"], w["ini"] + 1.0)
+            out.append({"w": w["w"], "ini": round(t + max(0, w["ini"] - s["ini"]), 3),
+                        "fim": round(t + max(fim - s["ini"], 0.05), 3), "orig": round(w["ini"], 3), "arq": s["arq"]})
         t += d
     g = {k.lower(): v for k, v in C.get("grafia", {}).items()}
     for w in out:
@@ -415,6 +431,14 @@ def cmd_decupar(a):
     F = json.load(open(os.path.join(trab, "frases.json")))
     por_id = {f["id"]: f for f in F["frases"]}
     perdidas = []
+    sdr = sorted(glob.glob(os.path.join(P, "sdr", "*.mp4"))); cache = {}
+
+    def audio_de(arq):
+        if arq not in cache:
+            r = subprocess.run(["ffmpeg", "-v", "error", "-i", sdr[arq], "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                               capture_output=True).stdout
+            cache[arq] = np.frombuffer(r, np.float32)
+        return cache[arq]
     for c in cortes:
         if "frase" in c:
             f = por_id[c["frase"]]; ws = f["palavras"][c.get("de", 0):c.get("ate", len(f["palavras"]) - 1) + 1]
@@ -597,8 +621,11 @@ def cmd_conferir(a):
         c_ok, txt = auditar(P); ok &= c_ok
         L.append(f"- {'OK' if c_ok else 'ALERTA, NÃO ENTREGAR'} fala cortada: {txt}")
     # sincronia
+    vel = C.get("velocidade", 1.0)   # cliente com vídeo acelerado: sincronia medida no decupado
     try:
-        res = sincronia(P, video, a.offset)
+        res = sincronia(P, video if vel == 1.0 else os.path.join(P, "final", "decupado.mp4"), a.offset if vel == 1.0 else 0.0)
+        if vel != 1.0:
+            L.append(f"- vídeo final acelerado {vel}x (som e imagem no mesmo filtro); sincronia abaixo medida no decupado")
         if res:
             pior = max(abs(r[1]) for r in res); lim = max(60, 1.5 * res[0][2])
             s_ok = pior <= lim; ok &= s_ok
@@ -624,7 +651,7 @@ def cmd_conferir(a):
             if tag != "delete" or i2 - i1 < 3:
                 continue
             # o Whisper às vezes pula trechos numa transcrição longa: reouve SÓ esse trecho, isolado
-            t0 = max(0, PW[i1]["ini"] + a.offset - 0.6); t1 = PW[i2 - 1]["fim"] + a.offset + 0.6
+            t0 = max(0, PW[i1]["ini"] / vel + a.offset - 0.6); t1 = PW[i2 - 1]["fim"] / vel + a.offset + 0.6
             sg, _ = m.transcribe(audio[int(t0 * 16000):int(t1 * 16000)], language="pt", vad_filter=False,
                                  condition_on_previous_text=False)
             iso = [norm(x) for q in sg for x in q.text.split() if norm(x)]

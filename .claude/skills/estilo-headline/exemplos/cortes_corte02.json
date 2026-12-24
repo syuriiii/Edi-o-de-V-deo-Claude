@@ -1,0 +1,54 @@
+{
+ "config": {
+  "formato": "original"
+ },
+ "clipes": [
+  {
+   "arq": 0,
+   "ini": 63.95,
+   "fim": 67.06,
+   "exato": true
+  },
+  {
+   "frase": "F001",
+   "de": 1
+  },
+  {
+   "frase": "F002",
+   "ate": 1
+  },
+  {
+   "frase": "F003"
+  },
+  {
+   "frase": "F004"
+  },
+  {
+   "frase": "F005"
+  },
+  {
+   "frase": "F006"
+  },
+  {
+   "frase": "F007",
+   "ate": 18
+  },
+  {
+   "frase": "F008",
+   "de": 1,
+   "ate": 98,
+   "pular": [
+    [
+     38,
+     40
+    ]
+   ]
+  },
+  {
+   "arq": 0,
+   "ini": 67.08,
+   "fim": 69.95,
+   "exato": true
+  }
+ ]
+}
