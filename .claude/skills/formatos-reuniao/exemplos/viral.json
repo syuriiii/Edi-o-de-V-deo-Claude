@@ -1,0 +1,28 @@
+{
+ "formato": "viral",
+ "nome": "exemplo_viral",
+ "dur": 8.0,
+ "audio": "audio/mix.wav",
+ "vinheta": {
+  "arquivo": "modelos/vinheta.mp4",
+  "ini": 0,
+  "t0": 2.6
+ },
+ "palavras": "trabalho/palavras.json",
+ "blocos": [
+  "ESTA É",
+  "A LEGENDA",
+  {
+   "t": "VIRAL!",
+   "tam": 210
+  }
+ ],
+ "cenas": [
+  {
+   "take": "take01",
+   "de": 0,
+   "ate": 2.6,
+   "ini": 1
+  }
+ ]
+}
