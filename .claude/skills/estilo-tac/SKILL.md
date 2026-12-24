@@ -25,6 +25,7 @@ description: Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de
    <segundos> public/broll/bN.mp4` com material do cliente ou de banco gratuito achado com `scripts/broll_stock.py` (MANUAL §7;
    nunca Magnific). Trilha corporativa do Mixkit (MANUAL §8). **No máximo 2 motions por vídeo, contando o CTA.**
    Voz baixa de fundo lendo o roteiro: sai sempre (MANUAL §3, o Whisper pula a fala dele e transcreve a leitura).
+   <segundos> public/broll/bN.mp4` com material que o cliente/você mandar (o Magnific foi removido); trilha: pronta da internet com `.claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo corporate --saida public/sfx/` (nunca gerar, nunca Magnific).
 6. Legenda por último: `scripts/legendar.py out/edit.mp4 --palavras ... --sem-legenda <motions>,<final>-99 --so-frames ...`,
    olhe os PNGs, depois rode sem `--so-frames`.
 7. **Trava da entrega:** `python3 .claude/skills/revisao-final/scripts/revisar.py <final.mp4> --projeto ~/projetos/<nome>`. Só entregue com

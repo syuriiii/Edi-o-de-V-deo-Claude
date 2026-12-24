@@ -20,6 +20,10 @@
   Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
 - B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (Mixkit Free License, Coverr; `estilo-tac/scripts/broll_stock.py`). Nunca buscar B-roll no Magnific.
+- Música: **pronta, pesquisada na internet e baixada** (`.claude/skills/fluxo-rapido/scripts/buscar_musica.py`, ex.: `--estilo lofi`).
+  Nunca gerar música e nunca usar o Magnific para música (exceto trilha própria que o cliente mandar).
+- Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
+  (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
 - **Nenhuma fala cortada** (a cliente já reclamou): `tratamento-voz/scripts/auditar_cortes.py <projeto>` tem que dar "nenhuma fala cortada" antes do render e antes de entregar.

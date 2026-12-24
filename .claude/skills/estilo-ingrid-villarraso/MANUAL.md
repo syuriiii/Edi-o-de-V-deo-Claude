@@ -87,7 +87,7 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 
 ### 8.2 Música (confirmar com a cliente)
 - A referência **não tem trilha**, e a cliente ainda não pediu música. Por padrão, entregue **sem música**.
-- Se ela pedir: padrão do repositório, trilha instrumental sem voz a **-15 dB** (`--musica-db -15`), ducking leve (`--duck 3`), **cheia desde o 1º quadro** e fade-out de 1 s. O script nivela a trilha a -19 dBFS RMS antes. Estilo sugerido: pop/lo-fi elegante e leve, 100–115 bpm. Gere com `scripts/sons_magnific.py` (loop) ou use a trilha que ela mandar.
+- Se ela pedir: padrão do repositório, trilha instrumental sem voz a **-15 dB** (`--musica-db -15`), ducking leve (`--duck 3`), **cheia desde o 1º quadro** e fade-out de 1 s. O script nivela a trilha a -19 dBFS RMS antes. Estilo sugerido: pop/lo-fi elegante e leve, 100–115 bpm. Use a trilha que ela mandar ou uma pronta da internet: `.claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo lofi` (nunca gerar, nunca Magnific).
 
 ### 8.3 Efeitos sonoros (todo destaque tem som)
 | Quando | Som (`assets/sons/`) | Volume |

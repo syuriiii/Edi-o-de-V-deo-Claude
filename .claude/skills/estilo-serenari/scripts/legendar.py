@@ -7,7 +7,7 @@
     sombra em camadas, sempre ABAIXO do rosto (zona do corpo), variando lado e tamanho.
   • SFX nos destaques (sobe / impacto / brilho / sai), níveis relativos à voz.
   • Transições do pacote "Vintage Film Leader" da cliente em modo TELA, pico de brilho no corte.
-  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -14 LUFS / -2 dBTP.
+  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -11 LUFS (--master-lufs) / -2 dBTP.
   • Sem logo (a referência da cliente não tem logo).
 
 Uso:
@@ -176,6 +176,8 @@ class Legendas:
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
+            # só move se a próxima fala vem logo em seguida (sem pausa nem destaque no meio):
+            # senão o conectivo aparece antes da hora, colado em palavras ditas segundos depois
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
                     h[0]["k"] == g[-1]["k"] + 1 and \
                     len(h) < E["leg_max_palavras"] and \
@@ -648,6 +650,8 @@ def main():
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
     ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--master-lufs", type=float, default=-11,
+                    help="volume final (a cliente pediu mais alto que -14: padrão -11 LUFS, pico <= -2 dBTP)")
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
     ap.add_argument("--duck", type=float, default=3)
     ap.add_argument("--musica-fade-in", type=float, default=0.05)

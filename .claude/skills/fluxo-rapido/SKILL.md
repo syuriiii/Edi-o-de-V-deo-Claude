@@ -12,6 +12,8 @@ não os logs nem o `mapa.md` inteiro.
 1. `bash instalar.sh` (raiz do repo, 1x por conversa).
 2. `python3 $E preparar --cliente <c> --fonte "<link do Drive|pasta|arquivos>" --projeto ~/projetos/<nome>`
    → baixa, **converte a cor (conversão padrão, obrigatória)**, transcreve, monta o mapa. Leia `resumo.md`.
+   **🔈VOZ BAIXA** = voz de quem lê o roteiro fora de câmera: nunca use; use a repetição da apresentadora.
+   **🗣 fala sem transcrição** = take que o Whisper pulou: transcreva o trecho isolado e use clipe manual `exato`.
 3. Cortes (a parte editorial):
    - **Fala contínua / "manter todas as falas"** (discurso, depoimento, evento):
      `python3 $E cortes-auto --projeto ... [--inicio S] [--excluir a-b,c-d] [--manter a-b]`
@@ -27,6 +29,10 @@ não os logs nem o `mapa.md` inteiro.
      `cortes.json` cortando pela voz principal (sem sílaba comida, sem pausa > 0,2 s, sem voz de fundo/contagem).
 4. `python3 $E decupar --projeto ...` → decupado com som/imagem sincronizados, aviso se alguma palavra foi cortada,
    `falas.txt` (texto com tempos, para escolher os destaques) e voz limpa.
+   Leia os avisos: **fim de palavra cortado** ("s" final: estenda o `fim` do clipe) e palavra cortada no começo.
+   **Take torto?** Olhe a parede/logo nos quadros. Se estiver torto: `python3 $(dirname $E)/endireitar.py --projeto ...
+   --ref <arq>:<s de um quadro reto> --area <só parede>` (`--so-medir` primeiro). O alerta de sincronia nos trechos
+   girados é falso.
 5. Escreva `trabalho/destaques.json` no formato da skill do cliente (`exemplos/`).
 6. `python3 $E finalizar --projeto ... --so-frames 5,20,40` → olhe os PNGs. Depois sem `--so-frames`
    (`--musica trilha.mp3` se tiver trilha; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).
@@ -34,6 +40,10 @@ não os logs nem o `mapa.md` inteiro.
    se não houver erro aberto. Bloqueou: corrija (ou justifique o que estiver certo) e rode de novo.
    **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois a revisão final: `python3 .claude/skills/revisao-final/scripts/revisar.py <final> --projeto ...`.
    **Sin**: igual à TAC, com `roteiro.json` (SKILL da Sin).
+   (música: **pronta da internet**, `python3 $(dirname $E)/buscar_musica.py --estilo lofi --saida ~/projetos/<nome>/trilha`
+   → `--musica <faixa> --extra "--musica-ini <entra cheia em>"`; nunca gerar, nunca Magnific; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).
+   Ele renderiza, roda a conferência e copia para `/home/user/entregas/<nome>/`.
+   **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois `python3 $E conferir --projeto ... --video <final>`.
    **Fênix**: pipeline próprio (SKILL da Fênix); só `conferir --cliente fenix --video <criativo>` no fim.
 7. Só entregue com `REVISÃO FINAL: LIBERADO ✅`, dizendo ao usuário o que ficou com justificativa.
 

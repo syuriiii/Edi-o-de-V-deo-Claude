@@ -264,6 +264,7 @@ Aprovado pela cliente (Carol), dez/2026. Vale para **todo** vídeo da TAC.
   - A API do Magnific passou a recusar a chave (401, dez/2026). Use trilha corporativa do **Mixkit** (Stock Music Free License, uso comercial):
     lista em `https://mixkit.co/free-stock-music/tag/corporate/` (JSON-LD da página traz nome, licença e MP3 `assets.mixkit.co/music/<id>/<id>.mp3`).
     Aprovada nos anúncios de tráfego: "Motivating Mornings" (id 33), a partir de 11,9 s (parte cheia).
+  - Baixe pronta da internet: `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo corporate --saida public/sfx/` e copie a escolhida para `public/sfx/musica.mp3` (nunca gerar, nunca Magnific).
   - A trilha não fica no Git.
 - Loudness final: cerca de -14 LUFS.
 
