@@ -308,7 +308,7 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
 11. Vídeo da premiação: "por que uma letra está em cima da outra?" → destaque com as duas linhas **separadas e alinhadas**
     (não sobrepostas). Também pediu: abertura sem cortes (plano contínuo), zoom para esconder fio no chão, tirar barulho
     de boca entre frases, e cortar a fala de valor em dinheiro (prêmio) quando pedirem.
-13. Vídeo do ofurô (locução de áudio por baixo dos takes): transição "Combinar" (dissolve de 0,35 s) entre todos os
+12. Vídeo do ofurô (locução de áudio por baixo dos takes): transição "Combinar" (dissolve de 0,35 s) entre todos os
     takes + 3–4 do pacote nas viradas de assunto; take casado com o que a locução fala; retake da locução cortado;
     destaque na melhor composição de cada take (posição livre). (Correção técnica) palavra falada logo depois de
     um destaque sumia da legenda durante a saída dele → agora só as palavras do próprio destaque saem da legenda.
@@ -320,27 +320,32 @@ Pastas: `K=.claude/skills/estilo-serenari`, `D=.claude/skills/decupagem-profissi
     aparece duas vezes no mesmo take, a 1ª é quem lê fora de quadro (mais alta, boca parada); use a da pessoa em
     quadro (confira nível + movimento de boca). Também: B-roll sem fade e até o próximo take, transição só entre
     B-rolls e na saída do B-roll, "estalo" de take picado (não dividir frase por pausa < 0,6 s), música lo-fi, final sem congelar.
-13. Vídeo de fim de ano: (a) tinha trecho com a **voz da pessoa do roteiro** no lugar da dela → usar só a take dela (§3);
+15. Vídeo de fim de ano: (a) tinha trecho com a **voz da pessoa do roteiro** no lugar da dela → usar só a take dela (§3);
     (b) legenda de baixo pulava a palavra logo depois do destaque ("EM", "CADA") → corrigido no `legendar.py`;
     (c) "?" depois de "você" no destaque de pergunta; (d) **música lo-fi pesquisada na internet e baixada**, nunca
     gerada e nunca Magnific (§8).
-12. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
+16. (Correção técnica) Cor: o `legendar.py` agora usa matriz BT.709 explícita na ida e volta YUV↔RGB (antes desviava
     levemente a cor da conversão padrão).
-13. Vídeo dos vouchers de Natal: "ela fala 'para a última hora' e na legendinha embaixo não aparece" (erro recorrente).
+17. Vídeo dos vouchers de Natal: "ela fala 'para a última hora' e na legendinha embaixo não aparece" (erro recorrente).
     Causa: a legenda de baixo descartava toda palavra falada durante a saída do destaque (~0,25 s), mesmo não sendo
     do destaque (12 palavras sumiram num vídeo de 36 s). Correção: só saem as palavras que o destaque mostra (pelo
     índice); a fala colada no destaque entra embaixo logo que ele some, começando por ela. Legenda e destaque
     continuam **nunca juntos** na tela. Conferência automática de cobertura no `legendar.py`.
-14. Narração em off (áudio de WhatsApp) + B-roll da pasta de takes: escolher **um take por ideia da fala**, sem repetir
+18. Narração em off (áudio de WhatsApp) + B-roll da pasta de takes: escolher **um take por ideia da fala**, sem repetir
     tipo de cena; nada de bastidor (vestir roupão, sair do ofurô, enxugar, abrir lata), nada tremido; **destaque nunca
     no rosto** (nas cenas com pessoa use `pos` fixo embaixo: `pe-centro`/`baixo-*`; o `auto` não acha rosto de perfil ou
     de olhos fechados); **atendimento** = terapeuta concentrada na massagem (não cena na porta); **fechar com a melhor
     cena dela no ofurô**. Trilha lo-fi de banco livre (ex.: HoliznaCC0 "Fire Place", CC0) um pouco mais alta (-11 dB).
-13. Vídeos 3 e 4: decupagem "profissional": nada de fala de fundo, take errado, fala repetida, silêncio travado; o
+19. Vídeos 3 e 4: decupagem "profissional": nada de fala de fundo, take errado, fala repetida, silêncio travado; o
     take não pode acabar colado na última sílaba. B-roll de ofurô/massagem **em tela cheia** quando citar.
-14. Correção dos vídeos 3 e 4: B-roll acabava antes do corte e aparecia um pedacinho do outro take ("travada") →
+20. Correção dos vídeos 3 e 4: B-roll acabava antes do corte e aparecia um pedacinho do outro take ("travada") →
     B-roll vai até o quadro do corte. Legenda de fala sumia depois dos destaques ("POR ISSO", "ENQUANTO", "VOCÊ
     RELAXA") → corrigido no `legendar.py` + trava. Música estava baixa → -9 dB.
+
+- Vídeo de Natal (voucher): **sem silencinho antes da fala** em cada take (começar ~0,05 s antes da voz, medindo o início real pelo som).
+  **Produto na mão (voucher etc.): sem destaque por cima**, só a legenda de baixo, para o produto aparecer.
+- Voz de fundo (alguém fora do quadro soprando o texto) sai sempre: identificar pelo tom (outra pessoa) e pela boca parada nos quadros;
+  se a frase só existe na voz de fundo, a frase inteira sai.
 
 ## 13. Medidas da referência (para conferência)
 - Legenda: maiúscula 27 px em 720 (40 px em 1080), centro y=1001 em 720 (1501 em 1080); caixinha com folgas
