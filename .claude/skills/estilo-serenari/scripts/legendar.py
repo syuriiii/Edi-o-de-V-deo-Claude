@@ -147,17 +147,21 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, cobertas=None):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for i_w, w in enumerate(palavras):
+            if cobertas is not None and i_w in cobertas:
+                continue  # palavra mostrada no destaque
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
             if t:
                 ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
         # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+        # (com `cobertas`, só as palavras do próprio destaque saem; nenhuma outra fica sem legenda)
+        if cobertas is None:
+            ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
         grupos, g = [], []
         for w in ws:
             if g:
@@ -277,6 +281,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.primeira = r1[0]
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -350,6 +355,10 @@ class Destaque:
                 if melhor is None or pen < melhor[0]:
                     melhor = (pen, nome)
             pos = melhor[1]
+        if pos not in cands and ":" in str(pos):
+            # posição livre "al:x:y" (al = c|e|d; x, y em fração da tela), p/ compor no espaço vazio do take
+            al_, ax_, ay_ = str(pos).split(":")
+            cands[pos] = (al_, float(ax_), float(ay_))
         self.pos = pos
         al, ax, ay = cands[pos]
         self.al = al
@@ -651,7 +660,8 @@ def main():
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    cobertas = {i for d in destaques for i in range(d.primeira, d.ultima + 1)}
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, cobertas)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]
