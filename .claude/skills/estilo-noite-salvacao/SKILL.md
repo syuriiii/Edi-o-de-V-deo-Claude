@@ -35,3 +35,15 @@ Os caminhos são os do projeto `~/projetos/mateus-16/{img,fontes,trabalho,audio}
 - **Margem de segurança do Instagram** (em 1080x1440): texto e marca entre x 80–1000 e y 110–1330. Fora disso só imagem.
   Marca nas cenas em y 1284 (250 px), no final em y 1236 (440 px).
 - Entrega: `RS=2` renderiza 2160x2880 (master) e dele sai o 1080x1440; mande também a arte final parada em PNG.
+
+## Arte pronta com cenário (ex.: mar e horizonte): `exemplos/valor-eterno/`
+
+Estilo em camadas aprovado pelo usuário ("amei esse estilo"). Pedido dele: **variar os elementos, não repetir o homem de costas**.
+
+- `prep.py`: a arte é ampliada 4x no Magnific (`images_upscale`, `ultra-sublime`, grain 0), as letras são recortadas dela (fonte 100% igual)
+  e o cenário fica limpo, sem texto nem marca.
+- `motion.py`: o cenário da arte é o palco do vídeo todo. Mar vivo (ondulação + avanço contínuo), reflexo dos objetos na água, objetos que
+  afundam/emergem na linha d'água, areia da ampulheta desenhada quadro a quadro, pó que vira anel, câmera que atravessa o anel, palavra que nasce
+  atrás do horizonte. A luz da arte começa apagada e só acende na virada; o final é a arte dele.
+- A marca sobe para y 1284 (margem do Instagram), mesmo quando na arte está mais embaixo; avise o usuário.
+- Linhas coladas: confira se o pingo do "i" não encosta no "c" de cima (vira "ç").
