@@ -9,6 +9,8 @@ Skills de edição de Reels do Studio RB para o Claude Code.
 - `.claude/skills/conversao-hdr/`: conversão HDR do iPhone → SDR com cor natural.
 - `.claude/skills/estilo-fenix/`: criativos da Mentoria Fênix (Igor Kadooka): Hook+Corpo+CTA, decupagem sem retake, motion em desenho (Remotion), prints de comissão, alunos com nome embaçado.
 - `.claude/skills/estilo-ingrid-villarraso/`: estilo da Dra. Ingrid Villarraso (Creato + Apple Garamond, sombra 3D, transições Film Leader).
+- `.claude/skills/estilo-motion/`: vídeo 100% motion graphics (legenda palavra por palavra, janelas, leque de cartões 3D, adesivos), do roteiro ao MP4.
+- `.claude/skills/estilo-3d/`: animação 3D explicativa com personagem (motor da skill pública /zach-d-films, MIT, com personagem e objetos próprios).
 
 - `.claude/skills/estilo-colagem/`: colagem documental 2.5D (ilustrações em camadas, câmera virtual, 12 fps, tarja teal/azul), feita por engenharia reversa do vídeo "Work with us".
 
