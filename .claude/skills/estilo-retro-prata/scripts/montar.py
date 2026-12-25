@@ -1,6 +1,6 @@
 # junta v1 + navegador (n) + compostos (c) sem perder nem repetir quadro; python3 montar.py checar | enc i | juntar
 import sys,json,os,subprocess; sys.path.insert(0,'PROJETO_AQUI/scripts'); import compor as c
-P=c.P; L=json.load(open(P+'rt/linha.json')); N=L['total']; B={b['id']:b for b in L['blocos']}
+P=c.P; L=json.load(open(P+'rt/linha_f.json')); N=L['total']; B={b['id']:b for b in L['blocos']}
 S=[None]*N
 def poe(a,b,arq,ini):   # quadros a..b saem do arquivo arq, que comeca no quadro ini
     for f in range(a,b): S[f]=(arq,f-ini)
@@ -9,13 +9,17 @@ for a,b,k in[(0,4061,0),(B['vigilia']['ini'],r0,k1),(B['atend']['ini'],B['bairro
     for f in range(a,b): q=(f-k)//200*200; S[f]=(f'p/p{q:05d}.mp4',f-k-q)
 for t,a,b in c.trechos():
     if t=='C': poe(a,b,f'c/c{a:06d}.mp4',a)
-for a,b in json.load(open(P+'render/plano.json'))['nav']+[(1888,2095),(41000,41061)]: poe(a,b,f'n/p{a:06d}.mp4',a)
+for a,b in json.load(open(P+'render/plano.json'))['nav']+[(1888,2095),(41000,41061),(15391,15431),(34799,34837)]: poe(a,b,f'n/p{a:06d}.mp4',a)
+# IntelliMen: 586 quadros novos entram antes do Algo a Mais; o resto da v4 so anda para a frente
+X0,X1,XN=5696,5734,586; NV=[]
+for a,b in((5696,5901),(5901,6111),(6111,6320)): NV+=[(f'i/p{a:06d}.mp4',f-a) for f in range(a,b)]
+S=S[:X0]+NV+S[X1:]; N+=XN; assert len(S)==N==json.load(open(P+'rt/linha.json'))['total']; LIM=[0,3460]+[3460*i+XN for i in range(2,13)]
 falta=[i for i in range(N) if S[i] is None]; assert not falta,(len(falta),falta[:3],falta[-3:])
 G=[]
 for f,(a,i) in enumerate(S):
-    if G and G[-1][0]==a and G[-1][2]==i and f%3460: G[-1][2]=i+1
+    if G and G[-1][0]==a and G[-1][2]==i and f not in LIM: G[-1][2]=i+1
     else: G.append([a,i,i+1,f])
-nq=12; CH=[[g for g in G if g[3]//3460==i] for i in range(nq)]
+nq=12; CH=[[g for g in G if LIM[i]<=g[3]<LIM[i+1]] for i in range(nq)]
 m=sys.argv[1]
 if m=='checar':
     fs=sorted({g[0] for g in G}); ruim=[]
@@ -35,4 +39,4 @@ elif m=='enc':
         q=int(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=nb_frames','-of','csv=p=0',o],capture_output=True,text=True).stdout.strip().strip(',')); print(i,'ok' if q==n else 'ERRO',q,n,flush=True)
 elif m=='juntar':
     open(P+'render/j.txt','w').write(''.join(f"file '{P}render/e/e{i:02d}.mp4'\n" for i in range(nq) if CH[i]))
-    subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','concat','-safe','0','-i',P+'render/j.txt','-i',P+'render/mix.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',P+'render/RETRO_2026_FJU_BRASILANDIA_v3.mp4'],check=True)
+    subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','concat','-safe','0','-i',P+'render/j.txt','-i',P+'render/mix.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',P+'render/RETRO_2026_FJU_BRASILANDIA_v5.mp4'],check=True)

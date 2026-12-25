@@ -55,3 +55,6 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - Selfie com a cabeça no topo da foto: `foco='50% 0%'`; conferir o quadro na folha final.
 - Fim de testemunho: se a pessoa fica parada mais de ~0,5 s depois da última palavra, adiantar a saída da janela (diminuir `dur` do item) e não deixar encarando a câmera.
 - Envio pelo chat: mirar abaixo de 390 MB (o limite já recusou 489 MB; o conector do Drive só aceita ~7 MB). Vídeo longo: gerar UM arquivo só em 2 passadas (`-preset slow`, taxa = (390 MB − áudio) / duração), nunca em partes nem zip: o editor quer o arquivo final inteiro.
+- IntelliMen: fica entre Encontro Jovem e Algo a Mais; grafite azulado, música "5G" (Banda FJU), gancho nas próprias fotos (carro cheio, punho fechado, Templo de Salomão). Foto de carro com rostos nas pontas nunca vai no `Trio` (corta rosto): usar `Cheia` ou `Rolo`.
+- Bloco novo depois da entrega: rodar `linha.py`, comparar com a linha antiga (só pode mudar o bloco novo + deslocamento), renderizar só ele com 20 quadros de sobra em cada ponta e encaixar no `montar.py` (`X0`, `X1`, `XN`); recodificar apenas os pedaços que mudaram.
+- Legenda de depoimento: mudar em `textos.py`, refazer só aquele PNG (`COMP=Legs node render.mjs legs pasta N`) e o trecho do `compor.py`.

@@ -3,7 +3,7 @@ import json,math
 P='PROJETO_AQUI/'; FPS=30
 W=json.load(open(P+'narr/palavras.json')); FT=json.load(open(P+'rt/src_fotos.json')); DEP=json.load(open(P+'dep.json')); DW=json.load(open(P+'dep_w.json'))
 MUS=json.load(open(P+'musica/blocos.json'))  # id: dict(bpm, c=tempo do refrao no seg, )
-D=[10.72,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,11.5,11.27,16.0,14.4]
+D=[10.72,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,11.5,11.27,16.0,14.4,12.55]
 fs=lambda s:[x for x in s.split()]
 T=lambda a,b,gra,peq=None,pos='be',s=170,**k:dict(a=a,b=b,gra=gra,peq=peq,pos=pos,s=s,**k)
 MIX=fs('1pNs9T 1kU1Xv 1mFmjJ 1bF4u1 19uAi4 17KNOQ 11ISxu 1O1gDX 1cQ6se 1MPNoJ 1unjFp 1_HA2W 1fUbIg 1QbmTJ 1xK0TN 1rrvfT 1w0T4P 1i273T 1lhFce 1xtzjn 1k7g3L 1O9570 1jomzE 1bY7Rs 1TtGBD 1ocGAF 10qif6 1vvxjH 1THW3K 1h16bq 1FVrcS 1yEkl6 1xdQ3B 1WfbM7 144vDa 1lgP2G 1FUPBd 1LnTj7 1YLbEI 11Dsbl 1l9NpY 1gOzYe')
@@ -76,6 +76,13 @@ bl('encontro',7,'encontro',12,'play',[
  S(5.68,'Cheia','dir',foto='11ISxu',foco='50% 60%'),S(7.6,'Cheia','circ',foto='1pu5ii',foco='50% 50%'),
  S('r0','Multi','corta',n='encontro2',fotos=fs('10Xh0R 1Usekt 1gXrg6 1dBQdE 10qif6 1S0zpk 1FUPBd 1TVVUc')),S('r8','Rolo','abre',fotos=fs('1qRgQC 1Q_PqL 1inzrn 1sGfvV 1aArS0'))],
  [T(1.6,4.1,'SÁBADO','todo','be',210),T(5.9,7.5,'SUA BANDEIRA','cada nação com a','be',160),T(8.3,10.05,'NOSSA LÍNGUA','uma palavra que fala a','be',160)])
+bl('intelli',15,'intelli',16,'faixas',[
+ S('i','Recorte',foto='1LnIzD',txt='INTELLIMEN',s=230,y=60,foco='50% 40%',ini='n0'),S(.86,'Cheia','dir',foto='1jwQ05',foco='50% 40%'),S(1.9,'Cheia','cima',foto='1uWDBr',foco='50% 45%'),S(3.08,'Cheia','diag',foto='1RQAYO',foco='50% 45%'),
+ S(4.3,'Cheia','longe',foto='1P_UIp',foco='50% 45%'),S(5.7,'Cheia','esq',foto='1vJZtS',foco='50% 45%'),
+ S(7.92,'Frase','circ',cor='intelli',linhas=[dict(x='um só desafio:',s=90,t='s3'),dict(x='VENCER',g=1,s=280,t='n9.24',modo='soca'),dict(x='A SI MESMO',g=1,s=200,t='n9.62',modo='soca')]),
+ S(10.4,'Cheia','abre',foto='1LnIzD',foco='50% 45%'),
+ S('r0','Quadro','corta',foto='1P_UIp',foco='50% 50%',inteira=1),S('r4','Quadro','diag',foto='1RQAYO',foco='50% 50%',inteira=1),S('r8','Rolo','cima',fotos=fs('1jwQ05 1vJZtS 1uWDBr 1LnIzD 1RQAYO 1P_UIp'))],
+ [T(.88,1.88,'CARRO CHEIO',None,'be',170),T(1.92,3.08,'PUNHO FECHADO',None,'be',160),T(3.1,4.28,'DESTINO CERTO',None,'be',160),T(4.4,5.6,'TEMPLO DE SALOMÃO',None,'b',130),T(5.9,7.8,'MAIS EXPERIENTES','dos mais novos aos','b',150),T(10.64,12.1,'QUEM TÁ DO LADO','e inspirar','b',150)])
 bl('algo',8,'algo',12,'queima',[
  S('i','Recorte',foto='1O1gDX',txt='ALGO A MAIS',s=230,y=60,foco='50% 30%',ini='n0'),S(1.54,'Cheia','dir',foto='1vvxjH',foco='50% 40%'),S(3.84,'Cheia','diag',foto='1i273T',foco='50% 40%'),S(5.1,'Cheia','cima',foto='13ZI1t',foco='50% 60%'),
  S(6.46,'Rolo','esq',fotos=fs('1Jf0Dy 1lcpNs 1sl3zk 1E0yvY')),S(8.98,'Cheia','longe',foto='1ZSE8R',foco='50% 40%'),
@@ -179,12 +186,12 @@ for q,b in enumerate(B):
         while (k%4): k+=1
         if k*bt-d-.25>2.2: k-=2
     if b['id']=='abertura': k=max(k,24)
-    if b['id'] not in('ide','bairro','final','consag'): k=V1[b['id']]
+    if b['id'] not in('ide','bairro','final','consag','intelli'): k=V1[b['id']]
     if b['id']=='consag': k=32
     if b['id']=='ide': m['c']=k*bt+m['c']
     n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
     if b['id']=='algo': EX=678/FPS; SALTOS.append([round((t+(k+8)*bt+3)*FPS),678,0])
-    if b['id']=='consag': EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
+    if b['id'] in('consag','intelli'): EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
     L+=EX
     fr=lambda s:round((t+s)*FPS)
     f0=fr(0); f1=fr(L); beats=[i*bt for i in range((k+8 if b['id']=='algo' else fimb)+1)]
@@ -215,7 +222,7 @@ for q,b in enumerate(B):
         if c['tipo']=='Ide':
             x0=n0+d+.3; it=[]
             for nome,N,E_,uf,z,s in sorted(INFO,key=lambda i:ORD.index(i[0])):
-                de=round(x0*FPS)-ini; x1=(de+ini)/FPS; Q=DEP[nome]; du=Q['dur']; AUD.append(dict(n=nome,t=round(f0/FPS+x1,4))); it.append(dict(n=nome,nome=N,estado=E_,tag=TAGS[nome],uf=uf,z=z,s=s,de=de,dur=round(du*FPS),W=Q['W'],H=Q['H'],L=Q['L'],T=Q['T'],leg=[dict(de=round(a*FPS),ate=round(z_*FPS),t=tt) for a,z_,tt in LEG[nome]],dest=[dict(de=round(a*FPS),ate=round(z_*FPS),p=p_,g=g_,o=o_) for a,z_,p_,g_,o_ in DES[nome]])); SFX.append((t+x0-.3,'whoosh',-10)); SFX.append((t+x0+.18,'ouro',-14)); SFX+=[(t+x0+a+.1,'whoosh',-17) for a,*_ in DES[nome]]+[(t+x0+a+.2,'ouro',-21) for a,*_ in DES[nome]]; x0+=du+.6
+                de=round(x0*FPS)-ini; x1=(de+ini)/FPS; Q=DEP[nome]; du=Q['dur']; AUD.append(dict(n=nome,t=round(f0/FPS+x1,4))); it.append(dict(n=nome,nome=N,estado=E_,tag=TAGS[nome],uf=uf,z=z,s=s,de=de,dur=round(du*FPS)-dict(cristopher=14,renato=12).get(nome,0),W=Q['W'],H=Q['H'],L=Q['L'],T=Q['T'],leg=[dict(de=round(a*FPS),ate=round(z_*FPS),t=tt) for a,z_,tt in LEG[nome]],dest=[dict(de=round(a*FPS),ate=round(z_*FPS),p=p_,g=g_,o=o_) for a,z_,p_,g_,o_ in DES[nome]])); SFX.append((t+x0-.3,'whoosh',-10)); SFX.append((t+x0+.18,'ouro',-14)); SFX+=[(t+x0+a+.1,'whoosh',-17) for a,*_ in DES[nome]]+[(t+x0+a+.2,'ouro',-21) for a,*_ in DES[nome]]; x0+=du+.6
             c['itens']=it
         c['de']=ini; c['dur']=fim-ini+sob; c['d']=fim-ini; outc.append(c); T0=t+c['st0']
         if c['tipo']=='Video' and c['src']=='algo': AUD.append(dict(video='algo',t=(f0+ini)/FPS,fim=t+L))
