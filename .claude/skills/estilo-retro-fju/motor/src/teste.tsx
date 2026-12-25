@@ -1,4 +1,4 @@
-import React from 'react';import {AbsoluteFill,Sequence} from 'remotion';import {Cena3D,Hist} from './motor';import {Acabamento} from './lib';import * as H from './historias';
-const L:[string,Hist,number][]=[['quarto',H.quarto,H.dQuarto],['tunel',H.tunel,H.dTunel],['luau',H.luau,H.dLuau],['olimp',H.olimp,H.dOlimp],['dance',H.dance,H.dDance],...((H as any).PARTE2??[])];
-export const TOT=L.reduce((a,x)=>a+x[2],0);let q=0;export const INI=L.map(([n,,d])=>{const a=q;q+=d;return[n,a,a+d]});
-export const Teste:React.FC=()=><AbsoluteFill>{L.map(([n,h,d],i)=><Sequence key={n} from={INI[i][1] as number} durationInFrames={d}><Cena3D h={h}/></Sequence>)}<Acabamento/></AbsoluteFill>;
+// vê só uma história: TOT quadros da cena de teste
+import React from 'react';import {Cena3D} from './motor';import * as S from './society';import {Sequence} from 'remotion';import {Acabamento} from './lib';
+export const TOT=S.dSociety+S.dProximo,INI=[['society',0,S.dSociety],['proximo',S.dSociety,TOT]];
+export const Teste:React.FC=()=><><Sequence durationInFrames={S.dSociety}><Cena3D h={S.society} entra={false}/></Sequence><Sequence from={S.dSociety}><Cena3D h={S.proximo} entra={false}/></Sequence><Acabamento/></>;

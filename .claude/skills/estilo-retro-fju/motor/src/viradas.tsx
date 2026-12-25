@@ -1,6 +1,6 @@
 // ARTE OFICIAL que nasce da história + VIRADA: a arte vira o telão, o bonequinho fala e se transforma na pessoa de verdade (cada fala de um jeito).
 import React from 'react';import * as T from 'three';import {AbsoluteFill,Img,Sequence,staticFile,useCurrentFrame,delayRender,continueRender} from 'remotion';
-import {C,Pix,Chiado,it,passo,rnd,quica,bayer} from './lib';import {Mundo,Estado,NOS,telaZ,telaY,Malha} from './mundo';import {criaBoneco,YURI,VIRG,Pose} from './boneco';
+import {C,Pix,Chiado,it,passo,rnd,quica,bayer} from './lib';import {Mundo,Estado,NOS,telaZ,telaY,Malha} from './mundo';import {criaBoneco,YURI,YURI2,VIRG,Pose} from './boneco';
 import {Pessoa,Janelas,Frase,Bl,Fr,J,qd,s,Chao} from './pecas';import CT from './centros.json';import {ondaPix,cortinaPix} from './historias';import {ArteAbre} from './historia';
 type V=[number,number,number];const sv=(x:number)=>x*x*(3-2*x),m3=(a:V,b:V,k:number):V=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 // bola de futebol em pixel
@@ -40,7 +40,7 @@ export const Virada:React.FC<PV>=({n,b,t0,tipo,T:TT=34,cx=600,esc=1.5,arte,pos='
  cam=m3(cam,alvo,z);ol=m3(ol,olA,z);const D=Math.max(0,g);cam=[cam[0]+Math.sin(D/50)*.6*lado,cam[1],cam[2]+D*.006];
  const fala=Math.floor(f/4)%3,vis=g<(tipo=='scan'?16:tipo=='blocos'?9:tipo=='pix'||ceu?2:0),q0=it(f,[TT*.12,TT*.5],[0,1]);
  const P:Pose={x:bx,y:by+(ceu?Math.pow(1-it(f,[0,TT*.5],[0,1]),1.4)*62+Math.abs(Math.sin(it(f,[TT*.5,TT*.72],[0,3.14])))*1.4:Math.sin(q0*Math.PI)*2.4-(1-q0)*5),z:bz,ry:ceu?f*.5*(1-it(f,[TT*.3,TT*.5],[0,1])):tipo=='giro'?Math.pow(it(f,[TT*.5,TT],[0,1]),2)*Math.PI*4.5:0,tr:.04*Math.sin(f/9),cb:.04*Math.sin(f/7),bD:ceu&&f<TT*.5?[-2.6,-.3,.5]:[-1.1+.25*Math.sin(f/5),-1.1,.15],bE:ceu&&f<TT*.5?[-2.6,-.3,.5]:[-.5+.3*Math.sin(f/6+1),-.9,.12],pE:ceu&&f<TT*.5?[-.5+.5*Math.sin(f),.6]:[0,0],pD:ceu&&f<TT*.5?[-.5-.5*Math.sin(f),.6]:[0,0],boca:ceu&&f<TT*.5?1:fala==2?2:fala==1?1:0,pisca:f%50<3};
- const e:Estado={cam,olha:ol,fov:58,her:null,clima:n,extra:g>20?[]:[{chave:'ped'+n,cria:()=>pedestal(N.cor),poe:o=>{o.position.set(bx,by-(ceu?0:(1-q0)*5),bz)}},...(vis?[{chave:yu?'yuri':'virg',cria:()=>criaBoneco(yu?YURI:VIRG),poe:(o:T.Group)=>o.userData.poe(P)}]:[])]};
+ const e:Estado={cam,olha:ol,fov:58,her:null,clima:n,extra:g>20?[]:[{chave:'ped'+n,cria:()=>pedestal(N.cor),poe:o=>{o.position.set(bx,by-(ceu?0:(1-q0)*5),bz)}},...(vis?[{chave:yu?(ceu?'yuri':'yuri2'):'virg',cria:()=>criaBoneco(yu?(ceu?YURI:YURI2):VIRG),poe:(o:T.Group)=>o.userData.poe(P)}]:[])]};
  const G=passo(g),bl=[52,38,28,20,14,10,7,5,4,3,2,2,2,2],pes=<Pessoa b={b} t0={t0} cx={cx} esc={esc}/>;let gente:React.ReactNode=null;
  if(g>=0){if(g>=dV+(tipo=='scan'?3:0))gente=pes;else if(tipo=='pix'||ceu)gente=<Real b={b} t0={t0} cx={cx} esc={esc} fx={{px:bl[g]}}/>;else if(tipo=='tv')gente=g<9?<Real b={b} t0={t0} cx={cx} esc={esc} fx={{falha:1-g/10}}/>:pes;else if(tipo=='blocos')gente=<Real b={b} t0={t0} cx={cx} esc={esc} fx={{blocos:G/13}}/>;
   else if(tipo=='giro')gente=<div style={{position:'absolute',inset:0,transform:`perspective(2400px) rotateY(${90-90*Math.sin(it(g,[0,11],[0,1.5708]))}deg)`,transformOrigin:`${hx}px 50%`}}>{pes}</div>;

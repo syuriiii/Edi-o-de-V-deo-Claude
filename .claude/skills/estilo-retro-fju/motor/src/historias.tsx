@@ -1,6 +1,6 @@
 // AS MINI HISTÓRIAS DO ANO. O mesmo jovem de moletom cinza passa por todas: sozinho -> acolhido (Mega Help) -> canta, ora, faz amigos -> bate de porta em porta -> se batiza -> ajuda outro.
 import * as T from 'three';import {staticFile,delayRender,continueRender} from 'remotion';
-import {it,rnd,bayer,quica} from './lib';import {IMG,Malha,tela,hex} from './mundo';import {YURI,Pose,mistura} from './boneco';
+import {it,rnd,bayer,quica} from './lib';import {IMG,Malha,tela,hex} from './mundo';import {YURI,YURI2,Pose,mistura} from './boneco';
 import {V,Hist,Cena3,Luz,cria,sv,pop,m3,ki,JOV,JOV2,JOV3,AMIGA,AMIGO,NOVO,tp,bn,poe,some,limpa,festa,parado,falando,ajoelhado,rindo,andar,sentado,piso,arv,palma,poste,predios,nuvens,placa,letreiro,obj,torcida,pula,feixe,fogo,cartao,coracao,naMao} from './motor';
 const PI=Math.PI;
 const FOTOS=['luau1','dance1','help1','sunset1','encontro1','olimp1','vigilia3','bairro2','help3','sunset3'];
@@ -249,7 +249,7 @@ export const dMao=80;
 export const mao:Hist={monta:()=>cria(['#2A1466','#F0298B','#FFD21F'],(k,S,L)=>{S.caixa(0,-1,0,700,.4,700,'#C88A4A');piso(S,0,-4,20,14,4,'#FFE9B0','#F6D890');for(let i=0;i<7;i++)S.caixa(0,0,-14-i*2.4,24-i,.8+i*.9,2.6,i%2?'#FFF0D9':'#FFE0A0');for(const q of[-1,1]){S.caixa(q*18,0,-38,4,34,4,'#FFD98A');S.caixa(q*18,34,-38,6,2,6,'#FFF0D9')}S.caixa(0,33,-38,40,3,3,'#FFD98A');placa(k,32,14,320,140,[0,23,-37],letreiro('2027',320,140,'#FFD21F',132,'Chango','#C2185A'));nuvens(S,'#FFE0F0',12,60,-320)}),
  q:(f,k)=>{limpa(k);const q=ki(f,0,dMao),e=sv(ki(f,10,28));const ct=cartao(k);poe(k,'jov',JOV3,{x:-.9,z:2.6+1.4*e,ry:.12,tr:.18*e,cb:-.05,bD:[-1.42*e,-.12*e,.22],bE:[.1,-.3],boca:f>8&&f<62?(Math.floor(f/4)%2?1:2):2,pisca:f%50<3});
   naMao(k,'jov',ct,[0,.5,.5]);ct.visible=e>.3;ct.scale.setScalar(1.15);
-  [AMIGA,NOVO,AMIGO,VIR2,YURI,tp(6,['#D8202E'],true),tp(9,['#F07020'],true),tp(4,['#14224F'],true)].forEach((t,i)=>{const T2:any=t===NOVO?SEMC:t;poe(k,'g'+i,T2,{...festa(f,i),x:[-3.8,3.2,-6.8,6.4,9.4,-9.8,-2.2,1.6][i],z:[.4,.2,-1.4,-1.2,-2.6,-2.8,-4,-4.2][i],ry:-[-3.8,3.2,-6.8,6.4,9.4,-9.8,-2.2,1.6][i]*.03})});
+  [AMIGA,NOVO,AMIGO,VIR2,YURI2,tp(6,['#D8202E'],true),tp(9,['#F07020'],true),tp(4,['#14224F'],true)].forEach((t,i)=>{const T2:any=t===NOVO?SEMC:t;poe(k,'g'+i,T2,{...festa(f,i),x:[-3.8,3.2,-6.8,6.4,9.4,-9.8,-2.2,1.6][i],z:[.4,.2,-1.4,-1.2,-2.6,-2.8,-4,-4.2][i],ry:-[-3.8,3.2,-6.8,6.4,9.4,-9.8,-2.2,1.6][i]*.03})});
   for(let i=0;i<30;i++){const o=obj(k,'cf'+i,b=>b.caixa(0,0,0,.34,.34,.1,['#F0298B','#6B2BD9','#22D3E6','#B9E02B','#FFF0D9'][i%5]));o.position.set((rnd(i)-.5)*22,14-((f*.22+rnd(i+3)*14)%15),-1+rnd(i+6)*6);o.rotation.set(f*.2+i,f*.13,0)}
   return{cam:m3([.9,4.6,13.6],[1.1,4.3,10.2],sv(q)),ol:m3([0,4.4,0],[.2,4.0,0],q),fov:54}}};
 const VIR2:any={pele:'#D9A07A',cabelo:'#1B1016',camisa:'#14224F',manga:'#FFFFFF',gola:'#E0202E',calca:'#1B2040',corte:'longo',peito:'FJU'};

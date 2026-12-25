@@ -5,7 +5,7 @@ description: Estilo "Retro FJU" da retrospectiva da FJU (Força Jovem Universal)
 
 # Estilo Retro FJU
 
-**Situação (2026-12-25): versão 2 montada (`motor/src/filme.tsx`, 4:17): mini história 3D antes de cada evento, boneco que vira a pessoa e passagens 3D. Leia a parte "Versão 2" do manual, que vale sobre a anterior.**
+**Situação (2026-12-25): versão 3 montada (`motor/src/filme.tsx`, 5:01): Yuri com a camisa da FJU em blocos (armadura) e a fase especial Torneio no Society antes do Encontro Jovem. Leia as partes "Versão 2" e "Versão 3" do manual, que valem sobre as anteriores.**
 
 1. Leia o `MANUAL.md` inteiro.
 2. Fala: skill `decupagem-profissional` (bruto do iPhone: `conversao-hdr` antes). Voz: `tratamento-voz`.

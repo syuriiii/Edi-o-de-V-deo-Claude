@@ -2,6 +2,7 @@
 import * as T from 'three';import {Malha,tela} from './mundo';
 export type Tipo={pele:string;cabelo:string;camisa:string;manga?:string;gola?:string;calca:string;corte:'topete'|'longo'|'curto'|'capuz'|'coque';peito?:'HELP'|'FJU';barba?:boolean};
 export const YURI:Tipo={pele:'#B5744A',cabelo:'#1B1016',camisa:'#F0A818',gola:'#C98410',calca:'#1B2040',corte:'topete'};
+export const YURI2:Tipo={...YURI,camisa:'#14224F',manga:'#FFFFFF',gola:'#E0202E',peito:'FJU'};   // depois de vestir a armadura
 export const VIRG:Tipo={pele:'#D9A07A',cabelo:'#1B1016',camisa:'#14224F',manga:'#FFFFFF',gola:'#E0202E',calca:'#1B2040',corte:'longo',peito:'FJU'};
 export type Pose={x?:number;y?:number;z?:number;ry?:number;e?:number;q?:number;tr?:number;cb?:number;cy?:number;bE?:number[];bD?:number[];pE?:number[];pD?:number[];boca?:0|1|2|3;pisca?:boolean;olho?:number};   // q quadril, tr tronco, cb cabeça, b* [ombro,cotovelo,abre], p* [coxa,joelho]
 const MAT=()=>new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});

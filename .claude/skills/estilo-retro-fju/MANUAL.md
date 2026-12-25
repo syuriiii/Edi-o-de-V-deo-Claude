@@ -143,3 +143,20 @@ Yuri sempre recortado (sem o quarto dele atrás) e começo com historinha. **`fi
 
 **Conferir rápido:** `scripts/ver.sh folha.jpg 10,50,90` (quadros soltos) · `scripts/faixa.sh parte.mp4 folha.jpg ini n passo` (movimento) · composição `Teste` (`COMP=Teste`) = histórias em sequência.
 Efeitos novos (Magnific, 2026-12-24; ficam fora do Git): porta, gol, risos, mergulhao, vortice, chuva, cortina, onda, luz, queda.
+
+
+# Versão 3: armadura e Torneio no Society (pedidos de 2026-12-25)
+**Armadura:** o Yuri gravou de camisa amarela e pediu a camisa original da FJU em pixel, "tipo uma armadura". `scripts/armadura/`, nesta ordem:
+`rastro.py` (acompanha gola, ombros e peito) → `giro.py` (vira do corpo) → `lote.py` (veste os quadros; `armadura.py` desenha, `base.py` tem a camisa) → `limpa.py` (tira sobra da cor antiga) → `resto.py` tem de dar `[]`.
+Rosto e pele nunca mudam. Ele veste em cena, logo depois do nome ("ITEM EQUIPADO: CAMISA FJU", `socui.tsx`). Boneco: `YURI` (amarelo) só no quarto, no túnel e na queda; depois `YURI2`.
+A camisa em blocos é mais larga: destaque ao lado dele começa em x ≥ 1015.
+
+**Torneio no Society** (`society.tsx`, fase 07, antes do Encontro Jovem). Só material do próprio torneio, **nunca as fotos das Olimpíadas**.
+Mapa → história 3D (refletores acendem, "Falta um no time!", veste a camisa, final 1x1, gol no último minuto, taça) → final de verdade com a voz de quem estava lá (`rep`) → "É CAMPEÃO!" → o jovem entrega o troféu para quem assiste: "TEM FUTEBOL NA FJU! O PRÓXIMO CAMPEÃO PODE SER VOCÊ".
+Quadra, times (azul x vermelho) e troféu copiam os de verdade. O placar é da história: não dizer qual time ganhou o torneio real.
+- Fase nova no mapa: entra em `NOS`; em `mundo.tsx` e `mapa.tsx` os blocos antigos seguem a numeração velha (`i` / `V`), a nova usa 10. Ajuste `telaZ`, `telaY` e os índices no `filme.tsx`.
+- Bonecos ficam em cache pela chave: mesma chave com outra roupa mostra a roupa antiga.
+- Câmera que cruza alambrado: confira poste passando na frente com `faixa.sh`.
+- Vídeo de celular com rotação errada: `195644` precisa de `transpose=2`, `194446` de `transpose=1`.
+Trilhas: let-the-games-begin-0 (Tozan, CC0) na partida, victory-road (Snabisch, CC0) da taça em diante. Efeitos (Magnific, fora do Git): apito `MB2KW5cDCm` · chute `gOb0x00SXO` · rede `lJqcrcagv9` · refletor `rgEGbz4xtc`.
+`scripts/nivel.py out/mix.wav ini fim`: volume por cena.
