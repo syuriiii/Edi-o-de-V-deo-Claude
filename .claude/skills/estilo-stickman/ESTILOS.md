@@ -152,7 +152,7 @@ Imagens: amostras do projeto original [doorlessai/stickman-video-director](https
 
 - **Visual:** Tudo feito de cubos, com ação rápida e mecanismos.
 - **Bom para:** Aventura, resgate, público de jogos.
-- **Produção:** Vídeo de IA. Cada cena é gerada por modelo de vídeo e gasta mais créditos.
+- **Produção:** Só código, com o motor próprio de blocos (`motor-blocos/`). O original do autor usa vídeo de IA.
 
 ## A10 · Stop motion de papel
 

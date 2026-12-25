@@ -27,7 +27,7 @@ Mandar junto a galeria com os vídeos de amostra: https://claude.ai/artifact/XX5
 | Escolhas da vida, clima de videogame | B7 |
 | Mito, lenda | B8 |
 
-- Entre dois que servem, preferir o que sai só com código (B3, B7, B9, B10).
+- Entre dois que servem, preferir o que sai só com código (A9 com o `motor-blocos/`, B3, B7, B9, B10).
 - Estilos A (vídeo de IA) gastam mais créditos: usar quando o usuário pedir um deles ou quando o roteiro depender disso, e informar o custo.
 - Sem outra indicação: vertical 9:16 e roteiro sem mudar as palavras. Voz: a gravação que ele mandar; sem gravação, voz do Magnific, e no B10 só legenda e som.
 
@@ -39,9 +39,9 @@ Mandar junto a galeria com os vídeos de amostra: https://claude.ai/artifact/XX5
 2. **Estilo**: o que o usuário pediu ou, sem pedido, o da tabela acima.
 3. Ler no projeto baixado o `SKILL.md` e os guias do estilo escolhido em `references/`. Assistir à referência do estilo antes de desenhar.
 4. **Produção por tipo**
-   - Só código: B3, B7, B9, B10.
+   - Só código: B3, B7, B9, B10 e o A9 ("bloquinhos") com o motor próprio em `motor-blocos/` (leia o `README.md` dele).
    - Código + imagens: B1, B2, B4, B5, B6, B8. Imagens geradas no Magnific do usuário.
-   - Vídeo de IA: A1 a A10. Conferir o custo com `simulate_cost` antes.
+   - Vídeo de IA: os outros A. O dono prefere animação em código; vídeo de IA só se ele pedir. Conferir o custo com `simulate_cost` antes.
 5. Vídeo novo = cenas, poses e gestos novos. Não reaproveitar cena, personagem ou música das amostras do autor.
 6. Projeto e renders em `~/projetos/<nome>/`, nunca no Git.
 
