@@ -32,13 +32,20 @@ for a in A['aud']:
 bl=[a for a in A['aud'] if 'narr' in a]; X=.45
 for k,a in enumerate(bl):
     L=a['fim']-a['ini']; ult=k==len(bl)-1; s0=a['c']-(a['ref']-a['ini']) if a['id']!='ide' else a['c']-L; pre=min(X,max(0,s0)); pos=X if not ult else 0; d=P+f"musica/dm/htdemucs/{a['id']}/"
-    I=le(d+'no_vocals.wav',max(0,s0-pre),L+pre+pos); V=le(d+'vocals.wav',max(0,s0-pre),L+pre+pos); n=min(len(I),len(V)); I,V=I[:n],V[:n]; falta=(L+pre+pos)-n/R
+    I=le(d+'no_vocals.wav',max(0,s0-pre),L+pre+pos); V=le(d+'vocals.wav',max(0,s0-pre),L+pre+pos); 
+    if a['id']=='ide':   # base dos depoimentos: so os trechos cheios da faixa, emendados no compasso
+        cp=240/129; F=le(d+'no_vocals.wav'); q=lambda k:.761+k*cp; X_=int(.03*R); I=F[int((q(21)-pre)*R):int(q(31)*R)+X_].copy()
+        for u,w in((40,47),(21,31),(40,47),(21,31)):
+            y=F[int(q(u)*R)-X_:int(q(w)*R)+X_].copy(); I[-2*X_:]*=rampa(2*X_,1,0); y[:2*X_]*=rampa(2*X_,0,1); z=np.zeros((len(I)+len(y)-2*X_,2),'f4'); z[:len(I)]+=I; z[len(I)-2*X_:]+=y; I=z
+        I=I[:int((L+pre+pos)*R)]; V=np.zeros_like(I)
+    n=min(len(I),len(V)); I,V=I[:n],V[:n]; falta=(L+pre+pos)-n/R
     if falta>.05: print('MUSICA CURTA',a['id'],round(falta,2))
     ref=lufs((I+V)[int((a['ref']-a['ini']+pre)*R):] if a['id']!='ide' else I); 
     g=np.ones(n)
     if a['id']=='ide': g[:]=0
     else:
-        t=np.arange(n)/R+a['ini']-pre; g=np.clip((t-(max(a['fv'],a['ref']-.9)))/.25,0,1) if a['fv']<a['ref']-.1 else np.clip((t-a['ref'])/.1+1,0,1)
+        t=np.arange(n)/R+a['ini']-pre; g=np.clip((t-(max(a['fv'],a['ref']-.9,)))/.25,0,1) if a['fv']<a['ref']-.1 else np.clip((t-a['ref'])/.1+1,0,1)
+        if a['id']=='vigilia': g=np.clip((t-a['ref']+.62)/.12,0,1)
     x=I+V*g[:,None]; x=x*db(-15.5-ref)
     if a['id']=='ide': x*=db(-4)
     if pre: m=int(pre*R); x[:m]*=rampa(m,0,1)

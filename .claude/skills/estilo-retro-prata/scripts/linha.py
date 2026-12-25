@@ -63,7 +63,7 @@ bl('encontro',7,'encontro',12,'play',[
 bl('algo',8,'algo',12,'queima',[
  S('i','Recorte',foto='1O1gDX',txt='ALGO A MAIS',s=230,y=60,foco='50% 30%',ini='n0'),S(1.54,'Cheia','dir',foto='1vvxjH',foco='50% 40%'),S(3.84,'Cheia','diag',foto='1i273T',foco='50% 40%'),S(5.1,'Cheia','cima',foto='13ZI1t',foco='50% 60%'),
  S(6.46,'Rolo','esq',fotos=fs('1Jf0Dy 1lcpNs 1sl3zk 1E0yvY')),S(8.98,'Cheia','longe',foto='1ZSE8R',foco='50% 40%'),
- S('r0','Video','corta',src='algo',w=686,h=942,lados=fs('1R4VpG 1XUXWE 1Ia1V6 1952LT')),S('r8','Cheia','diag',foto='1LnTj7',foco='50% 75%')],
+ S('r0','Video','corta',src='algo',w=686,h=942,lados=fs('1R4VpG 1XUXWE 1Ia1V6 1952LT')),S('r8','Quadro','diag',foto='1LnTj7',foco='50% 50%',inteira=1)],
  [T(2.2,3.75,'DO RASO','tem jovem que cansou','be',200),T(3.95,5.05,'DEUS','quer mais de','be',260,ouro=1),T(5.2,6.4,'PALAVRA','mais da','bd',200),T(7.1,8.9,'PAROU TUDO','no meio da semana, a gente','b',170),T(9.3,10.9,'MAIS FUNDO','e foi','be',200)])
 bl('atend',9,'atend',12,'iris',[
  S('i','Cheia',foto='1cQ6se',foco='50% 55%'),S(1.4,'Cheia','baixo',foto='1CXa0Z'),S(2.9,'Trio','cima',fotos=fs('1_zBas 13rWje 1fZ70G')),S(4.76,'Cheia','diag',foto='1VLr2r'),S(5.85,'Trio','abre',fotos=fs('16l4C9 1S7jFs 1A6wpq')),
@@ -213,7 +213,7 @@ for q,b in enumerate(B):
     OUT.append(dict(id=b['id'],cor=b['cor'],ini=f0,fim=f1,cenas=outc,textos=tx,passa=b['passa'],pf=[p for c in outc for p in c.get('fotos',[])][:7]))
     AUD.append(dict(narr=b['narr'],id=b['id'],t=round(t+n0,3),ini=t,ref=t+k*bt,fim=t+L,c=m['c'],resp=b['resp'],dep=dep))
     SFX.append((t-.35,'whoosh',-6)); SFX.append((t-.02,'impacto',-7))
-    if b['id'] in('abertura','final','olimp','help','dance'): SFX.append((t+k*bt-2.9,'riser',-15))
+    if b['id'] in('abertura','final','olimp','help','dance','vigilia'): SFX.append((t+k*bt-2.9,'riser',-15))
     if b['id']!='ide': SFX.append((t+k*bt,'impacto',-8))
     print(b['id'],'ini',round(t,2),'narr+',round(n0,2),'refrao',round(t+k*bt,2),'fim',round(t+L,2),'| seg',round(m['c']-k*bt,2),'->',round(m['c']-k*bt+L,2)); t+=L
 json.dump(dict(fps=FPS,total=round(t*FPS),intro=round(INTRO*FPS),blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)

@@ -32,3 +32,7 @@
 - `birefnet-portrait` estoura a memória; usar `birefnet-general-lite`.
 - Render em swangle: ~50 s a cada 200 quadros com 4 núcleos; não rodar outra coisa pesada junto.
 - Mudou `src/`, `linha.json` ou `public/`: refazer o `pacote` antes de renderizar.
+- Base instrumental de música que começa só no dedilhado some embaixo da fala: medir a faixa a cada 2 s e montar a base com os trechos cheios, emendados no compasso (ver `mix.py`, bloco `ide`).
+- Selfie com rosto grande no canto: usar `Quadro` com `inteira=1` (foto 4:3 inteira), nunca tela cheia.
+- Render: 2 processos (um do começo, outro do fim) quase dobram a velocidade; refazer a parte do meio, que os dois gravam. Na junção, codificar 4 trechos em paralelo.
+- `revisar.py` sem projeto só aponta: nas pausas de voz com refrão, medir o nível da música; nas "palavras cortadas", comparar com o arquivo da narração.
