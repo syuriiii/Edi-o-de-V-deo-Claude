@@ -104,7 +104,7 @@ bl('passou',9,'ouro',12,'queima',[
  S(6.8,'Passou','corta',fotos=TODAS[34:],vai='n6.9',cai=1,linhas=[dict(x='QUEDAS',peq='as',t='n6.86',ate='n8.05',s=250,modo='cai')],sons=[('n7.0','impacto',-6),('n7.0','grave',-6)]),
  S(8.05,'Segredo','corta',linhas=[X('aquilo que você fez',8.1,11.0,130,50,43),X('e ninguém sabe',9.5,11.0,130,50,58)],sons=[('s4','luz',-5),('n8.2','relogio',-9)]),
  S(11.0,'Rebobina','corta',fotos=TODAS,linhas=[dict(x='PRA TRÁS',peq='retrospectiva olha',t='n11.04',tg='n11.75',ate='n12.75',s=230)],sons=[('s0','projetor',-5),('s2','reverso',-5)]),
- S(12.75,'Hoje','corta',h='n16.1',linhas=[dict(x='PRA DEUS',peq='mas',t='n12.85',tg='n13.0',ate='n14.0',s=230,ouro=1),dict(x='VAI FAZER',peq='o que importa é o que você',t='n14.1',tg='n15.1',ate='n15.6',s=220,sp=84),dict(x='HOJE',peq='a partir de',t='n15.64',tg='n16.2',s=430,sp=110,ouro=1,modo='soca')],sons=[('n12.9','feixe',-6),('n16.2','impacto',-2),('n16.2','grave',-4)]),
+ S(12.75,'Hoje','corta',h='n16.1',linhas=[dict(x='PRA DEUS',peq='mas',t='n12.85',tg='n13.0',ate='n14.0',s=230,ouro=1),dict(x='VAI FAZER',peq='o que importa é o que você',t='n14.1',tg='n15.08',ate='n16.2',s=220,sp=84,py=42),dict(peq='a partir de',t='n15.6',ate='n16.2',sp=110,py=63),dict(x='HOJE',peq='a partir de',t='n16.14',tg='n16.18',s=430,sp=110,ouro=1,modo='soca')],sons=[('n12.9','feixe',-6),('n16.2','impacto',-2),('n16.2','grave',-4)]),
  S('r0','Cheia','corta',foto='xf48f8',foco='50% 40%'),S('r3','Trio','diag',fotos=fs('x04b87 xb7671 x9cdb0')),S('r6','Cheia','dir',foto='x81b0f',foco='50% 40%'),S('r9','Parede','longe',fotos=TODAS,cor='ouro',cols=7,rows=6)],
  [T(.1,1.6,'E TANTO','foi um ano','c',250),T(5.6,6.75,'VITÓRIAS','as','b',220,ouro=True)],ris=1)
 
