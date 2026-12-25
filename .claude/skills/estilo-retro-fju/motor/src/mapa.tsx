@@ -10,7 +10,7 @@ const prancha=ma(b=>{b.caixa(0,.35,0,3.4,.25,1.1,'#F0298B');b.caixa(1.9,.5,0,.6,
 const tocha=ma(b=>{b.caixa(0,-1.2,0,.34,2,.34,'#FFD21F');b.caixa(0,.7,0,.8,.4,.8,'#FFF0D9');b.caixa(0,1.1,0,.9,1,.9,'#FF7A1A');b.caixa(0,1.9,0,.6,.9,.6,'#FFD21F');b.caixa(.1,2.7,0,.3,.6,.3,'#FFF6C8')});
 const lant=ma(b=>{b.caixa(0,0,0,.12,1,.12,'#5A3620');b.caixa(0,-1.3,0,1.1,1.4,1.1,'#FFE9A0');b.caixa(0,-1.45,0,1.3,.2,1.3,'#8A5A34');b.caixa(0,0,0,1.3,.2,1.3,'#8A5A34')});
 const halo=(cor:string,r:number)=>()=>{const g=new T.Group(),m=new T.Mesh(new T.CircleGeometry(r,14),new T.MeshBasicMaterial({color:new T.Color(...hex(cor)),transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;g.add(m);return g};
-const band=ma(b=>{b.caixa(0,0,0,.2,7,.2,'#FFF0D9');b.caixa(1.9,4.8,0,3.6,2.2,.14,'#F0298B');b.caixa(1.9,5.5,.02,3.6,.8,.16,'#FFD21F')});
+const band=ma(b=>{b.caixa(0,0,0,.2,7,.2,'#FFF0D9');b.caixa(2,4.7,0,3.8,2.4,.14,'#1A2A6A');b.caixa(.35,4.7,0,.5,2.4,.18,'#D8202E');b.caixa(2.2,5.55,0,1.7,.3,.2,'#FFFFFF');b.caixa(2.2,5.95,0,1.7,.3,.2,'#FFFFFF');b.caixa(1.5,5.25,0,.3,.9,.2,'#FFFFFF')});
 type X=NonNullable<Estado['extra']>;
 // de -> ate no quadro f de D. A viagem começa já no quadro 0 (quem fala continua falando em cima) e mergulha nos 15 finais
 export const viagem=(f:number,D:number,de:number|null,ate:number):Estado=>{const B=NOS[ate],A=de===null?{x:-46,z:20}:NOS[de],m=D-15,V=ate<6?ate:ate==6?10:ate-1,w=sv(it(f,[0,m],[0,1])),x=A.x+(B.x-A.x)*w,z=A.z+(B.z-A.z)*w+3.4+(de===null?0:0),dir=Math.atan2(B.x-A.x,B.z-A.z),anda=w<.995,ex:X=[];
