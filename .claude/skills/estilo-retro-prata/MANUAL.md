@@ -54,4 +54,4 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - Dois `compor.py` ao mesmo tempo é o máximo com 15 GB de memória.
 - Selfie com a cabeça no topo da foto: `foco='50% 0%'`; conferir o quadro na folha final.
 - Fim de testemunho: se a pessoa fica parada mais de ~0,5 s depois da última palavra, adiantar a saída da janela (diminuir `dur` do item) e não deixar encarando a câmera.
-- Envio pelo chat aceita até 500 MB: vídeo longo sai com CRF 23 preset medium (23 min ≈ 450 MB); a versão CRF 20 passa do limite.
+- Envio pelo chat: mirar abaixo de 390 MB (o limite já recusou 489 MB; o conector do Drive só aceita ~7 MB). Vídeo longo: gerar UM arquivo só em 2 passadas (`-preset slow`, taxa = (390 MB − áudio) / duração), nunca em partes nem zip: o editor quer o arquivo final inteiro.
