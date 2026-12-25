@@ -13,6 +13,16 @@
 3. Fotos com um destaque por ideia da fala; número grande contando, com foto dentro das letras.
 4. Depois da fala entra o refrão com voz: mural com a arte no meio, leque, rolo de filme ou giro 3D.
 
+Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagração Nacional, vigílias, encontro jovem, Algo a Mais, atendimentos, batismos, pé no bairro/ponto de fé, Ide, final.
+
+## Pedidos da cliente (v2, 25/12/2026)
+- "Ide" é palavra, nunca sigla: na narração por IA escreva **Íde** (com acento) e confira no espectrograma; "IDE" sai soletrado.
+- Quem faz 50 anos é a Igreja Universal, **não a FJU**. Da FJU só se diz: "2027 será o Ano do Jubileu e a FJU estará cumprindo o Ide".
+- Testemunho dos pastores e esposas entra **inteiro**; só sai o silêncio das pontas.
+- Vídeo do "Algo a Mais" toca inteiro com o som original; a música do vídeo sai por completo nesse trecho.
+- A Consagração da FJU não pode faltar. Conferir todas as pastas do Drive contra a lista de blocos antes de entregar.
+- Foto do troféu do Mega Dance em destaque ("TEVE TROFÉU!"); não dizer a colocação sem confirmação.
+
 ## Regras que evitam retrabalho
 - Texto nunca sobre rosto: `rostos.py` mede e `linha.py` escolhe o canto; se nada servir, a foto vira quadro e o texto fica embaixo.
 - `cabe()` mede a palavra e diminui o que passaria da margem.
@@ -36,3 +46,10 @@
 - Selfie com rosto grande no canto: usar `Quadro` com `inteira=1` (foto 4:3 inteira), nunca tela cheia.
 - Render: 2 processos (um do começo, outro do fim) quase dobram a velocidade; refazer a parte do meio, que os dois gravam. Na junção, codificar 4 trechos em paralelo.
 - `revisar.py` sem projeto só aponta: nas pausas de voz com refrão, medir o nível da música; nas "palavras cortadas", comparar com o arquivo da narração.
+- Testemunho longo sem navegador: `Placa` (mapa em ciclo de 300 quadros) + `Legs` (legendas em PNG) + `compor.py`; o navegador só faz entradas, destaques e trocas. Conferir 3 quadros contra o navegador (diferença média < 3).
+- Mudança em vídeo já entregue: `plano.py` lista o que mudou e `montar.py` junta quadros antigos e novos (`checar` → `enc` → `juntar`). Bloco novo no meio tem de ter número inteiro de quadros, e a tira de filme leva um `salto`.
+- Boca: o vídeo do depoimento entra 4 quadros adiantado no arquivo e é lido com +4; sem isso a boca saía 0,13 s antes da voz.
+- `demucs` junto com o render deixa os dois lentos; separar as músicas antes.
+- Fundo musical longo: separar 4 stems (demucs com `OMP_NUM_THREADS=1`; com o render junto, várias linhas travam) e usar harmonia + baixo + bateria baixa + um rabo longo da própria harmonia (`cama()`), senão a música some nas pausas da faixa.
+- Dois `compor.py` ao mesmo tempo é o máximo com 15 GB de memória.
+- Selfie com a cabeça no topo da foto: `foco='50% 0%'`; conferir o quadro na folha final.

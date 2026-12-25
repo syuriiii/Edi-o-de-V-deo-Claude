@@ -3,12 +3,23 @@ import json,math
 P='PROJETO_AQUI/'; FPS=30
 W=json.load(open(P+'narr/palavras.json')); FT=json.load(open(P+'rt/src_fotos.json')); DEP=json.load(open(P+'dep.json')); DW=json.load(open(P+'dep_w.json'))
 MUS=json.load(open(P+'musica/blocos.json'))  # id: dict(bpm, c=tempo do refrao no seg, )
-D=[11.28,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,12.16,11.84,15.2]
+D=[10.72,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,11.5,11.27,16.0,14.4]
 fs=lambda s:[x for x in s.split()]
 T=lambda a,b,gra,peq=None,pos='be',s=170,**k:dict(a=a,b=b,gra=gra,peq=peq,pos=pos,s=s,**k)
 MIX=fs('1pNs9T 1kU1Xv 1mFmjJ 1bF4u1 19uAi4 17KNOQ 11ISxu 1O1gDX 1cQ6se 1MPNoJ 1unjFp 1_HA2W 1fUbIg 1QbmTJ 1xK0TN 1rrvfT 1w0T4P 1i273T 1lhFce 1xtzjn 1k7g3L 1O9570 1jomzE 1bY7Rs 1TtGBD 1ocGAF 10qif6 1vvxjH 1THW3K 1h16bq 1FVrcS 1yEkl6 1xdQ3B 1WfbM7 144vDa 1lgP2G 1FUPBd 1LnTj7 1YLbEI 11Dsbl 1l9NpY 1gOzYe')
 TODAS=MIX+[k for k in FT if k not in MIX and not any(x in FT[k]['p'][0] for x in('INTELL','CONSAG'))]
 import random; random.Random(4).shuffle(TODAS)
+import difflib,re,unicodedata
+WV=json.load(open(P+'narr/v1/palavras.json'))
+def mapa(n):
+    no=lambda t:re.sub('[^a-z0-9]','',unicodedata.normalize('NFD',t.lower()).encode('ascii','ignore').decode()).replace('ide','id')
+    a,b=WV[str(n)],W[str(n)]; q=[(0,0)]
+    for i,j,k in difflib.SequenceMatcher(None,[no(x[2]) for x in a],[no(x[2]) for x in b],autojunk=False).get_matching_blocks():
+        q+=[(a[i+r][0],b[j+r][0]) for r in range(k)]
+    q=sorted(dict(q).items()); q.append((q[-1][0]+3,q[-1][1]+3)); X,Y=zip(*q); return lambda t:round(float(np.interp(t,X,Y)),3)
+import numpy as np
+MAPA={n:mapa(n) for n in(0,11,12)}
+V1={a['id']:round((a['ref']-a['ini'])*json.load(open(P+'musica/blocos.json'))[a['id']]['bpm']/60) for a in json.load(open(P+'audio_v1.json'))['aud'] if 'id' in a}  # tempos ate o refrao na v1
 S=lambda a,tipo,ent='corta',**k:dict(a=a,tipo=tipo,ent=ent,**k)   # a: numero=segundos da narracao ; 'r8'=batida 8 do respiro ; 'i'=inicio do bloco
 B=[]
 def bl(id,narr,cor,resp,passa,cenas,textos,**k): B.append(dict(id=id,narr=narr,cor=cor,resp=resp,passa=passa,cenas=cenas,textos=textos,**k))
@@ -29,8 +40,8 @@ bl('dance',2,'dance',12,'chicote',[
  S('i','Arte',n='dance',modo='cubos',h='n0'),S(1.5,'Cheia','esq',foto='1yEkl6',foco='50% 40%'),S(4.04,'Numero','longe',alvo=15,suf=' MIL',s=460,peq='julho tremeu com',baixo='jovens',foto='1yEkl6',cont=16),
  S(5.58,'Giro','diag',fotos=fs('1_HA2W 1kU1Xv 1pNsks 1U0bJn')),S(7.2,'Cheia','baixo',foto='1O9570',foco='50% 45%'),S(9.44,'Cheia','dir',foto='11PKqb'),S(10.3,'Cheia','esq',foto='1pY3GU'),
  S(11.35,'Recorte','circ',foto='1kU1Xv',txt='COM TUDO',s=270,y=40,foco='50% 60%',peq='a Brasilândia foi'),
- S('r0','Rolo','corta',fotos=fs('1_HA2W 1U0bJn 1gOzYe 1pNsks 1kU1Xv 1yEkl6'),inv=1),S('r8','Trio','abre',fotos=fs('12X5RE 1UvPaJ 1_HA2W'),focos=['50% 40%','50% 40%','35% 40%'])],
- [T(2.25,3.95,'IBIRAPUERA','ginásio do','be',180),T(5.6,7.1,'DANÇA','12 companhias de','b',210),T(7.24,9.3,'MUSICAL','a Bíblia em forma de','be',190),T(9.5,10.2,'ÔNIBUS','do','be',190),T(10.3,11.25,'ARQUIBANCADA','até a','be',160)])
+ S('r0','Rolo','corta',fotos=fs('1_HA2W 12X5RE 1gOzYe 1UvPaJ 1kU1Xv 1U0bJn'),inv=1),S('r4','Cheia','abre',foto='trofeu',foco='50% 40%')],
+ [T(2.25,3.95,'IBIRAPUERA','ginásio do','be',180),T(5.6,7.1,'DANÇA','12 companhias de','b',210),T(7.24,9.3,'MUSICAL','a Bíblia em forma de','be',190),T(9.5,10.2,'ÔNIBUS','do','be',190),T(10.3,11.25,'ARQUIBANCADA','até a','be',160),T(15.8,19.05,'TEVE TROFÉU!','e no Mega Dance','b',150,ouro=True)])
 bl('help',3,'help',12,'obturador',[
  S('i','Arte',n='help',modo='persiana',h='n0'),S(1.66,'Cheia','cima',foto='1mFmjJ',foco='50% 42%'),S(4.06,'Dilema','corta',t1=5.1,t2=6.68,img='a/help_bg.jpg'),
  S(8.2,'Rolo','abre',fotos=fs('15FSah 16kSJM 1fUbIg 1jomzE 1szGRU')),S(11.0,'Recorte','corta',foto='1_9SdJ',txt='VOCÊ É ÚNICO',s=210,y=90,foco='50% 45%'),S(12.66,'Recorte','esq',foto='1jomzE',txt='SEM IGUAL',s=260,y=60,foco='50% 50%',peq='você é'),
@@ -50,6 +61,11 @@ bl('olimp',5,'olimp',12,'faixas',[
  S(7.94,'Cheia','diag',foto='144vDa',foco='50% 55%'),S(8.86,'Cheia','esq',foto='1TtGBD'),S(9.64,'Trio','abre',fotos=fs('12zPSi 14dWZz 1S5FxD 1nqjnJ')),S(11.3,'Cheia','longe',foto='1xK0TN',foco='50% 70%'),
  S('r0','Multi','corta',n='esporte2',fotos=fs('1xK0TN 1Oj3eS 19uAi4 1TtGBD 144vDa 1rn3Bg 1yFXd1 1bJkTw')),S('r8','Trio','diag',fotos=fs('1M_208 1YlLb8 14dWZz'),focos=['50% 20%'])],
  [T(1.45,2.45,'DOSE DUPLA','em','be',180),T(3.95,5.05,'OLÍMPICO','Centro','b',190),T(8.0,8.85,'SUOR','teve','be',230),T(8.88,9.6,'MEDALHA','teve','bd',210),T(11.35,12.9,'BLOCO NORTE','só dava ele','be',180)])
+bl('consag',14,'azul',12,'ouro',[
+ S('i','Arte',n='consag',modo='placa',h='n0'),S(2.85,'Cheia','dir',foto='1qQ_YK',foco='50% 60%'),S(6.36,'Cheia','cima',foto='14iXR4',foco='50% 60%'),S(9.0,'Cheia','diag',foto='14iXR4z',foco='50% 50%'),
+ S(11.9,'Frase','circ',cor='ouro',linhas=[dict(x='UM SÓ POVO',g=1,s=185,t='n12.02'),dict(x='UM SÓ ALTAR',g=1,s=185,t='n13.44',ouro=1)]),
+ S('r0','Quadro','corta',foto='1qQ_YK',foco='50% 50%',inteira=1),S('r6','Quadro','diag',foto='14iXR4',foco='50% 50%',inteira=1)],
+ [T(4.4,6.2,'FICOU PEQUENO','o altar da Brasilândia','be',150),T(6.45,8.5,'MÃO NO PEITO','cabeça baixa','be',170),T(9.5,11.7,'A PRÓPRIA VIDA','entregou a Deus','be',150)])
 bl('vigilia',6,'vigilia',12,'iris',[
  S('i','Recorte',foto='17KNOQ',txt='VIGÍLIAS',s=330,y=70,foco='50% 55%',ini='n0'),S(1.5,'Rolo','dir',fotos=fs('1w1QN8 1JfQKR 114vl9 1CBNto 1ocGAF')),S(4.46,'Arte','corta',n='heranca',modo='placa',h=4.9),
  S(6.35,'Cheia','diag',foto='1MF_gv',foco='50% 60%'),S(7.86,'Cheia','esq',foto='1oAf9u',foco='50% 60%'),S(9.2,'Recorte','circ',foto='1rrvfT',txt='DEUS',s=420,y=30,foco='50% 40%',peq='encontro com',ouro=1),
@@ -63,7 +79,7 @@ bl('encontro',7,'encontro',12,'play',[
 bl('algo',8,'algo',12,'queima',[
  S('i','Recorte',foto='1O1gDX',txt='ALGO A MAIS',s=230,y=60,foco='50% 30%',ini='n0'),S(1.54,'Cheia','dir',foto='1vvxjH',foco='50% 40%'),S(3.84,'Cheia','diag',foto='1i273T',foco='50% 40%'),S(5.1,'Cheia','cima',foto='13ZI1t',foco='50% 60%'),
  S(6.46,'Rolo','esq',fotos=fs('1Jf0Dy 1lcpNs 1sl3zk 1E0yvY')),S(8.98,'Cheia','longe',foto='1ZSE8R',foco='50% 40%'),
- S('r0','Video','corta',src='algo',w=686,h=942,lados=fs('1R4VpG 1XUXWE 1Ia1V6 1952LT')),S('r8','Quadro','diag',foto='1LnTj7',foco='50% 50%',inteira=1)],
+ S('r0','Quadro','diag',foto='1LnTj7',foco='50% 50%',inteira=1),S('r8','Video','abre',src='algo',w=686,h=942,lados=fs('1R4VpG 1XUXWE 1Ia1V6 1952LT 1Jf0Dy 1lcpNs 1sl3zk 1E0yvY 1O1gDX 1ZSE8R 1ihHNb 1vvxjH'))],
  [T(2.2,3.75,'DO RASO','tem jovem que cansou','be',200),T(3.95,5.05,'DEUS','quer mais de','be',260,ouro=1),T(5.2,6.4,'PALAVRA','mais da','bd',200),T(7.1,8.9,'PAROU TUDO','no meio da semana, a gente','b',170),T(9.3,10.9,'MAIS FUNDO','e foi','be',200)])
 bl('atend',9,'atend',12,'iris',[
  S('i','Cheia',foto='1cQ6se',foco='50% 55%'),S(1.4,'Cheia','baixo',foto='1CXa0Z'),S(2.9,'Trio','cima',fotos=fs('1_zBas 13rWje 1fZ70G')),S(4.76,'Cheia','diag',foto='1VLr2r'),S(5.85,'Trio','abre',fotos=fs('16l4C9 1S7jFs 1A6wpq')),
@@ -75,7 +91,7 @@ bl('batismo',10,'batismo',12,'ouro',[
  S(6.7,'Frase','circ',cor='batismo',linhas=[dict(x='levantar pra uma',s=84,t='s3'),dict(x='VIDA NOVA',g=1,s=270,t='n7.55',ouro=1)]),S('r0','Leque','corta',fotos=fs('1SUAoW 142EgR 1XmN11 13RwHJ 1J24Pb 1bhXGZ 1Vlieq'))],
  [T(1.4,3.25,'MUDA TUDO','a decisão que','b',190),T(3.4,4.95,'ÁGUAS','descer às','b',230),T(5.05,6.6,'LÁ EMBAIXO','deixar o passado','b',190)])
 bl('bairro',11,'bairro',12,'chicote',[
- S('i','Arte',n='bairro',modo='cubos',h='n0'),S(1.9,'Cheia','cima',foto='1MPNoJ',foco='50% 35%'),S(4.42,'Giro','longe',fotos=fs('1h16bq 11Dsbl 1wllG3 1h16bq')),S(6.55,'Cheia','dir',foto='1qspXN',foco='50% 45%'),S(7.3,'Cheia','esq',foto='1xtzjn',foco='50% 55%'),S(7.98,'Cheia','baixo',foto='1I1hHj'),
+ S('i','Arte',n='bairro',modo='cubos',h='n0'),S(1.9,'Cheia','cima',foto='1MPNoJ',foco='50% 0%'),S(4.42,'Giro','longe',fotos=fs('1h16bq 11Dsbl 1wllG3 1h16bq')),S(6.55,'Cheia','dir',foto='1qspXN',foco='50% 45%'),S(7.3,'Cheia','esq',foto='1xtzjn',foco='50% 55%'),S(7.98,'Cheia','baixo',foto='1I1hHj'),
  S(9.14,'Cheia','circ',foto='1h3KaZ',foco='50% 55%'),S(10.9,'Logo','corta',n='ide',w=1050,cor='bairro'),
  S('r0','Multi','corta',n='bairro',fotos=fs('1MPNoJ 1h16bq 1xtzjn 11Dsbl 1mttLc 1I1hHj 1qspXN 1h3KaZ')),S('r8','Cheia','diag',foto='1mttLc',foco='50% 45%')],
  [T(2.2,4.3,'NÃO FICOU PARADO','quem foi alcançado','be',125),T(4.9,6.5,'4 PAREDES','a FJU saiu das','b',200),T(6.6,7.25,'RUA','pra','be',240),T(7.35,7.95,'QUADRA','pra','bd',220),T(8.0,9.1,'PORTA DE CASA','pra','be',160),T(9.5,10.85,'NÃO ESPERA','porque o Ide','be',190)])
@@ -84,25 +100,19 @@ bl('ide',12,'azul',0,'queima',[
  S(6.95,'Frase','cima',cor='azul',linhas=[dict(x='EIS-ME',g=1,s=300,t='n7.75',modo='soca'),dict(x='AQUI',g=1,s=300,t='n8.1',modo='soca')]),S(8.95,'Ide','circ')],
  [T(1.9,4.5,'MAIS LONGE','essa ordem foi ainda','c',190),T(5.1,6.9,'BRASILÂNDIA','começaram aqui na','be',165),T(9.3,11.9,'PELO BRASIL','a obra de Deus','bd',150)])
 bl('final',13,'azul',16,'ouro',[
- S('i','Parede',fotos=TODAS,cor='azul',cols=9,rows=7),S(2.5,'Logo','corta',n='ide',w=1150,cor='azul',modo='longe'),S(4.9,'Cheia','circ',foto='1TtGBD',foco='50% 45%'),S(6.4,'Cheia','diag',foto='1xdQ3B',foco='50% 50%'),S(8.2,'Frase','cima',cor='ouro',linhas=[dict(x='e segura a',s=100,t='s2'),dict(x='ANSIEDADE',g=1,s=250,t='s8')]),
- S(9.44,'Frase','corta',cor='ouro',linhas=[dict(x='2027',g=1,s=500,t='n9.7',modo='soca',ouro=1)]),S(10.75,'Arte','corta',n='anos50',modo='placa',h=11.72,cor='ouro'),S(13.1,'Parede','longe',fotos=TODAS[::-1],cols=9,rows=7,cor='azul',giro=-1),
- *[S(f'r{i*2}','Cheia',e,foto=k,foco=fo) for i,(k,e,fo) in enumerate((('1pNs9T','corta','50% 40%'),('1_HA2W','esq','50% 45%'),('1fUbIg','dir','50% 45%'),('1bF4u1','cima','50% 40%'),('19uAi4','longe','50% 55%'),('10Xh0R','diag','50% 50%'),('1lgP2G','esq','50% 45%'),('1MPNoJ','circ','50% 35%')))],
+ S('i','Parede',fotos=TODAS,cor='azul',cols=9,rows=7),S(2.18,'Logo','corta',n='ide',w=1150,cor='azul',modo='longe'),S(4.82,'Cheia','circ',foto='1TtGBD',foco='50% 45%'),S(6.3,'Cheia','diag',foto='1xdQ3B',foco='50% 50%'),S(8.06,'Frase','cima',cor='ouro',linhas=[dict(x='e segura a',s=100,t='s2'),dict(x='ANSIEDADE',g=1,s=250,t='n8.84')]),
+ S(9.6,'Frase','corta',cor='ouro',linhas=[dict(x='2027',g=1,s=500,t='n9.78',modo='soca',ouro=1)]),S(10.72,'Frase','longe',cor='ouro',linhas=[dict(x='será o ano do',s=100,t='s2'),dict(x='JUBILEU',g=1,s=330,t='n11.62',ouro=1)]),S(12.25,'Parede','abre',fotos=TODAS[::-1],cols=9,rows=7,cor='azul',giro=-1),
+ *[S(f'r{i*2}','Cheia',e,foto=k,foco=fo) for i,(k,e,fo) in enumerate((('1pNs9T','corta','50% 40%'),('1_HA2W','esq','50% 45%'),('1fUbIg','dir','50% 45%'),('1bF4u1','cima','50% 40%'),('19uAi4','longe','50% 55%'),('10Xh0R','diag','50% 50%'),('1lgP2G','esq','50% 45%'),('1MPNoJ','circ','50% 0%')))],
  S('r16','Frase','corta',cor='azul',linhas=[dict(x='AGRADECEMOS A DEUS',g=1,s=140,t='s3'),dict(x='por nos sustentar até aqui',s=84,t='s14')]),
- S('r24','Frase','circ',cor='ouro',linhas=[dict(x='2027 será o',s=84,t='s3'),dict(x='ANO DO JUBILEU',g=1,s=180,t='s7',ouro=1),dict(x='e a FJU Brasilândia continua cumprindo o Ide',s=66,t='s20')]),
+ S('r24','Frase','circ',cor='ouro',linhas=[dict(x='2027 será o',s=84,t='s3'),dict(x='ANO DO JUBILEU',g=1,s=180,t='s7',ouro=1),dict(x='e a FJU estará cumprindo o Ide neste próximo ano',s=62,t='s20')]),
  S('r36','Capa','corta')],
- [T(0.0,1.05,'UM ANO',None,'c',300),T(1.12,2.45,'HISTÓRIAS','muitas','c',240),T(5.0,8.1,'BRASILÂNDIA','obrigado por fazer parte da FJU','be',160),T(13.2,15.4,'COMEÇANDO','e a gente só tá','c',220)],fimr=50)
+ [T(0.0,.85,'UM ANO',None,'c',300),T(.92,2.15,'HISTÓRIAS','muitas','c',240),T(4.95,8.0,'BRASILÂNDIA','obrigado por fazer parte da FJU','be',160),T(12.7,16.1,'CUMPRINDO O IDE','a FJU vai estar','c',190)],fimr=50)
 
-LEG=dict(cinthya=[(0,2.2,'Olá, eu me chamo Cinthya.'),(2.2,5.15,'Atualmente faço a obra de Deus aqui no estado do Maranhão,'),(5.15,8.6,'mas um dia eu estive aí, na Universal de Vila Brasilândia.')],
- cristopher=[(0,2.6,'Eu estou aqui no estado da Bahia,'),(2.6,5.7,'e o melhor lugar pra se estar é no altar.')],
- bianca=[(0,1.8,'Olá, meu nome é Bianca,'),(1.8,5.35,'e atualmente eu faço a obra de Deus como esposa de pastor'),(5.35,8.2,'aqui no estado do Espírito Santo.')],
- mateus=[(0,1.48,'Estamos servindo a Deus,'),(1.48,3.85,'estamos ajudando outros jovens,'),(3.85,5.5,'estamos ganhando almas.')],
- samuel=[(0,4.4,'E hoje, graças a Deus, estou aqui cumprindo o Ide em Goiás.'),(4.4,7.6,'E eu tenho certeza que eu estou no melhor lugar que eu poderia estar,'),(7.6,10,'que é o centro da vontade de Deus.')],
- elizabeth=[(0,3.1,'E hoje eu faço a obra de Deus como esposa de pastor'),(3.1,6.6,'aqui no estado de Mato Grosso.')],
- renato=[(0,3.95,'Eu estou aqui em Rondônia já faz dois anos e seis meses,'),(3.95,5.7,'e parece que eu cheguei ontem,'),(5.7,7.8,'de tão gostoso que é servir a Deus.')],
- felipe=[(0,1.75,'Aonde um dia eu fui ajudado,'),(1.75,4.1,'hoje eu posso ajudar outros jovens.')],
- thiago=[(0,3.5,'E hoje nós estamos aqui, no ano de 2026,'),(3.5,7.6,'o ano do Ide, cumprindo o Ide do nosso Senhor Jesus.')])
-INFO=[('cinthya','Cinthya','MARANHÃO','MA',1.35,104),('cristopher','Cristopher','BAHIA','BA',1.55,130),('bianca','Bianca','ESPÍRITO SANTO','ES',1.9,84),('mateus','Mateus','RIO DE JANEIRO','RJ',2.1,84),('samuel','Samuel','GOIÁS','GO',1.8,130),('elizabeth','Elizabeth','MATO GROSSO','MT',1.5,96),('renato','Renato','RONDÔNIA','RO',1.35,112),('felipe','Felipe','RORAIMA','RR',1.15,116),('thiago','Thiago','O ANO DO IDE','',1,96)]
+TX=json.load(open(P+'dcompl/textos.json')); LEG={k:v['leg'] for k,v in TX.items()}; DES={k:v['dest'] for k,v in TX.items()}
+INFO=[('cinthya','Cinthya','MARANHÃO','MA',1.35,104),('cristopher','Cristopher','BAHIA','BA',1.55,130),('bianca','Bianca','ESPÍRITO SANTO','ES',1.9,84),('mateus','Mateus','RIO DE JANEIRO','RJ',2.1,84),('samuel','Samuel','GOIÁS','GO',1.8,130),('elizabeth','Elizabeth','MATO GROSSO','MT',1.5,96),('renato','Renato','RONDÔNIA','RO',1.35,112),('felipe','Felipe','RORAIMA','RR',1.15,116),('thiago','Thiago','CUMPRINDO O IDE','',1,96)]
 
+ORD=[i[0] for i in INFO]  # mesma ordem da v1
+TAGS=dict(zip([i[0] for i in INFO],['Maranhão','Bahia','Espírito Santo','Rio de Janeiro','Goiás','Mato Grosso','Rondônia','Roraima','Cumprindo o Ide']))
 ROS=json.load(open(P+'rostos.json'))
 def caixa(x,pos,quadro=False):
     n=len(x['gra']); mx=1660 if pos in('b','c','t') else 1500; w=n*.835*x['s']; sz=x['s']*min(1,mx/w); w=min(w,mx); peq=max(56,sz*.36) if x.get('peq') else 0; h=sz*.95+peq*1.15; wp=len(x.get('peq') or '')*peq*.55; w=max(w,wp)
@@ -152,19 +162,32 @@ def recorta(c):
         z=np.zeros((60,200)); yy=np.linspace(y0,y1,60).astype(int); xx=np.linspace(x0,x1,200).astype(int); ok=(yy>=0)&(yy<h); z[ok]=a[yy[ok]][:,np.clip(xx,0,W_-1)]
         if z.mean()<=.2 and max(q.mean() for q in np.array_split(z,n,1))<=.31: hit=dy; break
     c['dy']=hit if hit is not None else 600; print('   recorte',c['foto'],c['txt'],'desce',hit,'pe em',round(oy+(hit or 0)+h*e))
-OUT=[];t=INTRO=9.72;AUD=[];SFX=[];n=0
+OUT=[];t=INTRO=9.72;AUD=[];SFX=[];n=0;SALTOS=[]
 for q,b in enumerate(B):
+    if b['narr'] in MAPA:
+        g=MAPA[b['narr']]; nn=lambda v:'n'+str(g(float(v[1:]))) if isinstance(v,str) and v[0]=='n' else v
+        for c in b['cenas']:
+            if isinstance(c['a'],(int,float)): c['a']=g(c['a'])
+            for z in('h','t1','t2','clique','ini'):
+                if z in c: c[z]=nn(c[z]) if isinstance(c[z],str) else g(c[z])
+            for l in c.get('linhas',[]): l['t']=nn(l['t'])
+        for x in b['textos']: x['a'],x['b']=g(x['a']),g(x['b'])
     m=MUS[b['id']]; bt=60/m['bpm']; d=D[b['narr']]; dep=0
-    if b['id']=='ide': dep=sum(DEP[i[0]]['dur']+.32 for i in INFO)+.5
+    if b['id']=='ide': dep=sum(DEP[i[0]]['dur']+.6 for i in INFO)+.5
     k=math.ceil((d+.75+dep)/bt/2)*2          # tempos ate o refrao (multiplo de 2)
     if b['id'] not in('ide',): 
         while (k%4): k+=1
         if k*bt-d-.25>2.2: k-=2
     if b['id']=='abertura': k=max(k,24)
+    if b['id'] not in('ide','bairro','final','consag'): k=V1[b['id']]
+    if b['id']=='consag': k=32
     if b['id']=='ide': m['c']=k*bt+m['c']
-    n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt
+    n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
+    if b['id']=='algo': EX=678/FPS; SALTOS.append([round((t+(k+8)*bt+3)*FPS),678,0])
+    if b['id']=='consag': EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
+    L+=EX
     fr=lambda s:round((t+s)*FPS)
-    f0=fr(0); f1=fr(L); beats=[i*bt for i in range(fimb+1)]
+    f0=fr(0); f1=fr(L); beats=[i*bt for i in range((k+8 if b['id']=='algo' else fimb)+1)]
     def an(a):
         if a=='i': return 0
         if isinstance(a,str): return (k+float(a[1:]))*bt
@@ -191,10 +214,11 @@ for q,b in enumerate(B):
         c['b']=[round(x*FPS)-ini for x in beats if ini-1<=x*FPS<fim-3]
         if c['tipo']=='Ide':
             x0=n0+d+.3; it=[]
-            for nome,N,E_,uf,z,s in INFO:
-                de=round(x0*FPS)-ini; du=DEP[nome]['dur']; AUD.append(dict(n=nome,t=round(t+x0,3))); it.append(dict(n=nome,nome=N,estado=E_,uf=uf,z=z,s=s,de=de,dur=round(du*FPS),w=DEP[nome]['w'],h=DEP[nome]['h'],leg=[dict(de=round(a*FPS),ate=round(z_*FPS),t=tt) for a,z_,tt in LEG[nome]])); SFX.append((t+x0-.3,'whoosh',-10)); SFX.append((t+x0+.18,'ouro',-14)); x0+=du+.32
+            for nome,N,E_,uf,z,s in sorted(INFO,key=lambda i:ORD.index(i[0])):
+                de=round(x0*FPS)-ini; x1=(de+ini)/FPS; Q=DEP[nome]; du=Q['dur']; AUD.append(dict(n=nome,t=round(f0/FPS+x1,4))); it.append(dict(n=nome,nome=N,estado=E_,tag=TAGS[nome],uf=uf,z=z,s=s,de=de,dur=round(du*FPS),W=Q['W'],H=Q['H'],L=Q['L'],T=Q['T'],leg=[dict(de=round(a*FPS),ate=round(z_*FPS),t=tt) for a,z_,tt in LEG[nome]],dest=[dict(de=round(a*FPS),ate=round(z_*FPS),p=p_,g=g_,o=o_) for a,z_,p_,g_,o_ in DES[nome]])); SFX.append((t+x0-.3,'whoosh',-10)); SFX.append((t+x0+.18,'ouro',-14)); SFX+=[(t+x0+a+.1,'whoosh',-17) for a,*_ in DES[nome]]+[(t+x0+a+.2,'ouro',-21) for a,*_ in DES[nome]]; x0+=du+.6
             c['itens']=it
         c['de']=ini; c['dur']=fim-ini+sob; c['d']=fim-ini; outc.append(c); T0=t+c['st0']
+        if c['tipo']=='Video' and c['src']=='algo': AUD.append(dict(video='algo',t=(f0+ini)/FPS,fim=t+L))
         # som de cada coisa
         ty=c['tipo']; nb=c['b']
         if i and c['ent']!='corta': SFX.append((T0-.12,'whoosh',-13 if ty!='Cheia' else -14))
@@ -216,7 +240,7 @@ for q,b in enumerate(B):
     if b['id'] in('abertura','final','olimp','help','dance','vigilia'): SFX.append((t+k*bt-2.9,'riser',-15))
     if b['id']!='ide': SFX.append((t+k*bt,'impacto',-8))
     print(b['id'],'ini',round(t,2),'narr+',round(n0,2),'refrao',round(t+k*bt,2),'fim',round(t+L,2),'| seg',round(m['c']-k*bt,2),'->',round(m['c']-k*bt+L,2)); t+=L
-json.dump(dict(fps=FPS,total=round(t*FPS),intro=round(INTRO*FPS),blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)
+json.dump(dict(fps=FPS,total=round(t*FPS),intro=round(INTRO*FPS),saltos=SALTOS,blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)
 json.dump(dict(aud=AUD,sfx=sorted(SFX),dur=t),open(P+'audio.json','w'),ensure_ascii=False)
 us=set(p for b in OUT for c in b['cenas'] for p in c.get('fotos',[])+([c['foto']] if c.get('foto') else [])); print('total',round(t,1),'s; fotos usadas',len(us),'de',len(FT),'faltando',[p for p in us if p not in FT]); 
 print('nao usadas:',' '.join(p+':'+FT[p]['p'][1 if FT[p]['p'][0]=='EVENTOS' else 0][:9] for p in FT if p not in us))

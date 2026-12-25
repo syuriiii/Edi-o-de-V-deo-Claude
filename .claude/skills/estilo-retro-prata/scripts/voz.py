@@ -1,6 +1,6 @@
 import soundfile as sf,numpy as np,glob,torch
 from df.enhance import enhance,init_df
-torch.set_num_threads(3)
+torch.set_num_threads(2)
 m,st,_=init_df()
 for f in sorted(glob.glob('PROJETO_AQUI/dep_*.wav')):
     a,r=sf.read(f,dtype='float32'); assert r==48000

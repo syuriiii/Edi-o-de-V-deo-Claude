@@ -14,4 +14,5 @@ Leia o `MANUAL.md` inteiro antes de montar. Entrega só com `REVISÃO FINAL: LIB
 4. Narração + tempo de cada palavra em `narr/palavras.json`; música em `musica/seg/<bloco>.wav` com refrão em `musica/blocos.json`; separar com demucs.
 5. `linha.py` é o roteiro: cenas e textos presos à palavra falada, cortes na batida, refrão depois da fala. É o exemplo de 2026: troque os blocos.
 6. `node render.mjs pacote` → `P=<projeto> bash st.sh nome 5 quadros` para olhar → `node render.mjs partes pasta 0-199,...`.
-7. `voz.py` (limpa depoimentos) → `mix.py` (mistura) → `ouve.py` (transcreve) → `revisar.py`.
+7. Testemunhos longos: `dep.py` (corta só as pontas) → `compor.py`; vídeo já entregue que mudou: `plano.py` → `montar.py`.
+8. `voz.py` (limpa depoimentos) → `mix.py` (mistura) → `ouve.py` (transcreve) → `revisar.py`.
