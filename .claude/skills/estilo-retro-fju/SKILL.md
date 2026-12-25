@@ -5,7 +5,7 @@ description: Estilo "Retro FJU" da retrospectiva da FJU (Força Jovem Universal)
 
 # Estilo Retro FJU
 
-**Situação (2026-12-24): vídeo final montado com as falas de Yuri e Virgínia, mapa 3D e trilha por evento (`motor/src/filme.tsx`).**
+**Situação (2026-12-25): versão 2 montada (`motor/src/filme.tsx`, 4:17): mini história 3D antes de cada evento, boneco que vira a pessoa e passagens 3D. Leia a parte "Versão 2" do manual, que vale sobre a anterior.**
 
 1. Leia o `MANUAL.md` inteiro.
 2. Fala: skill `decupagem-profissional` (bruto do iPhone: `conversao-hdr` antes). Voz: `tratamento-voz`.

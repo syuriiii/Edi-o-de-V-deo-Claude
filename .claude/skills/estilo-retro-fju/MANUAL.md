@@ -113,3 +113,33 @@ mergulho `fHdJwj8CDY` · passos `TdRqFaQVNR` · galera `lJqWnRkgv9` · mar `p8Gk
 - Vídeo mais curto que a cena congela no último quadro: compare a duração do arquivo com a da cena.
 - Cabeça inteira na filmadora (`Fita` ancora no topo).
 - Primeira panorâmica também se move (vem da ilha inteira); mapa parado parece imagem fixa.
+
+
+# Versão 2: histórias em 3D (pedidos de 2026-12-24, depois da primeira versão)
+O usuário gostou muito da v1 e pediu para ir além: mini história antes de cada evento, boneco que vira a pessoa, transições 3D variadas,
+Yuri sempre recortado (sem o quarto dele atrás) e começo com historinha. **`filme.tsx` agora é a v2 (4:17).** `Fita`, `JanFala`, `ArteTV` e `Voo` saíram.
+
+**Ordem fixa de cada fase:** `Viagem` (mapa) → `Hst` (mini história) → `Arte` (arte oficial) → `Virada` (telão, boneco vira a pessoa) → material → próxima `Viagem`.
+
+| Arquivo | O que tem |
+|---|---|
+| `motor.tsx` + `boneco.ts` | bonecos articulados (`poe`, `andar`, `sentado`, `festa`, `rindo`…), luz com foco, `Cena3D` (entra em mosaico) |
+| `historias.tsx` | 13 histórias; em todas, o mesmo **jovem de capuz**: sozinho no Luau, chuta no fim das Olimpíadas, se emociona no Mega Dance, é ajudado no Mega Help, canta no Sunset, ora na FJU Night, fica na roda do Encontro, bate na porta no Pé no Bairro, é batizado, e no fim ele chama quem assiste |
+| `historia.tsx` | história do Mega Help (logo que vira a cena), `Legenda` (lugar/data, `y` muda a altura) e `Balao` (fala curta, `dir` põe a ponta à direita) |
+| `viradas.tsx` | `Arte`: nasce do fim da história (`onda`, `bola`, `cortina`, `logo`, `sol`, `feixe`, `luz`, `porta`). `Virada`: `queda`, `tv`, `bola`, `cortina`, `giro`, `clarao`, `blocos`, `scan`; a cabeça do boneco cai no lugar da cabeça real (`CAB` = altura do rosto e largura, medidas a olho por fala) |
+| `mapa.tsx` | cada trecho com um jeito de ir: a pé, tocha, skate, ônibus, balão, lanternas, grupo que cresce, bandeira, barco, multidão até 2027 |
+| `filme.tsx` | montagem + passagens 3D (`cubo`, `cuboV`, `carta`, `livro`, `cai`, `portas`), alternadas com as de pixel |
+| `pecas.tsx` | `Fase`, `Cheia`, `Janelas`, `Frase`, `Pessoa`, `Fim` |
+
+**Regras que saíram da conferência**
+- Nenhuma informação inventada: lugar e data só os das artes oficiais. Encontro Jovem sem horário; FJU Night sem endereço.
+- `Entra` usa `isolation:'isolate'`: sem isso a palavra grande fica por cima da passagem de blocos.
+- `Frase` encostada na direita: `x + w` até 1800 (a letra ocupa uns 6% a mais que `w`).
+- Mão que toca a borda direita da gravação fica com corte reto quando a pessoa anda na tela: ache com alfa na última coluna; troque por `Cheia` ou limpe (`limpa_mao.py`).
+- Câmera colada em personagem: esconda quem está no lugar da câmera (`visible=false`).
+- Arte 4:3 em tela cheia: escolha `pos` para o título não cortar em cima.
+- Cena escura: rosto do boneco tem de dar para ver.
+- Artes pequenas (Luau, Mega Dance, Esporte, Encontro) foram ampliadas 2x no Magnific e já estão em `motor/public/arte`.
+
+**Conferir rápido:** `scripts/ver.sh folha.jpg 10,50,90` (quadros soltos) · `scripts/faixa.sh parte.mp4 folha.jpg ini n passo` (movimento) · composição `Teste` (`COMP=Teste`) = histórias em sequência.
+Efeitos novos (Magnific, 2026-12-24; ficam fora do Git): porta, gol, risos, mergulhao, vortice, chuva, cortina, onda, luz, queda.

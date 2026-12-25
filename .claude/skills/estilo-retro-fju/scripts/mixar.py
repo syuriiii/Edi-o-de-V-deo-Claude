@@ -37,9 +37,9 @@ for c in M['cenas']:
     for t,n,v in L:
         if n not in C:C[n]=le(R+f'public/sfx/{n}.wav')
         a=max(0,round((c['ini']/30+t)*SR));x=C[n][:min(6*SR,T-a)].copy()*v;fim=c['fim']*FQ-a
-        if n in('galera','mar','passos','agua'):
+        if n in('galera','mar','passos','agua','chuva','risos','vortice','cortina','onda','queda','real_tv','real_fita'):
             q=np.arange(len(x));x*=(np.interp(q,[0,9600 if n!='passos' else 1],[0,1])*np.interp(q,[fim-6000,fim+9000],[1,0]))[:,None]
-        sfx[a:a+len(x)]+=x*(1-.5*dk[a:a+len(x)])[:,None]
+        sfx[a:a+len(x)]+=x*(1-.68*dk[a:a+len(x)])[:,None]
 o=voz*1.0+mus+sfx*.8
 sf.write('/tmp/mix_b.wav',o*.5,SR,subtype='FLOAT')
 r=subprocess.run(['ffmpeg','-hide_banner','-i','/tmp/mix_b.wav','-af','loudnorm=print_format=json','-f','null','-'],capture_output=True,text=True).stderr;i=float(json.loads(r[r.rindex('{'):])['input_i'])
