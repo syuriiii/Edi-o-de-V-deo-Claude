@@ -100,3 +100,6 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - O fps do bruto é mantido (24 fica 24).
 - Cuidado com a **voz do ponto** (alguém soprando a fala, uns 15 dB mais baixa): cortar pelo volume, não pela transcrição.
 - **Fala nunca cortada:** o corte entra só depois do último som da palavra (o "-ção" tem ~0,1 s de silêncio antes do "ão"; não confundir com fim). Folga de ~0,05 s. Para ajustar cortes de um vídeo já montado: mudar `cortes.json`, renderizar o decupado e rodar `tratamento-voz/scripts/reposicionar.py $P <relatorio_antigo.json>`, que leva legenda, respiros e roteiro para os tempos novos.
+- **"s" final longo e baixinho:** medir pela faixa de 4 a 11 kHz onde o "s" termina e cortar só depois. Pelo volume geral o corte entra cedo e come o "s" ("solicitações", "detalhes", "comerciais").
+- **Destaque embaixo (`y` acima de 1500):** ele tem que sumir antes de a legenda seguinte entrar. Terminar ~0,15 s antes da próxima palavra e olhar o quadro da troca.
+- **Projeto novo (sem `antes_revisao/`):** rodar decupar + `alinhar_texto.py` + `revisao_completa.sh <video> voz`. O modo `dec` é só para vídeo já montado.
