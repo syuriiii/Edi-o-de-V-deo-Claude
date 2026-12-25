@@ -162,7 +162,7 @@ def renderizar(planos, fotos, mc, W, H, fps, total_quadros, audio, saida, ass=No
                 saida_q.write(np.ascontiguousarray(out).tobytes())
                 escritos += 1
             continue
-        cam = mc["cameras"][pl["cam"]]
+        cam = mc["fontes"][pl["fonte"]] if pl.get("fonte") else mc["cameras"][pl["cam"]]
         cx, cy = centros.get(str(pl["cam"]), [0.5, 0.5])
         for k, fr in enumerate(_leitor(cam, pl["src"], pl["n"], W, H, fps)):
             q = pl["q0"] + k

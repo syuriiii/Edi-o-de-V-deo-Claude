@@ -163,9 +163,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         x = round(W * 0.06)
         if tt["tipo"] == "nome":
             ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Nome,,0,0,0,,{{\\pos({x},{round(H * 0.86)})\\fad(0,500)"
-                      f"\\shad0}}" + _datilo(tt["texto"].upper(), 0.0, 0.07))
+                      f"\\shad0\\bord{max(2, round(H * 0.004))}\\3c&H000000&\\3a&H70&\\blur{max(6, round(H * 0.008))}}}" + _datilo(tt["texto"].upper(), 0.0, 0.07))
         else:
-            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Data,,0,0,0,,{{\\pos({x + 4},{round(H * 0.915)})\\fad(0,500)}}"
+            ev.append(f"Dialogue: 2,{_t(tt['ini'])},{_t(tt['fim'])},Data,,0,0,0,,{{\\pos({x + 4},{round(H * 0.915)})\\fad(0,500)\\bord{max(2, round(H * 0.004))}\\3c&H000000&\\3a&H60&\\blur{max(5, round(H * 0.007))}}}"
                       + _datilo(tt["texto"].upper(), 0.0, 0.07))
     with open(saida, "w") as f:
         f.write(cab + "\n".join(ev) + "\n")

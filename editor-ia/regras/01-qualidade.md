@@ -42,5 +42,18 @@ Pedidos que viraram regra. Conferir cada um assistindo o final, não só pela co
 - [ ] **Trilha com arco**: tensão (não melancólica/arrastada) na fase escura → troca para trilha de transformação
       (clássica/épica que cresce) na virada. Nunca a mesma música chata o vídeo todo.
 
+## Segunda pessoa no testemunho (mãe, pai, pastor…), pedido de 2026-12-25
+"Conforme vai avançando a narrativa do Fernando, você vai avançando a narrativa dela… depois que ele faz a
+transformação, entra a parte dela falando da transformação também." Conferir:
+- [ ] **Intercalada pela história, não em bloco**: a apresentação dela ("meu nome é…, o Fernando cresceu na igreja")
+      entra logo depois que ele fala de onde veio; cada fala dela sobre o "antes" entra depois da fala dele sobre o mesmo
+      assunto; o "depois" dela só depois da virada dele. Tira o que repete (se ela conta, a frase igual dele sai).
+- [ ] **Mesmo volume e mesma qualidade**: as duas vozes niveladas fala a fala (o código mede a fala, não o silêncio,
+      e iguala; depois limpeza DeepFilterNet e compressão na trilha inteira de voz). Sem ruído.
+- [ ] **Voz atrás da câmera**: transcreva CADA pedaço dela sozinho (o Whisper da gravação inteira funde "só mais alto"
+      dentro de uma palavra). Nada de "é…", "tá bom?", "pode cortar", pergunta de quem grava.
+- [ ] **Nome dela** datilografado na entrada (`titulos` com `item`), limpo: nenhuma foto dele por cima.
+- [ ] Destaque/foto dele nunca invade o plano dela (o código corta antes).
+
 ## Entrega
 - `~/entregas/<nome>/<nome>_final.mp4`. Resumo curto ao usuário: duração bruta → final, o que saiu, ⚠️ restantes.

@@ -64,6 +64,15 @@ def itens_para_palavras(historia, falas, palavras):
         if "cartela" in it:  # tela da frase: o vídeo "para" e mostra a frase (sem voz, a trilha respira)
             blocos.append({"cartela": it["cartela"], "dur": it.get("dur", 3.2), "item": k, "fundo": it.get("fundo")})
             continue
+        fonte = next((f for f in historia.get("fontes", {}) if f in it), None)
+        if fonte:  # outra pessoa (ex.: a mãe): índices de palavras da transcrição DELA
+            a, b = it[fonte]
+            idx = list(range(a, b + 1))
+            for x, y in it.get("pular", []):
+                idx = [i for i in idx if not x <= i <= y]
+            blocos.append({"idx": idx, "item": k, "ato": bool(it.get("ato")), "fonte": fonte,
+                           **{c: it[c] for c in ("comeca", "conferido", "respiro_antes") if c in it}})
+            continue
         if "t" in it:  # trecho manual em segundos do mestre
             a, b = it["t"]
             idx = [i for i, w in enumerate(palavras) if w["ini"] >= a - 0.05 and w["fim"] <= b + 0.05]
@@ -163,7 +172,7 @@ def linha_do_tempo(peds, palavras, fps):
         n = max(1, round((p["fim"] - p["ini"]) * fps))
         p["fim"] = round(p["ini"] + n / fps, 6)
         p["out_ini"], p["out_fim"], p["quadros"] = quadro / fps, (quadro + n) / fps, n
-        for i in p["palavras"]:
+        for i in ([] if p.get("fonte") else p["palavras"]):   # mapa = só as palavras do protagonista
             w = palavras[i]
             mapa.append({"w": w["w"], "i": i, "ini": round(p["out_ini"] + max(0, w["ini"] - p["ini"]), 3),
                          "fim": round(p["out_ini"] + min(p["fim"], w["fim"]) - p["ini"], 3)})
@@ -237,7 +246,10 @@ def apertar_pausas(peds, palavras, energia, cfg):
             if min(durs) >= minimo:
                 break
             i = int(np.argmin(durs))
-            viz = [j for j in (i - 1, i) if 0 <= j < len(cortes)]
+            # silêncio longo (> 1,2 s) nunca volta: um plano curto é menos ruim que uma travada enorme
+            viz = [j for j in (i - 1, i) if 0 <= j < len(cortes) and cortes[j][1] - cortes[j][0] <= 1.2]
+            if not viz:
+                break
             j = min(viz, key=lambda j: cortes[j][1] - cortes[j][0])
             del cortes[j]
         pedaco = []
@@ -259,3 +271,61 @@ def apertar_pausas(peds, palavras, energia, cfg):
                 q["apertado"] = n > 0
                 out.append(q)
     return out
+
+
+def reparar_bordas(peds, energia, atras=0.5, frente=0.15):
+    """Última garantia de "nunca cortar fala": a borda que ainda cai em cima de voz (o Whisper errou o começo ou o
+    fim da palavra, ou é o rabo da palavra vizinha) vai para o silêncio mais perto — até `atras` s para fora
+    (pega a palavra inteira) ou, se ali é fala colada, até `frente` s para dentro (larga o rabo da vizinha)."""
+    def silencio(t, d, lim, off):
+        k = 0
+        while k * PASSO <= lim:
+            u = t + d * k * PASSO
+            if u < 0 or not energia.voz(u + off):   # o mesmo quadro que a conferência olha
+                # entra mais 40 ms no silêncio (o arredondamento a quadros mexe a borda até 1/fps)
+                for _ in range(4):
+                    v = u + d * PASSO
+                    if v < 0 or energia.voz(v + off) or energia.voz(v + d * PASSO + off):
+                        break
+                    u = v
+                return max(u, 0.0)
+            k += 1
+        return None
+    for k, p in enumerate(peds):
+        if "cartela" in p:
+            continue
+        ant = peds[k - 1] if k else None
+        nxt = peds[k + 1] if k + 1 < len(peds) else None
+        if not p.get("costura") and energia.voz(p["ini"] + 0.005):
+            t = silencio(p["ini"], -1, atras, 0.005)
+            if t is not None and ant and "cartela" not in ant and ant.get("fonte") == p.get("fonte") and t < ant["fim"]:
+                t = None
+            t = t if t is not None else silencio(p["ini"], +1, frente, 0.005)
+            if t is not None:
+                p["ini"] = round(t, 3)
+        if not (nxt and nxt.get("costura")) and energia.voz(p["fim"] - 0.005):
+            t = silencio(p["fim"], +1, atras, -0.005)
+            if t is not None and nxt and "cartela" not in nxt and nxt.get("fonte") == p.get("fonte") and t > nxt["ini"]:
+                t = None
+            t = t if t is not None else silencio(p["fim"], -1, frente, -0.005)
+            if t is not None:
+                p["fim"] = round(t, 3)
+    for k, p in enumerate(peds):   # folga de até 30 ms de silêncio para fora (o arredondamento a quadros não pisa na fala)
+        if "cartela" in p:
+            continue
+        ant = peds[k - 1] if k else None
+        nxt = peds[k + 1] if k + 1 < len(peds) else None
+        mesmo = lambda q: q and "cartela" not in q and q.get("fonte") == p.get("fonte")
+        if not p.get("costura"):
+            for _ in range(3):
+                v = p["ini"] - PASSO
+                if v < 0 or energia.voz(v + 0.005) or energia.voz(v - PASSO + 0.005) or (mesmo(ant) and v < ant["fim"]):
+                    break
+                p["ini"] = round(v, 3)
+        if not (nxt and nxt.get("costura")):
+            for _ in range(3):
+                v = p["fim"] + PASSO
+                if energia.voz(v - 0.005) or energia.voz(v + PASSO - 0.005) or (mesmo(nxt) and v > nxt["ini"]):
+                    break
+                p["fim"] = round(v, 3)
+    return peds

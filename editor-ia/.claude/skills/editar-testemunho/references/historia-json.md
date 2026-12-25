@@ -32,9 +32,17 @@
  "transicoes": {"pasta": "~/projetos/joao/transicoes", "abertura": [13], "trevas": [7, 2, 18], "virada": [11], "luz": [19, 8]},
    // nº = "Transição -N.mp4" da pasta do cliente (ou nome do arquivo); entram na entrada/saída de cada tela de frase
  "galeria": {"trevas": ["~/projetos/joao/fundos/galeria_escura1.png"], "luz": ["~/projetos/joao/fundos/galeria_clara1.png"]},
- "legenda": true
+ "legenda": true,
+ // segunda pessoa (mãe, pai…): vídeo próprio, transcrita sozinha (mae_transcricao.json ao lado do vídeo)
+ "fontes": {"mae": {"video": "~/projetos/joao/mae/mae.mp4", "centro": [0.5, 0.42]}}
 }
 ```
+Itens da outra pessoa na `sequencia` (índices de palavras da transcrição DELA; ela é decupada com o áudio dela):
+`{"mae": [10, 47], "pular": [[14, 15]], "respiro_antes": 0.3}` · `{"mae": [356, 386], "comeca": 154.03, "conferido": true}`
+- `comeca`: início exato (s) medido no áudio quando o Whisper errou o começo; `conferido`: a borda foi ouvida/transcrita
+  sozinha (fala colada sem silêncio: corte no limite vogal→consoante). `respiro_antes`: respiro antes da 1ª fala dela.
+- Título dela: `{"item": 3, "texto": "Vânia", "tipo": "nome"}`, `{"item": 3, "texto": "mãe do Fernando", "atraso": 1.4}`.
+- Câmera única: alterna aberto/fechado a cada corte, com push lento. Voz igualada à dele automaticamente.
 - Toda foto vira quadro na **galeria** (regras/03): `fase` antes → parede escura com luminária; virada/depois → parede
   branca com sol. Paredes: gere no Magnific (prompt em regras/03: sala de museu vazia, lambris, luminária de quadro /
   parede branca com sol da janela; sem pessoas, sem texto) e liste em `"galeria"`.

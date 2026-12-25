@@ -2,6 +2,17 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-25: v0.6 (segunda pessoa no testemunho)
+- `"fontes"` + itens `{"mae": [i, j]}`: outra pessoa com vídeo, transcrição e energia próprios, intercalada na história.
+  Pedido: "conforme vai avançando a narrativa do Fernando, você vai avançando a narrativa dela… o volume dele e o dela
+  tem que estar normalizado… sem ruído".
+- Voz da outra pessoa igualada à do protagonista pelo nível da FALA antes da limpeza (DeepFilterNet) e da compressão.
+- `reparar_bordas`: toda borda de corte que ainda pisa em voz vai para o silêncio mais perto (o Whisper erra o começo).
+- Silêncio > 1,2 s sempre sai, mesmo deixando um plano curto (antes um pedaço < 1,7 s podia devolver 6 s de silêncio).
+- Trilha sem loop mais curta que o vídeo: repete um trecho do meio onde a música casa consigo, saltando um número
+  inteiro de compassos (a batida não tropeça na emenda); o final continua no fim.
+- Foto e destaque dele nunca cobrem a outra pessoa; títulos com halo escuro suave (lê em fundo claro).
+
 ## 2026-12-23: v0.5
 - Testemunho **sem legenda de baixo**; o texto vem nos destaques, que viram 10–14 por vídeo (toda frase forte).
   Pedido: "a legenda de baixo pode remover… tá cheia de problema… se é algo que merece o efeito de destaque, pode botar".

@@ -15,7 +15,7 @@ import sys
 
 from . import destaque3d, cameras, conferencia, falantes, legenda, montagem, motion, multicam, render, trilha
 from .transcrever import transcrever
-from .util import ASSETS, SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, tc
+from .util import ASSETS, SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, sonda, tc
 
 EXT = (".mp4", ".mov", ".m4v", ".mkv")
 
@@ -101,8 +101,54 @@ def montar(a):
     cfg["fps"] = fps
     # 1. decupagem → pedaços com bordas seguras
     blocos = montagem.itens_para_palavras(hist, falas, palavras)
-    peds = montagem.pedacos(blocos, palavras, en, cfg["decupagem"])
-    peds = montagem.apertar_pausas(peds, palavras, en, cfg["decupagem"])
+    # outras pessoas (ex.: a mãe): vídeo próprio, transcrição própria, energia própria
+    fontes, mc["fontes"], fontes_en, fontes_wav = {}, {}, {}, {}
+    for nome_f, fd in hist.get("fontes", {}).items():
+        arq = os.path.expanduser(fd["video"])
+        base = os.path.splitext(arq)[0]
+        if not os.path.exists(base + "16.wav"):
+            sh(["ffmpeg", "-y", "-v", "error", "-i", arq, "-vn", "-ac", "1", "-ar", "16000", base + "16.wav"])
+        tr = transcrever(base + "16.wav", base + "_transcricao.json")
+        xf, _ = ler_wav(base + "16.wav")
+        fontes[nome_f] = (tr["palavras"], montagem.Energia(xf))
+        fontes_en[nome_f] = fontes[nome_f][1]
+        fontes_wav[nome_f] = arq
+        info = sonda(arq)
+        mc["fontes"][nome_f] = {"arq": arq, "offset": 0.0, "w": info["w"], "h": info["h"], "fps": info["fps"], "hdr": info["hdr"]}
+        cfg["cameras"].setdefault("centro", {}).setdefault(nome_f, fd.get("centro", [0.5, 0.42]))
+    peds, run = [], []
+
+    def decupar(run):
+        f = run[0].get("fonte")
+        pal, ene = fontes[f] if f else (palavras, en)
+        ps = montagem.apertar_pausas(montagem.pedacos(run, pal, ene, cfg["decupagem"]), pal, ene, cfg["decupagem"])
+        ps = montagem.reparar_bordas(ps, ene)
+        for p in ps:
+            if f:
+                p["fonte"] = f
+        return ps
+    for b in blocos:   # cada trecho seguido da mesma pessoa é decupado com o áudio e as palavras DELA
+        if run and run[-1].get("fonte") != b.get("fonte"):
+            peds += decupar(run)
+            run = []
+        run.append(b)
+    if run:
+        peds += decupar(run)
+    for b in blocos:   # ajuste fino da entrada de um item (medido no áudio): começo exato, respiro antes da 1ª fala
+        p0 = next((p for p in peds if p.get("item") == b["item"] and "cartela" not in p), None)
+        if not p0:
+            continue
+        if "comeca" in b:   # vale para o pedaço dessa pessoa que contém o instante (a decupagem pode ter unido itens)
+            p0 = next((p for p in peds if "cartela" not in p and p.get("fonte") == b.get("fonte")
+                       and p["ini"] - 0.6 <= b["comeca"] < p["fim"]), p0)
+            p0["ini"] = float(b["comeca"])
+            p0["conferido"] = bool(b.get("conferido"))   # borda conferida por ouvido/transcrição do pedaço
+        if b.get("respiro_antes"):
+            ene = fontes[b["fonte"]][1] if b.get("fonte") else en
+            t = p0["ini"]
+            while p0["ini"] - t < b["respiro_antes"] and t - 0.01 > 0 and not ene.voz(t - 0.01):
+                t -= 0.01
+            p0["ini"] = round(t, 3)
     fim_max = min(c["cobre"][1] for c in mc["cameras"] if c["cobre"][0] <= peds[-1]["ini"]) - 0.05
     if "cartela" not in peds[-1]:
         peds[-1]["fim"] = min(peds[-1]["fim"] + cfg["respiro_final"], fim_max)   # ~1 s de respiro no final
@@ -138,7 +184,11 @@ def montar(a):
         idx = [i for i in range(f["p0"] + d.get("de", 0), f["p0"] + d.get("ate", 999) + 1) if i in pos and i <= f["p1"]]
         if idx:
             ini = pos[idx[0]]["ini"] - 0.05
-            destaques.append({"ini": ini, "fim": max(pos[idx[-1]]["fim"] + 0.7, ini + 1.8), "linhas": d["linhas"]})
+            fim = max(pos[idx[-1]]["fim"] + 0.7, ini + 1.8)
+            k = next((k for k, p in enumerate(peds) if p["out_ini"] <= pos[idx[-1]]["ini"] < p["out_fim"]), None)
+            if k is not None and k + 1 < len(peds) and peds[k + 1].get("fonte"):   # não invade a outra pessoa
+                fim = min(fim, peds[k]["out_fim"] - 0.05)
+            destaques.append({"ini": ini, "fim": fim, "linhas": d["linhas"]})
     destaques.sort(key=lambda d: d["ini"])
     for d1, d2 in zip(destaques, destaques[1:]):   # destaque nunca encosta no seguinte
         d1["fim"] = min(d1["fim"], d2["ini"] - 0.15)
@@ -173,6 +223,11 @@ def montar(a):
         livre = ini + dur + 0.4
     for f in fotos:  # foto nunca briga com destaque: encurta até 0,2 s antes dele (ou sai, se ficar < 1,5 s)
         f["_pedido"] = (round(f["q0"] / fps, 2), round((f["q0"] + f["n"]) / fps, 2))
+        for p in peds:   # nem cobre a outra pessoa (a mãe entra limpa, com o nome dela)
+            if p.get("fonte") and f["q0"] < round(p["out_fim"] * fps) and f["q0"] + f["n"] > round(p["out_ini"] * fps):
+                f["n"] = max(0, round(p["out_ini"] * fps) - f["q0"])
+                if f.get("tela"):
+                    f["tela"]["dur"] = f["n"] / fps
         for d in destaques:
             fa, fb = f["q0"] / fps, (f["q0"] + f["n"]) / fps
             if fa < d["fim"] and fb > d["ini"]:
@@ -231,16 +286,22 @@ def montar(a):
     # 4. legenda, som, imagem
     titulos = []
     for tt in hist.get("titulos", []):  # nome na abertura / ano / lugar (como na referência)
-        w = ancora(tt["s"], tt.get("palavra"))
+        w = ancora(tt["s"], tt.get("palavra")) if "s" in tt else None
         if w:
             titulos.append({"ini": w["ini"] - 0.1, "fim": w["ini"] - 0.1 + tt.get("dur", 2.8), "texto": tt["texto"],
                             "tipo": tt.get("tipo", "data")})
+        elif "item" in tt:   # título na entrada de outra pessoa (nome da mãe etc.)
+            p0 = next((p for p in peds if p["item"] == tt["item"]), None)
+            if p0:
+                ini = p0["out_ini"] + tt.get("atraso", 0.4)
+                titulos.append({"ini": ini, "fim": ini + tt.get("dur", 2.8), "texto": tt["texto"], "tipo": tt.get("tipo", "data")})
     if "legenda_fala" in hist:
         cfg["legenda"]["fala"] = bool(hist["legenda_fala"])
     ass = legenda.gerar(mapa, destaques, W, H, os.path.join(T, "legenda.ass"), cfg["legenda"], hist.get("correcoes"), titulos) \
         if hist.get("legenda", True) else None
     print(f"[som] voz + trilha ({tc(total)})")
-    v = trilha.voz(peds, os.path.join(T, "mestre48.wav"), fps, os.path.join(T, "voz.wav"), limpar=not a.rascunho)
+    v = trilha.voz(peds, os.path.join(T, "mestre48.wav"), fps, os.path.join(T, "voz.wav"), limpar=not a.rascunho,
+                   fontes=fontes_wav)
     teclas, tracos = [], []
     for f in com_tela:
         tk, _ = motion.teclas(f["tela"])
@@ -280,7 +341,7 @@ def montar(a):
             os.path.join(pasta_q, f"{t:07.2f}.jpg")])
     gravar_json(os.path.join(T, "linha_do_tempo.json"), {"peds": peds, "planos": planos, "fotos": [{k: v for k, v in f.items() if k != "obj"} for f in fotos],
                                                          "destaques": destaques, "virada": virada, "atos": marcos_atos})
-    ok, txt = conferencia.conferir(P, peds, planos, mapa, falas, palavras, en, fotos, destaques, saida, cfg)
+    ok, txt = conferencia.conferir(P, peds, planos, mapa, falas, palavras, en, fotos, destaques, saida, cfg, fontes_en)
     print(txt)
     if not a.rascunho and ok:
         dest = os.path.expanduser(f"~/entregas/{nome}/")

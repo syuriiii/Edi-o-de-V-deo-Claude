@@ -23,14 +23,39 @@ def _carregar(arq, sr=SR_MIX):
     return ler_wav(tmp)[0]
 
 
-def voz(peds, audio48, fps, destino, limpar=True):
+def _nivel_fala(segs):
+    """Nível da FALA (não do silêncio): média RMS dos 50% de janelas de 20 ms mais fortes acima de -50 dBFS."""
+    j = int(0.02 * SR_MIX)
+    r = []
+    for s in segs:
+        if len(s) >= j:
+            b = s[: len(s) // j * j].reshape(-1, j)
+            r.append(np.sqrt((b ** 2).mean(1)))
+    r = np.concatenate(r) if r else np.ones(1)
+    r = r[r > 10 ** (-50 / 20)]
+    return float(np.sqrt((np.sort(r)[len(r) // 2:] ** 2).mean())) if len(r) else 1.0
+
+
+def voz(peds, audio48, fps, destino, limpar=True, fontes=None):
     x = _carregar(audio48)
+    xs = {f: _carregar(arq) for f, arq in (fontes or {}).items()}
+    trecho = lambda src, p: src[int(round(p["ini"] * SR_MIX)): int(round(p["ini"] * SR_MIX)) + int(round(p["quadros"] / fps * SR_MIX))]
+    ref = _nivel_fala([trecho(x, p) for p in peds if "cartela" not in p and not p.get("fonte")])
+    ganho = {}
+    for f, src in xs.items():   # cada pessoa no mesmo nível de fala do protagonista (cliente: "volume dele e dela normalizado")
+        g = ref / max(_nivel_fala([trecho(src, p) for p in peds if p.get("fonte") == f]), 1e-6)
+        ganho[f] = float(np.clip(g, 0.1, 12))
+        print(f"  voz de '{f}': ganho {20 * np.log10(ganho[f]):+.1f} dB para igualar à do protagonista")
     partes = []
     for k, p in enumerate(peds):
-        a = int(round(p["ini"] * SR_MIX))
         n = int(round(p["quadros"] / fps * SR_MIX))
         q = np.zeros(n, np.float32)
-        seg = x[a: a + n] if "cartela" not in p else np.zeros(0, np.float32)
+        if "cartela" in p:
+            seg = np.zeros(0, np.float32)
+        elif p.get("fonte"):
+            seg = trecho(xs[p["fonte"]], p) * ganho[p["fonte"]]
+        else:
+            seg = trecho(x, p)
         q[: len(seg)] = seg
         f = int(0.006 * SR_MIX)
         if not p.get("costura"):                                   # costura = fala contínua: sem fade na emenda
@@ -67,6 +92,70 @@ def voz(peds, audio48, fps, destino, limpar=True):
 def _nivelar(m, alvo_db=-19.0):
     r = np.sqrt((m ** 2).mean()) + 1e-9
     return m * 10 ** (alvo_db / 20) / r
+
+
+def _compasso(m):
+    """Duração do compasso (s), pelo fluxo espectral: maior pico de autocorrelação entre 1,5 e 3,6 s, refinado."""
+    h = int(0.01 * SR_MIX)
+    jan = np.lib.stride_tricks.sliding_window_view(m, 2048)[::h][:, :2048]
+    esp = np.log1p(np.abs(np.fft.rfft(jan * np.hanning(2048), axis=1)))
+    fl = np.maximum(0, np.diff(esp, axis=0)).sum(1)
+    fl = fl - fl.mean()
+    ac = np.correlate(fl, fl, "full")[len(fl) - 1:]
+    a, b = 150, min(360, len(ac) - 2)
+    k = a + int(np.argmax(ac[a:b]))
+    y0, y1, y2 = ac[k - 1], ac[k], ac[k + 1]
+    k = k + 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2 + 1e-12)      # pico sub-quadro
+    return k * 0.01
+
+
+def _estender(m, n, folga=2.5):
+    """Faixa sem loop mais curta que o vídeo: repete um trecho do MEIO dela no ponto em que a música se parece
+    consigo mesma (o que vem depois dos dois pontos soa igual), então a emenda some e o acorde final continua no
+    fim do vídeo. Falta até `folga` s no fim vira respiro (a faixa acaba um pouco antes)."""
+    falta = n - len(m)
+    if falta <= 0:
+        return m[:n]
+    h = int(0.05 * SR_MIX)                    # quadros de 50 ms: espectro grosso (bandas em escala log)
+    q = len(m) // h
+    fr = m[: q * h].reshape(q, h)
+    esp = np.abs(np.fft.rfft(fr * np.hanning(h), axis=1))
+    bordas = np.unique(np.geomspace(2, esp.shape[1] - 1, 40).astype(int))
+    bandas = np.log1p(np.stack([esp[:, a:b].sum(1) for a, b in zip(bordas, bordas[1:])], 1))
+    bandas = (bandas - bandas.mean(0)) / (bandas.std(0) + 1e-6)
+    jan = 60                                  # compara 3 s depois de cada ponto
+    norm_ = lambda v: v / (np.linalg.norm(v) + 1e-9)
+    # o salto é um número INTEIRO de compassos: a batida nunca tropeça na emenda
+    cp = _compasso(m)
+    folga = max(folga, cp + 0.3)
+    melhor = None
+    for k in (1, 2, 3):                       # o trecho repetido k vezes cobre o que falta
+        nb = [c for c in range(1, 200) if falta / SR_MIX - folga <= k * c * cp <= falta / SR_MIX]
+        for i in range(int(q * 0.15), int(q * 0.7)):
+            for c in nb:
+                d = c * cp / 0.05                 # em quadros de 50 ms (fração: a emenda usa o tempo exato)
+                j = i + int(round(d))
+                if d < 120 or j + jan >= q * 0.85:   # trecho >= 6 s, e a emenda longe do final
+                    continue
+                s = float(norm_(bandas[i:i + jan].ravel()) @ norm_(bandas[j:j + jan].ravel()))
+                s += 0.03 if c % 4 == 0 else 0.0      # frase inteira (4 compassos) soa mais natural
+                if melhor is None or s > melhor[0]:
+                    melhor = (s, i, c, k)
+        if melhor and melhor[0] > 0.6:
+            break
+    if not melhor:
+        return np.pad(m, (0, falta))[:n]
+    s, i, c, k = melhor
+    a = i * h
+    b = a + int(round(c * cp * SR_MIX))       # tempo exato do salto (compassos inteiros)
+    cf = int(0.08 * SR_MIX)                   # emenda curtinha (o ponto já casa)
+    out = m[:b]
+    for _ in range(k):
+        seg = m[a: b] if _ < k - 1 else m[a:]
+        out = np.concatenate([out[:-cf], out[-cf:] * np.linspace(1, 0, cf) + seg[:cf] * np.linspace(0, 1, cf), seg[cf:]])
+    print(f"  trilha estendida: repete {a / SR_MIX:.2f}–{b / SR_MIX:.2f} s ×{k} = {c} compassos de {cp:.3f} s "
+          f"(semelhança {s:.2f})")
+    return np.pad(out, (0, max(0, n - len(out))))[:n]
 
 
 def _loop(m, n):
@@ -140,7 +229,7 @@ def mix(voz_arr, total, marcos, musicas, cfg, destino):
         cf_sai = 0.25 if (j + 1 < len(faixas) and virada is not None and abs(t1 - virada) < 0.05) else (4.0 if j + 1 < len(faixas) else 0.0)
         k0, k1 = int(max(0.0, t0 - cf / 2) * SR_MIX), min(n, int((t1 + cf_sai / 2) * SR_MIX))
         sinal = _nivelar(_carregar(arq))[int(ofs * SR_MIX):]
-        trecho = _loop(sinal, k1 - k0) if (len(f) < 4 or f[3]) else np.pad(sinal, (0, max(0, k1 - k0 - len(sinal))))[: k1 - k0]
+        trecho = _loop(sinal, k1 - k0) if (len(f) < 4 or f[3]) else _estender(sinal, k1 - k0)
         # "loop": false = a faixa termina no final dela (com o acorde final), nunca recomeça no fim do vídeo
         g = np.ones(k1 - k0, np.float32)
         fi, fo = int(cf * SR_MIX), int(cf_sai * SR_MIX)

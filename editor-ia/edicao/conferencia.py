@@ -7,7 +7,7 @@ from .trilha import medir_lufs
 from .util import sonda, tc
 
 
-def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaques, video, cfg):
+def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaques, video, cfg, fontes_en=None):
     itens = []
 
     def item(ok, txt):
@@ -19,14 +19,15 @@ def conferir(proj, peds, planos, mapa, falas, palavras, energia, fotos, destaque
     for k, p in enumerate(peds):
         if "cartela" in p:
             continue
+        en_p = (fontes_en or {}).get(p.get("fonte"), energia)
         bordas = []
-        if not p.get("costura"):
+        if not p.get("costura") and not p.get("conferido"):
             bordas.append((p["ini"] + 0.005, "início"))
         if not (k + 1 < len(peds) and peds[k + 1].get("costura")):
             bordas.append((p["fim"] - 0.005, "fim"))
         for t, lado in bordas:
-            if energia.voz(t) and not energia.no_vale(t):
-                viz = [w for w in palavras if w["ini"] - 0.1 <= t <= w["fim"] + 0.1]
+            if en_p.voz(t) and not en_p.no_vale(t):
+                viz = [] if p.get("fonte") else [w for w in palavras if w["ini"] - 0.1 <= t <= w["fim"] + 0.1]
                 cortadas.append(f"{lado} {tc(p['out_ini'] if lado == 'início' else p['out_fim'])} "
                                 f"('{viz[0]['w'] if viz else '?'}')")
     item(not cortadas, "nenhuma fala cortada no início/fim" + (": " + "; ".join(cortadas[:8]) if cortadas else ""))

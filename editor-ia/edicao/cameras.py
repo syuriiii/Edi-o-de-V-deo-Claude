@@ -39,7 +39,7 @@ def planejar(peds, palavras, mc, atos_por_item, cfg):
     frente = cfg.get("frente", 0)
     planos, cam_ant, zoom_ant = [], None, None
     for ip, p in enumerate(peds):
-        if "cartela" in p:
+        if "cartela" in p or p.get("fonte"):
             continue
         ato = atos_por_item.get(p["item"], "antes")
         regra = cfg["atos"].get(ato, cfg["atos"]["antes"])
@@ -66,7 +66,16 @@ def planejar(peds, palavras, mc, atos_por_item, cfg):
 def em_quadros(planos, peds, fps):
     """Converte os planos (tempo mestre) para quadros de saída, colados aos quadros dos pedaços."""
     out, i = [], 0
+    aberto = True
     for ip, p in enumerate(peds):
+        if p.get("fonte"):   # outra pessoa, câmera única: cada pedaço é um plano; alterna aberto/fechado a cada corte
+            if not (ip and peds[ip - 1].get("fonte") == p["fonte"]):
+                aberto = True
+            z = "push:1.0-1.05" if aberto else "push:1.16-1.21"
+            aberto = not aberto
+            out.append({"fonte": p["fonte"], "cam": p["fonte"], "zoom": z, "ato": "fonte", "corte": True, "ped": ip,
+                        "q0": round(p["out_ini"] * fps), "n": p["quadros"], "src": p["ini"], "ini": p["ini"], "fim": p["fim"]})
+            continue
         if "cartela" in p:
             out.append({"cartela": p["cartela"], "fundo": p.get("fundo"), "cam": -1, "zoom": "cartela", "ato": "cartela", "corte": True,
                         "q0": round(p["out_ini"] * fps), "n": p["quadros"], "src": 0.0, "ini": 0.0, "fim": 0.0})
@@ -97,6 +106,8 @@ def segurar_apos_fotos(planos, fotos, fps, segurar=1.8, destaques=()):
             if j is None or j == 0:
                 break
             p, ant = planos[j], planos[j - 1]
+            if p.get("fonte") or ant.get("fonte"):   # nunca estica foto por cima da outra pessoa
+                break
             if not p.get("corte") and p.get("ped") == ant.get("ped") and "cartela" not in ant:
                 ant["n"] += p["n"]                    # desfaz a troca: o plano anterior continua
                 ant["fim"] = p["fim"]
