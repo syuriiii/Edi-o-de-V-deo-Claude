@@ -53,3 +53,5 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - Fundo musical longo: separar 4 stems (demucs com `OMP_NUM_THREADS=1`; com o render junto, várias linhas travam) e usar harmonia + baixo + bateria baixa + um rabo longo da própria harmonia (`cama()`), senão a música some nas pausas da faixa.
 - Dois `compor.py` ao mesmo tempo é o máximo com 15 GB de memória.
 - Selfie com a cabeça no topo da foto: `foco='50% 0%'`; conferir o quadro na folha final.
+- Fim de testemunho: se a pessoa fica parada mais de ~0,5 s depois da última palavra, adiantar a saída da janela (diminuir `dur` do item) e não deixar encarando a câmera.
+- Envio pelo chat aceita até 500 MB: vídeo longo sai com CRF 23 preset medium (23 min ≈ 450 MB); a versão CRF 20 passa do limite.
