@@ -13,7 +13,7 @@ out.append(fade(x[a:]));y=np.concatenate(out);END=LEAD+58.45+sum(d for _,d in P)
 y=np.concatenate([y,np.zeros(max(0,int(DUR*sr)-len(y)))])[:int(DUR*sr)];sf.write('voz.wav',y,sr)
 V=lambda t:t+LEAD+sum(d for p,d in P if t>p)
 W=[]
-for a,b,w in json.load(open('audio/palavras.json')):
+for a,b,w in json.load(open('audio/palavras_ok.json')):
     if w.startswith('-'):W[-1][1]=b;W[-1][2]+=w
     else:W.append([a,b,w])
 G='''Você não precisa|destruir uma casa

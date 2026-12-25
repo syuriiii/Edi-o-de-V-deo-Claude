@@ -10,7 +10,7 @@ Primeiro vídeo feito com ele: "A casa abandonada" (1080×1920, 30 fps, 62,6 s, 
 - `src/ext.js` casa e jardim · `src/room.js` sala (trinca, goteira, poeira, janela, livro, celular) · `src/sets2.js` quarto com despertador e fachada da FJU com a logo oficial.
 - `src/shots.js`: as cenas, com o tempo da fala original (`V(t)` converte para o tempo final).
 - `src/main.js`: cor, brilho, legenda branca com sombra e passagem em blocos (`tr`).
-- `voz.py` respiros, tempos e legendas · `mix.py` música, efeitos e volume · `render.sh` render em 4 partes · `see.sh` folha de quadros.
+- `voz.py` respiros, tempos e legendas · `mix.py` música, efeitos e volume · `render.sh` render em 4 partes · `see.sh` folha de quadros · `fecha.sh` junta imagem e som.
 
 ## Como usar em outro roteiro
 1. Copiar a pasta para `~/projetos/<nome>/motor` (os `.py` e o `render.sh` ficam um nível acima) e rodar `npm i --ignore-scripts three@0.169.0 @fontsource/poppins`.
@@ -24,3 +24,7 @@ Primeiro vídeo feito com ele: "A casa abandonada" (1080×1920, 30 fps, 62,6 s, 
 - Mão preta na frente do rosto parece boca: levar o braço para o lado.
 - Desgaste por mancha (`dec`), não por bloco solto, que vira camuflagem.
 - Com `faster-whisper`, usar `av==16.1.0`: a versão mais nova falha em `metadata_errors`.
+- O tempo por palavra do Whisper adianta a palavra depois de pausa (até 0,5 s). Corrigir pelo silêncio real do áudio (`silencedetect`) e salvar em `audio/palavras_ok.json`, que é o que o `voz.py` lê.
+- Efeito em cima do começo de uma palavra come a palavra: transcrever a mixagem pronta e comparar com o roteiro; baixar o efeito onde divergir.
+- Cena de costas: o personagem precisa de cabelo na nuca (já está no `boy.js`).
+- Sons do primeiro vídeo: gerados no Magnific (`audio_sfx_generate`, 5 créditos por segundo). Músicas: Mixkit, "Silent Descent" (tensão) e "A New Life" (virada), de Eugenio Mininni.

@@ -41,13 +41,13 @@ for i,q in enumerate([9.7,10.16,10.52,10.92]):som(['gota1','gota2'][i%2],V(q),-1
 for i,q in enumerate([38.6,39.7,40.75,41.75]):som(['gota1','gota2'][i%2],V(q),-15,fin=.003)
 som('envelhece',V(15.7),-10,ini=.5,dur=V(18.95)-V(15.7)+.3,fout=.6);som('grave',V(17.7),-14,fin=.02)
 som('blocos',V(22.2)-.05,-13);som('grave',V(22.25),-17,fin=.02)
-som('alarme',V(27.95),-17,dur=V(29.36)-V(27.95),fout=.03);som('alarme',V(29.79),-17,dur=V(30.12)-V(29.79),fout=.03)
+som('alarme',V(27.9),-26,dur=.85,fout=.03);som('alarme',V(28.78),-19,dur=V(29.36)-V(28.78),fout=.03);som('alarme',V(29.79),-17,dur=V(30.12)-V(29.79),fout=.03)
 for q in (29.36,30.12):som('livro',V(q)-.03,-16,ini=1.07,dur=.25,fin=.004,af='asetrate=44100*1.5,aresample=48000')
 som('vibra',V(31.42),-21);som('livro',V(33.2)-1.1,-11)
 rg=np.random.default_rng(3)
 for q in range(3):# passagem dos dias: sopro grave e suave
     d=int(.8*SR);n=np.cumsum(rg.standard_normal(d));n=n-np.convolve(n,np.ones(400)/400,'same');n*=np.sin(np.linspace(0,np.pi,d))**2;n=n/np.abs(n).max()*db(-19);i=int((V(35.42)+(V(38.05)-V(35.42))*(q+.5)/3-.4)*SR);fx[i:i+d]+=n[:,None]
-som('grave',V(39.3),-12,fin=.02);som('blocos',V(42.75)-.05,-15)
+som('grave',V(39.3),-19,fin=.02);som('blocos',V(42.75)-.05,-15)
 som('passos',V(45.55),-15);som('janela',V(47.78)-.95,-9);som('pano',V(49.02),-14,dur=1.4);som('constroi',V(50.32),-12,dur=2.1,fout=.5)
 som('janela',V(53.92)-.95,-11);som('brilho',V(57.36)-1.15,-10)
 fx=fx[:N];mix=voz+mus+fx;mix*=db(-14-lufs(mix));ff(['-y','-af','alimiter=limit=0.84:attack=3:release=80:level=0','-c:a','pcm_s16le','mix.wav'],mix)
