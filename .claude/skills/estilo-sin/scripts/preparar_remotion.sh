@@ -9,6 +9,7 @@ mkdir -p "$DEST/public/fonts" "$DEST/public/sfx" "$DEST/public/broll"
 cp -r --update=none "$AQUI/remotion/." "$DEST/"
 cp "$AQUI"/fontes/BebasNeue-400.ttf "$AQUI"/fontes/Inter-600.ttf "$AQUI"/fontes/Inter-700.ttf "$DEST/public/fonts/"
 cp "$AQUI"/assets/sons/*.mp3 "$DEST/public/sfx/"
+mkdir -p "$DEST/public/filme" "$DEST/public/fotos"; cp "$AQUI"/assets/filme/*.mp4 "$DEST/public/filme/"
 (cd "$DEST" && { [ -d node_modules ] || npm install --silent; })
 if [ -n "$2" ]; then
   V="$2/audio/voz_tratada.wav"   # limpeza + timbre + volume nivelado por fala (skill tratamento-voz)

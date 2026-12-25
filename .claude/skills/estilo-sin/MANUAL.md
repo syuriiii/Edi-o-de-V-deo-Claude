@@ -59,8 +59,14 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - Entrada e saída de motion/B-roll: regra da TAC §7 (entrar no corte; sair dentro da take, longe de corte).
 - B-roll: só material enviado pelo cliente.
 
-- **Transições:** onda amarela só na entrada e saída de motion e no final. Entre falas, corte seco com zoom (como na TAC); se precisar de
-  outra, use luz neutra, sem cor. Nunca o lilás da TAC.
+- **Transições:** onda amarela só na entrada e saída de motion e no final.
+- **Entre falas, o corte tem que sumir** (pedido da cliente: "não parecer que foi cortado"): item `corte` em toda emenda que aparece na tela. Ele aproxima até o corte e solta depois.
+  `{"t":"corte","de":<segundo do corte>,"ate":<de+0.6>,"forca":0.07}`; onde a posição da pessoa pula muito, ou a frase termina, some `"filme":1..4` e `"forca":0.10`
+  (film burn do pack da TAC recolorido no amarelo da Sin, com som). 1 a 3 film burns por vídeo, nunca colados. Nunca o lilás da TAC.
+- **Tela dividida** com foto real em cima e a pessoa embaixo: `{"t":"split","de","ate","foto":"x.jpg","fx","fy","alt":900,"corta":330,"credito","entra":true}` (sem `entra` já começa aberta).
+  Destaque/pill durante o split: `y` ~1500/1470. **Fotos em tela cheia** com itens: `fotos` (`kicker`,`titulo`,`fotos:[{foto,fx,anda,at}]`,`itens[]`,`credito`). Arquivos em `public/fotos/`.
+  Foto de lugar (hospital) = foto real, do site oficial ou com licença; anotar a fonte e avisar o editor. Nunca foto de outro prédio.
+- **Caixa amarela nunca aparece vazia** e a sombra dos destaques não pisca entre dois seguidos (já no código). Pill citada em sequência fica até a próxima entrar.
 
 ## 6. Som
 - Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.

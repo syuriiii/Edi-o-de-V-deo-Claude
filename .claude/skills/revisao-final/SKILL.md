@@ -41,3 +41,5 @@ Abertura sem fala e logo da parede no fim não contam como silêncio (ficam sem 
 - Depois do conserto, revisar **de novo no som final** (o conserto também pode errar).
 - Conferir também a imagem: um quadro de cada destaque, legenda igual à fala.
 - Fênix e colagem (pipeline próprio): montar `final/decupado_relatorio.json`, `trabalho/frases.json` (arquivos) e `trabalho/final/palavras.json` e rodar `revisar.py --audio <voz final>`.
+- **Rode `boca.py <P>` SEMPRE antes do `revisar.py`** (o `revisao_completa.sh` já faz). Sem a pasta `trabalho/boca`, a voz de quem sopra o texto passa com "PROBLEMAS: 0" (aconteceu em 4 vídeos da Sin).
+- **Fim do corte com voz de outra pessoa colada** (menos de 0,2 s, o revisor não pega): compare tom e boca nos últimos 0,16 s; tom que pula de ~180 para ~240 Hz com a boca fechada = cortar ali.

@@ -1,8 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { ONDA_DUR, ONDA_MEIO, Onda, clamp } from "./Base";
+import { ONDA_DUR, ONDA_MEIO, Onda, clamp, prog } from "./Base";
 import { ASSINATURA_DUR, Assinatura, Barras, CTA, Celular, Comparar, Lista, Numero, Passos, Predio, Protecao } from "./Cenas";
-import { BRoll, Destaque, Pill } from "./Sobre";
+import { BRoll, Destaque, Filme, FILME, Fotos, Pill, Sombra, Split } from "./Sobre";
 import { FPS } from "./tokens";
 import roteiro from "./roteiro.json";
 
@@ -12,7 +12,7 @@ const R = roteiro as any;
 const fr = (s: number) => Math.round(s * FPS);
 const BASE = fr(R.base_dur);
 export const EDIT_FRAMES = BASE + ASSINATURA_DUR;
-const CENAS: Record<string, React.FC<any>> = { lista: Lista, numero: Numero, comparar: Comparar, passos: Passos, protecao: Protecao, barras: Barras, predio: Predio, celular: Celular, cta: CTA };
+const CENAS: Record<string, React.FC<any>> = { lista: Lista, numero: Numero, comparar: Comparar, passos: Passos, protecao: Protecao, barras: Barras, predio: Predio, celular: Celular, cta: CTA, fotos: Fotos };
 const ANIMS = ["sobe", "carimbo", "onda", "varre"];
 
 // converte todo campo "at"/"...At" de segundos absolutos para quadros relativos à peça
@@ -22,13 +22,19 @@ const itens = R.itens.map((it: any) => { const de = fr(it.de), ate = Math.min(BA
 
 const Base: React.FC = () => {
   const f = useCurrentFrame(); let z = 1;
+  // "corte": disfarça a emenda da fala: aproxima até o corte e solta depois dele (o pulo de posição some no movimento)
+  for (const i of itens) if (i.t === "corte") { const c = i.de, a = i.forca ?? 0.1;
+    if (f >= c - 5 && f < c) z *= 1 + a * 0.6 * Math.pow((f - c + 6) / 6, 2);
+    else if (f >= c && f < c + 14) z *= 1 + a * (1 - prog(f, c, 14)); }
   for (const i of itens) if (i.t === "zoom" && f >= i.de && f < i.de + i.dur)
-    z = i.modo === "seco" ? i.forca ?? 1.14 : interpolate(f - i.de, [0, i.dur], [1, i.forca ?? 1.12], clamp);
-  return (
+    z *= i.modo === "seco" ? i.forca ?? 1.14 : interpolate(f - i.de, [0, i.dur], [1, i.forca ?? 1.12], clamp);
+  const sp = itens.find((i: any) => i.t === "split" && f >= i.de && f < i.de + i.dur);
+  const img = (
     <AbsoluteFill style={{ overflow: "hidden", background: "#16150F" }}>
       {R.base && <OffthreadVideo src={staticFile(R.base)} style={{ width: "100%", height: "100%", transform: `scale(${z})`, transformOrigin: `50% ${(R.rosto_y ?? 0.35) * 100}%` }} />}
     </AbsoluteFill>
   );
+  return sp ? <Split dur={sp.dur} f={f - sp.de} {...sp}>{img}</Split> : img;
 };
 const S: React.FC<{ at: number; src: string; vol: number; len?: number }> = ({ at, src, vol, len = 60 }) => (
   <Sequence from={Math.max(0, at)} durationInFrames={len}><Audio src={staticFile(`sfx/${src}.mp3`)} volume={vol} /></Sequence>
@@ -45,6 +51,7 @@ const sons = (i: any, k: number): React.ReactNode => {
     else o.push(<S key="s" at={i.de + i.dur - 9} src="swoosh_quick" vol={0.32} len={30} />);
   } else if (i.t === "destaque") i.linhas.forEach((l: any, n: number) => o.push(<S key={n} at={i.de + l.at - (n ? 1 : 2)} src={n ? "click" : k % 2 ? "pop" : "swoosh_quick"} vol={n ? 0.5 : 0.36} len={30} />));
   else if (i.t === "pill") o.push(<S key="p" at={i.de - 3} src="pop" vol={0.45} len={25} />);
+  else if (i.t === "corte") { const n = i.filme; if (n) o.push(<S key="f" at={i.de - fr(FILME[n].antes)} src={`filme${n}`} vol={0.4} len={fr(FILME.dur)} />); }
   else if (i.t === "broll") o.push(<S key="b" at={i.de - (i.janela ? 9 : 2)} src={i.janela ? "whoosh_ui" : "swoosh_quick"} vol={i.janela ? 0.45 : 0.24} />);
   return o;
 };
@@ -52,7 +59,7 @@ const sons = (i: any, k: number): React.ReactNode => {
 export const Edit: React.FC = () => {
   let nd = 0;
   const pecas = itens.map((i: any, k: number) => {
-    if (i.t === "zoom") return null;
+    if (["zoom", "corte", "split"].includes(i.t)) return null;
     const C = CENAS[i.t]; const { t, de, dur, ate, ...p } = i;
     const el = C ? <C dur={dur} {...p} /> : t === "destaque" ? <Destaque dur={dur} {...p} anim={p.anim ?? ANIMS[nd++ % 4]} /> : t === "pill" ? <Pill dur={dur} {...p} /> : t === "broll" ? <BRoll dur={dur} {...p} /> : null;
     if (!el) throw new Error(`tipo desconhecido no roteiro.json: ${t}`);
@@ -62,9 +69,15 @@ export const Edit: React.FC = () => {
   const cenas = itens.filter((i: any) => CENAS[i.t]);
   const cortes = [...new Set<number>(cenas.flatMap((i: any) => [i.de, i.de + i.dur]).concat(BASE))].filter((c) => c - ONDA_MEIO >= 0);
   const m = R.musica;
+  // sombra atrás dos destaques: uma só quando um destaque emenda no outro (senão a imagem pisca clara no corte)
+  const sombras: any[] = [];
+  itens.filter((i: any) => i.t === "destaque").sort((a: any, b: any) => a.de - b.de).forEach((i: any) => { const u = sombras[sombras.length - 1];
+    if (u && i.de - (u.de + u.dur) < fr(0.4) && (i.y ?? 1330) === u.y) u.dur = i.de + i.dur - u.de; else sombras.push({ de: i.de, dur: i.dur, y: i.y ?? 1330 }); });
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Sequence durationInFrames={BASE}><Base /></Sequence>
+      {itens.filter((i: any) => i.t === "corte" && i.filme).map((i: any) => <Sequence key={"f" + i.de} from={Math.max(0, i.de - fr(FILME[i.filme].antes))} durationInFrames={fr(FILME.dur)}><Filme n={i.filme} /></Sequence>)}
+      {sombras.map((s) => <Sequence key={"s" + s.de} from={s.de} durationInFrames={s.dur}><Sombra dur={s.dur} y={s.y} /></Sequence>)}
       {[0, 1, 2].map((n) => pecas.filter((_: any, k: number) => ordem(itens[k]) === n))}
       <Sequence from={BASE}><Assinatura frase={R.assinatura_frase} /></Sequence>
       {cortes.map((c, i) => <Sequence key={c} from={c - ONDA_MEIO} durationInFrames={ONDA_DUR}><Onda inverte={i % 2 === 1} /></Sequence>)}

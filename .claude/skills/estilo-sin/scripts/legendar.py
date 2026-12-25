@@ -275,7 +275,7 @@ def ler_args():
             if i["t"] == "destaque":
                 txt = {re.sub(r"[^\w]", "", p.lower()) for l in i["linhas"] for p in l["txt"].split()}
                 C["sem_legenda"].append([i["de"], i["ate"], txt]); C["baixo"].append([i["de"], i["ate"]])
-            elif i["t"] not in ("pill", "broll", "zoom"):   # motion: a legenda continua, só desce
+            elif i["t"] not in ("pill", "broll", "zoom", "corte", "split"):   # motion: a legenda continua, só desce
                 C["baixo"].append([i["de"] - 0.24, i["ate"] + 0.30])
         C["baixo"].append([R["base_dur"] - 0.24, 9999])
     return C
