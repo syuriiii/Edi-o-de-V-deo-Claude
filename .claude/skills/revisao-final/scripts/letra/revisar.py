@@ -113,6 +113,7 @@ def analisa(P, audio=None):
         pg = S[n + 1] if n + 1 < len(S) else None; an = S[n - 1] if n else None   # emenda contínua na mesma gravação não corta nada
         segue = pg and pg["arq"] == s["arq"] and -.02 < pg["ini"] - s["fim"] < .12; vem = an and an["arq"] == s["arq"] and -.02 < s["ini"] - an["fim"] < .12
         if E1 > s["fim"] + .05 and not segue: p.append(f"FIM CORTADO ~{(E1 - s['fim']) * 1000:.0f} ms")
+        if s["ini"] < .05 and dentro and dentro[0][0] < .06 and nivel(x, 0, .02) > pk - 14: p.append("COMEÇO PERDIDO NA GRAVAÇÃO: o arquivo já começa no meio da 1ª palavra; use outra tomada (ou só o som dela, se a tela estiver coberta)")
         if E0 < s["ini"] - .035 and not vem: p.append(f"COMEÇO CORTADO ~{(s['ini'] - E0) * 1000:.0f} ms")
         if len(dentro_fora) > 1: p.append(f"VOZ VAZANDO no fim «{ouve(dentro_fora)}» em {t + min(z[0] for z in dentro_fora) - s['ini']:.2f}s")
         if len(dentro_antes) > 1: p.append(f"VOZ VAZANDO no começo «{ouve(dentro_antes)}» em {t:.2f}s")

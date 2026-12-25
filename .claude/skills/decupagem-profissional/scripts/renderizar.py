@@ -346,7 +346,8 @@ def main():
         d = nq / fps_f
         out = os.path.join(tmp, f"{i:04d}.mp4")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s['ini']:.4f}", "-i", s["arquivo"], "-frames:v", str(nq),
-             "-vf", filtro_video(W, H, zoom_atual * zx, fps, cxa, cya, rot), "-an",
+             "-vf", filtro_video(W, H, zoom_atual * zx, fps, cxa, cya, rot)
+             + ",tpad=stop_mode=clone:stop=3", "-an",   # bruto acabou 1-3 quadros antes do corte: completa, senão a imagem adianta dali em diante
              "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-video_track_timescale", "90000", out])
         lista.append(out)
         # áudio do pedaço: exatamente d segundos (n amostras), com micro-fade (sem estalo)
