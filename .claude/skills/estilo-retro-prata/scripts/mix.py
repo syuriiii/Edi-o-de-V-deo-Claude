@@ -1,0 +1,96 @@
+import json,numpy as np,subprocess,sys,glob,os,pyloudnorm as pyln
+from scipy.signal import butter,sosfilt,sosfiltfilt
+P='PROJETO_AQUI/';R=48000;A=json.load(open(P+'audio.json'));N=int((A['dur'])*R)
+def le(f,ini=0,dur=None):
+    c=['ffmpeg','-v','error']+(['-ss',f'{ini:.5f}'] if ini else [])+(['-t',f'{dur:.5f}'] if dur else [])+['-i',f,'-f','f32le','-ac','2','-ar',str(R),'-']
+    return np.frombuffer(subprocess.run(c,capture_output=True,check=True).stdout,'f4').reshape(-1,2).copy()
+db=lambda x:10**(x/20); met=pyln.Meter(R)
+lufs=lambda x:met.integrated_loudness(x)
+def hp(x,f,o=2): return sosfilt(butter(o,f,'hp',fs=R,output='sos'),x,axis=0).astype('f4')
+def eq(x,f0,g,q=.9):  # sino
+    from scipy.signal import lfilter
+    a=10**(g/40);w=2*np.pi*f0/R;al=np.sin(w)/(2*q);b=[1+al*a,-2*np.cos(w),1-al*a];c=[1+al/a,-2*np.cos(w),1-al/a]; return lfilter(b,c,x,axis=0).astype('f4')
+def comp(x,lim=-22,raz=3,at=.006,re=.12):
+    e=np.abs(x).max(1); n=48; m=len(e)//n; q=e[:m*n].reshape(m,n).max(1); o=np.zeros(m); v=0; ka,kr=np.exp(-n/R/at),np.exp(-n/R/re)
+    for i,s in enumerate(q): v=s+(v-s)*(ka if s>v else kr); o[i]=v
+    g=np.minimum(0,(lim-20*np.log10(o+1e-6))*(1-1/raz)); g=np.interp(np.arange(len(x)),np.arange(m)*n+n/2,g); return (x*db(g)[:,None]).astype('f4')
+def nivel(x,l): return x*db(l-lufs(x))
+def poe(d,x,t,g=1):
+    i=int(round(t*R)); k=0
+    if i<0: k=-i; i=0
+    n=min(len(x)-k,len(d)-i)
+    if n>0: d[i:i+n]+=x[k:k+n]*g
+def rampa(n,a,b): return (np.sin(np.linspace(0,np.pi/2,n)) if b>a else np.cos(np.linspace(0,np.pi/2,n)))[:,None]
+voz=np.zeros((N,2),'f4'); mus=np.zeros((N,2),'f4'); fx=np.zeros((N,2),'f4'); atv=np.zeros(N,'f4')
+VOZ=-15.
+for a in A['aud']:
+    if 'narr' in a: x=le(P+f"narr/{a['narr']:02d}.mp3"); x=comp(eq(hp(x,75),4200,1.5),-20,2.2)
+    else:
+        x=le(P+f"dep_t/{a['n']}.wav"); x=nivel(x,-20); x=eq(eq(hp(x,95),280,-2),3600,2.5); x=comp(x,-24,3.2); f=int(.02*R); x[:f]*=np.linspace(0,1,f)[:,None]; f=int(.05*R); x[-f:]*=np.linspace(1,0,f)[:,None]
+    x=nivel(x,VOZ); poe(voz,x,a['t']); i=int(a['t']*R); atv[i:i+len(x)]=1
+    a['fv']=a['t']+len(x)/R
+bl=[a for a in A['aud'] if 'narr' in a]; X=.45
+for k,a in enumerate(bl):
+    L=a['fim']-a['ini']; ult=k==len(bl)-1; s0=a['c']-(a['ref']-a['ini']) if a['id']!='ide' else a['c']-L; pre=min(X,max(0,s0)); pos=X if not ult else 0; d=P+f"musica/dm/htdemucs/{a['id']}/"
+    I=le(d+'no_vocals.wav',max(0,s0-pre),L+pre+pos); V=le(d+'vocals.wav',max(0,s0-pre),L+pre+pos); n=min(len(I),len(V)); I,V=I[:n],V[:n]; falta=(L+pre+pos)-n/R
+    if falta>.05: print('MUSICA CURTA',a['id'],round(falta,2))
+    ref=lufs((I+V)[int((a['ref']-a['ini']+pre)*R):] if a['id']!='ide' else I); 
+    g=np.ones(n)
+    if a['id']=='ide': g[:]=0
+    else:
+        t=np.arange(n)/R+a['ini']-pre; g=np.clip((t-(max(a['fv'],a['ref']-.9)))/.25,0,1) if a['fv']<a['ref']-.1 else np.clip((t-a['ref'])/.1+1,0,1)
+    x=I+V*g[:,None]; x=x*db(-15.5-ref)
+    if a['id']=='ide': x*=db(-4)
+    if pre: m=int(pre*R); x[:m]*=rampa(m,0,1)
+    if pos: m=int(min(X,.45)*R); x[-m:]*=rampa(m,1,0)
+    if ult: m=int(3.2*R); x[-m:]*=np.linspace(1,0,m)[:,None]**1.6
+    poe(mus,x.astype('f4'),a['ini']-pre)
+# abaixa sob a voz: suave, com volta rapida para o refrao
+S=max(1,int(.02*R)); m=N//S; q=atv[:m*S].reshape(m,S).max(1); e=np.zeros(m); v=0
+fut=np.array([q[i:i+int(.18/.02)].max() for i in range(m)])
+for i in range(m): alvo=fut[i]; v+=(alvo-v)*(.22 if alvo>v else .09); e[i]=v
+DUCK=float(os.environ.get('DUCK',-8.5)); g=np.interp(np.arange(N),np.arange(m)*S,e)*DUCK
+mus*=db(g)[:,None]
+# abre espaco para a voz nos medios
+med=sosfiltfilt(butter(1,[900,4200],'bp',fs=R,output='sos'),mus,axis=0).astype('f4'); mus-=med*(np.interp(np.arange(N),np.arange(m)*S,e)*.3)[:,None]
+# musica sempre ~10 dB abaixo da voz, trecho por trecho
+cg=np.zeros(N,'f4')
+for a in A['aud']:
+    i,j=int((a['t']-.1)*R),int((a['fv']+.1)*R); cg[i:j]=np.clip(-25.0-lufs(mus[i:j]),-4,11)
+from scipy.ndimage import uniform_filter1d as uf
+mus*=db(uf(uf(cg,int(.35*R)),int(.35*R)))[:,None]
+# intro original do cliente
+it=le(P+'ref/intro.mp4'); it=nivel(it[:int(9.9*R)],-14.5); f=int(.35*R); it[-f:]*=np.linspace(1,0,f)[:,None]; poe(mus,it,0)
+C={}; alt={}
+for f in glob.glob(P+'sfx/*.mp3'):
+    x=le(f); i=np.argmax(np.abs(x).max(1)>.02*np.abs(x).max()); x=x[max(0,i-48):]; C[os.path.basename(f)[:-4]]=x/np.abs(x).max()
+V_={'whoosh':3,'impacto':2,'click':2,'foto':2,'ouro':2}
+ult_={}
+for t,n,g_ in A['sfx']:
+    base=n
+    if n in V_: alt[n]=alt.get(n,-1)+1; n=f'{n}{alt[n]%V_[n]+1}'
+    if n not in C: print('sem som',n); continue
+    x=C[n]; 
+    if t-ult_.get(base,-9)<.05: continue
+    ult_[base]=t; t0=t
+    if base.startswith('whoosh'): t0=t+.12-np.argmax(np.abs(x).max(1))/R   # pico do vento na troca
+    if base=='riser': t0=t+2.9-np.argmax(np.abs(x).max(1))/R
+    i=int(np.clip(t,0,A['dur']-.1)*R); cob=atv[i:i+2400].max(); poe(fx,x,t0,db(g_-(3 if cob else 0)))
+fx=hp(fx,32)
+S_=dict(voz=voz,mus=mus,fx=fx)
+o=voz+mus+fx*db(-1.5)
+o=nivel(o,-14)
+# limitador com antecipacao, 4x
+from scipy.ndimage import maximum_filter1d,uniform_filter1d
+from scipy.signal import resample_poly
+pk=np.zeros(N); 
+for c in(0,1): u=np.abs(resample_poly(o[:,c],4,1)); pk=np.maximum(pk,u[:N*4].reshape(N,4).max(1))
+lim=db(-1.3); g=np.minimum(1,lim/np.maximum(pk,1e-6)); g=-maximum_filter1d(-g,int(.006*R)); g=uniform_filter1d(g,int(.004*R)); 
+gr=20*np.log10(g.min()); o=(o*g[:,None]).astype('f4')
+import soundfile as sf
+sf.write(P+'render/mix.wav',o,R,subtype='PCM_24'); np.savez('/tmp/stems.npz',atv=atv[::480]); sf.write('/tmp/voz.wav',voz,R); sf.write('/tmp/mus.wav',mus,R)
+print('limitador >3 dB em',round((20*np.log10(g)<-3).mean()*100,2),'% do tempo; piores',[round(x/R,1) for x in np.argsort(g[::4800])[:6]*4800]);print('LUFS',round(lufs(o),1),'pico',round(20*np.log10(np.abs(o).max()),2),'reducao max',round(gr,1))
+for a in A['aud']:
+    i,j=int(a['t']*R),int(a['fv']*R); r=''
+    if 'narr' in a and a['id']!='ide': z=slice(int(a['ref']*R),int((a['fim']-(3 if a['id']=='final' else 0))*R)); r=f"refrao {lufs(o[z]):.1f}"
+    print(a.get('id',a.get('n')),'voz',round(lufs(voz[i:j]),1),'musica',round(lufs(mus[i:j]),1),'fx',round(lufs(fx[i:j]),1),r)

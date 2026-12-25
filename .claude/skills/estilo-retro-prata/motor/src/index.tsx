@@ -1,0 +1,17 @@
+import React from 'react';
+import {AbsoluteFill,Composition,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame,delayRender,continueRender} from 'remotion';
+import '@fontsource-variable/montserrat';import '@fontsource-variable/archivo/wdth.css';
+import * as K from './cenas';import {Ide} from './ide';import {Entrada,Passagem} from './passagens';import {Destaque,E,Tiras,iv} from './kit';
+import L from '../linha.json';
+const LL:any=L;const h=delayRender('fontes');Promise.all(['900 100px "Archivo Variable"','300 60px "Montserrat Variable"','650 60px "Montserrat Variable"'].map(f=>document.fonts.load(f,'AÇÃO rêtro 2026'))).then(()=>continueRender(h));
+const CEN:any={...K,Ide};
+const SEM=new Set(['Cheia','Quadro','Recorte','Trio','Multi','Video','VideoCheio','Capa','Ide','Parede']); // cenas sem a moldura de filme
+const cortes=LL.blocos.map((b:any)=>b.ini);
+const TirasG:React.FC=()=>{const f=useCurrentFrame();let v=0;for(const b of LL.blocos)if(f>=b.ini&&f<b.fim){let at=1,an=1,de=b.ini;for(const c of b.cenas)if(f>=b.ini+c.de){an=at;at=SEM.has(c.tipo)?0:1;de=b.ini+c.de}v=an+(at-an)*iv(f,de,de+9,0,1,E.io)}
+ let x=f*2.4;for(const c of cortes)x+=iv(f,c-14,c+16,0,1500,E.io);return <Tiras x={x} vis={v}/>};
+const Bloco:React.FC<{b:any}>=({b})=><AbsoluteFill>{b.cenas.map((c:any,i:number)=>{const X=CEN[c.tipo];return <Sequence key={i} from={c.de} durationInFrames={c.dur} premountFor={0}><Entrada tipo={i?c.ent:'corta'}><X {...c}/></Entrada></Sequence>})}{b.textos.map((t:any,i:number)=><Sequence key={'t'+i} from={t.de} durationInFrames={t.ate-t.de}><Destaque t={t} cor={b.cor}/></Sequence>)}</AbsoluteFill>;
+const Fim:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{background:'#000',opacity:iv(f,LL.total-28,LL.total-4,0,1,E.lin)}}/>};
+const Retro:React.FC=()=><AbsoluteFill style={{background:'#000'}}><Sequence durationInFrames={LL.intro+1}><OffthreadVideo muted src={staticFile('v/intro.mp4')} style={{width:1920,height:1080}}/></Sequence>
+ {LL.blocos.map((b:any)=><Sequence key={b.id} from={b.ini} durationInFrames={b.fim-b.ini}><Bloco b={b}/></Sequence>)}<TirasG/>
+ {LL.blocos.map((b:any,i:number)=><Sequence key={'p'+b.id} from={b.ini-12} durationInFrames={26}><Passagem tipo={b.passa} cor={b.cor} fotos={[...(LL.blocos[i-1]?.pf||[]),...b.pf]} c={12}/></Sequence>)}<Fim/></AbsoluteFill>;
+registerRoot(()=><Composition id="Retro" component={Retro} width={1920} height={1080} fps={30} durationInFrames={LL.total}/>);
