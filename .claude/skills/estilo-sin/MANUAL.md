@@ -106,3 +106,4 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - **Rebarba da caixa do destaque:** antes da hora a linha fica com opacidade 0 (`Sobre.tsx`); só o recorte deixava uma linha amarela fina à esquerda. A caixa e o texto abrem juntos, nunca caixa vazia.
 - **Fim do vídeo contínuo:** a cauda leva o mesmo zoom do último take e, se o bruto acabar antes, o corte recua (`preparar_remotion.sh` já faz). Sem pulo e sem câmera lenta antes da assinatura.
 - **Cena por cima da fala vai até o corte:** nunca deixar a pessoa aparecer por menos de ~0,8 s entre a cena (b-roll, motion) e o próximo take.
+- **Sombra atrás do destaque:** entra e sai em ~0,5 s com curva macia, começa antes e acaba depois do texto, e é uma só entre destaques seguidos (`Edit.tsx`/`Sobre.tsx`). Vídeo antigo: copiar o `remotion/src` atual (menos o `roteiro.json`) antes de renderizar.

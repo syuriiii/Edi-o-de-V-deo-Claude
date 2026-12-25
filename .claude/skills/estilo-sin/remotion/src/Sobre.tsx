@@ -9,9 +9,11 @@ const PRETO = "#0A0A09";
 const ESCALA = 0.68, TETO = 132;   // pedido da cliente: letras de destaque menores (nunca acima de 132 px)
 
 // SOMBRA atrás do destaque (quem desenha é o Edit, para não piscar entre dois destaques seguidos)
+// entra e sai devagar (0,5 s, curva macia) e o degradê não tem linha marcada
 export const Sombra: React.FC<{ dur: number; y: number }> = ({ dur, y }) => {
-  const f = useCurrentFrame(); const sai = interpolate(f, [dur - 6, dur], [0, 1], clamp);
-  return <AbsoluteFill style={{ opacity: prog(f, 0, 8) * (1 - sai), background: `linear-gradient(180deg, rgba(0,0,0,0) ${((y - 520) / H) * 100}%, rgba(0,0,0,0.62) ${(y / H) * 100}%, rgba(0,0,0,0.62) 100%)` }} />;
+  const f = useCurrentFrame(); const n = Math.max(2, Math.min(Math.round(FPS * 0.5), Math.floor(dur / 2) - 1)), s = (x: number) => x * x * (3 - 2 * x);
+  const o = s(interpolate(f, [0, n], [0, 1], clamp)) * s(interpolate(f, [dur - n, dur - 1], [1, 0], clamp)); const h = (d: number) => ((y - d) / H) * 100;
+  return <AbsoluteFill style={{ opacity: o, background: `linear-gradient(180deg, rgba(0,0,0,0) ${h(620)}%, rgba(0,0,0,0.05) ${h(500)}%, rgba(0,0,0,0.2) ${h(350)}%, rgba(0,0,0,0.42) ${h(200)}%, rgba(0,0,0,0.56) ${h(80)}%, rgba(0,0,0,0.62) ${h(-60)}%, rgba(0,0,0,0.62) 100%)` }} />;
 };
 
 // DESTAQUE — frase forte, 1 a 3 linhas coladas. anim: sobe | carimbo | onda | varre

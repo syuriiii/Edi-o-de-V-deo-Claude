@@ -70,9 +70,10 @@ export const Edit: React.FC = () => {
   const cortes = [...new Set<number>(cenas.flatMap((i: any) => [i.de, i.de + i.dur]).concat(BASE))].filter((c) => c - ONDA_MEIO >= 0);
   const m = R.musica;
   // sombra atrás dos destaques: uma só quando um destaque emenda no outro (senão a imagem pisca clara no corte)
-  const sombras: any[] = [];
-  itens.filter((i: any) => i.t === "destaque").sort((a: any, b: any) => a.de - b.de).forEach((i: any) => { const u = sombras[sombras.length - 1];
-    if (u && i.de - (u.de + u.dur) < fr(0.4) && (i.y ?? 1330) === u.y) u.dur = i.de + i.dur - u.de; else sombras.push({ de: i.de, dur: i.dur, y: i.y ?? 1330 }); });
+  const sombras: any[] = [];   // começa um pouco antes e acaba um pouco depois do texto, para clarear e escurecer sem tranco
+  itens.filter((i: any) => i.t === "destaque").sort((a: any, b: any) => a.de - b.de).forEach((i: any) => { const u = sombras[sombras.length - 1], y = i.y ?? 1330;
+    const de = Math.max(0, i.de - fr(0.2)), fim = Math.min(BASE, i.de + i.dur + fr(0.25));
+    if (u && de - (u.de + u.dur) < fr(0.5) && y === u.y) u.dur = fim - u.de; else sombras.push({ de, dur: fim - de, y }); });
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Sequence durationInFrames={BASE}><Base /></Sequence>
