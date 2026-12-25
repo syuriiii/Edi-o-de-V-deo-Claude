@@ -171,6 +171,9 @@ if __name__ == "__main__":
             ruim += bool(r.get("prob")); print(f"[{r['n']}] {r['t']:.2f}s «{' '.join(r['txt'].split()[:2])} … {' '.join(r['txt'].split()[-2:])}»", "; ".join(r.get("prob", [])) or "ok", f"(fonte {r['ini']:.2f}-{r['fim']:.2f}, fala {r.get('E0', 0):.2f}-{r.get('E1', 0):.2f}, dif {r.get('erro', 0)})")
     for r in R:
         if r.get("prova"): print(f"[{r['n']}] REVISTO À MÃO: {r['prova']}")
-    for u, v, m in sil: ruim += 1; print(f"SILÊNCIO {u:.2f}-{v:.2f}s ({v - u:.2f}s, {m} dB)")
+    for u, v, m in sil:   # "pausa_pedida" no cortes.json: só a pausa que o EDITOR pediu, no trecho exato; continua aparecendo no relatório
+        q = next((z for z in J0.get("pausa_pedida", []) if z["de"] - .1 <= u and v <= z["ate"] + .1), None)
+        if q: print(f"PAUSA PEDIDA {u:.2f}-{v:.2f}s: {q['motivo']}"); continue
+        ruim += 1; print(f"SILÊNCIO {u:.2f}-{v:.2f}s ({v - u:.2f}s, {m} dB)")
     if a.ajustar: json.dump({"clipes": R, "silencios": sil}, open(P + "/trabalho/ajuste.json", "w"), ensure_ascii=False, indent=1, default=float)
     print("PROBLEMAS:", ruim); sys.exit(1 if ruim else 0)

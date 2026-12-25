@@ -37,6 +37,7 @@ Abertura sem fala e logo da parede no fim não contam como silêncio (ficam sem 
 ## Regras
 - Whisper **não serve** para conferir corte: ele completa a palavra cortada. Aqui quem ouve é o wav2vec2 (letra por letra).
 - Não existe liberar aviso "no olho". Só com `"prova": "motivo com as letras ouvidas"` no clipe do `cortes.json`; o relatório continua mostrando o aviso como REVISTO À MÃO, e isso tem que ser dito ao editor na entrega.
+- Pausa sem fala que o **editor pediu** (ex.: sorriso só com música): `"pausa_pedida": [{"de", "ate", "motivo"}]` no `cortes.json`, em segundos do vídeo final e só no trecho exato. Nunca usar para silêncio que ninguém pediu.
 - Frase que o roteiro repete de propósito (não é retake): `"roteiro_repete": {"frase acusada": "motivo"}` na raiz do `cortes.json`; continua aparecendo como REVISTO À MÃO.
 - Depois do conserto, revisar **de novo no som final** (o conserto também pode errar).
 - Conferir também a imagem: um quadro de cada destaque, legenda igual à fala.
