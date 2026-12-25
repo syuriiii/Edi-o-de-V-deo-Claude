@@ -161,3 +161,4 @@ Quadra, times (azul x vermelho) e troféu copiam os de verdade. O placar é da h
 Trilhas: let-the-games-begin-0 (Tozan, CC0) na partida, victory-road (Snabisch, CC0) da taça em diante. Efeitos (Magnific, fora do Git): apito `MB2KW5cDCm` · chute `gOb0x00SXO` · rede `lJqcrcagv9` · refletor `rgEGbz4xtc`.
 `scripts/nivel.py out/mix.wav ini fim`: volume por cena.
 - **Nada com cara de festa junina em cena da igreja/FJU:** sem bandeirinhas; varal é de lâmpadas (Luau e Pé no Bairro trocados na v3).
+- **Ninguém sem camisa à mostra** (pedido na v3): olhe todo clipe de esporte quadro a quadro; se aparecer, troque o clipe ou borre o tronco (`scripts/borrar_inva.py`: caixas por quadro + borrado de borda suave).
