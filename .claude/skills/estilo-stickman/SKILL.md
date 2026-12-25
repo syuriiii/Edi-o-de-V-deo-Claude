@@ -1,6 +1,6 @@
 ---
 name: estilo-stickman
-description: Vídeo animado de boneco-palito (stickman, stick figure) a partir de um roteiro, em 20 estilos (traço minimalista, TV retrô, pixel, quadro branco, cotidiano, suspense, anime, papel etc.). Usa o projeto aberto doorlessai/stickman-video-director (MIT). Use quando pedirem "boneco-palito", "stickman", "vídeo de palitinho", "whiteboard", "quadro branco animado" "lista os estilos de animação", "faz esse roteiro numa animação que combina" ou citarem um código de estilo de A1 a A10 ou de B1 a B10.
+description: Vídeo animado de boneco-palito (stickman, stick figure) a partir de um roteiro, em 20 estilos (traço minimalista, TV retrô, pixel, quadro branco, cotidiano, suspense, anime, papel etc.). Usa o projeto aberto doorlessai/stickman-video-director (MIT). Use quando pedirem "boneco-palito", "stickman", "vídeo de palitinho", "whiteboard", "quadro branco animado", "lista os estilos de animação", "faz esse roteiro numa animação que combina" ou citarem um código de estilo de A1 a A10 ou de B1 a B10.
 ---
 
 # Estilo boneco-palito (stickman)
