@@ -32,9 +32,9 @@ const LinhaD: React.FC<{ l: L; anim: string; max: number }> = ({ l, anim, max })
   const sombra = cx ? undefined : "0 4px 6px rgba(0,0,0,0.55), 0 14px 40px rgba(0,0,0,0.55)";
   const est: React.CSSProperties = { fontFamily: font.title, fontSize: size, lineHeight: 0.92, color: cor, whiteSpace: "pre", textShadow: sombra };
   let corpo: React.ReactNode = T, fora: React.CSSProperties = {};
-  if (cx && anim !== "carimbo") fora = { clipPath: `inset(-15% ${(1 - p) * 104 - 4}% -25% -4%)` };   // caixa e texto abrem JUNTOS (caixa amarela vazia parece erro)
+  if (cx && anim !== "carimbo") fora = { clipPath: `inset(-15% ${(1 - p) * 104 - 4}% -25% -4%)`, opacity: p > 0 ? 1 : 0 };   // caixa e texto abrem JUNTOS (caixa amarela vazia parece erro)
   else if (anim === "carimbo") fora = { transform: `scale(${2.1 - 1.1 * Math.min(1.04, m)}) rotate(${(1 - m) * -5}deg)`, opacity: prog(f, l.at, 4) };
-  else if (anim === "varre") fora = { clipPath: `inset(-15% ${(1 - p) * 104 - 4}% -25% -4%)` };
+  else if (anim === "varre") fora = { clipPath: `inset(-15% ${(1 - p) * 104 - 4}% -25% -4%)`, opacity: p > 0 ? 1 : 0 };
   else if (anim === "onda") corpo = [...T].map((c, i) => {
     const q = prog(f, l.at + i * 0.7, 11);
     return <span key={i} style={{ display: "inline-block", opacity: q, transform: `translateY(${(1 - q) * 70 * (i % 2 ? 1 : -1)}px) rotate(${(1 - q) * 14}deg)` }}>{c}</span>;

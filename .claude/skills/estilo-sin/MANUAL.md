@@ -103,3 +103,6 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - **"s" final longo e baixinho:** medir pela faixa de 4 a 11 kHz onde o "s" termina e cortar só depois. Pelo volume geral o corte entra cedo e come o "s" ("solicitações", "detalhes", "comerciais").
 - **Destaque embaixo (`y` acima de 1500):** ele tem que sumir antes de a legenda seguinte entrar. Terminar ~0,15 s antes da próxima palavra e olhar o quadro da troca.
 - **Projeto novo (sem `antes_revisao/`):** rodar decupar + `alinhar_texto.py` + `revisao_completa.sh <video> voz`. O modo `dec` é só para vídeo já montado.
+- **Rebarba da caixa do destaque:** antes da hora a linha fica com opacidade 0 (`Sobre.tsx`); só o recorte deixava uma linha amarela fina à esquerda. A caixa e o texto abrem juntos, nunca caixa vazia.
+- **Fim do vídeo contínuo:** a cauda leva o mesmo zoom do último take e, se o bruto acabar antes, o corte recua (`preparar_remotion.sh` já faz). Sem pulo e sem câmera lenta antes da assinatura.
+- **Cena por cima da fala vai até o corte:** nunca deixar a pessoa aparecer por menos de ~0,8 s entre a cena (b-roll, motion) e o próximo take.
