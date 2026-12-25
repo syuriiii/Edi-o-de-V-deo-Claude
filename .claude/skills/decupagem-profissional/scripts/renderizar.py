@@ -74,13 +74,13 @@ def resolver(clipes, F):
             if atual:
                 pedacos.append(atual)
             for p in pedacos:
-                res.append({"arq": f["arq"], "arquivo": f["arquivo"], "audio": f["audio"],
+                res.append({"arq": f["arq"], "arquivo": (F.get("arquivos") or {f["arq"]: f["arquivo"]})[f["arq"]], "audio": f["audio"],
                             "ini": p[0]["ini"], "fim": p[-1]["fim"], "palavras": p, "nota": c.get("nota", f["id"])})
         else:
             arq = c["arq"]
             ref = next(f for f in F["frases"] if f["arq"] == arq)
             ws = [w for w in todas[arq] if w["ini"] >= c["ini"] - 0.05 and w["fim"] <= c["fim"] + 0.05]
-            res.append({"arq": arq, "arquivo": ref["arquivo"], "audio": ref["audio"], "ini": c["ini"],
+            res.append({"arq": arq, "arquivo": (F.get("arquivos") or {arq: ref["arquivo"]})[arq], "audio": ref["audio"], "ini": c["ini"],
                         "fim": c["fim"], "palavras": ws, "nota": c.get("nota", "manual"),
                         "fim_exato": c.get("fim_exato", False), "exato": c.get("exato", False),
                         **{k: c[k] for k in ("rot", "zx", "cx", "cy") if k in c}})
@@ -346,7 +346,8 @@ def main():
         d = nq / fps_f
         out = os.path.join(tmp, f"{i:04d}.mp4")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s['ini']:.4f}", "-i", s["arquivo"], "-frames:v", str(nq),
-             "-vf", filtro_video(W, H, zoom_atual * zx, fps, cxa, cya, rot), "-an",
+             "-vf", filtro_video(W, H, zoom_atual * zx, fps, cxa, cya, rot)
+             + ",tpad=stop_mode=clone:stop=3", "-an",   # bruto acabou 1-3 quadros antes do corte: completa, senão a imagem adianta dali em diante
              "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-video_track_timescale", "90000", out])
         lista.append(out)
         # áudio do pedaço: exatamente d segundos (n amostras), com micro-fade (sem estalo)

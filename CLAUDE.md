@@ -81,3 +81,4 @@
 - Vídeo de reunião/igreja nos 7 formatos virais, ou adaptar um Reel de referência aos takes: skill **`formatos-reuniao`**.
   Nas três, leia o `SKILL.md` e o `MANUAL.md` inteiros antes de editar.
 - Motion de torneio/campeonato a partir da arte com os elementos separados: skill **`estilo-motion-torneio`**. Leia o `SKILL.md` e o `MANUAL.md`.
+- Vídeo de boneco-palito / stickman ("palitinho", estilos A1 a A10 e B1 a B10): use a skill **`estilo-stickman`** (`.claude/skills/estilo-stickman/`). Leia o `SKILL.md` dela inteiro; os 20 estilos estão no `ESTILOS.md`. "Lista os estilos de animação" = listar esses 20; roteiro com "faz numa animação que combina" = escolher o estilo pela tabela da skill e produzir.

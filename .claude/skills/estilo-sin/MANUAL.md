@@ -59,8 +59,14 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - Entrada e saída de motion/B-roll: regra da TAC §7 (entrar no corte; sair dentro da take, longe de corte).
 - B-roll: só material enviado pelo cliente.
 
-- **Transições:** onda amarela só na entrada e saída de motion e no final. Entre falas, corte seco com zoom (como na TAC); se precisar de
-  outra, use luz neutra, sem cor. Nunca o lilás da TAC.
+- **Transições:** onda amarela só na entrada e saída de motion e no final.
+- **Entre falas, o corte tem que sumir** (pedido da cliente: "não parecer que foi cortado"): item `corte` em toda emenda que aparece na tela. Ele aproxima até o corte e solta depois.
+  `{"t":"corte","de":<segundo do corte>,"ate":<de+0.6>,"forca":0.07}`; onde a posição da pessoa pula muito, ou a frase termina, some `"filme":1..4` e `"forca":0.10`
+  (film burn do pack da TAC recolorido no amarelo da Sin, com som). 1 a 3 film burns por vídeo, nunca colados. Nunca o lilás da TAC.
+- **Tela dividida** com foto real em cima e a pessoa embaixo: `{"t":"split","de","ate","foto":"x.jpg","fx","fy","alt":900,"corta":330,"credito","entra":true}` (sem `entra` já começa aberta).
+  Destaque/pill durante o split: `y` ~1500/1470. **Fotos em tela cheia** com itens: `fotos` (`kicker`,`titulo`,`fotos:[{foto,fx,anda,at}]`,`itens[]`,`credito`). Arquivos em `public/fotos/`.
+  Foto de lugar (hospital) = foto real, do site oficial ou com licença; anotar a fonte e avisar o editor. Nunca foto de outro prédio.
+- **Caixa amarela nunca aparece vazia** e a sombra dos destaques não pisca entre dois seguidos (já no código). Pill citada em sequência fica até a próxima entrar.
 
 ## 6. Som
 - Todo motion, destaque e pill tem efeito (automático). Voz limpa e em -15 LUFS na base.
@@ -94,3 +100,10 @@ celular, empresa, conversa, saude, viagem, subir, mapa (novo ícone = traços em
 - O fps do bruto é mantido (24 fica 24).
 - Cuidado com a **voz do ponto** (alguém soprando a fala, uns 15 dB mais baixa): cortar pelo volume, não pela transcrição.
 - **Fala nunca cortada:** o corte entra só depois do último som da palavra (o "-ção" tem ~0,1 s de silêncio antes do "ão"; não confundir com fim). Folga de ~0,05 s. Para ajustar cortes de um vídeo já montado: mudar `cortes.json`, renderizar o decupado e rodar `tratamento-voz/scripts/reposicionar.py $P <relatorio_antigo.json>`, que leva legenda, respiros e roteiro para os tempos novos.
+- **"s" final longo e baixinho:** medir pela faixa de 4 a 11 kHz onde o "s" termina e cortar só depois. Pelo volume geral o corte entra cedo e come o "s" ("solicitações", "detalhes", "comerciais").
+- **Destaque embaixo (`y` acima de 1500):** ele tem que sumir antes de a legenda seguinte entrar. Terminar ~0,15 s antes da próxima palavra e olhar o quadro da troca.
+- **Projeto novo (sem `antes_revisao/`):** rodar decupar + `alinhar_texto.py` + `revisao_completa.sh <video> voz`. O modo `dec` é só para vídeo já montado.
+- **Rebarba da caixa do destaque:** antes da hora a linha fica com opacidade 0 (`Sobre.tsx`); só o recorte deixava uma linha amarela fina à esquerda. A caixa e o texto abrem juntos, nunca caixa vazia.
+- **Fim do vídeo contínuo:** a cauda leva o mesmo zoom do último take e, se o bruto acabar antes, o corte recua (`preparar_remotion.sh` já faz). Sem pulo e sem câmera lenta antes da assinatura.
+- **Cena por cima da fala vai até o corte:** nunca deixar a pessoa aparecer por menos de ~0,8 s entre a cena (b-roll, motion) e o próximo take.
+- **Sombra atrás do destaque:** entra e sai em ~0,5 s com curva macia, começa antes e acaba depois do texto, e é uma só entre destaques seguidos (`Edit.tsx`/`Sobre.tsx`). Vídeo antigo: copiar o `remotion/src` atual (menos o `roteiro.json`) antes de renderizar.

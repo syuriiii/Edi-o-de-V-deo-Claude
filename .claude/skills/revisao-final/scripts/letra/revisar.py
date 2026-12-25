@@ -113,6 +113,7 @@ def analisa(P, audio=None):
         pg = S[n + 1] if n + 1 < len(S) else None; an = S[n - 1] if n else None   # emenda contínua na mesma gravação não corta nada
         segue = pg and pg["arq"] == s["arq"] and -.02 < pg["ini"] - s["fim"] < .12; vem = an and an["arq"] == s["arq"] and -.02 < s["ini"] - an["fim"] < .12
         if E1 > s["fim"] + .05 and not segue: p.append(f"FIM CORTADO ~{(E1 - s['fim']) * 1000:.0f} ms")
+        if s["ini"] < .05 and dentro and dentro[0][0] < .06 and nivel(x, 0, .02) > pk - 14: p.append("COMEÇO PERDIDO NA GRAVAÇÃO: o arquivo já começa no meio da 1ª palavra; use outra tomada (ou só o som dela, se a tela estiver coberta)")
         if E0 < s["ini"] - .035 and not vem: p.append(f"COMEÇO CORTADO ~{(s['ini'] - E0) * 1000:.0f} ms")
         if len(dentro_fora) > 1: p.append(f"VOZ VAZANDO no fim «{ouve(dentro_fora)}» em {t + min(z[0] for z in dentro_fora) - s['ini']:.2f}s")
         if len(dentro_antes) > 1: p.append(f"VOZ VAZANDO no começo «{ouve(dentro_antes)}» em {t:.2f}s")
@@ -171,6 +172,11 @@ if __name__ == "__main__":
             ruim += bool(r.get("prob")); print(f"[{r['n']}] {r['t']:.2f}s «{' '.join(r['txt'].split()[:2])} … {' '.join(r['txt'].split()[-2:])}»", "; ".join(r.get("prob", [])) or "ok", f"(fonte {r['ini']:.2f}-{r['fim']:.2f}, fala {r.get('E0', 0):.2f}-{r.get('E1', 0):.2f}, dif {r.get('erro', 0)})")
     for r in R:
         if r.get("prova"): print(f"[{r['n']}] REVISTO À MÃO: {r['prova']}")
-    for u, v, m in sil: ruim += 1; print(f"SILÊNCIO {u:.2f}-{v:.2f}s ({v - u:.2f}s, {m} dB)")
+    try: PED = json.load(open(P + "/trabalho/cortes.json")).get("pausa_pedida", [])
+    except (OSError, ValueError, AttributeError): PED = []
+    for u, v, m in sil:   # "pausa_pedida" no cortes.json: só a pausa que o EDITOR pediu, no trecho exato; continua aparecendo no relatório
+        q = next((z for z in PED if z["de"] - .1 <= u and v <= z["ate"] + .1), None)
+        if q: print(f"PAUSA PEDIDA {u:.2f}-{v:.2f}s: {q['motivo']}"); continue
+        ruim += 1; print(f"SILÊNCIO {u:.2f}-{v:.2f}s ({v - u:.2f}s, {m} dB)")
     if a.ajustar: json.dump({"clipes": R, "silencios": sil}, open(P + "/trabalho/ajuste.json", "w"), ensure_ascii=False, indent=1, default=float)
     print("PROBLEMAS:", ruim); sys.exit(1 if ruim else 0)
