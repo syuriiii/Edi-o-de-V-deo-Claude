@@ -34,7 +34,11 @@ for a in A['aud']:
     if 'narr' in a: x=le(P+f"narr/{a['narr']:02d}.mp3"); x=comp(eq(hp(x,75),4200,1.5),-20,2.2)
     else:
         x=le(P+f"dep_t/{a['n']}.wav"); x=nivel(x,-20); x=eq(eq(hp(x,95),280,-2),3600,2.5); x=comp(x,-24,3.2); f=int(.02*R); x[:f]*=np.linspace(0,1,f)[:,None]; f=int(.05*R); x[-f:]*=np.linspace(1,0,f)[:,None]
-    x=nivel(x,VOZ); poe(voz,x,a['t']); i=int(a['t']*R); atv[i:i+len(x)]=1
+    x=nivel(x,VOZ)
+    if a.get('id')=='verso':   # voz do versiculo: grave e com sala grande
+        from scipy.signal import fftconvolve
+        rg=np.random.default_rng(5); k_=int(2.6*R); ir=(rg.normal(0,1,(k_,2))*np.exp(-np.arange(k_)/R/.62)[:,None]*np.minimum(1,np.arange(k_)/(.03*R))[:,None]).astype('f4'); y=eq(x,130,2.5); w=np.concatenate([y,np.zeros((k_,2),'f4')]); rv=np.stack([fftconvolve(w[:,c],ir[:,c])[:len(w)] for c in(0,1)],1).astype('f4'); rv=eq(hp(rv,220),4000,-5); rv=nivel(rv,lufs(y)-14.5); dry=len(x); w=w+rv; x=nivel(w[:dry],VOZ); w=w*(np.abs(x).max()/max(1e-6,np.abs(w[:dry]).max())); poe(voz,w,a['t']); i=int(a['t']*R); atv[i:i+dry]=1; a['fv']=a['t']+dry/R; continue
+    poe(voz,x,a['t']); i=int(a['t']*R); atv[i:i+len(x)]=1
     a['fv']=a['t']+len(x)/R
 bl=[a for a in A['aud'] if 'narr' in a]; X=.45
 TR=dict(cinthya=('e4YHKSVw1CQ',0),cristopher=('decidi',0),bianca=('e4YHKSVw1CQ',74),mateus=('muda',0),samuel=('decidi',90),elizabeth=('e4YHKSVw1CQ',74),renato=('muda',0),felipe=('decidi',46),thiago=('e4YHKSVw1CQ',96))
@@ -65,11 +69,14 @@ for k,a in enumerate(bl):
     if a['id']=='ide': g[:]=0
     else:
         t=np.arange(n)/R+a['ini']-pre; g=np.clip((t-(max(a['fv'],a['ref']-.9,)))/.25,0,1) if a['fv']<a['ref']-.1 else np.clip((t-a['ref'])/.1+1,0,1)
-        if a['id']=='vigilia': g=np.clip((t-a['ref']+.62)/.12,0,1)
+    if a['id']=='vigilia': g=np.clip((np.arange(n)/R+a['ini']-pre-a['ref']+.62)/.12,0,1)
+    if a['id']=='verso':
+        g[:]=0; t=np.arange(n)/R+a['ini']-pre; ab=np.clip((t-(a['t']+13.9))/1.4,0,1)[:,None]; lp=sosfilt(butter(2,620,'lp',fs=R,output='sos'),I,axis=0); I=(I*ab+lp*1.25*(1-ab)).astype('f4'); V=V*0; ref=lufs(I)
     x=I+V*g[:,None]; x=x*db(-15.5-ref)
     if a['id']=='ide': x=I*db(.5)
-    if pre: m=int(pre*R); x[:m]*=rampa(m,0,1)
-    if pos: m=int(min(X,.45)*R)*(2 if a['id']=='algo' else 1); x[-m:]*=rampa(m,1,0)
+    if pre: m=int(pre*R); x[:m]*=rampa(m,0,1) if a['id']!='verso' else np.linspace(0,1,m)[:,None]
+    if pos: m=int(min(X,.45)*R); x[-m:]*=rampa(m,1,0) if a['id']!='passou' else np.linspace(1,0,m)[:,None]
+    if a['id']=='verso': m=int(2.4*R); x[-m:]*=np.linspace(1,0,m)[:,None]**1.5   # termina em silencio: a pagina ficou limpa
     if ult: m=int(3.2*R); x[-m:]*=np.linspace(1,0,m)[:,None]**1.6
     poe(mus,x.astype('f4'),a['ini']-pre)
 amb=np.zeros((N,2),'f4')
@@ -124,5 +131,5 @@ sf.write(P+'render/mix.wav',o,R,subtype='PCM_24'); np.savez('/tmp/stems.npz',atv
 print('limitador >3 dB em',round((20*np.log10(g)<-3).mean()*100,2),'% do tempo; piores',[round(x/R,1) for x in np.argsort(g[::4800])[:6]*4800]);print('LUFS',round(lufs(o),1),'pico',round(20*np.log10(np.abs(o).max()),2),'reducao max',round(gr,1))
 for a in A['aud']:
     i,j=int(a['t']*R),int(a['fv']*R); r=''
-    if 'narr' in a and a['id']!='ide': z=slice(int(a['ref']*R),int((a['fim']-(3 if a['id']=='final' else 0))*R)); r=f"refrao {lufs(o[z]):.1f}"
+    if 'narr' in a and a['id']!='ide': z=slice(int(a['ref']*R),int((a['fim']-(3 if a['id'] in('final','vidanova') else 0))*R)); r=f"refrao {lufs(o[z]):.1f}"
     print(a.get('id',a.get('n')),'voz',round(lufs(voz[i:j]),1),'musica',round(lufs(mus[i:j]),1),'fx',round(lufs(fx[i:j]),1),r)

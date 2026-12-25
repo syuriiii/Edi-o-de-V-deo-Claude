@@ -13,7 +13,7 @@ Leia o `MANUAL.md` e o `NARRACAO.md` inteiros antes de montar. Entrega só com `
 3. Preparar: `fotos_novo.py` → `sheets.py` (olhar todas) → `cenario.py` → `luz.py` → `rostos.py` → `recorte.py` (só para texto atrás da pessoa).
 4. Narração pela receita do `NARRACAO.md`, em `narr/00.mp3`, `01.mp3`...; `narr.py` grava e mostra o segundo de cada palavra.
 5. Música: um trecho por bloco em `musica/seg/<id>.wav`, com folga antes e depois; `{"bpm","c"}` em `musica/blocos.json`; separar a voz: `demucs --two-stems=vocals -o musica/dm musica/seg/*.wav`.
-6. Roteiro: `scripts/blocos.py` (já vem do `blocos_modelo.py`). As cenas prontas estão em `blocos_brasilandia_2026.py`. Rodar `linha.py`.
+6. Roteiro: `scripts/blocos.py` (já vem do `blocos_modelo.py`). As cenas prontas estão em `blocos_brasilandia_2026.py`; com mini história antes de cada evento e versículo no final, em `blocos_historias_2026.py` (MANUAL, "Versão com mini histórias"). Rodar `linha.py`.
 7. Efeitos em `sfx/` com os nomes da lista do MANUAL. Depois, do item 6 ao 8 da lista abaixo (olhar quadros, depoimentos, som, revisão final).
 
 ## Detalhe de cada script (projeto de 2026)

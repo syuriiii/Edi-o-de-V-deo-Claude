@@ -75,3 +75,16 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - Legenda de depoimento: mudar em `textos.py`, refazer só aquele PNG (`COMP=Legs node render.mjs legs pasta N`) e o trecho do `compor.py`.
 - Efeitos sonoros (gerar no Magnific `audio_sfx_generate`, não vão para o Git): whoosh1-3 (rolo de filme passando, 2 s), impacto1-2 (pancada de trailer, 2 s), foto1-2 (obturador de câmera, 1 s), ouro1-2 (rastro dourado, 2 s), click1-2 (foto batendo na mesa, 1 s), riser (3 s), projetor (6 s), agua (mergulho, 3 s).
 - `luz.py` antes do `pacote`: sem ele faltam brilhos e queimas nas passagens.
+
+## Versão com mini histórias (dez/2026, `blocos_historias_2026.py`)
+Pedido do usuário: mesma ideia, "melhor e mais bonito", com uma mini história antes de cada evento e uma mensagem forte no fim.
+1. **Mini história de 8 a 12 s antes de cada evento**, num mundo visual que combina com a arte dele: praia em anime (Luau), mangá preto, branco e vermelho (Olimpíadas), musical antigo (Mega Dance), fábrica de brinquedos (Mega Help), aquarela numa estação (Sunset), tinta e correntes (Noite da Herança), pixel (Esporte de novembro), caderno que ganha cor (Encontro Jovem). Cada uma tem conflito, virada e a frase que chama o evento.
+   Imagem-chave no Magnific, animada em clipe curto de 5 a 10 s, convertida para 30 fps em `rt/public/v/`. Sem igreja inventada, sem símbolo católico, sem abraço de rapaz e moça.
+2. Cena `Historia` (`motor/src/hist.tsx`): `m` escolhe o letreiro do mundo; textos com `X(texto, entra, sai, tamanho, x%, y%)`, presos à palavra da narração.
+3. A arte oficial nasce de dentro da história: `A_(...)` com `sobre=1` faz os pedaços da arte voarem por cima do clipe e baterem quando o nome é falado.
+4. Passagem de um bloco para o outro no mundo do próximo: `onda, hq, cortina, portao, aquarela, tinta, pixel, caderno, apaga, luz`.
+5. Final em três tempos: `Passou` (fotos viram cinza) → `Verso` (versículo com voz diferente da narração, mais grave, com sala grande; a palavra PECADOS se desfaz em pó e sobra a página limpa; a música termina em silêncio) → `Vida` / `Pagina` / `Final` (vida nova, "a primeira página começa agora", fotos viram a logo).
+6. Versículo escrito igual ao texto que o usuário mandou. No bloco `verso` a música continua a do bloco anterior, sem voz cantada.
+
+Ferramentas novas: `bpm.py` (andamento), `compasso.py` (corta a música no começo do refrão), `q.sh nome colunas segundos...` (folha de quadros por segundo do vídeo), `fixo=('be',130)` numa cena (posição e tamanho do texto na mão), `larg`/`topo` no `Recorte` (turma menor para o título aparecer inteiro), `rap` no `Artes` (mural enche rápido).
+Mais regras: selfie de celular costuma vir espelhada (camisa ao contrário): `espelha:1` no `ajustes.json`; em tira de meses, cada foto tem de ser do mês dela; corrigir algo com o render andando = `PAC=/tmp/outro node render.mjs pacote` e refazer só as partes que mudaram.

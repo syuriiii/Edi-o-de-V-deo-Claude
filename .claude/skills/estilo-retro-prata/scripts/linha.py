@@ -45,12 +45,15 @@ def custo(fs_,cx,tela=(0,0,1920,1080)):
         A=(c-a)*(d-b); i=max(0,min(c,cx[2])-max(a,cx[0]))*max(0,min(d,cx[3])-max(b,cx[1])); v=max(0,min(c,tela[2])-max(a,tela[0]))*max(0,min(d,tela[3])-max(b,tela[1])); t+=(i/A)*min(3,(A**.5)/70)+(1-v/A)*min(3,(A**.5)/70)*.9*(A>2500)
     return t
 def encaixa(c,xs):
+    if c.get('fixo'):
+        for x in xs: x['pos'],x['s']=c['fixo']; x['quadro']=0
+        return
     k=c['foto']; f0=[float(v.strip('%'))/100 for v in c.get('foco','50% 38%').split()]; best=None
     for quadro in(0,1):
         bx=(210,28,1710,756) if quadro else (0,0,1920,1080)
         for y in [i/10 for i in range(0,11)]:
             pr=proj(k,bx,(f0[0],y),1.03 if quadro else 1.1)
-            for pos in(('be','bd','b') if quadro else ('be','bd','te','td','b')):
+            for pos in(('be','bd','b') if quadro else ('be','bd','te','b')):
                 cc=0; 
                 for x in xs:
                     q=caixa(dict(x,s=min(x['s'],150)) if quadro else x,pos); 
@@ -99,6 +102,7 @@ for q,b in enumerate(B):
     if b['id'] in V1 and b['id'] not in('ide','bairro','final'): k=V1[b['id']]
     k=REFRAO.get(b['id'],k)
     if b['id']=='ide': m['c']=k*bt+m['c']
+    if b['id']=='verso': m['c']=MUS['passou']['c']+(12+k)*bt
     n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
     if b['id']=='algo': EX=678/FPS; SALTOS.append([round((t+(k+8)*bt+3)*FPS),678,0])
     if b['id'] in('consag','intelli'): EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
@@ -117,17 +121,21 @@ for q,b in enumerate(B):
     for i,c in enumerate(cs):
         e=cs[i+1]['st0'] if i+1<len(cs) else L; xs=[x for x in tx if c['st0']-.15<=(x['a']+x['b'])/2<e]
         if c['tipo']=='Recorte': recorta(c)
-        if xs and c['tipo']=='Cheia': encaixa(c,xs)
+        if xs and (c['tipo']=='Cheia' or c.get('fixo')): encaixa(c,xs)
         elif xs and c['tipo']=='Trio': encaixa_trio(c,xs)
         elif xs and c['tipo'] in('Rolo','Pilha','Giro','VideoCheio') and xs[0]['pos']!='c': c['tx']=1
     outc=[]
     for i,c in enumerate(cs):
-        e=cs[i+1]['st0'] if i+1<len(cs) else L; ini=fr(c['st0'])-f0; fim=fr(e)-f0; sob=0 if i+1>=len(cs) else 12
+        e=cs[i+1]['st0'] if i+1<len(cs) else L; ini=fr(c['st0'])-f0; fim=fr(e)-f0; sob=0 if i+1>=len(cs) else (round((n0+cs[i+1]['h_'])*FPS)-fim+2 if cs[i+1].get('sobre') else 12)
         rel=lambda x: (round((n0+float(x[1:]))*FPS)-ini if x[0]=='n' else int(x[1:])) if isinstance(x,str) else round((n0+x)*FPS)-ini
         c['cor']=c.get('cor',b['cor'])
         for kk in('h','clique','t1','t2','ini'):
-            if kk in c and not(kk=='h' and c['tipo']!='Arte'): c[kk]=max(rel(c[kk]),0 if kk=='ini' else 5)
-        if 'linhas' in c: c['linhas']=[dict(l,t=max(1,rel(l['t']))) for l in c['linhas']]
+            if kk in c and not(kk=='h' and c['tipo'] not in('Arte','Hoje','Final')): c[kk]=max(rel(c[kk]),0 if kk=='ini' else 5)
+        if 'linhas' in c: c['linhas']=[dict(l,t=max(1,rel(l['t'])),**{q:(rel(l[q]) if not isinstance(l[q],list) else [rel(z) for z in l[q]]) for q in('ate','tg','ts','apaga') if q in l}) for l in c['linhas']]
+        if 'likes' in c: c['likes']=[dict(l,t=rel(l['t'])) for l in c['likes']]
+        if 'T' in c: c['T']={a:rel(v) for a,v in c['T'].items()}
+        if 'vai' in c: c['vai']=rel(c['vai'])
+        for qt,qn,qg in c.pop('sons',[]): SFX.append((t+c['st0']+rel(qt)/FPS,qn,qg))
         c['b']=[round(x*FPS)-ini for x in beats if ini-1<=x*FPS<fim-3]
         if c['tipo']=='Ide':
             x0=n0+d+.3; it=[]
@@ -142,7 +150,8 @@ for q,b in enumerate(B):
         if ty in('Cheia','Quadro','VideoCheio','Recorte'): SFX.append((T0+.03,'foto',-13))
         if ty=='Arte': SFX+=[(T0+c['h']/FPS-.5,'whoosh',-9),(T0+c['h']/FPS,'impacto',-6 if not c.get('rap') else -10)]
         if ty in('Numero','Recorte','Logo'): SFX.append((T0+(.28 if ty=='Logo' else 0 if ty=='Numero' else .1),'impacto',-9))
-        if ty in('Multi','Trio','Artes','Pilha','Giro'): SFX+=[(T0+x/FPS,'foto',-14) for x in (sorted(nb+[(p+q)/2 for p,q in zip(nb,nb[1:])]) if ty in('Multi','Artes') else nb)[:len(c.get('fotos',c.get('lista',[])))]]
+        if ty=='Artes' and c.get('rap'): SFX+=[(T0+(2+i_*c['rap'])/FPS,'foto',-15) for i_ in range(0,len(c['lista']),1 if c['rap']>3 else 4)]
+        elif ty in('Multi','Trio','Artes','Pilha','Giro'): SFX+=[(T0+x/FPS,'foto',-14) for x in (sorted(nb+[(p+q)/2 for p,q in zip(nb,nb[1:])]) if ty in('Multi','Artes') else nb)[:len(c.get('fotos',c.get('lista',[])))]]
         if ty=='Rolo': SFX+=[(T0+x/FPS,'click',-14) for x in nb]+[(T0,'projetor',-20)]
         if ty=='Dilema': SFX+=[(T0+c['t2']/FPS,'impacto',-5)]
         if ty=='DaPlay': SFX+=[(T0+c['clique']/FPS,'click',-3),(T0+c['clique']/FPS+.02,'impacto',-12)]
@@ -150,11 +159,12 @@ for q,b in enumerate(B):
         if ty=='Capa': SFX+=[(T0,'impacto',-4),(T0+.3,'ouro',-9)]
         if ty in('Logo','Capa'): SFX.append((T0+.4,'ouro',-12))
     for x in tx: x['de']=max(0,round(x['a']*FPS)-2); x['ate']=round(x['b']*FPS); SFX.append((t+x['a'],'click2',-15)); [x.pop(q) for q in('a','b','_a')]
-    if b['id']=='batismo': SFX.append((t+n0+3.3,'agua',-9))
+    
     OUT.append(dict(id=b['id'],cor=b['cor'],ini=f0,fim=f1,cenas=outc,textos=tx,passa=b['passa'],pf=[p for c in outc for p in c.get('fotos',[])][:7]))
     AUD.append(dict(narr=b['narr'],id=b['id'],t=round(t+n0,3),ini=t,ref=t+k*bt,fim=t+L,c=m['c'],resp=b['resp'],dep=dep))
     SFX.append((t-.35,'whoosh',-6)); SFX.append((t-.02,'impacto',-7))
-    if b['id'] in('abertura','final','olimp','help','dance','vigilia'): SFX.append((t+k*bt-2.9,'riser',-15))
+    if b['id']=='batismo': SFX.append((t+n0+3.3,'agua',-9))
+    if b.get('ris') or b['id'] in('abertura','dance','final','olimp','help','vigilia'): SFX.append((t+k*bt-2.9,'riser',-15))
     if b['id']!='ide': SFX.append((t+k*bt,'impacto',-8))
     print(b['id'],'ini',round(t,2),'narr+',round(n0,2),'refrao',round(t+k*bt,2),'fim',round(t+L,2),'| seg',round(m['c']-k*bt,2),'->',round(m['c']-k*bt+L,2)); t+=L
 json.dump(dict(fps=FPS,total=round(t*FPS),intro=round(INTRO*FPS),saltos=SALTOS,blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)

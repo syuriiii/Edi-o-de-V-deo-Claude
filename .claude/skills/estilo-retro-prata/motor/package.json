@@ -1,1 +1,31 @@
-{"name":"retro-brasilandia","private":true,"type":"module","dependencies":{"@fontsource-variable/montserrat":"*","@fontsource-variable/archivo":"*","@fontsource/lora":"*","@remotion/bundler":"4.0.548","@remotion/renderer":"4.0.548","react":"18.3.1","react-dom":"18.3.1","remotion":"4.0.548"},"devDependencies":{"@types/react":"18.3.12","typescript":"5.6.3"}}
+{
+ "name": "retro-brasilandia",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@fontsource-variable/archivo": "*",
+  "@fontsource-variable/montserrat": "*",
+  "@fontsource/bangers": "^6.0.0",
+  "@fontsource/bungee": "^6.0.0",
+  "@fontsource/cinzel": "^6.0.0",
+  "@fontsource/cutive": "^6.0.0",
+  "@fontsource/kalam": "^6.0.0",
+  "@fontsource/limelight": "^6.0.0",
+  "@fontsource/lora": "*",
+  "@fontsource/pacifico": "^6.0.0",
+  "@fontsource/permanent-marker": "^6.0.0",
+  "@fontsource/playfair-display": "^6.0.0",
+  "@fontsource/press-start-2p": "^6.0.0",
+  "@fontsource/special-elite": "^6.0.0",
+  "@remotion/bundler": "4.0.548",
+  "@remotion/media-utils": "^4.0.548",
+  "@remotion/renderer": "4.0.548",
+  "react": "18.3.1",
+  "react-dom": "18.3.1",
+  "remotion": "4.0.548"
+ },
+ "devDependencies": {
+  "@types/react": "18.3.12",
+  "typescript": "5.6.3"
+ }
+}
