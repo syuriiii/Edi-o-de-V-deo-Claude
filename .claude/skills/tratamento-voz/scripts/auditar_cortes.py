@@ -2,12 +2,14 @@
 """Audita TODO corte contra o áudio BRUTO: a última palavra terminou? a primeira entrou inteira? o silenciamento de respiro comeu voz?
 Uso: auditar_cortes.py <projeto> [--corrigir]   → sai com erro se houver fala cortada. OBRIGATÓRIO antes do render e da entrega.
 --corrigir: estica ini/fim em cortes.json até a voz acabar (depois refazer decupar, voz e alinhamento)."""
-import json, subprocess, sys
+import json, os, subprocess, sys
 import numpy as np
 P = sys.argv[1]; SR = 16000; H = 160
 C = json.load(open(P + "/trabalho/cortes.json")); A = json.load(open(P + "/trabalho/frases.json"))["arquivos"]
 S = json.load(open(P + "/final/decupado_relatorio.json"))["segmentos_detalhe"]; cache = {}
 for s in S: s["arquivo"] = A[s["arq"]]
+# o decupar conserta as bordas e grava cortes_ok.json; lá "emenda"/"resto_ini" = já apontado pela conferência da decupagem
+OK = json.load(open(P + "/trabalho/cortes_ok.json"))["clipes"] if os.path.exists(P + "/trabalho/cortes_ok.json") else []
 try: W = json.load(open(P + "/trabalho/final/palavras.json"))["palavras"]
 except FileNotFoundError: W = []
 def nivel(arq):
@@ -34,6 +36,10 @@ for n, s in enumerate(S):
     d = s["fim"] - s["ini"]; ws = [w["w"] for w in W if t - .02 <= w["ini"] < t + d - .02] or ["?"]
     seg = n + 1 < len(S) and cont(s, S[n + 1]) and S[n + 1]["ini"] * 100 <= fim; ant = n and cont(S[n - 1], s) and S[n - 1]["fim"] * 100 >= ini
     e, i = (fim - b) / 100, (a - ini) / 100
+    if len(C["clipes"]) == len(S) and C["clipes"][n].get("cauda_ok"): e = 0   # conferido no ouvido/espectro: é respiração ou outra fala
+    m = OK[n] if len(OK) == len(S) and abs(OK[n]["ini"] - s["ini"]) < .05 else {}
+    if "fim" in m.get("emenda", ""): e = 0
+    if "ini" in m.get("emenda", "") or m.get("resto_ini"): i = 0
     ruins = [f"FIM cortado: '{ws[-1]}' segue por {e:.2f}s"] * (e >= .04 and not seg) + [f"COMEÇO cortado: '{ws[0]}' começa {i:.2f}s antes"] * (i >= .04 and not ant)
     for m in ruins: ruim += 1; print(f"  {t if 'COM' in m else t + d:6.2f}s clipe {n + 1} ({s['arquivo'][-12:-4]} {s['ini']:.2f}-{s['fim']:.2f}) {m}")
     if "--corrigir" in sys.argv and len(C["clipes"]) == len(S):

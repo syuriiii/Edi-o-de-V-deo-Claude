@@ -106,11 +106,11 @@ def audio(p, cena, dur):
         nonlocal n
         cmd.extend(a); n += 1; return n - 1
     if voz:
-        i = entra("-i", voz); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,apad,atrim=0:{dur},asplit=2[voz][chave]"); mix.append("[voz]")
+        i = entra("-i", voz); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=1,loudnorm=I=-16:TP=-2:LRA=7,asetpts=N/SR/TB,aresample=48000,apad,atrim=0:{dur},asplit=2[voz][chave]"); mix.append("[voz]")
     if mus:
         i = entra("-stream_loop", "-1", "-ss", str(m.get("musica_ini", 0)), "-i", mus)
         # música nivelada, ~9 dB abaixo da voz e com ducking leve: precisa ser OUVIDA embaixo da voz
-        fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,atrim=0:{dur},volume={m.get('musica_db', -7)}dB[mb]")
+        fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,asetpts=N/SR/TB,aresample=48000,atrim=0:{dur},volume={m.get('musica_db', -7)}dB[mb]")
         if voz: fc.append("[mb][chave]sidechaincompress=threshold=0.06:ratio=1.7:attack=30:release=300[mu]")
         else: fc.append("[mb]anull[mu]")
         fc.append(f"[mu]afade=t=out:st={max(0, dur - .9)}:d=0.9[mf]"); mix.append("[mf]")

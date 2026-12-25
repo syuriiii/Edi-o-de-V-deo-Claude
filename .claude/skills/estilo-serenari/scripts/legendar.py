@@ -7,7 +7,7 @@
     sombra em camadas, sempre ABAIXO do rosto (zona do corpo), variando lado e tamanho.
   • SFX nos destaques (sobe / impacto / brilho / sai), níveis relativos à voz.
   • Transições do pacote "Vintage Film Leader" da cliente em modo TELA, pico de brilho no corte.
-  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -14 LUFS / -2 dBTP.
+  • Áudio (cadeia da skill estilo-rb): voz tratada, trilha com ducking, master -11 LUFS (--master-lufs) / -2 dBTP.
   • Sem logo (a referência da cliente não tem logo).
 
 Uso:
@@ -147,45 +147,79 @@ def sombra(alpha, raio, opac, off=(0, 0), dilata=0):
 
 
 class Legendas:
-    def __init__(self, palavras, bloqueios, correcoes):
+    def __init__(self, palavras, bloqueios, correcoes, cobertas=None):
         E = ESTILO
         self.size = E["leg_cap"] / cap_ratio(STAAT)
         ws = []
-        for w in palavras:
+        for i_w, w in enumerate(palavras):
+            if cobertas is not None and i_w in cobertas:
+                continue  # palavra mostrada no destaque
             t = correcoes.get(w["w"].strip(".,!?;:").lower(), w["w"])
             t = t.strip().strip(",.;:!?…").upper()
             if t:
-                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…"))
+                ws.append(dict(w, txt=t, pont=w["w"][-1:] in ".,!?;:…", k=i_w))
         # palavras que estão dentro de um destaque não aparecem na legenda de fala
-        ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
+        # (com `cobertas`, só as palavras do próprio destaque saem; nenhuma outra fica sem legenda)
+        if cobertas is None:
+            ws = [w for w in ws if not any(a - 0.02 <= (w["ini"] + w["fim"]) / 2 <= b for a, b in bloqueios)]
         grupos, g = [], []
         for w in ws:
             if g:
                 txt = " ".join(x["txt"] for x in g + [w])
                 if (len(g) >= E["leg_max_palavras"] or len(txt) > E["leg_max_chars"] or g[-1]["pont"]
-                        or w["ini"] - g[-1]["fim"] > 0.40):
+                        or w["ini"] - g[-1]["fim"] > 0.40 or w["k"] != g[-1]["k"] + 1):  # não atravessa destaque
                     grupos.append(g); g = []
             g.append(w)
         if g:
             grupos.append(g)
-        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO")
+        # legenda não termina em conectivo solto ("ESCALDA PÉS E" → "ESCALDA PÉS" / "E O NOSSO"),
+        # mas só junta com a próxima se forem palavras seguidas (nunca atravessa um destaque)
         CONECT = {"E", "O", "A", "OS", "AS", "DE", "DO", "DA", "UM", "UMA", "COM", "QUE", "EM", "NO", "NA", "POR", "PARA"}
         for i in range(len(grupos) - 1):
             g, h = grupos[i], grupos[i + 1]
+            # só move se a próxima fala vem logo em seguida (sem pausa nem destaque no meio):
+            # senão o conectivo aparece antes da hora, colado em palavras ditas segundos depois
             while len(g) > 1 and g[-1]["txt"] in CONECT and not g[-1]["pont"] and \
+                    h[0]["k"] == g[-1]["k"] + 1 and \
                     len(h) < E["leg_max_palavras"] and \
                     len(" ".join(x["txt"] for x in [g[-1]] + h)) <= E["leg_max_chars"] + 2:
                 h.insert(0, g.pop())
+        # ---- tempo de cada legenda: nunca junto com destaque, e nenhuma palavra perdida
+        # Janelas livres = tempo fora dos destaques (entrada → fim da saída). Cada legenda vai para a janela em que a
+        # 1ª palavra é falada; se ela foi falada durante um destaque (fala colada nele), vai para a janela seguinte e
+        # entra assim que o destaque some, começando por essa palavra. Dentro da janela as legendas vêm em sequência,
+        # dividindo o tempo quando a janela é curta, e nenhuma passa do início do próximo destaque.
+        blq = sorted((max(0.0, b0), b1) for b0, b1 in bloqueios)
+        livres, t0 = [], 0.0
+        for b0, b1 in blq:
+            if b0 > t0:
+                livres.append((t0, b0))
+            t0 = max(t0, b1)
+        livres.append((t0, 1e9))
+        por_janela = {}
+        for g in grupos:
+            ini = g[0]["ini"]
+            j = next((k for k, (f0, f1) in enumerate(livres) if ini < f1), len(livres) - 1)
+            por_janela.setdefault(j, []).append(g)
         self.grupos = []
-        for i, g in enumerate(grupos):
-            fim = g[-1]["fim"] + 0.45
-            if i + 1 < len(grupos):
-                fim = min(fim, grupos[i + 1][0]["ini"])
-            fim = max(fim, g[-1]["fim"])
-            for b0, b1 in bloqueios:  # some quando um destaque entra
-                if g[0]["ini"] < b0 < fim:
-                    fim = b0
-            self.grupos.append({"ws": g, "ini": g[0]["ini"], "fim": fim, "img": None})
+        for j, gs in sorted(por_janela.items()):
+            f0, f1 = livres[j]
+            nat = [max(g[0]["ini"], f0) for g in gs]
+            minimo = min(0.40, (f1 - nat[0]) / len(gs)) if f1 < 1e8 else 0.40
+            ini = []
+            for k, n in enumerate(nat):
+                ini.append(n if k == 0 else max(n, ini[-1] + minimo))
+            # se passou do fim da janela, comprime de trás para frente
+            for k in range(len(ini) - 1, -1, -1):
+                lim = (f1 if k == len(ini) - 1 else ini[k + 1]) - minimo
+                ini[k] = max(f0, min(ini[k], lim))
+            for k, g in enumerate(gs):
+                fim = g[-1]["fim"] + 0.45
+                fim = max(fim, ini[k] + minimo)
+                if k + 1 < len(gs):
+                    fim = min(fim, ini[k + 1])
+                fim = min(fim, f1)
+                self.grupos.append({"ws": g, "ini": ini[k], "fim": fim, "img": None})
 
     def _render(self, gr):
         E = ESTILO
@@ -277,6 +311,7 @@ class Destaque:
             prox = palavras[r2[1] + 1]["ini"] - ESTILO["dest_sai"] - 0.03
             self.t_fim = max(palavras[r2[1]]["fim"] + 0.05, min(self.t_fim, prox))
         self.ultima = r2[1]
+        self.primeira = r1[0]
         self.rng = random.Random(spec.get("semente", zlib.crc32(spec["base"].encode())))
 
     def preparar(self, rostos, anterior):
@@ -350,6 +385,10 @@ class Destaque:
                 if melhor is None or pen < melhor[0]:
                     melhor = (pen, nome)
             pos = melhor[1]
+        if pos not in cands and ":" in str(pos):
+            # posição livre "al:x:y" (al = c|e|d; x, y em fração da tela), p/ compor no espaço vazio do take
+            al_, ax_, ay_ = str(pos).split(":")
+            cands[pos] = (al_, float(ax_), float(ay_))
         self.pos = pos
         al, ax, ay = cands[pos]
         self.al = al
@@ -605,13 +644,16 @@ def ler_transcricao(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
-    ap.add_argument("--transcricao", required=True, help="JSON do transcrever.py (decupagem-pro) do vídeo decupado")
+    ap.add_argument("--transcricao", required=True, help="JSON do transcrever.py (decupagem-profissional) do vídeo decupado")
     ap.add_argument("--destaques", required=True, help="{'correcoes': {...}, 'destaques': [...]} (ver exemplos/)")
     ap.add_argument("--saida", required=True)
     ap.add_argument("--so-frames", help="lista de tempos: gera só PNGs de conferência (rápido)")
     ap.add_argument("--voz", help="voz já limpa (limpar_voz.py); substitui o áudio do vídeo")
     ap.add_argument("--musica", help="trilha instrumental (mp3/wav); entra com ducking sob a voz")
-    ap.add_argument("--musica-db", type=float, default=-15)
+    ap.add_argument("--musica-db", type=float, default=-1,
+                    help="volume base da trilha antes do ducking (-1 = ~12 dB abaixo da fala; a cliente achou -15 e -9 baixas)")
+    ap.add_argument("--master-lufs", type=float, default=-11,
+                    help="volume final (a cliente pediu mais alto que -14: padrão -11 LUFS, pico <= -2 dBTP)")
     ap.add_argument("--musica-ini", type=float, default=None, help="ponto da trilha (s); padrão: 1ª batida forte")
     ap.add_argument("--duck", type=float, default=3)
     ap.add_argument("--musica-fade-in", type=float, default=0.05)
@@ -651,7 +693,17 @@ def main():
     for x, y in zip(destaques, destaques[1:]):
         x.t_fim = min(x.t_fim, y.t_topo - ESTILO["dest_sai"] - 0.03)
     bloqueios = [(d.t_topo, d.t_fim + ESTILO["dest_sai"]) for d in destaques]
-    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()})
+    cobertas = {i for d in destaques for i in range(d.primeira, d.ultima + 1)}
+    leg = Legendas(palavras, bloqueios, {k.lower(): v for k, v in D.get("correcoes", {}).items()}, cobertas)
+    # conferência: toda palavra falada aparece no destaque ou na legenda de baixo
+    na_leg = {x["k"] for gr in leg.grupos if gr["fim"] - gr["ini"] >= 0.15 for x in gr["ws"]}
+    faltam = [f'{w["w"]}@{w["ini"]:.2f}' for i, w in enumerate(palavras)
+              if i not in cobertas and i not in na_leg and any(ch.isalnum() for ch in w["w"])]
+    curtas = [f'{" ".join(x["txt"] for x in gr["ws"])}@{gr["ini"]:.2f}' for gr in leg.grupos if gr["fim"] - gr["ini"] < 0.25]
+    if curtas:
+        print("aviso legenda: legendas rápidas (<0,25 s), tire ou troque um destaque: " + ", ".join(curtas), flush=True)
+    print("ATENÇÃO legenda: palavras faladas sem legenda: " + ", ".join(faltam) if faltam else
+          f"legenda: todas as {len(palavras)} palavras aparecem ✅", flush=True)
 
     # ---- transições do pacote
     tempos = [float(x) for x in a.transicoes.split(",") if x.strip()]
@@ -773,8 +825,12 @@ def main():
     else:
         af += "[sc]anullsink;"
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.82:level=false[a]")
-    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+           f"apad=pad_dur=1,loudnorm=I={a.master_lufs:g}:TP=-2:LRA=9,aresample=192000,"
+           "alimiter=limit=0.72:attack=0.1:release=60:level=false,alimiter=limit=0.72:attack=0.1:release=60:level=false,"
+           "volume=2dB,alimiter=limit=0.74:attack=0.1:release=60:level=false,"
+           "alimiter=limit=0.74:attack=0.1:release=60:level=false,"
+           f"aresample=48000,asetpts=N/SR/TB,atrim=end={dur:.3f}[a]")
+    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
             "-movflags", "+faststart", "-shortest", a.saida]
     subprocess.run(cmd, check=True)
 

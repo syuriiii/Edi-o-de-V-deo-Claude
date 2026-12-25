@@ -24,7 +24,8 @@
    "ESTÚDIO RB",
    "R&B"
   ],
-  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --sons {A}/sons --saida {saida} {musica} {extra}"
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --sons {A}/sons --saida {saida} {musica} {extra}",
+  "prompt": "Studio RB."
  },
  "serenari": {
   "skill": "estilo-serenari",
@@ -42,14 +43,17 @@
    "serenario": "Serenari",
    "escalda-pés": "escalda pés",
    "estressos": "estresses",
-   "j": "Jota"
+   "j": "Jota",
+   "serenar": "Serenari"
   },
   "proibido": [
    "serenário",
    "Serenário",
    "SERENÁRIO"
   ],
-  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --saida {saida} {musica} {extra}"
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --saida {saida} {musica} {extra}",
+  "lufs": -11,
+  "prompt": "Serenari Spa, massagem, ofurô."
  },
  "ingrid": {
   "skill": "estilo-ingrid-villarraso",
@@ -73,7 +77,8 @@
    "Lips day",
    "Dra Ingrid"
   ],
-  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --relatorio {relatorio} --voz {voz} --saida {saida} {musica} {extra}"
+  "final": "python3 {R}/legendar.py {video} --transcricao {palavras} --destaques {destaques} --relatorio {relatorio} --voz {voz} --saida {saida} {musica} {extra}",
+  "prompt": "Dra. Ingrid Villarraso, Lips Day."
  },
  "tac": {
   "skill": "estilo-tac",
@@ -96,7 +101,8 @@
    "Tac "
   ],
   "final": null,
-  "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir."
+  "final_nota": "TAC: motions/B-roll/assinatura no Remotion. Siga o SKILL.md da TAC (preparar_remotion.sh → npx remotion render → legendar.py). Depois rode: editar.py conferir.",
+  "prompt": "TAC Saúde e Seguros."
  },
  "sin": {
   "skill": "estilo-sin",
@@ -132,6 +138,84 @@
    "Fenix "
   ],
   "final": null,
-  "final_nota": "Fênix: pipeline próprio (analyze.py → verbatim → render_cut.py → build.py, ver SKILL.md da Fênix; o áudio dela já é PCM, sem atraso). No fim rode: editar.py conferir --cliente fenix --projeto <pasta> --video <criativo.mp4>."
+  "final_nota": "Fênix: pipeline próprio (analyze.py → verbatim → render_cut.py → build.py, ver SKILL.md da Fênix; o áudio dela já é PCM, sem atraso). No fim rode: editar.py conferir --cliente fenix --projeto <pasta> --video <criativo.mp4>.",
+  "prompt": "Mentoria Fênix, Igor Kadooka."
+ },
+ "headline": {
+  "skill": "estilo-headline",
+  "decupagem": [
+   "--formato",
+   "original",
+   "--max-pausa",
+   "0.20",
+   "--respiro",
+   "0.08",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 0.5,
+  "velocidade": 1.2,
+  "grafia": {
+   "govê": "Gouvea",
+   "gové": "Gouvea",
+   "govéa": "Gouvea",
+   "gouveia": "Gouvea"
+  },
+  "proibido": [],
+  "final": "python3 {R}/montar.py {video} --transcricao {palavras} --destaques {destaques} --voz {voz} --saida {saida} {musica} {extra}"
+ },
+ "carol": {
+  "skill": "estilo-carol",
+  "decupagem": [
+   "--max-pausa",
+   "0.25",
+   "--respiro",
+   "0.10",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 1.0,
+  "grafia": {
+   "virgínia": "Virginia",
+   "virginia": "Virginia"
+  },
+  "proibido": [],
+  "final": null,
+  "final_nota": "Carol: final no Remotion (estilo-carol, reconstruído da referência com a skill reverse-edit). Depois rode: editar.py conferir."
+ },
+ "editorial": {
+  "skill": "estilo-editorial",
+  "decupagem": [
+   "--max-pausa",
+   "0.30",
+   "--respiro",
+   "0.12",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 0.8,
+  "grafia": {
+   "pra": "para"
+  },
+  "proibido": [],
+  "final": null,
+  "final_nota": "Editorial: o final é no Remotion. Siga o SKILL.md do estilo-editorial (planejar.py → revisar plano → preparar_remotion.sh → npx remotion render). Depois rode: editar.py conferir --video <final>.",
+  "prompt": ""
+ },
+ "geral": {
+  "skill": "decupagem-profissional",
+  "decupagem": [
+   "--max-pausa",
+   "0.30",
+   "--respiro",
+   "0.12",
+   "--zoom",
+   "1"
+  ],
+  "respiro_final": 1.0,
+  "grafia": {},
+  "proibido": [],
+  "final": null,
+  "final_nota": "Cliente sem estilo próprio: monte legenda/B-roll/motion por cima de final/decupado.mp4 e depois rode revisao-final/scripts/revisar.py <final.mp4> --projeto <pasta>."
  }
 }

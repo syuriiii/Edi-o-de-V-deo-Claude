@@ -1,0 +1,32 @@
+{
+  "_sobre": "Timeline do vídeo aprovado (gancho v2, tela dividida). Tempos em segundos do bruto; cada troca vale até a próxima. 'img' é relativo à pasta do projeto; 'imgs/pasta/NN_*' pega a cena NN da folha do buscar_cenas_tmdb. 'crop' = [esq, topo, dir, baixo] em fração; 'maxa' = proporção máxima (padrão 4:3). As imagens NÃO vão para o Git.",
+  "gancho_fim": 3.45,
+  "trocas": [
+    {"t": 0.00,   "img": "imgs/capa_filme.jpg",            "modo": "split",  "_assunto": "pergunta se já viu o filme / nome do filme"},
+    {"t": 3.45,   "img": "imgs/pif/10_*",                  "_assunto": "conceito do filme: professor e aluno"},
+    {"t": 8.44,   "img": "imgs/pif/11_*",                  "_assunto": "o projeto da escola"},
+    {"t": 12.32,  "img": "imgs/foto_viral_senhora.jpg",    "crop": [0.2,0,0.85,1], "_assunto": "ideias das crianças (velhinha na rua)"},
+    {"t": 18.64,  "img": "imgs/pif/04_*",                  "_assunto": "a ideia: corrente de 3 pessoas (diagrama no quadro)"},
+    {"t": 29.68,  "img": "imgs/meme_leo_apontando.jpg",    "crop": [0,0,0.75,1], "_assunto": "você tem que ver"},
+    {"t": 33.96,  "img": "imgs/wolf/15_*",                 "_assunto": "assisti no avião"},
+    {"t": 36.96,  "img": "imgs/pif/00_*",                  "_assunto": "vale a pena assistir"},
+    {"t": 41.68,  "img": "imgs/meme_nazare_confusa.jpg",   "_assunto": "pensar mais a fundo"},
+    {"t": 48.08,  "img": "imgs/wolf/08_*",                 "_assunto": "crescer o faturamento (Leo jogando dinheiro; trocou a cena da festa)"},
+    {"t": 51.00,  "img": "imgs/meangirls/14_*",            "_assunto": "boca a boca / falam de você"},
+    {"t": 61.28,  "img": "imgs/deerhunter/05_*",           "_assunto": "roleta russa"},
+    {"t": 64.78,  "img": "imgs/meme_oliver_pedindo.jpg",   "_assunto": "você precisa pedir"},
+    {"t": 71.28,  "img": "imgs/wolf/38_*",                 "_assunto": "encare dessa forma"},
+    {"t": 78.40,  "img": "imgs/meme_stonks.jpg",           "maxa": 1.78, "_assunto": "multiplicar oportunidades"},
+    {"t": 85.94,  "img": null, "modo": "none",             "_assunto": "CTA do meio (comenta a palavra)"},
+    {"t": 94.44,  "img": "imgs/wolf/11_*",                 "_assunto": "depois de um pico"},
+    {"t": 98.34,  "img": "imgs/foto_autor.jpg",            "_assunto": "nome do pesquisador citado"},
+    {"t": 100.94, "img": "imgs/capa_livro.jpg",            "_assunto": "gatilho de reciprocidade (capa do livro)"},
+    {"t": 102.58, "img": "imgs/godfather/04_*",            "_assunto": "fiz algo por você = dívida"},
+    {"t": 112.82, "img": "imgs/meme_84_anos.jpg",          "crop": [0,0,1,0.8], "_assunto": "duas semanas depois (corta o texto em inglês)"},
+    {"t": 120.12, "img": "imgs/wolf/26_*",                 "_assunto": "durante a ligação"},
+    {"t": 126.28, "img": "imgs/meme_drake_lado_a_lado.jpg", "maxa": 2.0, "_assunto": "em vez de perguntar X, diga Y"},
+    {"t": 131.16, "img": "imgs/meme_pepe_silvia.jpg",      "crop": [0.12,0,0.88,1], "_assunto": "ela vai pesquisando"},
+    {"t": 134.06, "img": "imgs/pif/03_*",                  "_assunto": "volta ao filme no fechamento"},
+    {"t": 139.48, "img": null, "modo": "none",             "_assunto": "CTA final sem imagem"}
+  ]
+}

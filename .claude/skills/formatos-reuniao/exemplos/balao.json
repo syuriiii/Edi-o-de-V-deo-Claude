@@ -1,0 +1,29 @@
+{
+ "formato": "balao",
+ "nome": "exemplo_balao",
+ "dur": 12.4,
+ "audio": "audio/mix.wav",
+ "vinheta": {
+  "arquivo": "modelos/vinheta.mp4",
+  "ini": 0,
+  "t0": 7.15
+ },
+ "linhas": [
+  "Deus não se",
+  "esquece das",
+  "suas orações,",
+  "Ele responde",
+  "no tempo",
+  "certo!"
+ ],
+ "cenas": [
+  {
+   "take": "take01",
+   "de": 0,
+   "ate": 7.15,
+   "ini": 0.5,
+   "entrada": "preto",
+   "dur": 0.8
+  }
+ ]
+}

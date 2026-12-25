@@ -87,7 +87,7 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 
 ### 8.2 Música (confirmar com a cliente)
 - A referência **não tem trilha**, e a cliente ainda não pediu música. Por padrão, entregue **sem música**.
-- Se ela pedir: padrão do repositório, trilha instrumental sem voz a **-15 dB** (`--musica-db -15`), ducking leve (`--duck 3`), **cheia desde o 1º quadro** e fade-out de 1 s. O script nivela a trilha a -19 dBFS RMS antes. Estilo sugerido: pop/lo-fi elegante e leve, 100–115 bpm. Gere com `scripts/sons_magnific.py` (loop) ou use a trilha que ela mandar.
+- Se ela pedir: padrão do repositório, trilha instrumental sem voz a **-15 dB** (`--musica-db -15`), ducking leve (`--duck 3`), **cheia desde o 1º quadro** e fade-out de 1 s. O script nivela a trilha a -19 dBFS RMS antes. Estilo sugerido: pop/lo-fi elegante e leve, 100–115 bpm. Use a trilha que ela mandar ou uma pronta da internet: `.claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo lofi` (nunca gerar, nunca Magnific).
 
 ### 8.3 Efeitos sonoros (todo destaque tem som)
 | Quando | Som (`assets/sons/`) | Volume |
@@ -109,6 +109,13 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 ## 10. B-roll, tela dividida e tela cheia
 - **Só quando a cliente pedir.** Use `scripts/broll.py`, com imagens do Magnific (`sons_magnific.py` / API Magnific) ou dela.
 
+### 10.1 Ícones 3D (motion de apps/ferramentas)
+- Quando ela cita apps/ferramentas (ex.: "Claude, ChatGPT, Muse"), dá para colocar **ícones 3D animados** (`scripts/icones3d.py`, chamado pelo `legendar.py`).
+  No `destaques.json`: `"icones": [{"nome": "Claude", "glifo": "claude.png", "fundo": ["#F7F1E8", "#E8DCCB"], "cor": "#D97757", "t": 19.26, "sai": 21.2}, ...]`
+  (`glifo` em `assets/icones/`, ou `"texto": "M"` para letra). `t` = início da palavra no áudio −0,06 s (meça na energia da voz, não só no Whisper).
+- Tile de app com espessura, brilho e sombra realista; entra girando 75°→0 no eixo Y com pop (0,45 s), flutua, sai encolhendo (0,28 s). Lado a lado, centralizados em y≈1210. Pop-whoosh na entrada de cada um. A legenda normal some enquanto houver ícone.
+- Se um destaque anterior ainda estiver na tela, use `"sai": <s>` nele para sair antes do 1º ícone.
+
 ## 11. Grafia e regras da cliente
 - **"Dra. Ingrid Villarraso"**, **"Lips Day"** (duas palavras, L e D maiúsculos), **"stories"** em minúsculo (o Whisper escreve "Histories", então corrija).
 - Datas com algarismos: "5 e 6 de dezembro".
@@ -116,14 +123,14 @@ Imagem aprovada pela cliente: `exemplos/comparacao_fontes_aprovada.png` (referê
 
 ## 12. Fluxo de trabalho (comandos)
 ```
-SK=.claude/skills/estilo-ingrid-villarraso; D=$SK/decupagem-pro/scripts; R=$SK/scripts
+SK=.claude/skills/estilo-ingrid-villarraso; D=.claude/skills/decupagem-profissional/scripts; R=$SK/scripts
 mkdir -p ~/projetos/ingrid-<tema> && cd ~/projetos/ingrid-<tema>
 ```
 1. Baixar: `python3 $D/baixar_drive.py "<link>" --saida brutos/`
 2. **Cor**: `python3 .claude/skills/conversao-hdr/scripts/converter_hdr.py brutos/ --saida sdr/` (obrigatório; daqui em diante só `sdr/`)
 3. Transcrever: `python3 $D/transcrever.py sdr/* --saida trabalho/`
 4. Mapa: `python3 $D/preparar_decupagem.py trabalho/*.json --saida trabalho/`
-5. Cortes (`trabalho/cortes.json`, ver `decupagem-pro/references/manual_decupagem.md`): sem silêncios chatos, erros nem repetições; melhor take de cada frase; abrir com o gancho.
+5. Cortes (`trabalho/cortes.json`, ver `decupagem-profissional/references/manual_decupagem.md`): sem silêncios chatos, erros nem repetições; melhor take de cada frase; abrir com o gancho.
 6. Render da decupagem:
    `python3 $D/renderizar.py trabalho/cortes.json --frases trabalho/frases.json --saida final/decupado.mp4 --formato vertical --max-pausa 0.30 --respiro 0.12 --zoom 1`
 7. Cauda de 0,5 s (§9) → `final/decupado_cauda.mp4`. Transcrever: `python3 $D/transcrever.py final/decupado_cauda.mp4 --saida trabalho/final/` e ler inteiro (corrigir nomes).
@@ -163,7 +170,7 @@ mkdir -p ~/projetos/ingrid-<tema> && cd ~/projetos/ingrid-<tema>
 - `scripts/legendar.py`: zoom por take, destaques, legenda, SFX, transições e mix final.
 - `scripts/transicoes.py`: trilha de overlays (baixa o pacote do Drive para o cache).
 - `scripts/limpar_voz.py`, `sons_magnific.py`, `broll.py`, `pele_suave.py`, `montagem_musical.py`: as mesmas ferramentas da estilo-rb.
-- `decupagem-pro/`: decupagem (transcrever, mapa, cortes, render).
+- `decupagem-profissional/`: decupagem (transcrever, mapa, cortes, render).
 - `fontes/`: CreatoDisplay-ExtraBold.otf (OFL), AppleGaramond-BoldItalic.ttf, Montserrat-Bold.ttf (OFL).
   ⚠️ A Apple Garamond é fonte proprietária da Apple, enviada pela cliente. Use só nos vídeos dela.
 - `assets/sons/`: click, pop_whoosh, clique_bio (Mixkit).

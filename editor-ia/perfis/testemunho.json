@@ -1,0 +1,16 @@
+{
+ "_leia": "Testemunho (história de vida com transformação). Ritmo e intensidade crescem até a virada de chave e assentam na mensagem.",
+ "decupagem": {"respiro_ini": 0.10, "respiro_fim": 0.18, "max_pausa": 0.70},
+ "cameras": {
+  "atos": {
+   "antes":    {"plano": [4.5, 7.0], "zooms": [1.0, 1.12]},
+   "luta":     {"plano": [3.5, 5.5], "zooms": [1.0, 1.15, 1.08]},
+   "virada":   {"plano": [2.5, 4.0], "zooms": ["push:1.0-1.10", 1.18], "frente": true},
+   "climax":   {"plano": [2.2, 3.5], "zooms": ["push:1.04-1.16", 1.2, "pull:1.15-1.02"], "frente": true},
+   "depois":   {"plano": [3.5, 5.5], "zooms": [1.0, "push:1.0-1.06", 1.12]},
+   "mensagem": {"plano": [4.5, 7.5], "zooms": ["push:1.0-1.08", 1.1], "frente": true}
+  }
+ },
+ "legenda": {"max_palavras": 5, "max_chars": 34, "fala": false},
+ "trilha": {"duck_db": 4, "atos": {"antes": -12, "luta": -11, "virada": -8, "climax": -6, "depois": -9, "mensagem": -10}}
+}

@@ -5,7 +5,7 @@ novo seja editado **exatamente no mesmo padrão**. Todas as medidas foram tirada
 vídeo pixel a pixel e convertidas para a entrega final em **1080×1920**.
 
 > Regra mestra: **decupar primeiro, legendar depois.** O áudio/vídeo sai limpo da
-> skill `decupagem-pro` (sem erros de gravação) e só então recebe a identidade visual
+> skill `decupagem-profissional` (sem erros de gravação) e só então recebe a identidade visual
 > RB pelo `scripts/legendar.py`.
 
 ---
@@ -108,7 +108,7 @@ Todas as linhas são **ExtraBold**. O contraste vem do **tamanho** e da **caixa*
 - Sempre centralizado no eixo x=540.
 
 ### 3.4 Regras de escrita
-- Linha pequena: frase de ligação em minúsculas ("nos descontos que liberamos", "você ainda ganha").
+- Linha pequena: frase de ligação começando com **letra MAIÚSCULA** e o resto em minúsculas ("Especialmente para", "Quer garantir o seu", "Reserve"). Pedido da cliente no vídeo da reserva (ela marcou a 1ª letra). O `legendar.py` já faz isso sozinho.
 - Linha grande: o **substantivo/benefício** em MAIÚSCULAS, ou a **palavra curta de impacto** em minúsculas gigantes.
 - Nunca mais de 3 linhas. Nunca ponto final no destaque.
 - Acentos corretos sempre (Ú, É, Á…).
@@ -133,9 +133,9 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 **Saída** (todos os presets): borrão horizontal (estica 122%), desfoque e some em 0,24 s, igual ao original. Na **máscara** a linha só desfoca e some.
 
 ### 4.2 Regra `auto` (padrão do script)
-- **1º destaque (gancho)** → `impacto`
-- **Último destaque (CTA)** → `impacto`
-- **Do meio** → alterna `blur` → `mascara` → `palavra`
+- **Todos os destaques** → `mascara` (padrão aprovado pela cliente no vídeo da reserva).
+- **`impacto` saiu do automático**: no celular, a entrada a 165% com blur forte e tremida deixava rastro duplicado nas letras e a cliente achou que era "bug". Só use se ela pedir.
+- Número/preço ("20% DO VALOR TOTAL"): `"animacao": "pop"` no destaque.
 - Para forçar um preset num destaque específico, coloque `"animacao": "blur"` (ou outro) nele, dentro do `destaques.json`. Para o vídeo todo, use `--animacao impacto`.
 - O soco de zoom no vídeo acompanha só os destaques `impacto`. Para desligar, use `--sem-zoom-impacto`.
 
@@ -145,8 +145,12 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 ## 5. Ritmo, cortes, cor e áudio
 
 - **Formato**: 9:16, 1080×1920, 30 fps. Duração alvo de 15 a 35 s.
-- **Decupagem**: preset **Reels** da `decupagem-pro` (`--max-pausa 0.30 --respiro 0.12 --zoom 1.10`). Zero erro, retake ou bastidor ("pera", "Foi.", "vou de novo").
+- **Decupagem**: preset **Reels** da `decupagem-profissional` (`--max-pausa 0.30 --respiro 0.12 --zoom 1.10`). Zero erro, retake ou bastidor ("pera", "Foi.", "vou de novo").
 - **Zoom**: punch-in nos jump cuts (decupagem) + soco de zoom nos destaques `impacto` (legendar).
+- **Zoom para dinamismo (punch-in)**: take longo (> ~4 s) é dividido em 2–3 clipes `exato` seguidos, com o corte numa **pausa natural** (vírgula, respiração, fim de frase; nunca no meio de palavra): o `fim` de um clipe é o `ini` do próximo. O áudio continua contínuo e o renderizador alterna o enquadramento aberto/fechado (1,0 ↔ 1,10). Pedido da cliente ("dar zoom para dar dinamismo"); plano aberto parado de 6 s cansa.
+- **Takes tortos**: rode `scripts/endireitar.py ~/projetos/<nome>` logo depois do `preparar` (antes da decupagem). Ele mede a inclinação pelas verticais do cenário, gira o take com o zoom mínimo (original em `sdr_original/`) e gera `endireitar.png` para conferir. No vídeo da reserva todos os takes estavam de 1,8° a 4,8° tortos e a cliente reclamou.
+- **Margem das falas (nunca cortar palavra)**: o fim de cada clipe vem da **energia do som**, não do tempo do Whisper. Final fraco ("s" de "líquidos", "-tal" de "fundamental") vai 0,2–0,5 s além do que o Whisper marca. Regra: início = começo da voz − 0,10 s; fim = fim da voz (limiar piso+8 dB, janelas de 20 ms) + **0,25 s**. Se o take acabar antes, use até o fim do arquivo. `scripts/margens.py ~/projetos/<nome>` calcula isso para todos os takes e lista as pausas boas para o punch-in.
+- **Fim de cada take**: olhe os quadros do respiro final de cada take (`fps=10,tile`). Se ela parar e olhar para cima/para o lado, encerrar a pose ou mexer no cabelo, corte ali (mas só depois da palavra terminar de soar). Pedido da cliente no vídeo da reserva ("ela está olhando pra cima, cortar").
 - **B-roll**: cobre só a frase que cita algo visual (~1 s). Logo e legenda continuam por cima.
 - **Final com respiro**: depois da última palavra, deixe **~1 s** de imagem antes de acabar. Nunca corte colado na fala.
   Use o resto real do clipe depois da fala e, se faltar, segure o último quadro (`tpad=stop_mode=clone`) até completar ~1 s, com a trilha em fade-out:
@@ -193,6 +197,11 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
    - LUT: dá para aplicar uma `.cube` com `ffmpeg -vf lut3d=arquivo.cube` se a marca tiver uma LUT própria.
 
 ### 5.2 Áudio (voz limpa e natural)
+0. **PADRÃO ATUAL (vídeo da reserva): VEED Clean Speech pelo Magnific** (ferramenta `audio_clean_speech` do conector Magnific, `targetLufs -16`, força padrão 0,874). Envie o áudio do decupado (`ffmpeg -i final/decupado.mp4 -vn -ac 1 -ar 48000 audio/voz_bruta.wav`; `creations_request_upload` → PUT → `creations_finalize_upload`) e baixe o resultado.
+   - **Só entra se não distorcer**: compare com `scripts/comparar_voz.py ~/projetos/<nome> original=audio/voz_bruta.wav veed=audio/voz_veed.wav df=audio/voz_df.wav`. Use a versão com acerto ≥ original em todos os takes e atraso 0 ms. Depois copie para `audio/voz_df.wav` (é o arquivo que o `finalizar` usa) e, se o decupado ganhou cauda, aplique o mesmo `apad`.
+   - **Se o VEED distorcer só em algum take**, use a voz híbrida: `scripts/voz_hibrida.py ~/projetos/<nome> --base audio/voz_veed.wav --troca audio/voz_df_deepfilter.wav --arqs <N>` (VEED no resto, DeepFilterNet no take N, volume casado). Caso real ("novo ciclo"): o VEED trocou "festas de final de ano" por "férias clínicas" no take com a colega trabalhando ao fundo. Antes de culpar a limpeza, olhe o texto: se o original erra igual (fala rápida, "ultimora"), é o Whisper, não distorção.
+   - **ElevenLabs Voice Isolator (`audio_isolate`) foi descartado**: limpou mais, mas trocou palavras ("momento"→"aumento", "final"→"menor") em áudio gravado longe e com eco.
+   - Resultado na reserva: ruído de fundo de 17 para 25 dB abaixo da fala; acerto das palavras igual ou maior que o original em todos os takes.
 1. **Limpeza de ruído com IA open source: DeepFilterNet3** (`scripts/limpar_voz.py`). É o melhor modelo aberto para voz falada, roda em CPU e foi feito para remover ruído de ambiente, ar-condicionado e eco leve sem deixar a voz robótica. Mistura 8% do original de volta para manter a naturalidade. No projeto "Dezembro" o ruído de fundo caiu de -49,5 para -58,5 dB.
    - Outras opções abertas: **Resemble Enhance** (também restaura/“equaliza” a voz, mais pesado), **Demucs / UVR** (separam a voz da música, úteis quando já há música no bruto), **RNNoise** (`ffmpeg arnndn`, leve, qualidade menor).
    - Fechado (referência): Adobe Podcast Enhance.
@@ -201,10 +210,21 @@ A legenda normal **não anima**: só um fade de 60 ms. Toda a "graça" fica nos 
 
 ### 5.3 Trilha sonora
 - Trilha **instrumental, sem voz**, combinando com o tema do vídeo, contínua do 1º ao último frame, com fade de entrada (0,4 s) e de saída (1,2 s).
-- **Música (padrão aprovado no vídeo do autocuidado)**: base **-15 dB** e ducking leve (`--duck 3`): a trilha abaixa pouco quando a voz fala, fica presente o vídeo inteiro e sempre abaixo da voz. Ela já **começa cheia no 1º quadro** (`--musica-fade-in 0.05`), entrando na primeira batida forte da trilha (`--musica-ini` automático). O `legendar.py` nivela qualquer trilha para -19 dBFS RMS antes, então -15 é sempre o mesmo volume. Histórico: -22 → -18 → -15.
 - **Música: buscar, nunca gerar** (gerar trilha no Magnific gasta a cota do editor): `python3 .claude/skills/estilo-sin/scripts/audio_search.py music "<clima>"` (busca do Magnific) ou música da internet com licença livre para uso comercial (anote a fonte). Se a busca der erro 401, avise o editor.
-- (Histórico, não usar mais para trilha) Como era gerada: Magnific Sound Effects (ElevenLabs) com `loop` ligado faz loops musicais de até 22 s que emendam sem corte (`scripts/sons_magnific.py`, ex.: `--pedido trilha "Elegant upbeat Christmas pop instrumental loop ... 112 bpm, no vocals" 22 loop`). O endpoint de geração de música do Magnific foi descontinuado.
-- Separe 2 opções e escolha a de pulso mais estável (~108–115 bpm).
+- **Como achar (padrão desde o vídeo dos cabelos, pedido da cliente): música da internet, NÃO do Magnific.** Use `python3 .claude/skills/fluxo-rapido/scripts/buscar_trilha.py`:
+  `listar --tags fashion,lifestyle` (outras tags: beauty, relaxation, christmas, corporate) → `conferir <ids> --saida musica/`
+  (baixa, confere voz cantada com o Whisper, mede o bpm e acha o ponto do **groove cheio**). Fonte: **Mixkit** (licença livre,
+  uso comercial em Reels, sem crédito obrigatório). Pixabay e Chosic bloqueiam o acesso daqui.
+  Render: `--musica musica/mk_<id>.mp3 --musica-ini <groove> --musica-db -1 --duck 1.5 --musica-fade-in 0.05`.
+- Para salão/beleza: house/lounge suave e elegante (~100–125 bpm). Usada no vídeo dos cabelos: **"Hazy After Hours"**
+  (Mixkit 132, groove em 15,13 s). Ouça 2–3 candidatas pelos nomes/tags e escolha a de pulso mais estável.
+- **Música (PADRÃO ATUAL, vídeo "novo ciclo")**: base **-1 dB** e ducking leve (`--duck 1.5`), já são o padrão do `legendar.py`. A música fica **~6 dB abaixo da voz** (medido por stems: voz -15,7, música sob a fala ~-22), audível do 1º ao último quadro. O script nivela pelo trecho que realmente toca e começa no **trecho cheio CONTÍNUO** da faixa: janelas de 0,25 s, nenhum respiro/pausa da banda durante o vídeo inteiro, alinhado na batida forte. Caso real: em 'Sweet September' o trecho em 12,6 s tem um respiro a cada 1,5 s e a cliente disse que a música "não começa no ponto certo"; o automático agora acha 37,87 s (trecho denso até 64,5 s). Confira a linha "trilha começa em …" no log.
+- **De onde vem a trilha**: banco gratuito **Mixkit** (mixkit.co/free-stock-music, licença livre para uso comercial, sem crédito). A lista de faixas está no JSON-LD de cada página de gênero (Chillout, Downtempo, Dream Pop); o mp3 fica em `assets.mixkit.co/music/<id>/<id>.mp3`. Já aprovadas: "Serene View" (Arulo, id 443) e "Sweet September" (Arulo, id 282). Confira sempre que não tem voz cantada (Whisper).
+- **Efeito sonoro em TODO destaque** (obrigatório): `--sons assets/sons` já está no `finalizar`. Confira no áudio final (correlação do som do efeito no instante do destaque).
+- Histórico do volume: -22 → -18 → -15 (autocuidado) → -9 (cliente achou baixa) → -6 + início no trecho cheio (reserva). → -1 (~6 dB abaixo da voz; cliente achou -6 "bem baixa" no vídeo novo ciclo).
+- Como achar: música **pronta, pesquisada na internet e baixada** (nunca gerar, nunca Magnific):
+  `python3 .claude/skills/fluxo-rapido/scripts/buscar_musica.py --estilo pop --saida trilha/` (ou `lofi`, `chill`, `piano`).
+  Mixkit, licença livre para uso comercial em vídeo. Escolha a de pulso mais estável (~108–115 bpm) e use `--musica-ini` no ponto em que ela entra cheia.
 - Conferir sempre: (a) com o Whisper, se não tem voz cantada; (b) se o ritmo é estável (BPM); (c) se a fala do vídeo final continua 100% compreensível (transcrever o final com `large-v3-turbo`).
 - Se a marca tiver uma trilha preferida ou licenciada, use-a com `--musica arquivo.mp3`.
 
@@ -215,18 +235,18 @@ Biblioteca em `assets/sons/` (gerada no Magnific). O `legendar.py --sons assets/
 |---|---|---|
 | `impacto` | **impacto** (boom com whoosh) | 280 ms depois do início, quando a palavra grande "bate" |
 | `blur` | **whoosh** suave | 200 ms |
-| `mascara` | **swoosh_up** com brilho | 220 ms |
+| `mascara` | **whoosh** (cresce junto com as linhas subindo; pico quando o texto assenta). O swoosh_up "não combinava com a animação": começa seco e tem cauda longa | 400 ms |
 | `palavra` | **pop** suave em cada palavra falada | no instante de cada palavra |
 | `pop` | **pop** | 120 ms |
 | extra temático | **brilho** (sininhos), via `"sfx_extra": "brilho"` no destaque | 300 ms |
 
 **Transições NÃO levam som** (preferência da cliente): o clarão é só visual. Não usar `--transicoes`. Efeito sonoro só nas palavras de destaque.
 
-Volume base dos efeitos: -9 dB (`--sfx-db`). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
+Volume base dos efeitos: **-9 dB** (`--sfx-db`; com o whoosh da máscara o efeito fica ~3 dB acima da música e abaixo da voz. Histórico: swoosh_up a -9 = "bem alto"; whoosh a -18 = "nem dá pra escutar"). Os pops ficam 7 dB abaixo disso. Para outros temas, gere sons novos com `sons_magnific.py` usando os mesmos nomes.
 
 ## 6. Fluxo de trabalho quando chegar o bruto do Drive
 
-Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`, `A=manual-edicao-rb/assets`.
+Pastas: `D=.claude/skills/decupagem-profissional/scripts`, `R=manual-edicao-rb/scripts`, `A=manual-edicao-rb/assets`.
 
 1. **Setup**: `bash $D/setup.sh` e instalar as fontes de `fontes/` (o `legendar.py` já aponta para elas).
 2. **Baixar**: `python3 $D/baixar_drive.py "<link>" --saida brutos/` (aceita pasta do Drive).
@@ -236,7 +256,7 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
    - **Sem LUT e sem look por cima**: a cor fica como gravada. Só se a cliente pedir: `luz_local.py` (contraluz) ou a versão BT.2390 (`hdr_bt2390.py --pico 400`).
 3. **Transcrever**: `python3 $D/transcrever.py brutos/* --saida trabalho/`
 4. **Mapa**: `python3 $D/preparar_decupagem.py trabalho/*.json [--roteiro roteiro.txt] --saida trabalho/`
-5. **Decidir os cortes** (`trabalho/cortes.json`) seguindo `decupagem-pro/references/manual_decupagem.md`. Abertura com a take mais firme. Mostrar a tabela da decupagem para aprovação.
+5. **Decidir os cortes** (`trabalho/cortes.json`) seguindo `decupagem-profissional/references/manual_decupagem.md`. Abertura com a take mais firme. Mostrar a tabela da decupagem para aprovação.
 6. **Renderizar a decupagem SEM legenda** (a legenda é a nossa):
    `python3 $D/renderizar.py trabalho/cortes.json --frases trabalho/frases.json --saida final/decupado.mp4 --formato vertical --max-pausa 0.30 --respiro 0.12 --zoom 1.10`
 7. **Transcrever o decupado** (tempos finais): `python3 $D/transcrever.py final/decupado.mp4 --saida trabalho/final/` (apague `trabalho/final/` antes se for re-render; o script reaproveita JSON antigo).
@@ -273,7 +293,10 @@ Pastas: `D=manual-edicao-rb/decupagem-pro/scripts`, `R=manual-edicao-rb/scripts`
 - [ ] Grafia: "Studio RB" (nunca "Estúdio").
 - [ ] Luz: rosto sem contraluz escuro e nada estourado (L* do rosto parecido em todos os takes; se não, `luz_local.py`).
 - [ ] Cor: conversão padrão (`converter_hdr.py`: hable 100 nits, desat=0, sem LUT); saída marcada bt709.
-- [ ] Voz limpa (DeepFilterNet3), trilha sem voz com ducking, efeito sonoro **só** nos destaques (transição sem som).
+- [ ] Takes retos (`endireitar.py`) e punch-in nas pausas dos takes longos.
+- [ ] Nenhuma palavra comida no fim do corte (margem pela energia do som, +0,25 s) e nenhum fim de take com ela olhando para cima/parada.
+- [ ] Destaques com máscara e 1ª letra maiúscula na linha pequena.
+- [ ] Voz limpa (VEED Clean Speech, conferida com `comparar_voz.py`; senão DeepFilterNet3), trilha sem voz começando no trecho cheio contínuo, ~6 dB abaixo da voz, efeito sonoro em **todo** destaque, audível: ~3 dB acima da música, abaixo da voz (transição sem som).
 - [ ] ~1 s de respiro depois da última palavra, com a trilha em fade-out.
 - [ ] Master em -14 LUFS e pico de no máximo -2 dBTP. Transcrição do final 100% correta com `large-v3-turbo`.
 - [ ] Termina no CTA.
@@ -316,7 +339,7 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 - `exemplos/destaques_referencia.json`: destaques do vídeo de referência (serve de modelo).
 - `fontes/`: Montserrat Light, Bold e ExtraBold (OFL).
 - `assets/logo.png`: logo oficial RB (PNG branco, fundo transparente). `assets/logo_provisoria.png` é só reserva.
-- `decupagem-pro/`: a skill de decupagem que você enviou (sem alterações).
+- `decupagem-profissional/`: a skill de decupagem que você enviou (sem alterações).
 
 ## B-roll (fotos/vídeos da cliente)
 - `scripts/broll.py` **antes** do `legendar.py` (legenda, destaques, logo e leak ficam por cima). Tela cheia, assenta devagar (Ken Burns suave), fusão de 0,2 s; itens colados viram sequência com fusão cruzada.
@@ -337,3 +360,23 @@ Centros dos destaques no original (y em 1080×1920): 1298 · 1237 · 1123 · 112
 ## Legenda: palavra sozinha
 - Se a transcrição puser a 1ª palavra de um take antes do corte (ex.: "E" de "E o cuidado…"), a legenda mostra a palavra sozinha. Ajuste o `ini` dela no `decupado.json` para depois do corte.
 - B-roll de vídeo/foto deve ir até a troca de take + 0,2 s (a fusão de saída revela o take seguinte, sem piscar o anterior).
+
+## Narração por cima dos takes (áudio separado + takes sem fala) — aprovado no vídeo dos cabelos ("top, perfeito")
+- A voz é o áudio enviado (ex.: `.opus` do WhatsApp); o som dos takes não entra (é bastidor). Transcreva a narração com
+  `large-v3-turbo` e **meça o volume a cada 0,1 s**: o Whisper pulou uma repetição ("entre em contato conosco" dito 2x).
+  Zero retake: fique com a última repetição e encurte pausas > 0,5 s (cortes com fade de 20–30 ms). Transcreva o resultado.
+- Takes **na ordem de gravação** (número do arquivo), cada um ~1–1,5 s, e casando com a fala (lavatório aberto em "espaço
+  completo", secador em "escova", resultado final nos últimos ~6 s). Comece cada take no trecho mais bonito (contact sheet).
+- Transição **"mesclar" (igual ao CapCut)** em todas as trocas: `xfade=transition=fade:duration=0.4`, centrada no corte, e
+  zoom lento 1,00 → 1,06 em cada take. Nesse formato não usa light leak.
+- Depois: `limpar_voz.py` na narração, `palavras.json` (`{"palavras":[{"w","ini","fim"}]}`), destaques e
+  `legendar.py base.mov --voz audio/voz_df.wav --sons ... --musica ...` com ~1 s de respiro após a última palavra.
+
+## Gancho antes e depois (cílios, sobrancelha)
+Pedidos: "antes e depois no gancho", "mesmo esquema do antes e depois". Vale **só para o gancho** (~4 s); o resto do vídeo segue o padrão da RB.
+- `python3 scripts/gancho_antes_depois.py --antes <take>:<s>:<x>:<y>:<largura> --depois <take>:<s>:<x>:<y>:<largura>:<velocidade> --saida gancho.mp4`
+  (`--quadros 0.3,1.3,2.5,3.8` primeiro, e olhe). Antes em cima, depois embaixo, linha branca no meio, aproximação lenta de 4%.
+- **Olhos na mesma posição e no mesmo tamanho** nas duas metades; o resultado fica acima da legenda, sem cruzar com ela.
+- **DEPOIS nítido**: meça o foco dos takes de resultado e use o melhor, sem mão na frente. Take desfocado já foi reprovado.
+- Letreiro em área vazia (bochecha, cabelo), nunca sobre olho, cílio ou sobrancelha.
+- O gancho continua com a frase em destaque ("Quer destacar…") por cima.

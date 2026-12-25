@@ -40,6 +40,7 @@ import subprocess
 import tempfile
 
 import numpy as np
+from icones3d import montar_icones  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -215,7 +216,7 @@ def montar_destaques(D, palavras, dur):
         prov.append((sp, tl, float(sp["ate"]) + sp.get("segura", 0.45)))
     out = []
     for j, (sp, tl, tf) in enumerate(prov):
-        tf = max(tf, tl[-1] + 0.9)
+        tf = float(sp["sai"]) if "sai" in sp else max(tf, tl[-1] + 0.9)   # "sai": saída manual
         if j + 1 < len(prov):
             tf = min(tf, prov[j + 1][1][0] - 0.04)
         out.append(Destaque(sp, tl, min(tf, dur - 0.05), seed=j))
@@ -343,7 +344,7 @@ def ler_quadros(path, desde=0.0, n=None):
         b = p.stdout.read(W * H * 3)
         if len(b) < W * H * 3:
             break
-        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+        yield np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
     p.terminate()
 
 
@@ -359,7 +360,10 @@ def quadro(fr, t, a, ctx):
     for dz in ctx["destaques"]:
         for m in dz.camadas(t):           # cada linha projeta sombra sobre a anterior
             compor(fr, m, CAIXA_Y0, SOMBRA_3D)
-    if not any(d.t_ini - 0.02 <= t <= d.t_fim + 0.02 for d in ctx["destaques"]):
+    for ic in ctx.get("icones", []):     # ícones 3D (icones3d.py)
+        ic.compor(fr, t)
+    if not any(d.t_ini - 0.02 <= t <= d.t_fim + 0.02 for d in ctx["destaques"]) and \
+            not any(ic.ativo(t) for ic in ctx.get("icones", [])):
         for ini, fim, txt in ctx["legendas"]:
             if ini <= t < fim:
                 m = ctx["leg_cache"].get(txt)
@@ -399,6 +403,8 @@ def main():
     ap.add_argument("--sfx-db", type=float, default=-6)
     ap.add_argument("--fade-final", type=float, default=0.35, help="fade do áudio no respiro final (s)")
     ap.add_argument("--so-frames", help="tempos separados por vírgula: só gera PNGs de conferência")
+    ap.add_argument("--crf", type=int, default=17, help="qualidade do vídeo final (menor = melhor)")
+    ap.add_argument("--audio-kbps", type=int, default=192)
     ap.add_argument("--fundo-preto", action="store_true", help="teste: só textos/transições sobre preto + áudio")
     a = ap.parse_args()
 
@@ -409,7 +415,8 @@ def main():
                                 a.video], capture_output=True, text=True).stdout.strip())
     destaques = montar_destaques(D, palavras, dur)
     ctx = {"destaques": destaques, "legendas": legendas(palavras, destaques, D.get("correcoes", {}), dur),
-           "cortes": cortes_do_relatorio(a.relatorio), "dur": dur, "leg_cache": {}}
+           "cortes": cortes_do_relatorio(a.relatorio), "dur": dur, "leg_cache": {},
+           "icones": montar_icones(D)}
     if a.logo:
         im = Image.open(a.logo).convert("RGBA")
         ctx["logo"] = im.resize((LOGO_LARGURA, round(LOGO_LARGURA * im.height / im.width)), Image.LANCZOS)
@@ -428,7 +435,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="iv_")
     vid = os.path.join(tmp, "video.mp4")
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow" if a.crf < 17 else "medium", "-crf", str(a.crf),
                             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-colorspace", "bt709", vid], stdin=subprocess.PIPE)
     leak = ler_quadros(a.leak) if a.leak else None
@@ -463,7 +470,12 @@ def main():
         prox += 1
     else:
         af += "[sc]anullsink;"
-    for k, (arq, t0, db) in enumerate(plano_sfx(destaques, D.get("destaques", []), palavras, a.sons, a.sfx_db)):
+    sfx = plano_sfx(destaques, D.get("destaques", []), palavras, a.sons, a.sfx_db)
+    for ic in ctx["icones"]:            # todo motion com som: pop-whoosh na entrada de cada ícone
+        f = os.path.join(a.sons, ic.spec.get("som", "pop_whoosh") + ".mp3")
+        if os.path.exists(f):
+            sfx.append((f, ic.t0, a.sfx_db + ic.spec.get("db", -1)))
+    for k, (arq, t0, db) in enumerate(sfx):
         cmd += ["-i", arq]
         ms = max(0, int(t0 * 1000))
         af += f"[{prox}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms},volume={db}dB[s{k}];"
@@ -477,9 +489,9 @@ def main():
         mix.append("[lk]")
         prox += 1
     af += (f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,"
-           f"loudnorm=I=-14:TP=-2:LRA=11,afade=t=out:st={max(0, dur - a.fade_final):.3f}:d={a.fade_final},"
+           f"apad=pad_dur=1,loudnorm=I=-14:TP=-2:LRA=11,asetpts=N/SR/TB,afade=t=out:st={max(0, dur - a.fade_final):.3f}:d={a.fade_final},"
            f"alimiter=limit=0.82:level=false[a]")
-    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+    cmd += ["-filter_complex", af, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", f"{a.audio_kbps}k",
             "-t", f"{dur:.3f}", "-movflags", "+faststart", a.saida]
     subprocess.run(cmd, check=True)
     rel = {"destaques": [{"linhas": [(l.f, l.txt) for l in d.linhas], "ini": round(d.t_ini, 2),

@@ -1,0 +1,17 @@
+{
+ "headline": "FALAR MAL DOS OUTROS DÁ VIEW|MAS TEM UM PREÇO",
+ "print": 12.0,
+ "gancho_fim": 1.967,
+ "print_y": 0.5,
+ "video_y": 0.45,
+ "velocidade": 1.2,
+ "musica_ini": 15.0,
+ "musica_db": -18,
+ "correcoes": {
+  "no Macau": "numa call",
+  "Govê": "Gouvea"
+ },
+ "print_largo": true,
+ "print_x": 0.44,
+ "ouvintes": true
+}

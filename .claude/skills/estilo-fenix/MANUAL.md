@@ -94,11 +94,11 @@ O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
 - **Limpeza de voz com IA (DeepFilterNet3)** em todos os clipes já decupados: remove o zumbido/ar-condicionado/ruído de sala da gravação mantendo o brilho da voz. Usar **redução limitada a ~25 dB** (não total): limpeza total deixa as pausas em silêncio digital e a palavra seguinte entra "seca", soando como estalo. A duração não muda, então legenda/prints/transições continuam sincronizados.
 - **Ordem obrigatória**: decupar → renderizar → **limpar com IA** → **só então reparar estalos** (a IA realça o resto de um estalo reparado antes).
 - Voz em alta qualidade: filtro de graves suave abaixo de 70 Hz, normalização −14 LUFS, AAC 256 kbps.
-- **Sem efeitos sonoros** por enquanto (nada de whoosh/pop) — só a voz.
+- **Efeitos sonoros: sim, discretos** (o cliente passou a pedir em dez/2026; antes eram proibidos): swoosh na transição, clique no destaque, whoosh no motion e nos prints, "ding" suave no círculo, sempre abaixo da voz.
 - Detector de estalos: considerar só picos fortes **e** grandes em valor absoluto; em áudio limpo, início de consoante ("p", "c") depois de pausa gera razão alta mas pico pequeno — não é estalo.
 - **Ruídos de impacto** ("som de panela", batida na mesa, toque no microfone): rodar o detector de ruído de impacto (ataque brusco nos agudos, bem acima do nível da voz, com decaimento longo ~0,3 s) em todos os clipes. Ruído entre palavras → **cortar** o trecho (do fim da palavra até o fim do decaimento). Não confundir com consoante ("p", "t", "c", "s"): consoante dura ~0,1 s e cai dentro da palavra.
 - **Estalos**: verificar o áudio inteiro atrás de cliques (estalo de boca/lapela, "track"). Detectar picos curtos que fogem muito do nível local e **reparar cirurgicamente** (reconstruir ~3 ms + suavizar em volta), sem mexer na fala. Conferir de novo no vídeo final.
-- **Não usar "pop"/tique sintético** nem whoosh.
+- **Não usar "pop"/tique sintético** com cara de plástico: prefira sons gravados e suaves.
 - Áudio normalizado em −14 LUFS.
 - Formato 1080×1920 (9:16), H.264, 29,97 fps.
 
@@ -113,3 +113,50 @@ O vídeo inteiro tem que ficar **fluido**, sem nenhum respiro morto.
 - **Notícia/fonte oficial (DIEESE)**: atrás dele no começo (recorte por IA), com círculo no valor.
 - **Criativo independente longo**: precisa de dinamismo — animação em quase toda frase com ideia visual (nichos, parceria, calendário de 12 meses, professor), destaques nos picos.
 - Conferência final também inclui: **nenhuma legenda aparecendo junto com outra**.
+
+## Roteiros com vídeo de referência (edição reversa) — regras aprovadas (dez/2026, Roteiro 04)
+- **Tela dividida o vídeo INTEIRO**: animação (motion) em cima, linha divisória, ele embaixo. Nunca tirar a animação nem
+  voltar para tela cheia, mesmo que a referência faça isso. Cada trecho da fala ganha motion próprio (conta, combinações,
+  mapa de valores, equação, "1º passo"/vendas em sequência etc.).
+- **Headline** (caixa vermelha, Bebas Neue, texto branco **com sombra escura**) fixa desde o 1º quadro, **sem animação**,
+  em cima da divisória, como no PNG do briefing.
+- **Legenda da fala na área do motion** (acima da headline), nunca no rosto e nunca embaixo dele (limite do Instagram).
+  Ajustar o motion para não bater na legenda.
+- **Boca sempre sincronizada com o áudio**: nunca usar take de outro momento embaixo da fala. Se o material não tiver o rosto
+  num trecho (ex.: gráfico do YouTube em tela cheia), gerar sincronia labial (Magnific `video_speak`, Lip Sync 2.0) com um
+  take limpo dele + o áudio já cortado daquele trecho.
+- **Decupagem sem dó, mesmo quando o cliente manda "já decupado"**: tirar todo respiro/pausa > 0,15 s, recomeço
+  ("E eu hoje, eu já" → "Eu já"), muleta solta ("foi"), hesitação. Cortes pelo verbatim (wav2vec2) + envelope de energia,
+  com margem de ~0,06 s depois do fim e ~0,05 s antes do começo de cada palavra (não comer sílaba). Conferir de novo com
+  `retake_check.py`, `clicks.py` e `noise_events.py` no áudio cortado.
+- **Sincronia**: montar o vídeo quadro a quadro pelo mapa de tempo (cada quadro de saída → quadro exato do original), nunca
+  concatenar trechos com trim (acumula atraso). Áudio e imagem saem da mesma lista de cortes.
+- **Música**: usar as trilhas da pasta do cliente (ex.: "Metro Boomin – Too Many Nights [Instrumental]", entrando na parte
+  forte), cerca de −22 dB com ducking leve sob a voz; mix final −14 LUFS. Música gerada por IA foi reprovada.
+## Roteiros com referência (Igor Kadooka, dez/2026 — aprovado pelo cliente)
+Pacote "Roteiro_NN" (decupagem 1080p + Reel de referência + PDF + PNGs do gancho): aplicar a edição reversa da referência.
+- **Gancho escrito (headline)**: caixa vermelha (#FB0200) com texto branco em Bebas Neue, sobre a linha divisória. **Já começa na tela no 1º quadro, sem animação de entrada.**
+- **Zero som solto**: depois do gancho (e em toda emenda da decupagem) conferir o envelope em 10 ms. "é", "ã", respiro ou estalo entre frases → **corta**, colando a próxima fala (pausa ≈0,05–0,2 s).
+- **Palavrão**: não legendar censurado — **cortar a frase do palavrão** no fim da palavra anterior, mantendo uma pausa curta, e esconder o pulo com zoom seco (~112%).
+- **Música nesses roteiros: SIM, mixada.** Trilha instrumental emocionante/inspiradora (piano + cordas, build com bateria), das pastas do cliente ou de banco licenciado (**nunca gerada por IA: foi reprovada**). Volume ≈17 dB abaixo da voz na fala, ducking leve (sidechain), fade de ~1,6 s no fim; master −14 LUFS. Se a referência tiver trilha, tentar separar (`audio_separate_tracks`); se vier vazia, buscar uma pronta parecida.
+- Texto queimado no vídeo-base (lower third do YouTube) → remover por inpainting antes de reenquadrar.
+- **Tropeço de valor** ("produto de mil… de 100 reais"): cortar do início da 1ª tentativa até o início da boa, para soar como se ele tivesse falado certo. Conferir no áudio final com Whisper isolado no trecho.
+- **Sincronia A/V (corrigido na v4)**: NÃO adiantar o áudio pelo `start_time` do vídeo — na v3 isso deixou o áudio 1 quadro adiantado e o cliente reclamou. Monte vídeo e áudio pelo mesmo mapa de cortes (quadro de saída k = quadro-fonte mais próximo do instante-fonte do áudio) e **meça**: `scripts/conferir_sincronia_boca.py <video> <audio> 0 tira.png "t:palavra,..."` gera tiras da boca quadro a quadro com a onda embaixo, em inícios de frase depois de pausa ("mas", "me", "e com"). O som tem que começar no mesmo ponto relativo à abertura da boca que no arquivo original. Faça a tira no original e no final e compare.
+- **Legenda**: depois do render, reancorar o início de cada bloco no ataque real da voz no áudio final (Whisper + energia); o Whisper marca palavras cedo depois de pausas/respiros. Tolerância: ±0,05 s.
+- **Tela dividida o vídeo INTEIRO** (pedido do cliente, v4): animação sempre no painel de cima (0–952), linha amarela fixa, Igor sempre embaixo (964–1920). Nada de tela cheia do falante nem gráfico em tela cheia; trecho sem animação planejada ganha círculos novos (ex.: "Sonho: emagrecer" × "Personal/nutricionista"; fechamento "Produto melhor → Resultado palpável → Melhor pra mim / Melhor pra ela"). Jump cuts embaixo escondidos com zoom alternado (~100% ↔ ~112%) a cada corte.
+- **Trecho em que a fonte não tem o Igor** (cards do YouTube na decupagem): gerar o Igor falando com **lip-sync por IA** (Magnific `video_speak`, modelo `lipsync-2.0`, 30 fps; o `veed-sync-2-v2v` sai em 25 fps). Doador: trecho real dele, espelhado, recortado 1080×1080 no rosto; áudio = o trecho JÁ decupado da voz final. Conferir boca fechando nas pausas e nos "m/p/b" com a tira da boca.
+- **Respiros e pausas — cortar TODOS** (v4): rode `scripts/decupar_respiros.py` (frases por energia a −36 dB em 10 ms, extensão até −42 dB por no máx. 80 ms para não comer fim/começo de palavra, margem 40 ms, corta toda pausa/respiro que sobre ≥ 0,10 s; no trecho de lip-sync aceita ≥ 0,05 s). Erros entram como cortes manuais conferidos em 5 ms (tropeço d→d, palavrão, "é" após o gancho). No final, nenhum silêncio ≥ 0,25 s e transcrição Whisper do áudio final sem tropeço nem palavrão.
+
+## Janela cinema (Roteiro 02, referência Alex Hormozi)
+Pedidos: "janela cinema", "estilo Hormozi", "vídeo na janela arredondada", "igual ao Roteiro 02". Código: `motion/src/janela_cinema.tsx`
+(escreva o seu `Roteiro`, modelo em `EXEMPLO`; fontes Montserrat 800/900 e Kalam 400/700 em `motion/public/`).
+- **Fundo preto e janela de cantos arredondados** (1048×680, raio 30, borda escurecida de filme), com o topo em **y=460**: centralizada na área livre
+  do Reels. Em 622 o cliente achou "muito pra baixo".
+- **Gancho escrito dentro da janela**, à esquerda: letra pesada branca + manuscrita amarela, palavras entrando secas, uma a uma, até ~3,9 s.
+- **Legenda amarela** (#FBF43E) embaixo da janela, blocos de 1 a 3 palavras, sem animação.
+- **~1/3 do tempo em imagem de apoio dentro da janela**, só no que é falado, em desenho de traço da Fênix. **Um** trecho em preto e branco com aproximação lenta.
+- **Fecho**: a última expressão em manuscrita amarela, riscada em laranja junto com a palavra. O vídeo **acaba logo depois da última palavra**, sem
+  congelar e sem fade.
+- **Som**: impactos nas trocas de cena e música entrando forte no fim; ela abaixa sozinha enquanto ele fala. Trilha tirada de Reel de outra pessoa pode ser
+  bloqueada em anúncio: prefira licenciada.
+- Desenhos animados sempre dentro de `<Sequence>` (tempo local); com tempo global os traços aparecem já prontos.

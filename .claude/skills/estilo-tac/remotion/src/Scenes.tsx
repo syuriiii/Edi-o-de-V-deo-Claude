@@ -119,7 +119,7 @@ export const CheckRow: React.FC<{ label: string; at: number }> = ({ label, at })
   const sweep = interpolate(f, [at + 4, at + 22], [-30, 130], clamp);
   const chk = 30 * (1 - interpolate(f, [at + 5, at + 13], [0, 1], clamp));
   return (
-    <div style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 26, width: 760, margin: "22px auto 0",
+    <div style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 26, width: 840, margin: "22px auto 0",
       padding: "24px 32px", borderRadius: 26, background: C.white, border: "2px solid rgba(80,35,130,0.10)",
       boxShadow: "0 14px 34px rgba(80,35,130,0.10)", opacity: p, transform: `translateX(${(1 - p) * 90}px)`, filter: `blur(${(1 - p) * 8}px)` }}>
       <div style={{ position: "absolute", top: 0, bottom: 0, left: `${sweep}%`, width: "30%",
@@ -130,7 +130,7 @@ export const CheckRow: React.FC<{ label: string; at: number }> = ({ label, at })
           <path d="M5 12.5l4.5 4.5L19 7.5" strokeDasharray={30} strokeDashoffset={chk} />
         </svg>
       </div>
-      <div style={{ position: "relative", fontFamily: font.small, fontWeight: 600, fontSize: label.length > 22 ? 40 : 46, color: C.ink, whiteSpace: "nowrap" }}>{label}</div>
+      <div style={{ position: "relative", fontFamily: font.small, fontWeight: 600, fontSize: Math.min(46, Math.floor(690 / (0.56 * label.length))), color: C.ink, whiteSpace: "nowrap"  /* cabe sempre na caixinha */ }}>{label}</div>
     </div>
   );
 };

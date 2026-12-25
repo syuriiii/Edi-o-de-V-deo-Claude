@@ -1,0 +1,54 @@
+{
+ "_leia": "Valores globais (gosto aprovado em todos os clientes). Um perfil só sobrescreve o que muda. Mudou um padrão? Muda AQUI e registra no CHANGELOG (regras/00-fluxo-de-mudanca.md).",
+ "formato": "auto",
+ "respiro_final": 1.0,
+ "decupagem": {
+  "respiro_ini": 0.08,
+  "respiro_fim": 0.14,
+  "max_pausa": 0.6
+ },
+ "cameras": {
+  "frente": 0,
+  "plano_minimo": 1.6,
+  "centro": {},
+  "atos": {
+   "antes": {
+    "plano": [
+     4.0,
+     7.0
+    ],
+    "zooms": [
+     1.0,
+     1.12
+    ]
+   }
+  }
+ },
+ "legenda": {
+  "max_palavras": 4,
+  "max_chars": 28
+ },
+ "fotos": {
+  "dur": 3.6
+ },
+ "trilha": {
+  "atos": {
+   "antes": -17
+  },
+  "respiro_db": -30,
+  "duck_db": 3,
+  "sfx": {
+   "tecla": -25,
+   "tecla_cima": -28,
+   "tecla_destaque": -30,
+   "rabisco": -21,
+   "impacto_tela": -13,
+   "whoosh": -22,
+   "papel": -24,
+   "swell": -17,
+   "impacto_virada": -11,
+   "vento_abertura": -26,
+   "whoosh_destaque": -21
+  }
+ }
+}

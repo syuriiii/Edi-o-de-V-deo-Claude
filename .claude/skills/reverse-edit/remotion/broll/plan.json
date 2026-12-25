@@ -1,0 +1,22 @@
+[
+ {"beat": "b1", "start": 9.53, "end": 13.1,
+  "said": "Nela, eu entendo o seu momento de carreira",
+  "concept": "consultation: professional listening attentively to a client across a table, coffee, natural window light, calm cool tones (reference shows 2 people at a window table)",
+  "queries": ["consultant listening to client meeting table", "two people conversation coffee meeting window", "business mentor talking with woman office", "client consultation conversation cafe"],
+  "avoid": ["big groups", "phone screens", "text overlays"], "treatment": "split", "grade": "split"},
+ {"beat": "b2", "start": 13.1, "end": 16.2,
+  "said": "público e posicionamento. E oriento em tudo",
+  "concept": "planning & guidance: two people looking at laptop/moodboard, one pointing and explaining, strategy session",
+  "queries": ["woman explaining strategy laptop colleague pointing", "planning session moodboard two people", "mentor showing laptop screen to client", "creative director guiding client"],
+  "avoid": ["big meeting rooms", "presentations to crowds"], "treatment": "split", "grade": "split"},
+ {"beat": "b3", "start": 26.07, "end": 27.44,
+  "said": "Um retrato estratégico",
+  "concept": "photographer shooting a professional portrait in studio with softbox / strobe, warm light (reference: photographer + woman, white umbrella)",
+  "queries": ["photographer shooting portrait studio softbox", "photo shoot studio lighting woman portrait", "professional photographer camera studio flash"],
+  "avoid": ["fashion runway", "wedding"], "treatment": "window", "grade": "window"},
+ {"beat": "b4", "start": 27.44, "end": 29.55,
+  "said": "te coloca no nível que o seu trabalho merece",
+  "concept": "result/status: confident professional posing for portrait, looking at camera, elegant, warm studio",
+  "queries": ["confident businesswoman posing portrait studio", "professional woman headshot photoshoot confident", "elegant man posing photo studio confident"],
+  "avoid": ["casual selfies", "outdoor party"], "treatment": "window", "grade": "window"}
+]

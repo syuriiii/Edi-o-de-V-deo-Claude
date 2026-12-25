@@ -50,4 +50,4 @@ Depois do tratamento: `python3 $T/conferir_voz.py $P` (o tratamento não pode te
 ## Áudio enviado à parte (lapela/gravador)
 - Costuma ser a gravação corrida do dia: achar cada tomada pela correlação da forma de onda com o som da câmera e conferir o encaixe corte a corte (erro bom: menos de 10 ms; pico fraco ou espalhado = tomada errada).
 - **Comparar câmera x áudio enviado fala por fala antes de trocar** (nível, ruído de fundo, agudos). Com duas pessoas, o arquivo pode ser do microfone de só uma delas: usar em cada fala o som do microfone de quem está falando (caso real: Vídeo 1 da Sin, lapela para ela e câmera para ele).
-- Gravar a tomada com o som novo em um `.mov` (imagem copiada, som PCM), apontar `trabalho/frases.json` para ele e rodar `revisao_completa.sh <P> dec`: com som mais limpo aparecem começos de palavra cortados que antes não dava para ver.
+- Gravar a tomada com o som novo em um `.mov` (imagem copiada, som PCM), apontar `trabalho/frases.json` para ele e rodar `revisao-final/scripts/letra/revisao_completa.sh <P> dec`: com som mais limpo aparecem começos de palavra cortados que antes não dava para ver.

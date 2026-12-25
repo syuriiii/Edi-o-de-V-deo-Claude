@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.mp4
+*.mov
+*.MOV
+*.wav
+*.npz
+brutos/
+trabalho/
+entregas/
+motion/node_modules/
+motion/public/proj/
+motion/out/

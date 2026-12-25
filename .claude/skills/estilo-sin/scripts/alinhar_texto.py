@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Alinha o texto CERTO (conferido à mão) com o áudio da base decupada e grava palavras.json com o tempo exato de cada palavra.
-Use quando o Whisper erra ou "corrige" a fala. textos.txt = 1 linha por clipe do cortes.json, na mesma ordem; clipe sem fala = "-".
+Use quando o Whisper erra ou "corrige" a fala. textos.txt = 1 linha por trecho do decupado_relatorio.json, na mesma ordem.
 Uso: python3 alinhar_texto.py final/decupado.mp4 final/decupado_relatorio.json trabalho/textos.txt trabalho/final/palavras.json
 """
 import json, re, subprocess, sys, unicodedata

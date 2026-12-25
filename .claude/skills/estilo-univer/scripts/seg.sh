@@ -1,0 +1,4 @@
+# corta, converte HDR (HLG) do iPhone para SDR e enquadra em 1080x1920. Uso: seg.sh i src vini nf z cx cy
+Z=$5; W=$(python3 -c "print(int(2160/$Z)//2*2)"); H=$(python3 -c "print(int(3840/$Z)//2*2)")
+X=$(python3 -c "print(max(0,min(2160-$W,int(2160*$6-$W/2)))//2*2)"); Y=$(python3 -c "print(max(0,min(3840-$H,int(3840*$7-$H/2)))//2*2)")
+ffmpeg -v error -y -ss $3 -i brutos/$2.MOV -t $(python3 -c "print($4/30+0.3)") -an -vf "fps=30,crop=$W:$H:$X:$Y,scale=1080:1920:flags=lanczos,zscale=t=linear:npl=100:tin=arib-std-b67,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,unsharp=3:3:0.3,tpad=stop_mode=clone:stop=20" -frames:v $4 -c:v libx264 -preset veryfast -crf 14 -g 15 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv seg/$1.mp4 && echo $1

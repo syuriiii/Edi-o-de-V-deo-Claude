@@ -1,0 +1,51 @@
+{
+ "formato": "misto",
+ "nome": "exemplo_misto",
+ "dur": 12.0,
+ "audio": "audio/mix.wav",
+ "vinheta": {
+  "arquivo": "modelos/vinheta.mp4",
+  "ini": 0,
+  "t0": 6.6
+ },
+ "textos": [
+  {
+   "de": 0,
+   "ate": 3.4,
+   "linhas": [
+    "DE REPENTE…",
+    "O *ANO ESTÁ *ACABANDO."
+   ]
+  },
+  {
+   "de": 3.4,
+   "ate": 6.6,
+   "linhas": [
+    "VAI TE *SURPREENDER",
+    "NO *NOVO *ANO."
+   ]
+  }
+ ],
+ "virada": {
+  "numeros": [
+   "2026",
+   "2027"
+  ],
+  "de": 3.4,
+  "ate": 6.6
+ },
+ "cenas": [
+  {
+   "take": "take01",
+   "de": 0,
+   "ate": 3.4,
+   "ini": 0.3
+  },
+  {
+   "take": "take02",
+   "de": 3.4,
+   "ate": 6.6,
+   "ini": 1
+  }
+ ]
+}
