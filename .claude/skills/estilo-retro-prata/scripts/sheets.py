@@ -1,4 +1,5 @@
-import json
+import json,os
+os.chdir('PROJETO_AQUI')
 from PIL import Image,ImageDraw
 T=json.load(open('rt/src_fotos.json')); g={}
 for k,v in T.items(): g.setdefault('/'.join(v['p'][:2]) ,[]).append(k)

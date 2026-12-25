@@ -1,4 +1,5 @@
 import json,numpy as np,subprocess,sys,glob,os,pyloudnorm as pyln
+os.makedirs('PROJETO_AQUI/render',exist_ok=True)
 from scipy.signal import butter,sosfilt,sosfiltfilt
 P='PROJETO_AQUI/';R=48000;A=json.load(open(P+'audio.json'));N=int((A['dur'])*R)
 def le(f,ini=0,dur=None):
@@ -51,7 +52,7 @@ def cama(nome,ini,dur):  # fundo dos testemunhos: harmonia e baixo da musica, ba
     e=np.sqrt(np.convolve((y[::48]**2).mean(1),np.ones(6000)/6000,'same')+1e-9); g=np.clip(np.median(e)/e,.5,2.2); return (y*np.interp(np.arange(n),np.arange(len(g))*48,g)[:,None]).astype('f4')
 for k,a in enumerate(bl):
     L=a['fim']-a['ini']; ult=k==len(bl)-1; s0=a['c']-(a['ref']-a['ini']); pre=min(X,max(0,s0)) if a['id']!='ide' else X; pos=X if not ult else 0; d=P+f"musica/dm/htdemucs/{a['id']}/"
-    if a['id']=='algo': L=VID[0]['t']-a['ini']+.25
+    if a['id']=='algo' and VID: L=VID[0]['t']-a['ini']+.25
     if a['id']!='ide': I=le(d+'no_vocals.wav',max(0,s0-pre),L+pre+pos); V=le(d+'vocals.wav',max(0,s0-pre),L+pre+pos)
     else:   # abertura do bloco: a faixa cheia; depois cada testemunho com o seu fundo
         dp=[x for x in A['aud'] if 'n' in x]; I=np.zeros((int((L+pre+pos)*R),2),'f4'); org=a['ini']-pre; V=I.copy(); F=le(d+'no_vocals.wav'); q=.761+21*240/129; w=dp[0]['t']-org+.4; z=F[int(q*R):int((q+w)*R)].copy(); z=nivel(z,-19); m=int(.8*R); z[-m:]*=rampa(m,1,0); I[:len(z)]+=z
@@ -71,8 +72,9 @@ for k,a in enumerate(bl):
     if pos: m=int(min(X,.45)*R)*(2 if a['id']=='algo' else 1); x[-m:]*=rampa(m,1,0)
     if ult: m=int(3.2*R); x[-m:]*=np.linspace(1,0,m)[:,None]**1.6
     poe(mus,x.astype('f4'),a['ini']-pre)
+amb=np.zeros((N,2),'f4')
 for v in VID:
-    y=le(P+'algo_som.wav'); n_=int((v['fim']-v['t']+.45)*R); y=y[:n_]; y=hp(y,45); y=comp(y,-22,2.2); y=nivel(y,-15.5); m=int(.25*R); y[:m]*=rampa(m,0,1); m=int(.6*R); y[-m:]*=rampa(m,1,0); amb=np.zeros((N,2),'f4'); poe(amb,y,v['t']-.05); v['y']=len(y)/R
+    y=le(P+'algo_som.wav'); n_=int((v['fim']-v['t']+.45)*R); y=y[:n_]; y=hp(y,45); y=comp(y,-22,2.2); y=nivel(y,-15.5); m=int(.25*R); y[:m]*=rampa(m,0,1); m=int(.6*R); y[-m:]*=rampa(m,1,0); poe(amb,y,v['t']-.05); v['y']=len(y)/R
 # abaixa sob a voz: suave, com volta rapida para o refrao
 S=max(1,int(.02*R)); m=N//S; q=atv[:m*S].reshape(m,S).max(1); e=np.zeros(m); v=0
 fut=np.array([q[i:i+int(.18/.02)].max() for i in range(m)])
@@ -88,7 +90,7 @@ for a in A['aud']:
 from scipy.ndimage import uniform_filter1d as uf
 mus*=db(uf(uf(cg,int(.35*R)),int(.35*R)))[:,None]
 # intro original do cliente
-it=le(P+'ref/intro.mp4'); it=nivel(it[:int(9.9*R)],-14.5); f=int(.35*R); it[-f:]*=np.linspace(1,0,f)[:,None]; poe(mus,it,0)
+if os.path.exists(P+'ref/intro.mp4'): it=le(P+'ref/intro.mp4'); it=nivel(it[:int(9.9*R)],-14.5); f=int(.35*R); it[-f:]*=np.linspace(1,0,f)[:,None]; poe(mus,it,0)
 C={}; alt={}
 for f in glob.glob(P+'sfx/*.mp3'):
     x=le(f); i=np.argmax(np.abs(x).max(1)>.02*np.abs(x).max()); x=x[max(0,i-48):]; C[os.path.basename(f)[:-4]]=x/np.abs(x).max()

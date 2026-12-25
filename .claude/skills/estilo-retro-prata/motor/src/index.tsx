@@ -11,12 +11,12 @@ const TirasG:React.FC=()=>{const f=useCurrentFrame();let v=0;for(const b of LL.b
  let x=f*2.4;for(const q of LL.saltos||[])if(f>=q[0])x-=q[1]*2.4+q[2];for(const c of cortes)x+=iv(f,c-14,c+16,0,1500,E.io);return <Tiras x={x} vis={v}/>};
 const Bloco:React.FC<{b:any}>=({b})=><AbsoluteFill>{b.cenas.map((c:any,i:number)=>{const X=CEN[c.tipo];return <Sequence key={i} from={c.de} durationInFrames={c.dur} premountFor={0}><Entrada tipo={i?c.ent:'corta'}><X {...c}/></Entrada></Sequence>})}{b.textos.map((t:any,i:number)=><Sequence key={'t'+i} from={t.de} durationInFrames={t.ate-t.de}><Destaque t={t} cor={b.cor}/></Sequence>)}</AbsoluteFill>;
 const Fim:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{background:'#000',opacity:iv(f,LL.total-28,LL.total-4,0,1,E.lin)}}/>};
-const Retro:React.FC=()=><AbsoluteFill style={{background:'#000'}}><Sequence durationInFrames={LL.intro+1}><OffthreadVideo muted src={staticFile('v/intro.mp4')} style={{width:1920,height:1080}}/></Sequence>
+const Retro:React.FC=()=><AbsoluteFill style={{background:'#000'}}>{LL.intro>0&&<Sequence durationInFrames={LL.intro+1}><OffthreadVideo muted src={staticFile('v/intro.mp4')} style={{width:1920,height:1080}}/></Sequence>}
  {LL.blocos.map((b:any)=><Sequence key={b.id} from={b.ini} durationInFrames={b.fim-b.ini}><Bloco b={b}/></Sequence>)}<TirasG/>
  {LL.blocos.map((b:any,i:number)=><Sequence key={'p'+b.id} from={b.ini-12} durationInFrames={26}><Passagem tipo={b.passa} cor={b.cor} fotos={[...(LL.blocos[i-1]?.pf||[]),...b.pf]} c={12}/></Sequence>)}<Fim/></AbsoluteFill>;
-const IDE=LL.blocos.find((b:any)=>b.id=='ide').cenas.find((c:any)=>c.tipo=='Ide');
+const IDE=LL.blocos.find((b:any)=>b.id=='ide')?.cenas.find((c:any)=>c.tipo=='Ide')||{itens:[]};
 // placa: cada pessoa ocupa 300 quadros seguidos, na mesma fase do ciclo do mapa
 const Placa:React.FC=()=>{const f=useCurrentFrame(),i=Math.floor(f/300),x=IDE.itens[i],a=Math.ceil((x.de+210)/300)*300;const its=IDE.itens.map((q:any)=>({...q,dest:[],dur:99999,...(q.n==x.n?{}:{})})).slice(0,i+1);return <Sequence from={i*300-a} layout="none"><Ide {...IDE} itens={its.map((q:any,k:number)=>k<i?{...q,dur:q.de<0?0:10}:q)} placa/></Sequence>};
 const LEGS:any[]=IDE.itens.flatMap((x:any)=>x.leg.map((l:any)=>({x,l})));
 const Legs:React.FC=()=>{const f=useCurrentFrame();return <Leg {...LEGS[f]}/>};
-registerRoot(()=><><Composition id="Retro" component={Retro} width={1920} height={1080} fps={30} durationInFrames={LL.total}/><Composition id="Placa" component={Placa} width={1920} height={1080} fps={30} durationInFrames={IDE.itens.length*300}/><Composition id="Legs" component={Legs} width={1920} height={1080} fps={30} durationInFrames={LEGS.length}/></>);
+registerRoot(()=><><Composition id="Retro" component={Retro} width={1920} height={1080} fps={30} durationInFrames={LL.total}/><Composition id="Placa" component={Placa} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,IDE.itens.length*300)}/><Composition id="Legs" component={Legs} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,LEGS.length)}/></>);

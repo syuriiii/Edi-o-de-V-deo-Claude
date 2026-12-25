@@ -1,5 +1,20 @@
 # Manual: Retrô prata (FJU Brasilândia, 2026)
 
+## A ideia (serve para qualquer retrospectiva)
+O ano contado como um filme jovem: cada evento é um capítulo com **cor, música, passagem e emoção próprias**. Não é slideshow com texto.
+1. **Capa animada** com a arte do cliente (~10 s) e a abertura: "2026 não foi um ano qualquer..." + clique no play.
+2. **Eventos grandes** na ordem do cliente, um bloco de 15 a 30 s cada: nome entra com impacto → arte oficial → fotos presas às palavras → refrão da música com mural, leque ou rolo.
+3. **O dia a dia** (vigílias, encontros, atendimentos, batismos, rua): mais curto e mais sincero.
+4. **Pessoas**: mapa do Brasil acende o estado, a pessoa aparece na janela e fala inteiro, com legenda e 1 a 3 destaques.
+5. **Final**: agradecimento, mural com todas as fotos, gancho do próximo ano em ouro.
+
+Muda de um vídeo para outro: eventos, fatos, fotos, artes, músicas, cores e frases. Fica: letras prata, tira de filme, play vermelho, voz, ritmo e som em cada movimento.
+Se for do mesmo grupo no mesmo ano, varie passagens, cenas e músicas para não sair um vídeo gêmeo.
+
+## O que pedir ou achar no Drive
+Ordem dos eventos; pasta de fotos por evento; arte oficial e logo em PNG; músicas (ou deixar a escolha com a gente); vídeos de depoimento; nome e estado de quem fala; se pode citar número ou colocação.
+Falta de algo não para o trabalho: evento sem material fica fora e isso é contado no fim.
+
 ## Visual
 - Letras: Archivo Variable 900 expandida, prata 3D com grão e brilho que atravessa; lateral na cor do evento. Ouro só para Deus, vida nova, 2027 e os estados do Ide.
 - Frase pequena em Montserrat Light com play vermelho, colada em cima da palavra forte.
@@ -58,3 +73,5 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - IntelliMen: fica entre Encontro Jovem e Algo a Mais; grafite azulado, música "5G" (Banda FJU), gancho nas próprias fotos (carro cheio, punho fechado, Templo de Salomão). Foto de carro com rostos nas pontas nunca vai no `Trio` (corta rosto): usar `Cheia` ou `Rolo`.
 - Bloco novo depois da entrega: rodar `linha.py`, comparar com a linha antiga (só pode mudar o bloco novo + deslocamento), renderizar só ele com 20 quadros de sobra em cada ponta e encaixar no `montar.py` (`X0`, `X1`, `XN`); recodificar apenas os pedaços que mudaram.
 - Legenda de depoimento: mudar em `textos.py`, refazer só aquele PNG (`COMP=Legs node render.mjs legs pasta N`) e o trecho do `compor.py`.
+- Efeitos sonoros (gerar no Magnific `audio_sfx_generate`, não vão para o Git): whoosh1-3 (rolo de filme passando, 2 s), impacto1-2 (pancada de trailer, 2 s), foto1-2 (obturador de câmera, 1 s), ouro1-2 (rastro dourado, 2 s), click1-2 (foto batendo na mesa, 1 s), riser (3 s), projetor (6 s), agua (mergulho, 3 s).
+- `luz.py` antes do `pacote`: sem ele faltam brilhos e queimas nas passagens.
