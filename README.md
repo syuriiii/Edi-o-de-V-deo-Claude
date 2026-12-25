@@ -29,6 +29,7 @@ Skills e estilos de edição do Yuri para o Claude Code. As regras de uso ficam 
 | `estilo-tac` | Estilo de edição da TAC Saúde e Seguros (TAC Corretora, plano de saúde; "skill da TAC", "vídeo da TAC", "vídeo da TAC Saúde"). Edita Reels 9:16 no padrão TAC — legenda estilo CapCut em Staatliches… |
 | `estilo-uchoa` | Estilo de edição "Uchoa" — Reels 9:16 de fala com gancho polêmico/viral e, no corpo, imagens virais (cenas de filme/série, memes, prints de notícia) num retângulo ATRÁS da pessoa recortada, trocando… |
 | `estilo-univer` | Univer Vídeo: entrevista 9:16 com painel em arco mostrando a arte da série, títulos em Bebas Neue com degradê azul, vinheta com a logo e cartela final. |
+| `marca-fju` | Logo da FJU em marca d'água no estilo do vídeo (papel, neon, dourada, pixel...) + finalização oficial da FJU no final; também recorta a logo de uma arte. |
 | `estilo-vox` | Estilo Vox (colagem de papel animada em 2.5D, "vox animation", "estilo vox", "estilo voz", "animação de recorte", "colagem", "aquele vídeo do Claude/Titanic") e engenharia reversa de vídeo de… |
 | `fluxo-rapido` | Comando único de edição (editar.py) usado por TODAS as skills de cliente (estilo-rb, estilo-serenari, estilo-ingrid-villarraso, estilo-tac, estilo-sin, estilo-headline, estilo-carol,… |
 | `formatos-reuniao` | Formatos virais de Reels 9:16 (mensagem de fé, igreja, reunião) e a inteligência de achar e adaptar formatos do Instagram aos takes que o usuário tem. Traz 7 formatos aprovados prontos (cartão de… |

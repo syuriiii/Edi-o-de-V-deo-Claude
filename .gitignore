@@ -12,3 +12,6 @@ trabalho/
 # entregas locais (vídeos/renders/LUTs gerados) não vão para o Git
 # Entregas de vídeo (renders/legendas) nunca vão para o Git
 entregas/
+
+# vinheta oficial da FJU (peça da marca, usada pela skill marca-fju)
+!.claude/skills/marca-fju/assets/finalizacao_fju.mp4

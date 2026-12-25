@@ -80,3 +80,5 @@
 - Vídeo de reunião/igreja nos 7 formatos virais, ou adaptar um Reel de referência aos takes: skill **`formatos-reuniao`**.
   Nas três, leia o `SKILL.md` e o `MANUAL.md` inteiros antes de editar.
 - Motion de torneio/campeonato a partir da arte com os elementos separados: skill **`estilo-motion-torneio`**. Leia o `SKILL.md` e o `MANUAL.md`.
+- Logo da FJU em marca d'água + finalização da FJU no final de qualquer vídeo ("coloca a marca da FJU", "finalização da FJU"): skill **`marca-fju`**
+  (`marca.py`), no estilo do vídeo. Só "FJU" com a pomba, sem "NORTE SP"; a finalização é sempre a última coisa do vídeo.
