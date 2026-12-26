@@ -62,6 +62,16 @@ Coordenadas em pixels de 1080×1920 no plano `z=0` com `dist=1000`. Escala de um
 Receitas: movimento = par de quadros-chave de ~0,8 s seguido de outro `linear` com deslocamento de 5 a 20 px. O movimento começa ~0,05 s
 antes da frase nova. Coisa que cresce ou entra: `dy` grande → 0 com `chega`. Destaque de um andar/parte: camada `cor:"#e8960c"` por cima, 1 quadro em cada parte.
 
+Opções novas (vídeo do Luau FJU 2027):
+- Raiz `cor: "viva"`: branco limpo e cor cheia, para marca colorida (o padrão é o tom envelhecido da referência).
+- Raiz `marca: {img, x, y, larg, op, de, ate}`: marca-d'água fixa, fora da câmera (deixe os textos abaixo dela).
+- Linha de texto: `tarja` aceita qualquer cor CSS (`"#d9067c"`) e `cor` muda a cor da letra. Imagem: `anim` com `rev` 0→1 revela da esquerda para a direita.
+- `audio.auto: false`: usa só os efeitos escolhidos em `audio.sons`.
+
+Receita "virada de cor": o problema em preto e branco sobre papel frio; a cor entra só na palavra da virada, junto com a volta da batida da música.
+Recorte de papel (contorno branco irregular), multidão com borda rasgada: `exemplos/recortes_papel.py`. Cena completa de 42 s: `exemplos/cena_luau.py`.
+Placa de informação final: `z` mais perto que tudo (ex.: -150) e `blur=0`, senão multidão/foto cobre o texto.
+
 ## 5. Texto
 - `tam` normal 70–92, palavra-chave 118–170. Tamanho na tela = `tam × 1000/(dist+z)`, mínimo 58 px (o script avisa).
 - Texto junto da ação, **nunca sobre o rosto**. Teal na fala normal, azul para contraste, clímax e citação (citação inclinada -5°).

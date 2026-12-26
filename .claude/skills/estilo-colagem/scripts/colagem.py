@@ -33,7 +33,7 @@ def publico(p, cena):
     """Pasta servida ao navegador: só as peças usadas, reduzidas ao tamanho útil (acelera muito o render)."""
     pub = f"{p}/_publico"; shutil.rmtree(pub, ignore_errors=True); os.makedirs(pub)
     shutil.copy(f"{SKILL}/fontes/InstrumentSerif-Italic.ttf", f"{pub}/_fonte.ttf")
-    imgs = {k["img"] for c in cena["cenas"] for k in c["camadas"] if k.get("img")}
+    imgs = {k["img"] for c in cena["cenas"] for k in c["camadas"] if k.get("img")} | ({cena["marca"]["img"]} if cena.get("marca") else set())
     for f in imgs:
         if not os.path.exists(f"{p}/{f}"):
             sys.exit(f"peça não encontrada: {f}")
@@ -74,8 +74,13 @@ COR = ("eq=saturation=0.92:contrast=1.05:gamma=1.04,"
        "b='0/0.034 0.25/0.235 0.5/0.475 0.75/0.73 1/0.915'")
 
 
-def filtro_acab():
-    return (f"[0:v]scale=out_range=pc,format=gbrp,{COR},format=gbrp[c];"
+# "viva": mesma textura, mas com branco limpo e cor cheia (para marca colorida, ex.: Luau FJU)
+COR_VIVA = ("eq=saturation=1.14:contrast=1.06:gamma=1.05,"
+            "curves=r='0/0.02 0.5/0.52 1/0.985':g='0/0.025 0.5/0.505 1/0.965':b='0/0.045 0.5/0.505 1/0.955'")
+
+
+def filtro_acab(cor="padrao"):
+    return (f"[0:v]scale=out_range=pc,format=gbrp,{COR_VIVA if cor == 'viva' else COR},format=gbrp[c];"
             "[1:v]format=gbrp[m];[2:v]format=gbrp[p];"
             "[c][m]blend=all_mode=multiply:shortest=1,colorchannelmixer=rr=1.13:gg=1.13:bb=1.13,format=gbrp[cm];"
             "[cm][p]blend=all_mode=screen:shortest=1,noise=alls=5:allf=t")
@@ -96,10 +101,11 @@ def audio(p, cena, dur):
             if b.get("ease", "chega") == "linear": continue
             mov = math.hypot(b.get("x", 0) - a.get("x", b.get("x", 0)), b.get("y", 0) - a.get("y", b.get("y", 0))) + abs(b.get("dist", 0) - a.get("dist", b.get("dist", 0)))
             if mov > 250: ev.append(("swoosh", a["t"], .5))
+    if m.get("auto") is False: ev = []                          # só os efeitos escolhidos à mão em audio.sons
     ev += [(e["som"], e["t"], e.get("vol", .7)) for e in m.get("sons", [])]
     ultimo = {}; lim = []
     for s, t, v in sorted(ev, key=lambda z: z[1]):
-        if t - ultimo.get(s, -9) >= .35: lim.append((s, t, v)); ultimo[s] = t
+        if t - ultimo.get(s, -9) >= (.35 if m.get("auto", True) else .05): lim.append((s, t, v)); ultimo[s] = t
     voz = (glob.glob(f"{p}/audio/voz.*") or [None])[0]; mus = (glob.glob(f"{p}/audio/musica.*") or [None])[0]
     cmd = ["ffmpeg", "-y", "-v", "error"]; fc = []; mix = []; n = 0
     def entra(*a):
@@ -184,14 +190,14 @@ def main():
         q = f"{p}/quadros"; shutil.rmtree(q, ignore_errors=True); os.makedirs(q)
         run(["node", f"{MOTOR}/render.mjs", p, q, a.quadros], cwd=MOTOR)
         for f in glob.glob(f"{q}/q_*.png"):
-            t = f + ".tmp.png"; run(["ffmpeg", "-y", "-v", "error", "-i", f, "-i", f"{d}/mult.png", "-i", f"{d}/po0.png", "-filter_complex", filtro_acab(), "-frames:v", "1", t]); os.replace(t, f)
+            t = f + ".tmp.png"; run(["ffmpeg", "-y", "-v", "error", "-i", f, "-i", f"{d}/mult.png", "-i", f"{d}/po0.png", "-filter_complex", filtro_acab(cena.get("cor")), "-frames:v", "1", t]); os.replace(t, f)
         print("quadros em", q); return
     aud = audio(p, cena, dur)
     run(["node", f"{MOTOR}/render.mjs", p, f"{p}/_bruto.mp4"], cwd=MOTOR)
     # acabamento a 12 fps e só depois duplica para 24: grão e pó acompanham a cadência
     run(["ffmpeg", "-y", "-v", "error", "-i", f"{p}/_bruto.mp4", "-loop", "1", "-framerate", "12", "-i", f"{d}/mult.png",
          "-stream_loop", "-1", "-framerate", "12", "-i", f"{d}/po%d.png"] + (["-i", aud] if aud else []) +
-        ["-filter_complex", filtro_acab() + ",fps=24,tpad=stop_mode=clone:stop_duration=0.2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]", "-map", "[v]"] + (["-map", "3:a", "-c:a", "aac", "-b:a", "256k"] if aud else []) +
+        ["-filter_complex", filtro_acab(cena.get("cor")) + ",fps=24,tpad=stop_mode=clone:stop_duration=0.2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]", "-map", "[v]"] + (["-map", "3:a", "-c:a", "aac", "-b:a", "256k"] if aud else []) +
         ["-t", str(dur), "-c:v", "libx264", "-crf", "20", "-maxrate", "18M", "-bufsize", "36M", "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", f"{p}/final.mp4"])
     print("pronto:", f"{p}/final.mp4")
 

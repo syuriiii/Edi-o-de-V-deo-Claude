@@ -4,7 +4,7 @@ import { AbsoluteFill, Composition, Easing, Img, continueRender, delayRender, re
 
 type K = { t: number; ease?: string; [k: string]: any };
 type Linha = { p: [string, number, number?][]; // [palavra, início em s, tamanho próprio opcional]
-  tam?: number; tarja?: "teal" | "azul" | "mista" | null; dx?: number };
+  tam?: number; tarja?: string | null; cor?: string; dx?: number }; // tarja: "teal" | "azul" | "mista" ou qualquer cor CSS
 type Camada = {
   img?: string; cor?: string; texto?: Linha[]; x: number; y: number; larg?: number; alt?: number; z?: number;
   de?: number; ate?: number; rot?: number; op?: number; blur?: number; espelho?: boolean; ancora?: "centro" | "base";
@@ -12,7 +12,7 @@ type Camada = {
 };
 type Cena = { ini: number; fim: number; fundo?: string; pb?: boolean; entra?: { tipo: "corte" | "escuro" | "fusao"; dur?: number };
   camera: K[]; camadas: Camada[]; flashes?: number[] };
-type Projeto = { largura: number; altura: number; dur: number; cenas: Cena[] };
+type Projeto = { marca?: { img: string; x: number; y: number; larg: number; op?: number; de?: number; ate?: number }; largura: number; altura: number; dur: number; cenas: Cena[] };
 
 const FPS = 12;
 const D = 1000; // distância da câmera ao plano z=0 em que 1 unidade = 1 px
@@ -37,7 +37,7 @@ const val = (ks: K[] | undefined, p: string, t: number, padrao: number): number 
   return l[l.length - 1][p];
 };
 
-const TARJAS = {
+const TARJAS: Record<string, string> = {
   teal: "#176572",
   azul: "#1c4c7c",
   mista: "linear-gradient(90deg,#1c4c7c 0%,#176572 75%)",
@@ -51,8 +51,8 @@ const Texto: React.FC<{ c: Camada; t: number }> = ({ c, t }) => (
       return (
         <div key={i} style={{ position: "relative", height: tam * 0.8, marginLeft: l.dx ?? 0, opacity: visivel ? 1 : 0,
           fontFamily: "Colagem", fontSize: tam, letterSpacing: "-0.055em", wordSpacing: "0.07em", lineHeight: `${tam * 0.8}px`, whiteSpace: "pre",
-          textShadow: l.tarja || c.corTexto ? undefined : "0 0 18px rgba(8,16,13,.75), 0 1px 5px rgba(8,16,13,.55)", color: l.tarja ? "#f6eef4" : c.corTexto ?? "#f1e6e2" }}>
-          {l.tarja ? <div style={{ position: "absolute", zIndex: 0, left: -tam * 0.11, right: -tam * 0.06, top: -tam * 0.01, height: tam * 0.81, background: TARJAS[l.tarja] }} /> : null}
+          textShadow: l.tarja || c.corTexto ? undefined : "0 0 18px rgba(8,16,13,.75), 0 1px 5px rgba(8,16,13,.55)", color: l.cor ? l.cor : l.tarja ? "#f6eef4" : c.corTexto ?? "#f1e6e2" }}>
+          {l.tarja ? <div style={{ position: "absolute", zIndex: 0, left: -tam * 0.11, right: -tam * 0.06, top: -tam * 0.01, height: tam * 0.81, background: TARJAS[l.tarja] ?? l.tarja }} /> : null}
           {l.p.map(([w, ini, prop], j) => {
             // revelação da esquerda para a direita com borda desfocada, ~3 quadros de 12 fps
             const n = Math.max(0, Math.min(1, (t - ini + 1 / FPS) / (3 / FPS)));
@@ -100,6 +100,7 @@ const CenaView: React.FC<{ c: Cena; t: number; w: number; h: number }> = ({ c, t
             const desf = k.blur ?? (k.texto ? 0 : Math.min(22, Math.max(0, (Math.abs(D / (dist + z) - D / (dist + foco)) * 13 - 0.6) * abertura)));
             const ay = k.ancora === "base" ? -100 : -50;
             const larg = (k.larg ?? w) * s * e;
+            const rev = val(k.anim, "rev", t, 1); // 0 -> 1: a imagem se revela da esquerda para a direita
             const comum: React.CSSProperties = { position: "absolute", left: x, top: y, opacity: op, transformOrigin: k.pivo ?? (k.ancora === "base" ? "50% 100%" : "50% 50%") };
             const fx = [k.filtro ?? "", desf > 0.3 ? `blur(${desf.toFixed(1)}px)` : "", k.sombra ? `drop-shadow(0 ${10 * s}px ${14 * s}px rgba(10,14,12,.45))` : ""].join(" ").trim() || undefined;
             if (k.texto) {
@@ -108,14 +109,14 @@ const CenaView: React.FC<{ c: Cena; t: number; w: number; h: number }> = ({ c, t
             }
             const tr = `translate(-50%,${ay}%) rotate(${rot}deg) scaleX(${k.espelho ? -1 : 1})`;
             if (k.cor) return <div key={i} style={{ ...comum, width: larg, height: (k.alt ?? 100) * s * e, background: k.cor, transform: tr, filter: fx }} />;
-            return <Img key={i} src={staticFile(k.img!)} style={{ ...comum, width: larg, maxWidth: "none", transform: tr, filter: fx }} />;
+            return <Img key={i} src={staticFile(k.img!)} style={{ ...comum, clipPath: rev < 1 ? `inset(0 ${(1 - rev) * 100}% 0 0)` : undefined, width: larg, maxWidth: "none", transform: tr, filter: fx }} />;
           })}
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-const Video: React.FC<Projeto> = ({ cenas, largura, altura }) => {
+const Video: React.FC<Projeto> = ({ cenas, largura, altura, marca }) => {
   const t = useCurrentFrame() / FPS + 1e-4;
   return (
     <AbsoluteFill style={{ background: "#040d0a" }}>
@@ -147,6 +148,8 @@ const Video: React.FC<Projeto> = ({ cenas, largura, altura }) => {
           </AbsoluteFill>
         );
       })}
+      {/* marca-d'água fixa: não acompanha a câmera */}
+      {marca && t >= (marca.de ?? 0) && t < (marca.ate ?? 1e9) ? <Img src={staticFile(marca.img)} style={{ position: "absolute", left: marca.x, top: marca.y, width: marca.larg, opacity: marca.op ?? 0.8, transform: "translate(-50%,-50%)" }} /> : null}
     </AbsoluteFill>
   );
 };
