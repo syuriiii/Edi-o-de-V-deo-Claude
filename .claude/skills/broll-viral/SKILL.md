@@ -36,11 +36,11 @@ python3 $B montar $P decupado.mp4 entradas.json --saida com_broll.mp4
 | Fonte | Pesquisa | Baixa | Observação |
 |---|---|---|---|
 | Pinterest | sim | sim | a melhor daqui: muita cena de filme, já vertical, 720p |
-| Dailymotion | sim | sim | cena de filme pelo nome; ruim com termo genérico |
-| GIF (Tenor, Giphy) | sim | sim | meme e reação; imagem pequena, use `--formato metade` |
+| Dailymotion | sim | sim | cena de filme pelo nome; ruim com termo genérico; alguns só existem em 208p (o `pegar` avisa) |
+| GIF (Tenor, Giphy) | sim | sim | meme e reação; imagem muito pequena (100 a 250 px), quase sempre borra: prefira o mesmo meme no Pinterest |
 | TikTok | não | por link | |
 | Instagram | não | por link | às vezes recusa (limite de acessos): tente mais tarde ou peça o arquivo |
-| YouTube | sim | uma parte | muitos pedem login por causa da nuvem: pule para o próximo |
+| YouTube | sim | uma parte | muitos pedem login por causa da nuvem: pule para o próximo. Até 25 min baixa inteiro em 1080p (uns 11 s para 11 min) |
 | Banco (Coverr) | sim | sim | só com `--fontes banco`; uso comercial liberado |
 | clip.cafe, Yarn, PlayPhrase | - | não | bloqueiam ou proíbem robô: o usuário abre, baixa e manda o arquivo, e entra com `link` |
 

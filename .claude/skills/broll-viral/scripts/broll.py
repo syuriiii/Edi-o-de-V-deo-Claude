@@ -157,13 +157,16 @@ def baixar(c, d, nome, alta, de=0, dur=0):
     fmt = "bv*[height<=1920][width<=1920]+ba/b" if alta else "bv*[height<=360]+ba/b[height<=360]/wv*+ba/w"
     longo = c.get("dur", 0) > (420 if alta else 1500)
     if longo and not alta: return None, "vídeo com mais de 25 min: procure um clipe da cena, ou use pegar com o tempo certo"
-    tent = [["-o", base + ".%(ext)s"]]
-    if longo: a = max(0, de - 2); tent = [["-o", base + "_t.%(ext)s", "--download-sections", f"*{a}-{de + dur + 2}", "--force-keyframes-at-cuts"]]
-    r = sh(YT + ["-f", fmt, "--write-info-json", *tent[0], c["url"]], 240)
-    A = [f for f in os.listdir(d) if f.startswith(nome) and f.endswith((".mp4", ".webm", ".mkv", ".mov"))]
+    op = ["-o", base + ".%(ext)s"]
+    if longo and re.search(r"youtu\.?be", c["url"]):     # trecho do YouTube vem quebrado: baixa inteiro, na versão mais leve em 1080p
+        if c["dur"] > 1500: return None, "vídeo do YouTube com mais de 25 min: procure um clipe curto da cena"
+        longo = False; fmt = "bv*[protocol=https]+ba/b"; op += ["-S", "res:1080,+size"]
+    if longo: nome += f"_t{int(de * 10)}_{int(dur * 10)}"; base = f"{d}/{nome}"; op = ["-o", base + ".%(ext)s", "--download-sections", f"*{max(0, de - 2)}-{de + dur + 2}", "--force-keyframes-at-cuts"]
+    r = sh(YT + ["-f", fmt, "--write-info-json", *op, c["url"]], 240)
+    A = [f for f in os.listdir(d) if f.startswith(nome + ".") and f.endswith((".mp4", ".webm", ".mkv", ".mov"))]
     if r.returncode or not A: return None, motivo(r.stderr)
     for f in os.listdir(d):
-        if f.startswith(nome) and f.endswith(".info.json"):
+        if f.startswith(nome + ".") and f.endswith(".info.json"):
             j = json.load(open(f"{d}/{f}")); c["autor"] = j.get("uploader") or c.get("autor", ""); c["titulo"] = j.get("title") or c.get("titulo", ""); os.remove(f"{d}/{f}")
     return f"{d}/{A[0]}", (max(0, de - 2) if longo else 0)
 
@@ -201,11 +204,16 @@ def ver(P, i, nums):
 
 
 def barras(Q):
-    """corta faixa preta fixa (cima, baixo, lados)"""
-    m = Q.max(axis=0).max(axis=2); h, w = m.shape; l = np.percentile(m, 90, axis=1) > 26; k = np.percentile(m, 90, axis=0) > 26
-    if not l.any() or not k.any(): return 0, 1, 0, 1
-    y0, y1, x0, x1 = l.argmax() / h, 1 - l[::-1].argmax() / h, k.argmax() / w, 1 - k[::-1].argmax() / w
-    e = .006; return (y0 + e if y0 > .01 else 0), (y1 - e if y1 < .99 else 1), (x0 + e if x0 > .01 else 0), (x1 - e if x1 < .99 else 1)
+    """recorte sem tarja preta (y0, y1, x0, x1 de 0 a 1), mesmo com logo ou texto dentro da tarja"""
+    m = Q.max(axis=0).max(axis=2)
+    def lado(eixo):
+        for pc, sim in ((72, True), (90, False)):      # 72: ignora logo de até 28% da linha; só vale com tarjas iguais dos dois lados
+            l = np.percentile(m, pc, axis=eixo) > 26
+            if not l.any(): continue
+            a, b = l.argmax() / len(l), 1 - l[::-1].argmax() / len(l)
+            if b - a > .4 and (not sim or abs(a - (1 - b)) < .03): return (a + .006 if a > .01 else 0), (b - .006 if b < .99 else 1)
+        return 0, 1
+    return (*lado(1), *lado(0))
 
 
 def foco(Q):
