@@ -1,0 +1,19 @@
+# Ferramentas de fora já avaliadas
+
+Consulte antes de baixar skill nova. Avaliação de 26/12/2026, a partir do vídeo "10 plugins do Claude para editar".
+"Código" = decidido lendo o código dos dois, sem rodar lado a lado. "Testado" = rodou aqui.
+
+| Função | Citada no vídeo | Também olhada | Decisão | Por quê | Base |
+|---|---|---|---|---|---|
+| Tirar erro e silêncio | browser-use/video-use | social-media-skills/video-editing-skill | **Fica a nossa** (`decupagem`) | Video Use exige chave paga da ElevenLabs e deixa a escolha do retake para o agente. A outra só conhece "refazer" em inglês e não separa voz de fundo. A nossa tem marcas de erro em português, compara tentativas e reconhece a voz principal | Código |
+| Baixar referência | yt-dlp | - | **Instalado** (`instalar.sh`, `reverse-edit/scripts/analyze.sh <link>`) | YouTube testado. Instagram costuma exigir login: pedir o arquivo | Testado |
+| Copiar estilo | reverse-engineer (kevinbadi/open-edits) | kelano86/reverse-video | **Fica a nossa** (`reverse-edit`) | A nossa também acha a fonte e reconstrói em Remotion. A do kelano86 mede mais coisa (texto na tela, câmera, tipo de som): é a candidata se um dia faltar medição | Código |
+| Zoom na palavra | louisedesadeleer/add-zooms | - | **Criada a nossa** (`zoom-enfase`) | Não tínhamos. A de fora mira ponto fixo e depende de escrever o mapa por tempo; a nossa mira o rosto, acha a palavra e respeita o corte | Testado (a nossa) |
+| Achar B-roll | louisedesadeleer/b-roll-finder | - | **Fica a nossa** (`broll_stock.py`, `viral-cinematic-broll`) | A de fora baixa vídeo público de terceiros; a nossa regra é material do cliente ou banco com licença | Código |
+| Motion | Remotion | - | **Já temos** (`remotion-best-practices`) | - | - |
+| Transições | GL Transitions | scriptituk/xfade-easing | **Instalada** (`transicoes-gl`) | 499 transições; a alternativa pede recompilar o ffmpeg ou fica lenta | Testado |
+| Igualar cor | isaacrowntree/color-grade-ai | - | **Fica a nossa** (`reverse-edit/scripts/grade_match.py`, `conversao-hdr`) | RB e TAC são sem LUT, e o caso do dia a dia é iPhone HDR, que já temos. Vale voltar nela se chegar gravação em log (Sony, Canon) | Código |
+| Efeitos sonoros | suggest-sfx (hassancs91), nome aproximado | clipwing real-sfx, latentastronaut/la-sfx-skill | **Instalada a la-sfx** (`efeitos-sonoros`) | suggest-sfx usa chave paga; real-sfx precisa de uma biblioteca de sons própria; a la-sfx gera sem chave | Código; falta testar a geração |
+| Limpar áudio | Audacity MCP | - | **Fica a nossa** (`audio-profissional`, `tratamento-voz`) | Precisa do Audacity aberto num computador, não roda na nuvem e não funciona no Audacity 4 | Código |
+
+Lista grande para procurar mais: https://github.com/zhuyansen/awesome-claude-video-skills

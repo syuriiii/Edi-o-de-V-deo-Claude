@@ -73,6 +73,9 @@
   Regras fixas: texto sempre logo abaixo do queixo e acima de 78% da altura; cenas escolhidas pelo conteúdo, nunca em ordem fixa
   (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
 - Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
+- Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**. Efeito sonoro que o estilo não tem: skill **`efeitos-sonoros`**.
+  Ordem: decupagem → zoom → transição → legenda → som. Se o manual do cliente já define transição, zoom ou som, vale o do cliente.
+- Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
 - Chamada de evento/futebol com legenda 3D que atravessa a câmera e bola voando ("estilo do festival", "Festinal"): skill **`estilo-festival`**.
 - Fala com gancho polêmico e imagens virais atrás da pessoa ("estilo Uchoa"): skill **`estilo-uchoa`**.

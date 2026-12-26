@@ -8,6 +8,8 @@ python3 -c "import torch, torchaudio" 2>/dev/null || $P torch torchaudio --index
 # OpenCV (detecção de rosto do pos:auto nos destaques); <4.11 mantém numpy<2, que o DeepFilterNet exige
 python3 -c "import cv2" 2>/dev/null || $P "opencv-python-headless<4.11" "numpy<2"
 python3 -c "import df" 2>/dev/null || $P deepfilternet "av==16.1.0"
+# baixa vídeo de referência por link (sempre a última versão: os sites mudam e a antiga para de funcionar)
+$P -U yt-dlp || echo "aviso: yt-dlp não atualizou (só afeta baixar referência por link)"
 python3 -c "import transformers, soundfile, num2words" 2>/dev/null || $P transformers soundfile num2words   # revisão letra por letra
 # acha a pasta do pacote SEM importar (o import é justamente o que quebra antes do patch)
 F=$(python3 -c "import importlib.util,os;print(os.path.dirname(importlib.util.find_spec('df').origin))")/io.py

@@ -58,6 +58,7 @@ Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
 ### A1. Análise mecânica
 ```
 scripts/analyze.sh ref.mp4 work/ [x0,y0,x1,y1]
+scripts/analyze.sh https://youtube.com/... work/    # link também serve (yt-dlp); Instagram costuma pedir login: aí peça o arquivo
 python3 -I scripts/classify_shots.py ref.mp4 work/cuts.txt work/shots.json [--screen ...]
 python3 -I scripts/sfx_detect.py work/audio16.wav work/words.json work/cuts.txt
 ```
