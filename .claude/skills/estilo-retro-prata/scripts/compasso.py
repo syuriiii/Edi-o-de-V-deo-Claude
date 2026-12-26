@@ -1,9 +1,9 @@
 # acha o compasso (1o tempo) perto do refrao pedido e corta musica/seg/<id>.wav
 import subprocess,numpy as np,glob,json,sys
 P='PROJETO_AQUI/';D=P+'musica/orig/yt/'
-M=dict(luau=('Y46fjZMYCQ8',143.0,.005,104.6),esporte1=('hlR4GyW4BDg',83.0,.143,128.4),danca=('c0s3D8Hpw3U',96.0,.222,167.7),ajuda=('d_4-GqWBQbs',129.0,.003,142.3),
+M=dict(luau=('Y46fjZMYCQ8',143.0,.005,104.6),esporte1=('vfWBKv1m-nI',140.0,.098,77.29),danca=('c0s3D8Hpw3U',96.0,.222,167.7),ajuda=('d_4-GqWBQbs',129.0,.003,142.3),
  porsol=('coQv2kBKxWQ',160.0,.153,100.0),heranca=('keRKSN700zI',134.0,.188,114.2),encontroj=('QmrK817LnLI',119.0,.073,104.8),passou=('RkjV-p_yTlU',126.0,.24,104.2),vidanova=('PT8x7HKYVfA',143.7,.101,114.9),
- abre=('77iFfG5JY0w',90.0,.234,None),esporte2=('ZloaAQdbS-g',130.77,.206,None))
+ abre=('77iFfG5JY0w',90.0,.234,None),esporte2=('M2LPcwAjuzE',128.0,.009,37.56),night=('e4YHKSVw1CQ',129.0,.338,95.27))
 from scipy.signal import stft
 ids=sys.argv[1:] or [k for k in M if M[k][3]]
 for k in ids:

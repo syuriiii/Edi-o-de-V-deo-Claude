@@ -28,7 +28,7 @@ def poe(d,x,t,g=1):
     if n>0: d[i:i+n]+=x[k:k+n]*g
 def rampa(n,a,b): return (np.sin(np.linspace(0,np.pi/2,n)) if b>a else np.cos(np.linspace(0,np.pi/2,n)))[:,None]
 voz=np.zeros((N,2),'f4'); mus=np.zeros((N,2),'f4'); fx=np.zeros((N,2),'f4'); atv=np.zeros(N,'f4')
-VOZ=-15.
+VOZ=-15.; MB=json.load(open(P+'musica/blocos.json'))   # pronta=1: voz cantada ja escolhida; entra=dB a mais na entrada cantada
 VID=[a for a in A['aud'] if 'video' in a]; A['aud']=[a for a in A['aud'] if 'video' not in a]
 for a in A['aud']:
     if 'narr' in a: x=le(P+f"narr/{a['narr']:02d}.mp3"); x=comp(eq(hp(x,75),4200,1.5),-20,2.2)
@@ -69,11 +69,13 @@ for k,a in enumerate(bl):
     if a['id']=='ide': g[:]=0
     else:
         t=np.arange(n)/R+a['ini']-pre; g=np.clip((t-(max(a['fv'],a['ref']-.9,)))/.25,0,1) if a['fv']<a['ref']-.1 else np.clip((t-a['ref'])/.1+1,0,1)
+    if MB.get(a['id'],{}).get('pronta'): g=np.ones(n)   # musica do cliente: a voz ja vem so nos trechos certos
     if a['id']=='vigilia': g=np.clip((np.arange(n)/R+a['ini']-pre-a['ref']+.62)/.12,0,1)
     if a['id']=='verso':
         g[:]=0; t=np.arange(n)/R+a['ini']-pre; ab=np.clip((t-(a['t']+13.9))/1.4,0,1)[:,None]; lp=sosfilt(butter(2,620,'lp',fs=R,output='sos'),I,axis=0); I=(I*ab+lp*1.25*(1-ab)).astype('f4'); V=V*0; ref=lufs(I)
     x=I+V*g[:,None]; x=x*db(-15.5-ref)
     if a['id']=='ide': x=I*db(.5)
+    if MB.get(a['id'],{}).get('entra'): t=np.arange(n)/R+a['ini']-pre; x=x*db(MB[a['id']]['entra']*np.clip((a['t']+.1-t)/.3,0,1))[:,None]   # entrada cantada no mesmo volume do refrao
     if pre: m=int(pre*R); x[:m]*=rampa(m,0,1) if a['id']!='verso' else np.linspace(0,1,m)[:,None]
     if pos: m=int(min(X,.45)*R); x[-m:]*=rampa(m,1,0) if a['id']!='passou' else np.linspace(1,0,m)[:,None]
     if a['id']=='verso': m=int(2.4*R); x[-m:]*=np.linspace(1,0,m)[:,None]**1.5   # termina em silencio: a pagina ficou limpa
@@ -114,6 +116,7 @@ for t,n,g_ in A['sfx']:
     if base=='riser': t0=t+2.9-np.argmax(np.abs(x).max(1))/R
     i=int(np.clip(t,0,A['dur']-.1)*R); cob=atv[i:i+2400].max(); poe(fx,x,t0,db(g_-(3 if cob else 0)))
 fx=porpartes(lambda x:hp(x,32),fx)
+if A.get('vin'): y=le(P+'musica/vinheta.wav',.5); y=y[:int((A['dur']-A['vin']-.35)*R)]; y=nivel(y,-17); m=int(.12*R); y[:m]*=rampa(m,0,1); m=int(.3*R); y[-m:]*=rampa(m,1,0); poe(mus,y,A['vin']+.5)
 o=voz+mus+amb+fx*db(-1.5)
 o=nivel(o,-14)
 # limitador com antecipacao, 4x

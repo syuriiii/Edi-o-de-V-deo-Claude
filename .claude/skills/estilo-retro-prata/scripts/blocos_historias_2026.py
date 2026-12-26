@@ -6,6 +6,7 @@ TODAS=MIX+[k for k in VIS if k not in MIX]
 RUA=fs('xa816f x19361 x24687 xc711c x44d04 x57954 xe2006 x8a837 x61d5a xe1c6d')
 def H(a,src,m,linhas,ent='corta',**k): return S(a,'Historia',ent,src=src,m=m,linhas=linhas,**k)
 def X(x,t,ate,s=110,px=50,py=50,**k): return dict(x=x,t=f'n{t}',ate=f'n{ate}',s=s,px=px,py=py,**k)
+REFRAO.update(danca=30,ajuda=40); ADI={'ajuda':.5}   # musicas do cliente: entrada cantada antes da narracao
 def A_(n,modo,h,**k): return S(round(h-.62,2),'Arte','corta',n=n,modo=modo,h=f'n{h}',h_=h,sobre=1,**k)
 
 bl('abertura',0,'azul',8,'queima',[
@@ -28,7 +29,7 @@ bl('luau',1,'luau',16,'onda',[
  S('r0','Multi','corta',n='luau',fotos=fs('x0c3a8 x1fdda x1eca5 x24d55 x8e1bb x0f1d0 xec6ca x88de9')),S('r8','Trio','diag',fotos=fs('x59eb5 x0c3a8 x0f966'),focos=['50% 40%','50% 60%','30% 60%'])],
  [T(11.62,12.55,'JANEIRO','10 de','be',190),T(12.65,14.0,'TEMPLO DE SALOMÃO','Esplanada do','b',118),T(14.12,15.0,'LOTADA',None,'be',220),T(18.2,19.95,'NÃO PASSA','descobrindo o que','b',190)])
 
-bl('esporte1',2,'olimp',8,'hq',[
+bl('esporte1',2,'olimp',16,'hq',[
  H('i','espA','esp',[X('O ADVERSÁRIO MAIS DIFÍCIL',.05,3.05,88,33,90,rot=-2),X('TINHA O MESMO ROSTO',3.2,4.65,92,66,90,rot=2),X('O MESMO MEDO',4.8,5.8,104,50,90,rot=-2)],vel=.85,z1=1.16,oy=30,sons=[('s0','grave',-6),('n3.6','coracao',-6)]),
  S(5.85,'Olhos','corta',linhas=[X('E SÓ CAI QUANDO VOCÊ DECIDE',6.3,8.0,92,50,88,rot=-2)],sons=[('s0','impacto',-7),('s8','coracao',-4)]),
  H(8.0,'espB','esp',[X('SE DOMINAR!',8.2,9.25,190,64,84,g=1,rot=-5)],ini='s0',vel=1.0,z0=1.12,z1=1.02,sons=[('s1','impacto',-3),('s2','grave',-5)]),
@@ -36,11 +37,11 @@ bl('esporte1',2,'olimp',8,'hq',[
  S(10.95,'Video','dir',src='corrida',w=576,h=1024,ini='s150',lados=fs('xfdbf6 x7ebac x472d3 x43123')),
  S(12.35,'Numero','circ',alvo=1500,s=430,peq='mais de',baixo='atletas',foto='x41453',cont=20),S(14.1,'Cheia','dir',foto='x41453',foco='50% 50%'),S(14.9,'Trio','cima',fotos=fs('x6fdd9 x19868 xf0db0')),
  S(16.2,'Cheia','diag',foto='x2b521',foco='50% 50%'),S(17.9,'Recorte','corta',foto='xcda46',txt='3º LUGAR',s=300,y=60,foco='50% 60%',ouro=1,peq='pódio do Bloco Norte:'),
- S('r0','Multi','corta',n='esporte',fotos=fs('xcad05 x2b521 x41453 xae0b6 x472d3 xfdbf6 x9521b xb9413')),S('r5','Rolo','diag',fotos=fs('xcad05 x2b521 xae0b6 xda774 x05ed3'))],
+ S('r0','Multi','corta',n='esporte',fotos=fs('xcad05 x2b521 x41453 xae0b6 x472d3 xfdbf6 x9521b xb9413')),S('r8','Rolo','diag',fotos=fs('xcad05 x2b521 xae0b6 xda774 x05ed3'))],
  [T(11.0,12.3,'OLÍMPICO','maio, no Centro','b',150),T(14.15,14.85,'8 REGIÕES',None,'b',170),T(14.95,16.1,'JIU-JÍTSU','do vôlei ao','b',190),T(16.35,17.85,'BLOCO NORTE','e o','b',170)],ris=1)
 
 bl('danca',3,'dance',12,'cortina',[
- H('i','danA','dan',[X('O PALCO',.35,1.25,170,50,14),X('A PLATEIA',1.4,2.15,170,50,14),X('OS APLAUSOS',2.3,3.1,170,50,14)],som='t',z0=1.0,z1=1.05,oy=90,sons=[('s0','galera',-6)]),
+ H('i','danA','dan',[X('VEJAM SÓ QUEM CHEGOU!',-2.58,.1,102,48,13),X('O PALCO',.35,1.25,170,50,14),X('A PLATEIA',1.4,2.15,170,50,14),X('OS APLAUSOS',2.3,3.1,170,50,14)],som='t',vel=.84,z0=1.0,z1=1.05,oy=90,sons=[('s0','galera',-13)]),
  H(3.2,'danB','dan',[X('SÓ NÃO TINHA PAZ',3.6,4.7,128,48,13),X('A VAIDADE ENCHE A CASA',4.9,6.95,96,48,13),X('E ESVAZIA A ALMA',7.1,8.6,128,48,13)],ent='corta',som='t',vel=.86,z0=1.0,z1=1.14,oy=70,sons=[('s0','luz',-4),('n7.7','grave',-6)]),
  A_('dance','cubos',9.02),
  S(10.45,'Cheia','diag',foto='xf8758',foco='50% 55%',fixo=('be',150)),S(12.3,'Numero','longe',alvo=15,suf=' MIL',s=460,peq='mais ou menos',baixo='jovens',foto='x18776',cont=14),
@@ -50,7 +51,8 @@ bl('danca',3,'dance',12,'cortina',[
  [T(10.55,12.25,'IBIRAPUERA','julho, no Ginásio do','be',165),T(13.6,14.95,'COMPANHIAS','12','b',190),T(15.15,16.2,'HISTÓRIA','e foi com essa','b',180),T(17.85,18.7,'BLOCO NORTE','e o','b',165)],ris=1)
 
 bl('ajuda',4,'help',12,'portao',[
- H('i','helA','hel',[X('todo brinquedo igual',.35,3.5,90,33,17)],som='t',z0=1.0,z1=1.06,sons=[('s0','relogio',-6)]),
+ H('i','helA','hel',[X('o que tem de errado em mim?',-5.42,-2.85,84,50,15),X('porque eu não sou perfeito assim',-2.7,-.15,78,50,15)],som='t',vel=.9,z0=1.62,z1=1.74,ox=60,oy=66,sons=[('s0','relogio',-8)]),
+ H(-.05,'helA','hel',[X('todo brinquedo igual',.35,3.5,90,33,17)],som='t',z0=1.0,z1=1.06,sons=[('s0','relogio',-6)]),
  H(3.55,'helC','hel',[X('diferente?',3.75,4.85,96,72,24),X('DESCARTE',5.0,6.5,128,71,27,carimbo='r')],som='t',vel=1.2,z1=1.05,sons=[('s0','impacto',-9),('n5.2','impacto',-3),('n5.0','relogio',-9)]),
  H(6.55,'helB','hel',[X('até que o Artesão...',6.8,8.9,72,64,11),X('VALIOSO',10.35,11.1,128,78,38,carimbo='v',rot=-6)],ent='corta',vel=1.0,z0=1.12,z1=1.0,ox=45,oy=35,sons=[('s0','feixe',-5),('n9.3','ouro',-6),('n10.55','impacto',-4)]),
  A_('help','cubos',11.66),
@@ -70,6 +72,19 @@ bl('porsol',5,'sunset',16,'aquarela',[
  S('r0','Multi','corta',n='sunset',fotos=fs('xa0d0d xfe586 x43298 x76253 xbf0da x9bcde x0f045 x526bb')),S('r8','Rolo','diag',fotos=fs('x3666d x43298 x0f045 x8e6f1 xb79d6'))],
  [T(9.2,10.25,'EDIÇÃO','a primeira','be',200),T(10.35,11.0,'OUTUBRO',None,'be',190),T(11.1,12.4,'VILLA-LOBOS','no Parque','b',165),T(12.55,13.9,'BANDA FJU','teve','be',180),T(14.0,14.8,'KARAOKÊ',None,'be',200),T(14.9,16.2,'NAMORO BLINDADO','quiz do','b',130),T(16.4,17.6,'SINCERA','conversa','b',190)])
 
+# FJU NIGHTS do ano (cenas e artes dos videos oficiais do canal da Forca Jovem Universal)
+VC=lambda a,src,ent='corta',**k:S(a,'VideoCheio',ent,src=src,**k)
+bl('night',12,'vigilia',16,'apaga',[
+ VC('i','nCid',sons=[('s0','grave',-8)]),VC(1.72,'nGal',sons=[('s0','luz',-3),('s1','galera',-5)]),VC(3.22,'nNor'),VC(4.5,'nNig',sons=[('s1','impacto',-5)]),
+ VC(5.78,'nBol','circ',sons=[('s50','agua',-9)]),VC(7.78,'nAmi','corta'),VC(8.72,'nCer','corta',sons=[('s4','feixe',-10)]),
+ VC(10.3,'n3','diag',sons=[('s20','impacto',-3),('s20','feixe',-5)]),VC(12.1,'nAjo','corta'),
+ VC(13.12,'nRet','corta',sons=[('s4','impacto',-4)]),VC(14.9,'nIr','corta',sons=[('s0','coracao',-6)]),VC(16.2,'nVol','corta',sons=[('s2','ouro',-9)]),
+ VC(17.62,'nGer','circ',sons=[('s0','feixe',-6),('s2','impacto',-5)]),VC(19.6,'nPai','corta'),VC(21.08,'nMae','corta'),
+ S(21.84,'Frase','corta',img='a/heranca_bg.jpg',cor='vigilia',linhas=[dict(x='e a última do ano',s=110,t='n22.0'),dict(x='DIRETO NA RAIZ',g=1,s=196,t='n23.75',modo='soca',ouro=1)],sons=[('s0','grave',-5),('n22.6','reverso',-6),('n23.8','grave',-3)]),
+ VC('r0','nC1'),S('r4','Noites','corta',itens=[dict(n='noi1',m='FEVEREIRO'),dict(n='noi2',m='ABRIL'),dict(n='noi3',m='JUNHO'),dict(n='noi4',m='AGOSTO'),dict(n='heranca',m='NOVEMBRO')],sons=[('s70','impacto',-3),('s70','grave',-4)])],
+ [T(.15,1.6,'DORMINDO','a cidade','be',170),T(1.95,3.15,'ACORDADA','e a FJU','be',170),T(4.6,5.7,'FJU NIGHT',None,'b',230),T(5.95,7.7,'FEVEREIRO','1ª do ano','te',110),T(10.45,12.0,'ABRIL','2ª do ano','te',110),T(12.2,13.05,'ESCOLHA','e uma','be',160),
+  T(13.35,14.85,'JUNHO','3ª do ano','te',110),T(16.4,17.55,'PRA CASA','voltou','be',160),T(17.8,19.5,'AGOSTO','4ª do ano','te',110),T(19.75,21.75,'MESMA VIGÍLIA','pais e filhos na','be',140)],ris=1)
+
 bl('heranca',6,'vigilia',16,'tinta',[
  H('i','herA','her',[X('A HERANÇA QUE NINGUÉM PEDIU',.1,1.8,78,50,88),X('VÍCIO',2.2,6.2,120,20,88),X('RAIVA',3.4,6.2,120,48,88,sang=1),X('MEDO',4.4,6.2,120,76,88)],som='b',vel=.8,z1=1.1,sons=[('s0','grave',-5),('n4.4','coracao',-5)]),
  H(6.35,'herB','her',[X('ATÉ QUE UMA GERAÇÃO DIZ',6.5,8.45,78,50,88),X('PARA EM MIM!',8.85,9.75,150,50,87,ouro=1)],som='b',vel=1.1,z0=1.12,z1=1.0,sons=[('s2','reverso',-6),('n8.9','impacto',-3),('n8.95','ouro',-6)]),
@@ -77,10 +92,10 @@ bl('heranca',6,'vigilia',16,'tinta',[
  S(11.4,'Cheia','diag',foto='x43c53',foco='50% 50%'),S(12.4,'Cheia','cima',foto='x34d9b',foco='50% 50%'),S(13.95,'Numero','circ',alvo=7,suf=' MIL',s=460,peq='mais de',baixo='pessoas',foto='x6d7b4',cont=12),
  S(15.6,'Numero','cima',alvo=146,s=460,peq='e na mesma noite',baixo='batismos',cont=24,img='a/fundo_batismo.jpg',cor='batismo',sons=[('s6','agua',-4)]),
  S(17.7,'Cheia','esq',foto='x2aa39',foco='50% 50%'),S(19.7,'Recorte','abre',foto='x138ec',txt='NOVO PAI',s=300,y=50,foco='50% 60%',ouro=1,peq='saiu com um'),
- S('r0','Multi','corta',n='heranca',fotos=fs('x43c53 xf48f8 x81b0f xb7671 x9cdb0 x40edc x34d9b xf4a44')),S('r8','Giro','longe',fotos=fs('xf48f8 x61116 x40edc xf66b1'))],
+ S('r0','Multi','corta',n='heranca',fotos=fs('x43c53 xf48f8 x81b0f xb7671 x61116 x40edc x34d9b xf4a44')),S('r8','Giro','longe',fotos=fs('xf48f8 x61116 x40edc xf66b1'))],
  [T(11.45,12.35,'NOVEMBRO','13 de','be',180),T(12.5,13.85,'JOÃO DIAS','Catedral','b',190),T(17.8,19.5,'HERANÇA RUIM','quem chegou carregando uma','b',160)],ris=1)
 
-bl('esporte2',7,'olimp',12,'pixel',[
+bl('esporte2',7,'olimp',16,'pixel',[
  H('i','pixA','pix',[X('ROUND 2',.1,1.25,170,50,48),X('NOVEMBRO',1.4,2.2,120,50,48,c='#fff',c2='#2f6bff')],hud=1,z0=1.0,z1=1.04,sons=[('s0','apito',-6),('s6','galera',-6)]),
  A_('esporte2','cubos',2.62),
  S(4.85,'Numero','diag',alvo=6,suf=' MIL',s=460,peq='mais de',baixo='atletas e torcedores',foto='x4ee8e',cont=12),

@@ -103,7 +103,7 @@ for q,b in enumerate(B):
     k=REFRAO.get(b['id'],k)
     if b['id']=='ide': m['c']=k*bt+m['c']
     if b['id']=='verso': m['c']=MUS['passou']['c']+(12+k)*bt
-    n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
+    n0=k*bt-d-.25-dep-globals().get('ADI',{}).get(b['id'],0); fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
     if b['id']=='algo': EX=678/FPS; SALTOS.append([round((t+(k+8)*bt+3)*FPS),678,0])
     if b['id'] in('consag','intelli'): EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
     L+=EX
@@ -167,7 +167,8 @@ for q,b in enumerate(B):
     if b.get('ris') or b['id'] in('abertura','dance','final','olimp','help','vigilia'): SFX.append((t+k*bt-2.9,'riser',-15))
     if b['id']!='ide': SFX.append((t+k*bt,'impacto',-8))
     print(b['id'],'ini',round(t,2),'narr+',round(n0,2),'refrao',round(t+k*bt,2),'fim',round(t+L,2),'| seg',round(m['c']-k*bt,2),'->',round(m['c']-k*bt+L,2)); t+=L
-json.dump(dict(fps=FPS,total=round(t*FPS),intro=round(INTRO*FPS),saltos=SALTOS,blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)
-json.dump(dict(aud=AUD,sfx=sorted(SFX),dur=t),open(P+'audio.json','w'),ensure_ascii=False)
+VIN=4.7 if os.path.exists(P+'rt/public/v/vinheta.mp4') else 0   # finalizacao oficial da FJU, depois do final
+json.dump(dict(fps=FPS,vin=round(VIN*FPS),total=round(t*FPS),intro=round(INTRO*FPS),saltos=SALTOS,blocos=OUT),open(P+'rt/linha.json','w'),ensure_ascii=False)
+json.dump(dict(aud=AUD,sfx=sorted(SFX),dur=t+VIN,vin=t if VIN else 0),open(P+'audio.json','w'),ensure_ascii=False)
 us=set(p for b in OUT for c in b['cenas'] for p in c.get('fotos',[])+([c['foto']] if c.get('foto') else [])); print('total',round(t,1),'s; fotos usadas',len(us),'de',len(FT),'faltando',[p for p in us if p not in FT]); 
 print('nao usadas:',' '.join(p+':'+FT[p]['p'][1 if FT[p]['p'][0]=='EVENTOS' else 0][:9] for p in FT if p not in us))

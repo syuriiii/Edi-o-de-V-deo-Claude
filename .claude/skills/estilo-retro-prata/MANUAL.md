@@ -88,3 +88,11 @@ Pedido do usuário: mesma ideia, "melhor e mais bonito", com uma mini história 
 
 Ferramentas novas: `bpm.py` (andamento), `compasso.py` (corta a música no começo do refrão), `q.sh nome colunas segundos...` (folha de quadros por segundo do vídeo), `fixo=('be',130)` numa cena (posição e tamanho do texto na mão), `larg`/`topo` no `Recorte` (turma menor para o título aparecer inteiro), `rap` no `Artes` (mural enche rápido).
 Mais regras: selfie de celular costuma vir espelhada (camisa ao contrário): `espelha:1` no `ajustes.json`; em tira de meses, cada foto tem de ser do mês dela; corrigir algo com o render andando = `PAC=/tmp/outro node render.mjs pacote` e refazer só as partes que mudaram.
+
+### Ajustes pedidos pelo cliente depois da entrega (v2)
+- **Evento que tem música própria usa a dela.** Mega Dance e Mega Help: música oficial do ano, da entrada ao fim do bloco. Pedir a faixa ao cliente antes de escolher outra.
+- **Olimpíadas pedem música com cara de esporte** (batida forte, letra de superação). Nada que pareça "corinho de fogo"; pode ser Banda FJU, simples e que funcione.
+- Música curta (30 s) mandada pelo cliente: `cliente_musicas.py`. Entrada cantada antes da narração, base sob a fala, volta emendada na batida e a frase certa cantada depois da fala. `pronta:1` em `musica/blocos.json` diz ao `mix.py` que a voz já está escolhida; `entra` sobe a entrada cantada. Em `blocos.py`: `REFRAO` (tempos até o refrão) e `ADI` (adianta a narração) abrem o espaço. O letreiro da mini história mostra a frase cantada.
+- **FJU Nights:** resumir todas as noites do ano num bloco curto (nome oficial, mês e a ideia de cada uma) e terminar na última, que ganha o bloco maior. Conferir nome e mês nos vídeos do canal oficial; se só der para inferir o dia, falar só o mês. Cena `Noites`: artes acendem na batida e a última toma a frente.
+- Trechos dos aftermovies oficiais são 24 quadros: passar para 30 (`setpts=0.8*PTS` mostra todos os quadros sem tranco; câmera lenta com `minterpolate`).
+- Finalização oficial "Juntos & Misturados" no fim: `rt/public/v/vinheta.mp4` + `musica/vinheta.wav`; `linha.py`, `mix.py` e `index.tsx` põem sozinhos.
