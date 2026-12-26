@@ -59,3 +59,13 @@ Whoosh, impacto, clique e tecla são sintetizados e colocados sozinhos em cada e
 
 ## 5. Fontes
 Playfair Display Italic, Bowlby One, Anton, Outfit (todas livres, OFL), equivalentes visuais das da referência.
+
+## 6. Formato 3:4 e identidade de evento (feito para o Luau FJU 2027)
+- Raiz do roteiro: `altura: 1440` (3:4; sem isso é 1920). Texto entre x 100-980 e y 200-1310, porque a lente corta ~5%. Vários roteiros podem ficar na mesma pasta (`v1.json` → `v1_final.mp4`).
+- `fontes: {"Luau": "arquivo.ttf"}` + texto `estilo:"luau"` (letra a letra, brilho em `brilho`). Exo 2 ExtraBold Italic (OFL) chega perto da letra da arte do Luau.
+- `marca: {img,x,y,w,op}` = logo fixa em marca-d'água.
+- `sons: {vento:[...], impacto:[...], pop:[...], ...}` troca o som sintetizado por arquivo e alterna as variações; lista vazia = mudo. Na camada, `som`/`vol` põem um som próprio (trem, galera).
+- Na camada: `salta` (escala inicial), `pulsa`+`bpm`, `roda` (graus/s), `op`, `sai`. No texto: `som`.
+- Cor de recorte: aplicar na imagem, não com `filtro` de matiz: durante o motion blur o filtro cai e a imagem pisca em cinza.
+- Som de abertura e `sfx_db` altos cobrem a 1ª sílaba. Começar em `sfx_db: -11` e conferir na transcrição do vídeo final.
+- `exemplos/luau/`: scripts de recorte, retícula, fundos e roteiros dos 5 vídeos (as imagens não ficam no Git).

@@ -1,0 +1,331 @@
+{
+ "altura": 1440,
+ "voz": "som/n3.wav",
+ "musica": "som/m3.wav",
+ "palavras": "p3.json",
+ "respiro": 1.2,
+ "musica_db": -7,
+ "sfx_db": -11,
+ "fontes": {
+  "Luau": "fontes/exo.ttf"
+ },
+ "marca": {
+  "img": "img/fju.png",
+  "y": 120,
+  "w": 118
+ },
+ "sons": {
+  "nenhum": [],
+  "vento": [
+   "sfx/w1.mp3",
+   "sfx/w2.mp3",
+   "sfx/w3.mp3"
+  ],
+  "desliza": [
+   "sfx/w1.mp3",
+   "sfx/w2.mp3",
+   "sfx/w3.mp3"
+  ],
+  "gira": [
+   "sfx/w1.mp3",
+   "sfx/w2.mp3",
+   "sfx/w3.mp3"
+  ],
+  "impacto": [
+   "sfx/i1.mp3",
+   "sfx/i2.mp3"
+  ],
+  "pop": [
+   "sfx/p1.mp3",
+   "sfx/p2.mp3",
+   "sfx/p3.mp3"
+  ],
+  "papel": [
+   "sfx/p1.mp3",
+   "sfx/p2.mp3",
+   "sfx/p3.mp3"
+  ],
+  "clique": [
+   "sfx/p1.mp3",
+   "sfx/p2.mp3",
+   "sfx/p3.mp3"
+  ],
+  "trem": "sfx/trem.mp3",
+  "galera": "sfx/galera.mp3",
+  "brilho": "/home/user/Edi-o-de-V-deo-Claude/.claude/skills/estilo-serenari/assets/sons/brilho_1.mp3"
+ },
+ "cenas": [
+  {
+   "tipo": "camadas",
+   "ini": 0,
+   "fundo": "img/f_noite.jpg",
+   "cam": {
+    "de": {
+     "y": 300,
+     "z": 0.8
+    },
+    "dur": 1.6,
+    "deriva": 0.012
+   },
+   "camadas": [
+    {
+     "img": "img/templo.png",
+     "em": -0.25,
+     "x": 540,
+     "y": 760,
+     "w": 930,
+     "prof": 0.8,
+     "entra": "baixo",
+     "balanco": 0
+    },
+    {
+     "img": "img/galera.png",
+     "em": -0.1,
+     "x": 540,
+     "y": 960,
+     "w": 1400,
+     "prof": 1.05,
+     "entra": "baixo",
+     "balanco": 0,
+     "som": "galera",
+     "vol": 0.8
+    }
+   ],
+   "escuro": 0.7,
+   "textos": [
+    {
+     "estilo": "luau",
+     "t": "NO ÚLTIMO LUAU, MAIS DE",
+     "em": "@último",
+     "x": 540,
+     "y": 235,
+     "tam": 60,
+     "cor": "#FFF8F5",
+     "r": -3,
+     "som": "nenhum"
+    },
+    {
+     "estilo": "bloco",
+     "t": "160 MIL",
+     "em": "@160",
+     "x": 540,
+     "y": 385,
+     "tam": 178,
+     "cor": "#FFD500",
+     "r": -3,
+     "lado": "#7900B8"
+    },
+    {
+     "estilo": "luau",
+     "t": "JOVENS NO BRASIL",
+     "em": "@jovens",
+     "x": 540,
+     "y": 1210,
+     "tam": 90,
+     "cor": "#FFF8F5",
+     "r": -3
+    },
+    {
+     "estilo": "luau",
+     "t": "LUAU FJU 2026 · FOTO: UNIVERSAL.ORG",
+     "em": "@160",
+     "x": 540,
+     "y": 1290,
+     "tam": 32,
+     "cor": "#FFD500",
+     "r": 0
+    }
+   ]
+  },
+  {
+   "tipo": "camadas",
+   "ini": "@e-0.05",
+   "entra": "fenda",
+   "fundo": "img/f_amarelo.jpg",
+   "cam": {
+    "de": {
+     "y": 0,
+     "z": 0.7
+    },
+    "dur": 1.1
+   },
+   "camadas": [
+    {
+     "img": "img/polaroid.png",
+     "em": "@e",
+     "x": 540,
+     "y": 800,
+     "w": 600,
+     "prof": 1.0,
+     "entra": "cima",
+     "r": -6,
+     "gira": [
+      -180,
+      0
+     ]
+    }
+   ],
+   "escuro": 0.2,
+   "textos": [
+    {
+     "estilo": "luau",
+     "t": "E MESMO ASSIM",
+     "em": "@mesmo",
+     "x": 540,
+     "y": 245,
+     "tam": 84,
+     "cor": "#FFF8F5",
+     "r": -3,
+     "brilho": "#7900B8"
+    },
+    {
+     "estilo": "luau",
+     "t": "FALTOU ALGUÉM",
+     "em": "@faltou",
+     "x": 540,
+     "y": 345,
+     "tam": 96,
+     "cor": "#FFF8F5",
+     "r": -3,
+     "brilho": "#7900B8"
+    }
+   ]
+  },
+  {
+   "tipo": "camadas",
+   "ini": "@Você-0.03",
+   "entra": "zoom",
+   "fundo": "img/f_magenta.jpg",
+   "cam": {
+    "de": {
+     "y": 0,
+     "z": 1.3
+    },
+    "dur": 0.6,
+    "deriva": 0.05
+   },
+   "camadas": [],
+   "escuro": 0.3,
+   "textos": [
+    {
+     "estilo": "bloco",
+     "t": "VOCÊ",
+     "em": "@Você",
+     "x": 540,
+     "y": 700,
+     "tam": 265,
+     "cor": "#FFD500",
+     "r": -5,
+     "lado": "#7900B8",
+     "dur": 0.12
+    }
+   ]
+  },
+  {
+   "tipo": "camadas",
+   "ini": "@Luau-0.05",
+   "entra": "sobe",
+   "fundo": "img/f_sol.jpg",
+   "cam": {
+    "de": {
+     "y": 260,
+     "z": 0.35
+    },
+    "dur": 1.3
+   },
+   "camadas": [
+    {
+     "img": "img/templo_roxo.png",
+     "em": "@Luau-0.05",
+     "x": 540,
+     "y": 900,
+     "w": 1120,
+     "prof": 0.8,
+     "entra": "baixo",
+     "balanco": 0
+    },
+    {
+     "img": "img/galera_roxa.png",
+     "em": "@Luau-0.05",
+     "x": 540,
+     "y": 1290,
+     "w": 1500,
+     "prof": 1.05,
+     "entra": "baixo",
+     "balanco": 0
+    },
+    {
+     "img": "img/logo.png",
+     "em": "@Luau",
+     "x": 540,
+     "y": 430,
+     "w": 860,
+     "prof": 1.1,
+     "entra": "nada",
+     "salta": 1.35,
+     "pulsa": 0.018,
+     "bpm": 96,
+     "sombra": "0 24px 34px rgba(15,0,35,.6)",
+     "som": "brilho",
+     "vol": 1.1
+    }
+   ],
+   "escuro": 0.75,
+   "textos": [
+    {
+     "estilo": "luau",
+     "t": "SÁBADO",
+     "em": "@sábado",
+     "x": 540,
+     "y": 870,
+     "tam": 150,
+     "cor": "#FFF8F5",
+     "r": -3,
+     "som": "impacto"
+    },
+    {
+     "estilo": "luau",
+     "t": "9 DE JANEIRO",
+     "em": "@9",
+     "x": 540,
+     "y": 990,
+     "tam": 112,
+     "cor": "#FFD500",
+     "r": -3
+    },
+    {
+     "estilo": "luau",
+     "t": "ÀS 15H",
+     "em": "@às",
+     "x": 540,
+     "y": 1098,
+     "tam": 112,
+     "cor": "#FFF8F5",
+     "r": -3
+    },
+    {
+     "estilo": "luau",
+     "t": "ESPLANADA DO TEMPLO DE SALOMÃO",
+     "em": "@às+0.45",
+     "x": 540,
+     "y": 1200,
+     "tam": 43,
+     "cor": "#FFF8F5",
+     "r": 0,
+     "brilho": "#7900B8"
+    },
+    {
+     "estilo": "luau",
+     "t": "SÃO PAULO/SP",
+     "em": "@às+0.6",
+     "x": 540,
+     "y": 1254,
+     "tam": 34,
+     "cor": "#FFD500",
+     "r": 0,
+     "brilho": "#7900B8"
+    }
+   ]
+  }
+ ]
+}
