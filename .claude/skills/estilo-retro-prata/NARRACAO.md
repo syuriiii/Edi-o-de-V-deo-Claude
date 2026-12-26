@@ -35,5 +35,5 @@ Emoção muda por assunto: festa = animado; Mega Help, vigília, atendimento e b
 - [heartfelt, proud youthful voice, building to joy] E no ano do Íde... teve mais gente dizendo: eis-me aqui! O obreiro Adilson e a obreira Edina se tornaram... obreiros missionários! Eles também estão cumprindo o Íde... servindo a Deus, como obreiros missionários.
 
 Nome de pessoa na voz de IA: a cliente reclamou de "Edina", que saiu corrida (soava "Edna"). O que funcionou: isolar o nome com reticências e
-dobrar a vogal forte (`a obreira... Edíína! Se tornaram...`), depois encaixar só o nome na narração pronta. A transcrição escreve "Edina" até
+escrever como se fala (o editor pediu "Édina", com É aberto: `a obreira... É-dina! Se tornaram...`; na tela fica "Edina"), depois encaixar só o nome na narração pronta. A transcrição escreve "Edina" até
 quando está mal falado: conferir a vogal no espectrograma e pedir para o editor ouvir.
