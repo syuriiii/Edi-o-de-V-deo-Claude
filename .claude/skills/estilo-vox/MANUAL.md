@@ -67,6 +67,14 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Encontro Jovem **Retro** se escreve sem acento. Trilha de virada: `trilha_retro.py`.
 - Render longo: faça em pedaços de ~120 quadros, cada um salvo em arquivo, e junte no fim com `concat` (uma queda não perde tudo).
 
+## 7c. Formato 3x4 (feed) e série curta de ~10 s
+- `VOX_H=1440` antes de importar o `vox` = 1080x1440; o centro neutro vira (540,720). Sem a variável continua 9:16.
+- Modelo completo em `exemplos/luau_3x4/` (Luau FJU 2027, 5 vídeos): `base.py` tem fundo com raios, tiras, multidão, templo, cartela final e a classe `Filme` com 3 trocas de cena (`papel`, `mergulho`, `vira`); cada `vN.py` é um vídeo; `som.py` faz a mixagem.
+- Estrutura: gancho já montado no quadro 0, 2 ou 3 cenas, cartela final (logo + data + hora + lugar) com ~2 s parada. Voz de 8 a 10 s com `atempo` 1,15.
+- Camada com `foco=False` e d<1 escorrega para fora com o avanço da câmera: texto de rodapé fica até y=1290 (ou use `fixa=True`). Título com até 930 px de largura.
+- Série: uma música diferente por vídeo, na mesma pegada; efeitos cinemáticos (`editor-ia/assets/sons/cinema/`), sem "pop".
+- Número somado de várias cidades leva a fonte na tela; foto do evento leva crédito.
+
 ## 8. Engenharia reversa de outro estilo
 1. Rode o script; se a arte estiver dentro de uma moldura, use `--recorte`.
 2. Preencha a tabela da §1: tempo, fala, o que entra, de onde, por quanto tempo, como troca de cena.

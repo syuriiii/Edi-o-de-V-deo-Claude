@@ -1,11 +1,12 @@
 """Motor da colagem de papel estilo Vox (2.5D, 1080x1920, 30 fps). Ver MANUAL.md.
-Coordenadas: posição na TELA com a câmera neutra (centro do quadro = 540,960). d = profundidade
+Coordenadas: posição na TELA com a câmera neutra (centro do quadro = 540,960 no 9:16; 540,720 no 3:4 com VOX_H=1440). d = profundidade
 (1 = plano da ação; >1 fundo, anda menos; <1 primeiro plano, anda mais e desfoca)."""
 import cv2, numpy as np, os, subprocess, math
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1080, int(os.environ.get('VOX_H', 1920)), 30   # VOX_H=1440 = feed 3x4
+CY = H/2
 AQUI = os.path.dirname(os.path.abspath(__file__)); FONTES = os.path.join(AQUI, '..', 'fontes')
 VERMELHO, PRETO, PAPEL, CREME = (178, 0, 46), (30, 26, 24), (238, 232, 220), (233, 216, 180)
 _r = np.random.RandomState(7)
@@ -129,7 +130,7 @@ class Camada:
     """img: RGBA ou função(t)->RGBA. x,y,rot,esc,alfa: número ou kf(). d: profundidade.
     revela: kf 0..1 mostra de baixo p/ cima; escreve: kf 0..1 mostra da esquerda p/ direita. base: y (tela, câmera neutra)
     abaixo do qual a camada some (título que nasce atrás do horizonte). tremor: papel vivo (graus)."""
-    def __init__(s, img, x=540, y=960, d=1., rot=0, esc=1, alfa=1, ini=-9, fim=999, revela=None, escreve=None, tremor=0, fixa=False, modo='normal', foco=True, seed=0):
+    def __init__(s, img, x=540, y=CY, d=1., rot=0, esc=1, alfa=1, ini=-9, fim=999, revela=None, escreve=None, tremor=0, fixa=False, modo='normal', foco=True, seed=0):
         s.__dict__.update(img=img, x=x, y=y, d=d, rot=rot, esc=esc, alfa=alfa, ini=ini, fim=fim, revela=revela, escreve=escreve, tremor=tremor, fixa=fixa, modo=modo, foco=foco, seed=seed); s.pir = None
     def piramide(s):
         if s.pir is None:
@@ -147,7 +148,7 @@ def _desenha(q, c, t, cam, foco, ab):
     D = c.d-cz
     if D < .12: return
     if D < .3: al *= (D-.12)/.18
-    k = c.d/D; x = (val(c.x, t)-540)*c.d; y = (val(c.y, t)-960)*c.d; sx = (x-cx)/D; sy = (y-cy)/D; r = val(c.rot, t)
+    k = c.d/D; x = (val(c.x, t)-540)*c.d; y = (val(c.y, t)-CY)*c.d; sx = (x-cx)/D; sy = (y-cy)/D; r = val(c.rot, t)
     if c.tremor: j = np.random.RandomState(int(t*8)+c.seed*977); r += j.uniform(-1, 1)*c.tremor; sx += j.uniform(-1, 1)*c.tremor*2.2; sy += j.uniform(-1, 1)*c.tremor*2.2
     if cr: q_ = math.radians(cr); sx, sy = sx*math.cos(q_)-sy*math.sin(q_), sx*math.sin(q_)+sy*math.cos(q_)
     esc = val(c.esc, t)*k; r = r+cr
@@ -162,7 +163,7 @@ def _desenha(q, c, t, cam, foco, ab):
         if c.revela: v = val(c.revela, t); a[:int(h*(1-v))] = 0
         if c.escreve:
             v = val(c.escreve, t)*(w+w*.12)-w*.06; a *= ((v-np.arange(w))/(w*.03)+.5).clip(0, 1).astype('float32')[None, :, None]
-    co, si = math.cos(math.radians(r)), math.sin(math.radians(r)); X, Y = 540+sx, 960+sy
+    co, si = math.cos(math.radians(r)), math.sin(math.radians(r)); X, Y = 540+sx, CY+sy
     M = np.float32([[co*fx, -si*fy, 0], [si*fx, co*fy, 0]]); M[:, 2] = np.float32([X, Y])-M[:, :2]@np.float32([w/2, h/2])
     pts = np.float32([[0, 0], [w, 0], [0, h], [w, h]])@M[:, :2].T+M[:, 2]
     bl = ab*abs(1/max(D, .12)-1/foco) if c.foco and not c.fixa else 0; bl = min(bl, 26) if bl > .8 else 0; p = int(bl*2.5)+2
@@ -211,6 +212,6 @@ def render(roteiro, dur, saida, audio=None, procs=None, ini=0.):
 def folha(quadro, tempos, saida, w=270, cols=8):
     im = []
     for t in tempos:
-        f = cv2.resize(acabamento(quadro(t), 0), (w, w*16//9), interpolation=cv2.INTER_AREA); cv2.putText(f, f'{t:.2f}', (6, 20), 0, .6, (255, 255, 0), 2); im.append(f)
+        f = cv2.resize(acabamento(quadro(t), 0), (w, w*H//W), interpolation=cv2.INTER_AREA); cv2.putText(f, f'{t:.2f}', (6, 20), 0, .6, (255, 255, 0), 2); im.append(f)
     while len(im) % cols: im.append(im[0]*0)
     cv2.imwrite(saida, cv2.cvtColor(np.vstack([np.hstack(im[i:i+cols]) for i in range(0, len(im), cols)]), cv2.COLOR_RGB2BGR))
