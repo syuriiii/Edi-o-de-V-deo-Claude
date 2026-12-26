@@ -139,4 +139,4 @@ for s in sons[:]:
 for c in (C1,C2,C3,C4,C5,C6,C7,C8,C9):
     for l in c['camadas']:
         if l.get('anim') is None: l.pop('anim',None)
-json.dump(dict(cor='viva',largura=1080,altura=1920,dur=F,marca=dict(img='pecas/marcad.png',x=540,y=135,larg=150,op=.9,ate=34.1),cenas=[C1,C2,C3,C4,C5,C6,C7,C8,C9],audio=dict(auto=False,musica_db=-4.5,sons=sons)),open('cena.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(cor='viva',largura=1080,altura=1920,dur=F,marca=dict(img='pecas/marcad.png',x=540,y=135,larg=150,op=.9,ate=34.1),cenas=[C1,C2,C3,C4,C5,C6,C7,C8,C9],audio=dict(auto=False,musica_db=-4.5,voz_db=7,duck=3,sons_db=-2.5,lufs=-13,sons=sons)),open('cena.json','w'),ensure_ascii=False,indent=1)

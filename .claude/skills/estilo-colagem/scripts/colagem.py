@@ -78,6 +78,10 @@ COR = ("eq=saturation=0.92:contrast=1.05:gamma=1.04,"
 COR_VIVA = ("eq=saturation=1.14:contrast=1.06:gamma=1.05,"
             "curves=r='0/0.02 0.5/0.52 1/0.985':g='0/0.025 0.5/0.505 1/0.965':b='0/0.045 0.5/0.505 1/0.955'")
 
+# voz na frente: corta grave que embola, firma os trechos fracos e abre a dicção
+VOZ_CHEIA = ("highpass=f=80,acompressor=threshold=0.09:ratio=2.5:attack=8:release=140:makeup=1.5,"
+             "equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1.1:g=2.5")
+
 
 def filtro_acab(cor="padrao"):
     return (f"[0:v]scale=out_range=pc,format=gbrp,{COR_VIVA if cor == 'viva' else COR},format=gbrp[c];"
@@ -112,24 +116,24 @@ def audio(p, cena, dur):
         nonlocal n
         cmd.extend(a); n += 1; return n - 1
     if voz:
-        i = entra("-i", voz); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=1,loudnorm=I=-16:TP=-2:LRA=7,asetpts=N/SR/TB,aresample=48000,apad,atrim=0:{dur},asplit=2[voz][chave]"); mix.append("[voz]")
+        i = entra("-i", voz); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=1,loudnorm=I=-16:TP=-2:LRA=7,asetpts=N/SR/TB,aresample=48000,apad,atrim=0:{dur},asplit=2[vz][chave];[vz]{VOZ_CHEIA if m.get('voz_db') else 'anull'},volume={m.get('voz_db', 0)}dB[voz]"); mix.append("[voz]")
     if mus:
         i = entra("-stream_loop", "-1", "-ss", str(m.get("musica_ini", 0)), "-i", mus)
         # música nivelada, ~9 dB abaixo da voz e com ducking leve: precisa ser OUVIDA embaixo da voz
         fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,asetpts=N/SR/TB,aresample=48000,atrim=0:{dur},volume={m.get('musica_db', -7)}dB[mb]")
-        if voz: fc.append("[mb][chave]sidechaincompress=threshold=0.06:ratio=1.7:attack=30:release=300[mu]")
+        if voz: fc.append(f"[mb][chave]sidechaincompress=threshold=0.06:ratio={m.get('duck', 1.7)}:attack=30:release=300[mu]")
         else: fc.append("[mb]anull[mu]")
         fc.append(f"[mu]afade=t=out:st={max(0, dur - .9)}:d=0.9[mf]"); mix.append("[mf]")
     elif voz: fc.append("[chave]anullsink")
     for k, (s, t, v) in enumerate(lim):
         f = s if os.path.exists(s) else (f"{p}/audio/{s}.mp3" if os.path.exists(f"{p}/audio/{s}.mp3") else f"{S}/{s}.mp3")
-        i = entra("-i", f); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-40dB,volume={v},adelay={int(t * 1000)}:all=1[s{k}]"); mix.append(f"[s{k}]")
+        i = entra("-i", f); fc.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-40dB,volume={v},volume={m.get('sons_db', 0)}dB,adelay={int(t * 1000)}:all=1[s{k}]"); mix.append(f"[s{k}]")
     if not mix: return None
     base = f"{p}/_mix.wav"; out = f"{p}/audio_final.wav"
     run(cmd + ["-filter_complex", ";".join(fc + ["".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,atrim=0:{dur}[o]"]), "-map", "[o]", "-ar", "48000", base])
     med = run(["ffmpeg", "-hide_banner", "-i", base, "-af", "ebur128", "-f", "null", "-"]).stderr
     lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", med)[-1])
-    run(["ffmpeg", "-y", "-v", "error", "-i", base, "-af", f"volume={-14 - lufs}dB,alimiter=limit=0.84:level=0,apad,atrim=0:{dur}", "-ar", "48000", out])
+    run(["ffmpeg", "-y", "-v", "error", "-i", base, "-af", f"volume={m.get('lufs', -14) - lufs}dB,alimiter=limit=0.84:level=0,apad,atrim=0:{dur}", "-ar", "48000", out])
     print("efeitos:", ", ".join(f"{s}@{t:.2f}" for s, t, _ in lim))
     return out
 

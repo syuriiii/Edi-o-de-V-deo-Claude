@@ -68,6 +68,8 @@ Opções novas (vídeo do Luau FJU 2027):
 - Linha de texto: `tarja` aceita qualquer cor CSS (`"#d9067c"`) e `cor` muda a cor da letra. Imagem: `anim` com `rev` 0→1 revela da esquerda para a direita.
 - `audio.auto: false`: usa só os efeitos escolhidos em `audio.sons`.
 
+- **Voz na frente (padrão em vídeo narrado):** o usuário achou o narrador "muito baixo" com a voz só ~7 dB acima do resto. Use `voz_db: 7, duck: 3, sons_db: -2.5, musica_db: -4.5, lufs: -13` em `audio` (voz ~13 dB acima de música + efeitos, com dicção mais aberta).
+
 Receita "virada de cor": o problema em preto e branco sobre papel frio; a cor entra só na palavra da virada, junto com a volta da batida da música.
 Recorte de papel (contorno branco irregular), multidão com borda rasgada: `exemplos/recortes_papel.py`. Cena completa de 42 s: `exemplos/cena_luau.py`.
 Placa de informação final: `z` mais perto que tudo (ex.: -150) e `blur=0`, senão multidão/foto cobre o texto.
