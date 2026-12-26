@@ -3,7 +3,7 @@ import json,math
 P='PROJETO_AQUI/'; FPS=30
 W=json.load(open(P+'narr/palavras.json')); FT=json.load(open(P+'rt/src_fotos.json')); DEP=json.load(open(P+'dep.json')) if __import__('os').path.exists(P+'dep.json') else {}
 MUS=json.load(open(P+'musica/blocos.json'))  # id: dict(bpm, c=tempo do refrao no seg, )
-D={}; INFO=[]; CORTA_FIM={}; REFRAO={}
+D={}; INFO=[]; CORTA_FIM={}; REFRAO={}; FOLGA={}; INTEIRO=['consag','intelli']   # FOLGA: silencio entre a fala e o refrao (padrao .25 s); INTEIRO: bloco encaixado depois da entrega (numero inteiro de quadros)
 fs=lambda s:[x for x in s.split()]
 T=lambda a,b,gra,peq=None,pos='be',s=170,**k:dict(a=a,b=b,gra=gra,peq=peq,pos=pos,s=s,**k)
 import random,os,subprocess; embaralha=lambda l:random.Random(4).shuffle(l)
@@ -77,7 +77,7 @@ def recorta(c):
         y0,y1=(ty-oy-dy)/e,(ty+s-oy-dy)/e; x0,x1=((960-w/2)-960)/e+W_/2,((960+w/2)-960)/e+W_/2
         z=np.zeros((60,200)); yy=np.linspace(y0,y1,60).astype(int); xx=np.linspace(x0,x1,200).astype(int); ok=(yy>=0)&(yy<h); z[ok]=a[yy[ok]][:,np.clip(xx,0,W_-1)]
         if z.mean()<=.2 and max(q.mean() for q in np.array_split(z,n,1))<=.31: hit=dy; break
-    c['dy']=hit if hit is not None else 600; print('   recorte',c['foto'],c['txt'],'desce',hit,'pe em',round(oy+(hit or 0)+h*e))
+    c['dy']=c.pop('dyf',hit if hit is not None else 600); print('   recorte',c['foto'],c['txt'],'desce',hit,'pe em',round(oy+(hit or 0)+h*e))
 fala=lambda n:W[str(n)][-1][1]+.45   # fim da ultima palavra + folga
 OUT=[];t=INTRO=9.72 if os.path.exists(P+'rt/public/v/intro.mp4') else 0;AUD=[];SFX=[];n=0;SALTOS=[]
 for q,b in enumerate(B):
@@ -99,9 +99,9 @@ for q,b in enumerate(B):
     if b['id'] in V1 and b['id'] not in('ide','bairro','final'): k=V1[b['id']]
     k=REFRAO.get(b['id'],k)
     if b['id']=='ide': m['c']=k*bt+m['c']
-    n0=k*bt-d-.25-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
+    n0=k*bt-d-FOLGA.get(b['id'],.25)-dep; fimb=k+(b.get('fimr') or b['resp']); L=fimb*bt; EX=0
     if b['id']=='algo': EX=678/FPS; SALTOS.append([round((t+(k+8)*bt+3)*FPS),678,0])
-    if b['id'] in('consag','intelli'): EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
+    if b['id'] in INTEIRO: EX=math.ceil(L*FPS)/FPS-L; SALTOS.append([round((t+(k+1.6)*bt)*FPS),round((L+EX)*FPS),1500])
     L+=EX
     fr=lambda s:round((t+s)*FPS)
     f0=fr(0); f1=fr(L); beats=[i*bt for i in range((k+8 if b['id']=='algo' else fimb)+1)]

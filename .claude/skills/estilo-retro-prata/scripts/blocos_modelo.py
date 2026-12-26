@@ -1,6 +1,6 @@
 # MODELO de roteiro para uma retrospectiva nova. Copie para <projeto>/scripts/blocos.py e troque tudo.
 # bl(id, numero da narracao, cor, batidas de refrao depois da fala, passagem de entrada, cenas, textos)
-#   cor: azul luau dance help sunset olimp vigilia encontro algo atend batismo bairro intelli ouro
+#   cor: azul luau dance help sunset olimp vigilia encontro algo atend batismo bairro intelli god ouro
 #   passagem: queima ouro chicote obturador faixas iris play
 # S(quando, cena, entrada): quando = segundos dentro da narracao | 'i' inicio do bloco | 'r0','r8' batidas do refrao
 #   entrada: corta dir esq cima baixo diag circ abre longe giro play

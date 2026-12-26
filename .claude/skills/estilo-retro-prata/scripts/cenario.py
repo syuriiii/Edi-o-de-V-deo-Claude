@@ -19,7 +19,7 @@ W,H=2100,1180; rng=np.random.default_rng(7); yy,xx=np.mgrid[0:H,0:W].astype('f4'
 n1=cv2.GaussianBlur(rng.normal(0,1,(H*2,W*2)).astype('f4'),(0,0),sigmaX=160,sigmaY=.9); n2=cv2.GaussianBlur(rng.normal(0,1,(H*2,W*2)).astype('f4'),(0,0),sigmaX=60,sigmaY=2.6)
 br=n1/n1.std()+.8*n2/n2.std(); M=cv2.getRotationMatrix2D((W,H),9,1); br=cv2.warpAffine(br,M,(W*2,H*2),borderMode=cv2.BORDER_REFLECT)[H//2:H//2+H,W//2:W//2+W]
 gr=cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype('f4'),(0,0),.7); gr/=gr.std()
-C=dict(azul=(24,72,190),luau=(12,120,170),dance=(120,30,170),help=(20,110,70),sunset=(190,84,20),olimp=(170,22,34),vigilia=(80,36,110),encontro=(170,74,10),algo=(24,60,170),atend=(180,120,10),batismo=(40,120,200),bairro=(20,90,210),ouro=(150,104,34),intelli=(70,92,120))
+C=dict(azul=(24,72,190),luau=(12,120,170),dance=(120,30,170),help=(20,110,70),sunset=(190,84,20),olimp=(170,22,34),vigilia=(80,36,110),encontro=(170,74,10),algo=(24,60,170),atend=(180,120,10),batismo=(40,120,200),bairro=(20,90,210),ouro=(150,104,34),intelli=(70,92,120),god=(168,58,98))
 for k,c in C.items():
     c=np.array(c,'f4'); base=np.array([4,9,30],'f4')*(1 if k in('azul','algo','batismo','bairro') else .7)
     l=np.exp(-(((xx-W*.72)/(W*.5))**2+((yy-H*.9)/(H*.6))**2))*.62+np.exp(-(((xx-W*.12)/(W*.35))**2+((yy-H*.1)/(H*.5))**2))*.3+.05

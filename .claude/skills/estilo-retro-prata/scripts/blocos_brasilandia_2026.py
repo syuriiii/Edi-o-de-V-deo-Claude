@@ -1,9 +1,10 @@
 # EXEMPLO: Retro 2026 da FJU Brasilandia (roteiro completo). Para um video novo comece por blocos_modelo.py e copie daqui as cenas que servirem.
 # lido pelo linha.py: usa bl(), S(), T(), fs(), FT, W que ja existem la
-D=dict(enumerate([10.72,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,11.5,11.27,16.0,14.4,12.55]))   # duracao falada de cada narracao
+D=dict(enumerate([10.72,14.0,13.36,18.96,14.4,12.72,10.64,9.92,10.72,14.24,8.64,11.5,11.27,16.0,14.4,12.55,16.0,17.95]))   # duracao falada de cada narracao
 MIX=fs('1pNs9T 1kU1Xv 1mFmjJ 1bF4u1 19uAi4 17KNOQ 11ISxu 1O1gDX 1cQ6se 1MPNoJ 1unjFp 1_HA2W 1fUbIg 1QbmTJ 1xK0TN 1rrvfT 1w0T4P 1i273T 1lhFce 1xtzjn 1k7g3L 1O9570 1jomzE 1bY7Rs 1TtGBD 1ocGAF 10qif6 1vvxjH 1THW3K 1h16bq 1FVrcS 1yEkl6 1xdQ3B 1WfbM7 144vDa 1lgP2G 1FUPBd 1LnTj7 1YLbEI 11Dsbl 1l9NpY 1gOzYe')
-TODAS=MIX+[k for k in FT if k not in MIX and not any(x in FT[k]['p'][0] for x in('INTELL','CONSAG'))]
+TODAS=MIX+[k for k in FT if k not in MIX and not any(x in FT[k]['p'][0] for x in('INTELL','CONSAG','GODLLY','MISSION'))]
 embaralha(TODAS)
+FOLGA.update(god=1.15,missao=1.0); INTEIRO+=['god','missao']   # a voz da musica entra inteira no refrao
 
 bl('abertura',0,'azul',12,'queima',[
  S('i','Frase',linhas=[dict(x='2026',g=1,s=470,t='n0',modo='soca')]),
@@ -64,6 +65,12 @@ bl('intelli',15,'intelli',16,'faixas',[
  S(10.4,'Cheia','abre',foto='1LnIzD',foco='50% 45%'),
  S('r0','Quadro','corta',foto='1P_UIp',foco='50% 50%',inteira=1),S('r4','Quadro','diag',foto='1RQAYO',foco='50% 50%',inteira=1),S('r8','Rolo','cima',fotos=fs('1jwQ05 1vJZtS 1uWDBr 1LnIzD 1RQAYO 1P_UIp'))],
  [T(.88,1.88,'CARRO CHEIO',None,'be',170),T(1.92,3.08,'PUNHO FECHADO',None,'be',160),T(3.1,4.28,'DESTINO CERTO',None,'be',160),T(4.4,5.6,'TEMPLO DE SALOMÃO',None,'b',130),T(5.9,7.8,'MAIS EXPERIENTES','dos mais novos aos','b',150),T(10.64,12.1,'QUEM TÁ DO LADO','e inspirar','b',150)])
+bl('god',16,'god',16,'circ',[
+ S('i','Recorte',foto='1svIgZ',txt='GODLLYWOOD',s=198,y=50,dyf=245,foco='50% 40%',ini='n0'),S(2.0,'Cheia','dir',foto='1bAIb5',foco='50% 45%'),S(3.0,'Cheia','cima',foto='1LGicj',foco='50% 45%'),S(4.35,'Quadro','diag',foto='1blHB6',foco='50% 50%',inteira=1),
+ S(6.05,'Cheia','longe',foto='1H9kBT',foco='50% 50%'),S(8.45,'Frase','circ',cor='god',linhas=[dict(x='o que quase ninguém vê:',s=84,t='s2'),dict(x='O INTERIOR',g=1,s=250,t='n8.82',modo='soca')]),
+ S(9.6,'Cheia','abre',foto='1Y5YV0',foco='50% 45%'),S(11.88,'Trio','cima',fotos=fs('1DA_zd 1KgPzm'),focos=['50% 45%','82% 45%']),S(13.85,'Cheia','esq',foto='1svIgZ',foco='50% 45%'),
+ S('r0','Quadro','corta',foto='godA',foco='50% 50%',inteira=1),S('r6','Quadro','diag',foto='godB',foco='50% 50%',inteira=1),S('r10','Rolo','esq',fotos=fs('1blHB6 1Y5YV0 1LGicj 1H9kBT 1bAIb5 1KgPzm'))],
+ [T(2.08,2.95,'VAN CHEIA',None,'be',170),T(3.05,4.3,'CHUVA NA JANELA',None,'b',140),T(6.75,8.4,'CUIDAR DE SI','elas foram','b',150),T(9.8,11.75,'NÃO NASCE PRONTA','mulher de Deus','b',130),T(12.1,13.75,'SE CONSTRÓI','todo dia, ela','b',170),T(14.0,16.0,'MAIS LEVE','juntas, fica bem','b',180)])
 bl('algo',8,'algo',12,'queima',[
  S('i','Recorte',foto='1O1gDX',txt='ALGO A MAIS',s=230,y=60,foco='50% 30%',ini='n0'),S(1.54,'Cheia','dir',foto='1vvxjH',foco='50% 40%'),S(3.84,'Cheia','diag',foto='1i273T',foco='50% 40%'),S(5.1,'Cheia','cima',foto='13ZI1t',foco='50% 60%'),
  S(6.46,'Rolo','esq',fotos=fs('1Jf0Dy 1lcpNs 1sl3zk 1E0yvY')),S(8.98,'Cheia','longe',foto='1ZSE8R',foco='50% 40%'),
@@ -87,6 +94,13 @@ bl('ide',12,'azul',0,'queima',[
  S('i','Logo',n='ide',w=1120,modo='longe',cor='azul'),S(1.6,'Corredor','circ',fotos=fs('1S0zpk 1gXrg6 11ISxu 10qif6 1aArS0 1oAf9u 1ocGAF 1TlYSB 1MPNoJ 1i273T')),S(4.6,'Cheia','diag',foto='1S0zpk',foco='50% 55%'),
  S(6.95,'Frase','cima',cor='azul',linhas=[dict(x='EIS-ME',g=1,s=300,t='n7.75',modo='soca'),dict(x='AQUI',g=1,s=300,t='n8.1',modo='soca')]),S(8.95,'Ide','circ')],
  [T(1.9,4.5,'MAIS LONGE','essa ordem foi ainda','c',190),T(5.1,6.9,'BRASILÂNDIA','começaram aqui na','be',165),T(9.3,11.9,'PELO BRASIL','a obra de Deus','bd',150)])
+bl('missao',17,'ouro',28,'queima',[
+ S('i','Cheia',foto='misB',foco='50% 36%'),S(2.36,'Video','circ',src='felipe',w=552,h=750,ini=1890,lados=fs('misA misB')),S(3.96,'Cheia','diag',foto='misA',foco='50% 50%'),
+ S(7.3,'Frase','longe',cor='ouro',linhas=[dict(x='a história deles ganhou um',s=84,t='s4'),dict(x='NOVO',g=1,s=250,t='n8.78',modo='soca',ouro=1),dict(x='CAPÍTULO',g=1,s=250,t='n9.08',modo='soca',ouro=1)]),
+ S(9.8,'Recorte','abre',foto='misB',txt='MISSIONÁRIOS',s=165,y=60,peq='Adilson e Edina são obreiros',dyf=190,foco='50% 30%',ini='n12.12',ouro=1),S(13.2,'Logo','circ',n='ide',w=1120,cor='ouro',modo='longe'),S(15.4,'Cheia','cima',foto='misA',foco='50% 50%'),
+ S('r0','Quadro','corta',foto='misB',foco='50% 50%',inteira=1),S('r8','Quadro','diag',foto='misA',foco='50% 50%',inteira=1),
+ S('r16','Frase','circ',cor='ouro',linhas=[dict(x='ADILSON E EDINA',g=1,s=170,t='s3',ouro=1),dict(x='obreiros missionários',s=96,t='s14')])],
+ [T(.3,2.3,'ADILSON E EDINA','lembra deles?','b',140),T(2.5,3.9,'AGRADECEU','o pastor Felipe','b',150),T(4.2,7.1,'ATÉ O ALTAR','ajudaram um jovem a chegar','b',150),T(15.9,18.0,'MAIS LONGE','agora leva o Ide ainda','b',160)])
 bl('final',13,'azul',16,'ouro',[
  S('i','Parede',fotos=TODAS,cor='azul',cols=9,rows=7),S(2.18,'Logo','corta',n='ide',w=1150,cor='azul',modo='longe'),S(4.82,'Cheia','circ',foto='1TtGBD',foco='50% 45%'),S(6.3,'Cheia','diag',foto='1xdQ3B',foco='50% 50%'),S(8.06,'Frase','cima',cor='ouro',linhas=[dict(x='e segura a',s=100,t='s2'),dict(x='ANSIEDADE',g=1,s=250,t='n8.84')]),
  S(9.6,'Frase','corta',cor='ouro',linhas=[dict(x='2027',g=1,s=500,t='n9.78',modo='soca',ouro=1)]),S(10.72,'Frase','longe',cor='ouro',linhas=[dict(x='será o ano do',s=100,t='s2'),dict(x='JUBILEU',g=1,s=330,t='n11.62',ouro=1)]),S(12.25,'Parede','abre',fotos=TODAS[::-1],cols=9,rows=7,cor='azul',giro=-1),
@@ -100,4 +114,4 @@ bl('final',13,'azul',16,'ouro',[
 INFO=[('cinthya','Cinthya','MARANHÃO','MA',1.35,104),('cristopher','Cristopher','BAHIA','BA',1.55,130),('bianca','Bianca','ESPÍRITO SANTO','ES',1.9,84),('mateus','Mateus','RIO DE JANEIRO','RJ',2.1,84),('samuel','Samuel','GOIÁS','GO',1.8,130),('elizabeth','Elizabeth','MATO GROSSO','MT',1.5,96),('renato','Renato','RONDÔNIA','RO',1.35,112),('felipe','Felipe','RORAIMA','RR',1.15,116),('thiago','Thiago','CUMPRINDO O IDE','',1,96)]
 TAGS=dict(zip([i[0] for i in INFO],['Maranhão','Bahia','Espírito Santo','Rio de Janeiro','Goiás','Mato Grosso','Rondônia','Roraima','Cumprindo o Ide']))
 CORTA_FIM=dict(cristopher=14,renato=12)  # quadros a menos na saida da janela (pessoa parada no fim)
-REFRAO=dict(consag=32)                   # tempos ate o refrao, quando o calculo automatico nao serve
+REFRAO=dict(consag=32,god=38,missao=54)                   # tempos ate o refrao, quando o calculo automatico nao serve

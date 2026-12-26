@@ -5,7 +5,7 @@ export const F_:any=FT;
 export const E={out:Easing.bezier(.16,1,.3,1),io:Easing.bezier(.65,0,.35,1),back:Easing.bezier(.34,1.5,.64,1),in:Easing.bezier(.6,0,.9,.4),lin:(x:number)=>x};
 export const iv=(f:number,a:number,b:number,x:number,y:number,e:any=E.out)=>b<=a?(f>=b?y:x):interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:e});
 export const rnd=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-export const C:any={azul:['#2f6bff','#0a2a86'],luau:['#1fb0d8','#06485f'],dance:['#b445ff','#3a0a6b'],help:['#35c46a','#0a4a26'],sunset:['#ff8a2b','#7a2c05'],olimp:['#ff3b46','#6b0710'],vigilia:['#a86bff','#2c1059'],encontro:['#ff9a2b','#6b2b04'],algo:['#3f86ff','#0a2a7a'],atend:['#ffc02b','#6b4704'],batismo:['#4fb4ff','#0a3f7a'],bairro:['#2f8bff','#063a86'],ouro:['#e9b45a','#5e3f10'],intelli:['#8fa9cc','#1f2c40']};
+export const C:any={azul:['#2f6bff','#0a2a86'],luau:['#1fb0d8','#06485f'],dance:['#b445ff','#3a0a6b'],help:['#35c46a','#0a4a26'],sunset:['#ff8a2b','#7a2c05'],olimp:['#ff3b46','#6b0710'],vigilia:['#a86bff','#2c1059'],encontro:['#ff9a2b','#6b2b04'],algo:['#3f86ff','#0a2a7a'],atend:['#ffc02b','#6b4704'],batismo:['#4fb4ff','#0a3f7a'],bairro:['#2f8bff','#063a86'],ouro:['#e9b45a','#5e3f10'],intelli:['#8fa9cc','#1f2c40'],god:['#ff86ad','#6b1638']};
 export const MONT='"Montserrat Variable"',ARQ='"Archivo Variable"';
 export const foto=(k:string,m=false)=>staticFile((m?'m/':'f/')+k+'.jpg');
 // soma de pulsos (um por batida) para mover camera/filme "no tempo"
