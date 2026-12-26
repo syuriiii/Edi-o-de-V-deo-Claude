@@ -21,8 +21,8 @@ def curtida():
     m=cv2.GaussianBlur(m,(0,0),1.2); a[...,:3]=VERMELHO; a[...,3]=m; t=np.linspace(0,2*math.pi,200); x=16*np.sin(t)**3; y=-(13*np.cos(t)-5*np.cos(2*t)-2*np.cos(3*t)-np.cos(4*t)); cv2.fillPoly(a,[np.int32(np.c_[280+x*7.2,175+y*7.2])],(255,248,240,255),cv2.LINE_AA)
     return sombra(recorte(a,12),10,14,16,.5)
 @memo
-def xis(l=420):
-    a=np.zeros((l,l,4),'uint8'); [cv2.line(a,p,q,(*VERMELHO,255),40,cv2.LINE_AA) for p,q in (((40,40),(l-40,l-40)),((l-40,40),(40,l-40)))]; return sombra(a,5,8,8,.4)
+def xis(l=420,c=VERMELHO):
+    a=np.zeros((l,l,4),'uint8'); [cv2.line(a,p,q,(*c,255),40,cv2.LINE_AA) for p,q in (((40,40),(l-40,l-40)),((l-40,40),(40,l-40)))]; return sombra(a,5,8,8,.4)
 def c1():
     return Cena([C(listras(),540,M,4,foco=False),
      C(tit('1977',980,460),540,kf((-.3,900),(.3,330,mola)),2,foco=False),
@@ -30,7 +30,7 @@ def c1():
      C(celular(),kf((sc-.05,1500),(sc+.35,790,mola)),1000,.95,rot=kf((sc-.05,40),(sc+.35,9,mola)),ini=sc-.05),
      C(xis(),790,1000,.94,esc=bate(sc+.55,.95),ini=sc+.55,foco=False),
      C(curtida(),kf((sk-.05,-500),(sk+.35,300,mola)),1090,.92,rot=kf((sk-.05,-40),(sk+.35,-7,mola)),ini=sk-.05),
-     C(xis(),290,1070,.91,esc=bate(sk+.2,.9),ini=sk+.2,foco=False),PO(0),marca(False)],
+     C(xis(420,NO),290,1070,.91,esc=bate(sk+.2,.9),ini=sk+.2,foco=False),PO(0),marca(False)],
      treme(cam(-.4,ns),[sc+.72,sk+.37],18),1,8)
 def c2():
     t=ns-.25
