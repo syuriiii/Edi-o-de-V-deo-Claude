@@ -33,3 +33,7 @@ Emoção muda por assunto: festa = animado; Mega Help, vigília, atendimento e b
 - [confident, energetic youthful voice] Intélimen! Carro cheio, punho fechado, e destino certo: o Templo de Salomão. Dos mais novos aos mais experientes, um só desafio: vencer a si mesmo... e inspirar quem tá do lado!
 - [warm, confident, smiling youthful voice] Godllywood Auto-Ajuda! Van cheia, chuva na janela... e muito sorriso no caminho. Elas foram cuidar do que quase ninguém vê: o interior. Porque mulher de Deus não nasce pronta... ela se constrói, todo dia. E juntas... fica bem mais leve!
 - [heartfelt, proud youthful voice, building to joy] E no ano do Íde... teve mais gente dizendo: eis-me aqui! O obreiro Adilson e a obreira Edina se tornaram... obreiros missionários! Eles também estão cumprindo o Íde... servindo a Deus, como obreiros missionários.
+
+Nome de pessoa na voz de IA: a cliente reclamou de "Edina", que saiu corrida (soava "Edna"). O que funcionou: isolar o nome com reticências e
+dobrar a vogal forte (`a obreira... Edíína! Se tornaram...`), depois encaixar só o nome na narração pronta. A transcrição escreve "Edina" até
+quando está mal falado: conferir a vogal no espectrograma e pedir para o editor ouvir.
