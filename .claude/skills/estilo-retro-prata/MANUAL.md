@@ -76,7 +76,7 @@ Ordem da Brasilândia: luau, mega dance, mega help, sunset, olimpíadas, Consagr
 - Efeitos sonoros (gerar no Magnific `audio_sfx_generate`, não vão para o Git): whoosh1-3 (rolo de filme passando, 2 s), impacto1-2 (pancada de trailer, 2 s), foto1-2 (obturador de câmera, 1 s), ouro1-2 (rastro dourado, 2 s), click1-2 (foto batendo na mesa, 1 s), riser (3 s), projetor (6 s), agua (mergulho, 3 s).
 - `luz.py` antes do `pacote`: sem ele faltam brilhos e queimas nas passagens.
 - Godllywood: logo depois do IntelliMen; cor `god` (vinho rosado), música "Quem Eu Sou" (Banda Universos). Gancho nas próprias fotos (van cheia, chuva na janela), sem inventar data nem número.
-- Obreiros missionários (Adilson e Edina): depois do Ide e antes do final, em `ouro`, música "Salmos 126" (Banda Universos, "quem semeia em lágrimas voltará feliz"). Puxa de volta o vídeo do depoimento em que a pessoa foi citada (cena `Video` muda, `ini` = quadro da citação).
+- Obreiros missionários (Adilson e Edina): depois de todos os testemunhos e antes do Jubileu, em `ouro`, música "Salmos 126" (Banda Universos). O foco pedido é o ano do Ide: nele se tornaram obreiros missionários e também estão cumprindo o Ide; abre com a logo "O ano do Ide".
 - Drive: antes de fechar, listar as pastas de novo. Pasta que estava vazia pode ter recebido fotos depois; a listagem pública mostra o que o conector ainda não vê.
 - Refrão cantado que começa antes do tempo forte: aumentar `FOLGA` do bloco (~1 s) para a voz da música entrar inteira depois da narração.
 - Foto espelhada: ler camisa e letreiro ao contrário na folha de contato e virar antes de usar.
