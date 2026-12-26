@@ -113,3 +113,16 @@ mergulho `fHdJwj8CDY` · passos `TdRqFaQVNR` · galera `lJqWnRkgv9` · mar `p8Gk
 - Vídeo mais curto que a cena congela no último quadro: compare a duração do arquivo com a da cena.
 - Cabeça inteira na filmadora (`Fita` ancora no topo).
 - Primeira panorâmica também se move (vem da ilha inteira); mapa parado parece imagem fixa.
+
+## Versão vertical 1080x1920 (convite falado, 2026-12-26; pasta `vertical/`)
+Uma pessoa falando, sem material de evento: ela fica recortada na frente e o cenário em pixel troca a cada ideia da fala.
+1. Projeto como sempre (`motor/` em `rt/`); copie `vertical/vert.tsx` e `vertical/index.ts` para `rt/src/`. `POS`, `L` (legenda) e as cenas levam os tempos do vídeo: refaça pela `trabalho/final/palavras.json`.
+2. `decupar` → quadros a 30 fps em `q/` → `recorte.py k 4` (4 processos; ~3,5 min para 22 s) → `rt/public/fala/`. O recorte também clareia gravação escura. Texturas verticais: `grao0-2.png` (540x960) e `riscos.png` (1080x1920).
+3. Legenda palavra a palavra em 3 fontes: Jersey 10 (apoio) + Chango (palavra forte) + Permanent Marker ("olha", "hein?"). Base em y=1575 (fora da HUD do Instagram); no máximo 3 linhas, nunca em cima da boca.
+   Tamanho do Chango que cabe na margem: 11 letras 91-99 · 8 letras 130 · 7 letras 134-148 · 5 letras 190.
+4. Passagem **atrás da pessoa** quando a fala é contínua (só o fundo troca) e **por cima** só nos cortes de verdade.
+5. Música da Banda FJU: instrumental (demucs) sob a voz, ~10 dB abaixo, e o vocal volta na cartela final (`mix.py`; trocar tempos e faixa).
+6. Final: logo oficial, nome do evento, foto real da fachada, dia/hora e endereço.
+- O `decupar-auto` lê "Não esquece, hein?" como erro de gravação e tira o trecho: conferir o que ele pôs em SAI.
+- Corte que tira menos de ~0,15 s de fala contínua só dá tranco: juntar os clipes.
+- `revisar.py --projeto` não casa a imagem (o fundo é todo trocado): usar a conferência de som/legenda/sincronia, o modo avulso e as folhas de quadros.
