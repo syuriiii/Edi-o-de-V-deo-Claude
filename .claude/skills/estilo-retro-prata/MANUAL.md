@@ -97,3 +97,11 @@ Mais regras: selfie de celular costuma vir espelhada (camisa ao contrário): `es
 - Trechos dos aftermovies oficiais são 24 quadros: passar para 30 (`setpts=0.8*PTS` mostra todos os quadros sem tranco; câmera lenta com `minterpolate`).
 - Finalização oficial "Juntos & Misturados" no fim: `rt/public/v/vinheta.mp4` + `musica/vinheta.wav`; `linha.py`, `mix.py` e `index.tsx` põem sozinhos.
 - `render.mjs partes` pula parte que já existe: para refazer uma, tirar o arquivo antigo da pasta antes.
+
+### Versão para abrir a reunião ("Seja bem-vindo ao Encontro Jovem Retrô")
+O cliente passa a retrospectiva antes do Encontro Jovem e quer que o fim chame a reunião. Fazer sempre as duas versões: a de postar (sem citar a reunião) e a de abrir a reunião, com a vinheta emendada no fim. Entregar também a vinheta separada.
+- Cena `Bemvindo` (`motor/src/bv.tsx`, 15 s): o play é apertado, entra "seja bem-vindo ao", acende a logo oficial do Encontro Jovem e RETRÔ bate letra por letra na explosão da música; termina parada na arte, sem escurecer, para ficar no telão.
+- Som: `scripts/bemvindo.py`. Música "Seja Bem-Vindo à FJU" (Banda FJU) desde a introdução: fala na parte calma, explosão no "RETRÔ", uma frase cantada e o fim no compasso.
+- Render: `COMP=Bemvindo PRE=b node render.mjs partes ../render/bv 0-224,225-449`; emendar com `concat` e recodificar.
+- `Prata` com acento (Ô, Ã): usar `alto`, senão o acento sai cortado.
+- Conferir o saldo do Magnific antes de prometer narração nova.

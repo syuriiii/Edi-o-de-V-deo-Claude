@@ -1,3 +1,4 @@
+import {Bemvindo,BV} from './bv';
 import React from 'react';
 import {Img,AbsoluteFill,Composition,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame,delayRender,continueRender} from 'remotion';
 import '@fontsource-variable/montserrat';import '@fontsource-variable/archivo/wdth.css';
@@ -24,4 +25,4 @@ const IDE=LL.blocos.find((b:any)=>b.id=='ide')?.cenas.find((c:any)=>c.tipo=='Ide
 const Placa:React.FC=()=>{const f=useCurrentFrame(),i=Math.floor(f/300),x=IDE.itens[i],a=Math.ceil((x.de+210)/300)*300;const its=IDE.itens.map((q:any)=>({...q,dest:[],dur:99999,...(q.n==x.n?{}:{})})).slice(0,i+1);return <Sequence from={i*300-a} layout="none"><Ide {...IDE} itens={its.map((q:any,k:number)=>k<i?{...q,dur:q.de<0?0:10}:q)} placa/></Sequence>};
 const LEGS:any[]=IDE.itens.flatMap((x:any)=>x.leg.map((l:any)=>({x,l})));
 const Legs:React.FC=()=>{const f=useCurrentFrame();return <Leg {...LEGS[f]}/>};
-registerRoot(()=><><Composition id="Retro" component={Retro} width={1920} height={1080} fps={30} durationInFrames={LL.total+(LL.vin||0)}/><Composition id="Placa" component={Placa} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,IDE.itens.length*300)}/><Composition id="Legs" component={Legs} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,LEGS.length)}/></>);
+registerRoot(()=><><Composition id="Retro" component={Retro} width={1920} height={1080} fps={30} durationInFrames={LL.total+(LL.vin||0)}/><Composition id="Bemvindo" component={Bemvindo} width={1920} height={1080} fps={30} durationInFrames={BV.dur}/><Composition id="Placa" component={Placa} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,IDE.itens.length*300)}/><Composition id="Legs" component={Legs} width={1920} height={1080} fps={30} durationInFrames={Math.max(1,LEGS.length)}/></>);
