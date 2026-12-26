@@ -96,3 +96,4 @@ Mais regras: selfie de celular costuma vir espelhada (camisa ao contrário): `es
 - **FJU Nights:** resumir todas as noites do ano num bloco curto (nome oficial, mês e a ideia de cada uma) e terminar na última, que ganha o bloco maior. Conferir nome e mês nos vídeos do canal oficial; se só der para inferir o dia, falar só o mês. Cena `Noites`: artes acendem na batida e a última toma a frente.
 - Trechos dos aftermovies oficiais são 24 quadros: passar para 30 (`setpts=0.8*PTS` mostra todos os quadros sem tranco; câmera lenta com `minterpolate`).
 - Finalização oficial "Juntos & Misturados" no fim: `rt/public/v/vinheta.mp4` + `musica/vinheta.wav`; `linha.py`, `mix.py` e `index.tsx` põem sozinhos.
+- `render.mjs partes` pula parte que já existe: para refazer uma, tirar o arquivo antigo da pasta antes.

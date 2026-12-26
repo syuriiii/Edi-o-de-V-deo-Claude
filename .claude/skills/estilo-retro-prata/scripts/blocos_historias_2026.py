@@ -82,7 +82,7 @@ bl('night',12,'vigilia',16,'apaga',[
  VC(17.62,'nGer','circ',sons=[('s0','feixe',-6),('s2','impacto',-5)]),VC(19.6,'nPai','corta'),VC(21.08,'nMae','corta'),
  S(21.84,'Frase','corta',img='a/heranca_bg.jpg',cor='vigilia',linhas=[dict(x='e a última do ano',s=110,t='n22.0'),dict(x='DIRETO NA RAIZ',g=1,s=196,t='n23.75',modo='soca',ouro=1)],sons=[('s0','grave',-5),('n22.6','reverso',-6),('n23.8','grave',-3)]),
  VC('r0','nC1'),S('r4','Noites','corta',itens=[dict(n='noi1',m='FEVEREIRO'),dict(n='noi2',m='ABRIL'),dict(n='noi3',m='JUNHO'),dict(n='noi4',m='AGOSTO'),dict(n='heranca',m='NOVEMBRO')],sons=[('s70','impacto',-3),('s70','grave',-4)])],
- [T(.15,1.6,'DORMINDO','a cidade','be',170),T(1.95,3.15,'ACORDADA','e a FJU','be',170),T(4.6,5.7,'FJU NIGHT',None,'b',230),T(5.95,7.7,'FEVEREIRO','1ª do ano','te',110),T(10.45,12.0,'ABRIL','2ª do ano','te',110),T(12.2,13.05,'ESCOLHA','e uma','be',160),
+ [T(.15,1.6,'DORMINDO','a cidade','be',170),T(1.95,3.15,'ACORDADA','e a FJU','be',170),T(4.6,5.7,'FJU NIGHT',None,'b',230),T(5.95,7.25,'FEVEREIRO','1ª do ano','te',84),T(10.45,12.0,'ABRIL','2ª do ano','te',110),T(12.2,13.05,'ESCOLHA','e uma','be',160),
   T(13.35,14.85,'JUNHO','3ª do ano','te',110),T(16.4,17.55,'PRA CASA','voltou','be',160),T(17.8,19.5,'AGOSTO','4ª do ano','te',110),T(19.75,21.75,'MESMA VIGÍLIA','pais e filhos na','be',140)],ris=1)
 
 bl('heranca',6,'vigilia',16,'tinta',[
