@@ -75,6 +75,15 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Série: uma música diferente por vídeo, na mesma pegada; efeitos cinemáticos (`editor-ia/assets/sons/cinema/`), sem "pop".
 - Número somado de várias cidades leva a fonte na tela; foto do evento leva crédito.
 
+## 7d. Storytelling de memórias (scrapbook, polaroids, "a foto de 2037")
+- Modelo completo em `exemplos/foto_2037/` (9:16, ~52 s): `base.py` (mesa de papel envelhecido, `pol`/`polf` polaroid com foto viva, `velha` envelhece a foto, fita, carta, balão, anel), `roteiro.py` (8 cenas presas à palavra falada) e `som.py`.
+- **Uma imagem carrega a história**: a mesma foto aparece velha, ganha vida, perde gente, some até ficar em branco e volta com o lugar "você!". Plantar cedo o que paga no fim (a data escrita na polaroid).
+- Consistência das pessoas: gerar 1 foto-mestra e usar como referência para as outras (cena vazia, detalhes); clipe de 5 s imagem→vídeo, câmera parada, para a foto viva. O recorte da mesma foto dá os contornos tracejados.
+- Turma da FJU: rapazes de um lado, moças do outro, sem abraço entre eles; roupa discreta; cenário genérico (o Templo só entra em foto real).
+- Mão segurando foto/celular: gerar em fundo branco com a tela cinza lisa; recortar pelo branco (a IA de recorte come os dedos) e pintar o conteúdo dentro da área cinza.
+- Voz contínua; as pausas dramáticas entram depois, cortando só no silêncio. Música com subida no momento em que a lembrança ganha vida e virada no flash; no "não existe" ela quase some.
+- Desempenho: imagem que muda a cada quadro usa `sombra_r` (sombra guardada) e `cv2.setNumThreads(1)`. Renderizar em 2 partes em segundo plano.
+
 ## 8. Engenharia reversa de outro estilo
 1. Rode o script; se a arte estiver dentro de uma moldura, use `--recorte`.
 2. Preencha a tabela da §1: tempo, fala, o que entra, de onde, por quanto tempo, como troca de cena.
