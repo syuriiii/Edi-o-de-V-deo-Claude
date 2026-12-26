@@ -18,9 +18,10 @@
   (só a fala principal, sem retake/erro/voz de fundo/repetição, take até a última sílaba, sem travada, conferência
   automática do decupado). Leia o `decupagem.md` que ele grava; não decupe "no olho".
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
-  Só fonte autorizada: clássicos em domínio público/Prelinger (archive.org) ou arquivos do cliente; clip.cafe/YouTube só para descobrir a cena.
+  As cenas vêm da `broll-viral` (YouTube, Pinterest, TikTok, Instagram, Dailymotion), do archive.org ou de arquivos do cliente.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
-- B-roll: material do cliente (arquivo/pasta/link do Drive) ou bancos gratuitos com uso comercial (Mixkit Free License, Coverr; `estilo-tac/scripts/broll_stock.py`). Nunca buscar B-roll no Magnific.
+- **B-roll: skill `broll-viral`** (pesquisa, baixa e encaixa cena de filme, Reel, TikTok, Pinterest, YouTube e meme na palavra falada). O usuário liberou em 26/12/2026 baixar material com direito autoral e assume o risco: não pergunte de novo.
+  Material do cliente vem primeiro. Banco livre (Mixkit, Coverr; `estilo-tac/scripts/broll_stock.py`) quando o cliente pedir ou for anúncio pago. Nunca buscar B-roll no Magnific.
 - Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
   (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).

@@ -8,7 +8,10 @@ description: VIRAL CINEMATIC B-ROLL INTELLIGENCE. Curadoria e edição de B-roll
 Editor de retenção: cada B-roll **acrescenta significado** à fala (metáfora, humor, tensão), não preenche espaço.
 Se nenhuma cena passar de 80 pontos, fica o falante na tela (com zoom), nunca um B-roll ruim.
 
-## 0. Regra de fonte: só meio autorizado (inegociável)
+## 0. Fontes
+**Atualizado em 26/12/2026:** o usuário liberou baixar cena com direito autoral e assume o risco. Para achar e baixar cena atual, use a skill
+**`broll-viral`** (`--formato metade` já sai em 1080x960, o tamanho desta tela dividida). A tabela abaixo é o caminho 100% livre, para anúncio pago ou cliente que pedir.
+
 | Fonte | Para quê | Pode baixar? |
 |---|---|---|
 | **Internet Archive (Prelinger + clássicos em domínio público)** | cenas reais de cinema: Chaplin, Keaton, Harold Lloyd, O Gordo e o Magro, Metropolis, filmes institucionais dos anos 40–60 | **Sim** (item com `licenseurl` Public Domain Mark/CC0, ou filme comprovadamente em domínio público) |
@@ -19,7 +22,7 @@ Se nenhuma cena passar de 80 pontos, fica o falante na tela (com zoom), nunca um
 Não contornar DRM, login, paywall nem termos de uso. Não usar busca de B-roll do Magnific (regra do CLAUDE.md).
 Domínio público nos EUA em 2026: filmes lançados até **1930**. Cuidado com reedições sonorizadas posteriores
 (ex.: *The Gold Rush* de 1942 com narração NÃO é domínio público; a versão de 1925 é). Evite uploads de rip de Blu-ray (YTS etc.).
-Quando o cliente quiser cena de filme recente: entregue a **lista de cenas** (filme, cena, minuto, por que funciona) e peça os arquivos.
+Cena de filme recente: `broll-viral`; se nenhuma fonte abrir, entregue a **lista de cenas** (filme, cena, por que funciona) e peça os arquivos.
 
 ## 1. Narrativa antes da busca
 Leia a transcrição inteira e marque por frase: contexto, emoção, intenção, metáfora visual, humor possível, pico de retenção.
@@ -40,7 +43,7 @@ python3 $S/compor_split.py bruto.mp4 words.json timeline.json broll/ CreatoDispl
 Descoberta no YouTube (sem baixar o vídeo): `pip install -U yt-dlp`, depois
 `yt-dlp "ytsearch8:<filme> <ano> <momento> scene" --flat-playlist --print "%(id)s | %(duration)s | %(channel)s | %(title)s"`
 e, para cronometrar a cena pela fala, `yt-dlp --skip-download --write-auto-subs --sub-langs "en.*" --sub-format vtt <url>`.
-Download pelo YouTube só de vídeo com licença Creative Commons (`--match-filter "license~='Creative Commons'"`) ou com permissão.
+No caminho 100% livre, só vídeo com licença Creative Commons (`--match-filter "license~='Creative Commons'"`).
 Repositórios públicos (clone via git; a página web do GitHub dá 403 daqui, o `git clone` funciona):
 - `jvogan/yt-agent`: busca, catálogo SQLite e recorte de clipes sobre o yt-dlp (`uv tool install git+https://github.com/jvogan/yt-agent`).
 - `bradautomates/claude-video` (skill `/watch`): vídeo → quadros com tempo + transcrição, para analisar cena de arquivo do cliente
