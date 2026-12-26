@@ -34,6 +34,6 @@ Emoção muda por assunto: festa = animado; Mega Help, vigília, atendimento e b
 - [warm, confident, smiling youthful voice] Godllywood Auto-Ajuda! Van cheia, chuva na janela... e muito sorriso no caminho. Elas foram cuidar do que quase ninguém vê: o interior. Porque mulher de Deus não nasce pronta... ela se constrói, todo dia. E juntas... fica bem mais leve!
 - [heartfelt, proud youthful voice, building to joy] E no ano do Íde... teve mais gente dizendo: eis-me aqui! O obreiro Adilson e a obreira Edina se tornaram... obreiros missionários! Eles também estão cumprindo o Íde... servindo a Deus, como obreiros missionários.
 
-Nome de pessoa na voz de IA: a cliente reclamou de "Edina", que saiu corrida (soava "Edna"). O que funcionou: isolar o nome com reticências e
-escrever como se fala (o editor pediu "Édina", com É aberto: `a obreira... É-dina! Se tornaram...`; na tela fica "Edina"), depois encaixar só o nome na narração pronta. A transcrição escreve "Edina" até
-quando está mal falado: conferir a vogal no espectrograma e pedir para o editor ouvir.
+Nome de pessoa na voz de IA: "Edina" se fala "É-di-na" (É aberto e longo, "di" curto), segundo o áudio do editor; na tela fica "Edina".
+Escrever como se fala (`a obreira Édjina se tornaram...`) e gerar a frase inteira de uma vez. Não encaixar só o nome numa narração pronta
+nem isolar com reticências: o editor percebeu que não ficou contínuo. Na dúvida, pedir um áudio dele falando o nome antes de gerar.
