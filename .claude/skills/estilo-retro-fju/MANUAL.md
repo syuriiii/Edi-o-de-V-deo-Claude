@@ -126,3 +126,7 @@ Uma pessoa falando, sem material de evento: ela fica recortada na frente e o cen
 - O `decupar-auto` lê "Não esquece, hein?" como erro de gravação e tira o trecho: conferir o que ele pôs em SAI.
 - Corte que tira menos de ~0,15 s de fala contínua só dá tranco: juntar os clipes.
 - `revisar.py --projeto` não casa a imagem (o fundo é todo trocado): usar a conferência de som/legenda/sincronia, o modo avulso e as folhas de quadros.
+
+### Mesmo convite na horizontal 1920x1080 (`vertical/horiz.tsx`)
+Mesmo som, tempos e recorte da vertical; `COMP=Horizontal node render.mjs video saida.mp4`. Pessoa de um lado (escala ~0,88), legenda e peças na coluna do outro (~1050 px), alternando o lado nas trocas de cena.
+Onde a mão esquerda sai da gravação, a pessoa fica colada na borda esquerda da tela (senão aparece corte reto): medir o alfa nas bordas do recorte. Marca d'água do lado da pessoa. Texturas em `public/texh` (as verticais giradas 90°).
