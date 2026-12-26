@@ -21,6 +21,7 @@
   As cenas vêm da `broll-viral` (YouTube, Pinterest, TikTok, Instagram, Dailymotion), do archive.org ou de arquivos do cliente.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
 - **B-roll: skill `broll-viral`** (pesquisa, baixa e encaixa cena de filme, Reel, TikTok, Pinterest, YouTube e meme na palavra falada). O usuário liberou em 26/12/2026 baixar material com direito autoral e assume o risco: não pergunte de novo.
+  **Qualidade sempre primeiro**: imagem ruim só se combinar com o visual. Frase de filme (tipo Clip.Cafe): `broll.py frase`.
   Material do cliente vem primeiro. Banco livre (Mixkit, Coverr; `estilo-tac/scripts/broll_stock.py`) quando o cliente pedir ou for anúncio pago. Nunca buscar B-roll no Magnific.
 - Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
   (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).

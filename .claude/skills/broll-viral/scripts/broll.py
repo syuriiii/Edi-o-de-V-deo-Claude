@@ -4,14 +4,15 @@
   broll.py buscar P --id dinheiro --q "wolf of wall street money scene" --q "money aesthetic" [--fontes youtube,pinterest,dailymotion,gif,banco]
   broll.py plano  P plano.json              vários de uma vez: [{"id":"b1","fala":"...","q":["...","..."],"fontes":"youtube,pinterest"}]
   broll.py link   P --id b1 URL [URL...]    TikTok, reel, pin, YouTube, clipe: qualquer link que o yt-dlp aceite, ou .mp4 direto/arquivo
-  broll.py ver    P --id b1 1,4,7           abre os candidatos por dentro: quadros com o tempo + cortes de cena
-  broll.py pegar  P --id b1 4 --de 12.5 --dur 3 [--formato cheia|metade|deitado|original] [--foco 0.5] [--som] [--nome b1a]
+  broll.py frase  P --id b1 "you can't handle the truth" --filme "A Few Good Men" [--lingua pt]    acha a cena em HD e o segundo em que a frase é dita
+  broll.py ver    P --id b1 1,4,7 [--de 40 --ate 50]   abre os candidatos por dentro: quadros com o tempo + cortes de cena
+  broll.py pegar  P --id b1 4 --de 12.5 --dur 3 [--formato auto|cheia|metade|deitado|original] [--baixa] [--foco 0.5] [--som] [--nome b1a]
   broll.py montar P video.mp4 entradas.json --saida novo.mp4     a cena entra no meio da fala; áudio da pessoa copiado, duração igual
       [{"clipe":"b1","palavra":"dinheiro"}, {"clipe":"b2","t":7.4,"ate":10.0}]   clipe 1080x960 vira tela dividida (cena em cima, pessoa embaixo)
 
 P = pasta do projeto (fora do repositório). Saída: P/broll/<nome>.mp4 (30 fps, sem áudio, sem barra preta) e P/broll/creditos.txt.
 Link que pede login, idade ou "não sou robô" é pulado: use o próximo candidato. Não contorna bloqueio."""
-import argparse, json, os, re, shutil, subprocess, sys, unicodedata, urllib.parse
+import difflib, glob, hashlib, time, argparse, json, os, re, shutil, subprocess, sys, unicodedata, urllib.parse
 from concurrent.futures import ThreadPoolExecutor as TP
 import cv2, numpy as np
 
@@ -50,9 +51,9 @@ def f_youtube(qs, n):
 def f_dailymotion(qs, n):
     o = []
     for q in qs:
-        try: L = json.loads(http("https://api.dailymotion.com/videos?" + urllib.parse.urlencode({"search": q, "limit": n, "fields": "url,title,duration,owner.screenname,thumbnail_360_url"})))["list"]
+        try: L = json.loads(http("https://api.dailymotion.com/videos?" + urllib.parse.urlencode({"search": q, "limit": n, "fields": "url,title,duration,owner.screenname,thumbnail_360_url,available_formats,width,height"})))["list"]
         except Exception: continue
-        o += [{"fonte": "dailymotion", "url": x["url"], "capa": x["thumbnail_360_url"], "dur": x["duration"], "autor": x.get("owner.screenname", ""), "titulo": x["title"]} for x in L]
+        o += [{"fonte": "dailymotion", "url": x["url"], "capa": x["thumbnail_360_url"], "dur": x["duration"], "autor": x.get("owner.screenname", ""), "titulo": x["title"], "alt": classe(x.get("width"), x.get("height")) if "hd720" in (x.get("available_formats") or []) else 480} for x in L]
     return o
 
 
@@ -60,7 +61,7 @@ def f_pinterest(qs, n):
     r = sh(["node", os.path.join(AQUI, "pinterest.js"), *qs], 60)
     try: R = json.loads(r.stdout)
     except Exception: print("  pinterest não respondeu:", r.stderr.decode()[-120:]); return []
-    return [{"fonte": "pinterest", "url": x["mp4"], "capa": x["capa"], "dur": x["dur"], "autor": "Pinterest", "titulo": x["titulo"] or q} for q in qs for x in R.get(q, [])[:n]]
+    return [{"fonte": "pinterest", "url": x["mp4"], "capa": x["capa"], "dur": x["dur"], "autor": "Pinterest", "titulo": x["titulo"] or q, "alt": classe(x.get("w"), x.get("h"))} for q in qs for x in R.get(q, [])[:n]]
 
 
 def f_gif(qs, n):
@@ -68,11 +69,11 @@ def f_gif(qs, n):
     for q in qs:           # Tenor: melhor para cena de filme e reação
         h = http("https://tenor.com/search/" + urllib.parse.quote(re.sub(r"\s+", "-", q)) + "-gifs").decode("utf8", "ignore")
         L = list(dict.fromkeys(re.findall(r"media\d*\.tenor\.com/([\w-]{11})AAAA\w/([\w-]+)\.\w+", h)))[:n]
-        o += [{"fonte": "gif", "url": f"https://media.tenor.com/{i}AAAPo/{s}.mp4", "capa": f"https://media.tenor.com/{i}AAAAM/{s}.gif", "dur": 0, "autor": "Tenor", "titulo": s.replace("-", " ")} for i, s in L]
+        o += [{"fonte": "gif", "url": f"https://media.tenor.com/{i}AAAPo/{s}.mp4", "capa": f"https://media.tenor.com/{i}AAAAM/{s}.gif", "dur": 0, "alt": 240, "autor": "Tenor", "titulo": s.replace("-", " ")} for i, s in L]
         if L: continue
         h = http("https://giphy.com/search/" + urllib.parse.quote(re.sub(r"\s+", "-", q))).decode("utf8", "ignore")
         ids = list(dict.fromkeys(re.findall(r"giphy\.com/media/(?:v1\.[^/\"]+/)?([A-Za-z0-9]{10,24})/", h)))[:n]
-        o += [{"fonte": "gif", "url": f"https://media.giphy.com/media/{i}/giphy.mp4", "capa": f"https://media.giphy.com/media/{i}/200_s.gif", "dur": 0, "autor": "Giphy", "titulo": q} for i in ids]
+        o += [{"fonte": "gif", "url": f"https://media.giphy.com/media/{i}/giphy.mp4", "capa": f"https://media.giphy.com/media/{i}/200_s.gif", "dur": 0, "alt": 240, "autor": "Giphy", "titulo": q} for i in ids]
     return o
 
 
@@ -123,10 +124,11 @@ def folha(P, i, C):
     with TP(12) as ex: I = list(ex.map(lambda c: imagem(http(c["capa"], 12) if c.get("capa") else b"", 240, 200), C))
     for n, (c, t) in enumerate(zip(C, I), 1):
         escreve(t, f"{n}", 6, 26, .9, (80, 230, 255)); escreve(t, f"{c['fonte'][:9]} {int(c['dur'] // 60)}:{int(c['dur'] % 60):02d}" if c["dur"] else c["fonte"], 6, 192, .42)
+        if c.get("alt"): escreve(t, f"{c['alt']}p", 186, 26, .5)
     s = pasta(P, i) + "/folha.jpg"; mosaico(I, 6, s); return s
 
 
-def buscar(P, i, qs, fontes, n):
+def buscar(P, i, qs, fontes, n, baixa=False):
     fs = [f.strip() for f in fontes.split(",") if f.strip()]; ruim = [f for f in fs if f not in FONTES]
     if ruim: sys.exit(f"fonte desconhecida: {ruim}. Use: {', '.join(FONTES)} (TikTok e Instagram entram por link)")
     with TP(5) as ex: R = list(ex.map(lambda f: FONTES[f](qs, n), fs))
@@ -135,6 +137,9 @@ def buscar(P, i, qs, fontes, n):
         for r in R:
             if k < len(r) and r[k]["url"] not in vistos: vistos.add(r[k]["url"]); C.append(r[k])
     C = [c for c in C if c["dur"] <= 1500]   # filme inteiro, mix de horas
+    if not baixa and "gif" not in fs:        # qualidade primeiro: abaixo de 540p nem aparece
+        k = len(C); C = [c for c in C if not 0 < c.get("alt", 0) < 540]
+        if k > len(C): print(f"[{i}] {k - len(C)} de baixa qualidade tirados da lista (--baixa mostra)")
     if not C: print(f"[{i}] nada encontrado; troque o termo (em inglês, dizendo o que a câmera vê)"); return
     json.dump(C, open(pasta(P, i) + "/candidatos.json", "w"), ensure_ascii=False, indent=1)
     print(f"[{i}] {len(C)} candidatos ({', '.join(f'{f} {len(r)}' for f, r in zip(fs, R))}) -> {folha(P, i, C)}")
@@ -143,6 +148,13 @@ def buscar(P, i, qs, fontes, n):
 
 # ---------- download
 def direto(u): return os.path.exists(u) or re.search(r"\.(mp4|webm|mov)(\?|$)", u)
+
+
+def classe(w, h): w, h = w or 0, h or 0; return max(min(w, h), round(max(w, h) * 9 / 16))      # 1920x800 (cinema) conta como 1080p
+def melhor(j): return max([classe(f.get("width"), f.get("height")) for f in j.get("formats") or [] if f.get("vcodec") != "none" and f.get("dynamic_range") in (None, "SDR")] or [0])
+
+
+def info(c): return "info_" + hashlib.md5(c["url"].encode()).hexdigest()[:10] + ".json"
 
 
 def baixar(c, d, nome, alta, de=0, dur=0):
@@ -154,20 +166,22 @@ def baixar(c, d, nome, alta, de=0, dur=0):
     if direto(c["url"]):
         r = sh(["curl", "-sfL", "-A", UA, "--max-time", "120", "-o", base + ".mp4", c["url"]], 130)
         return (base + ".mp4", 0) if r.returncode == 0 else (None, "o arquivo não abriu")
-    fmt = "bv*[height<=1920][width<=1920]+ba/b" if alta else "bv*[height<=360]+ba/b[height<=360]/wv*+ba/w"
+    fmt = "bv*[dynamic_range=SDR][height<=1920][width<=1920]+ba/bv*[height<=1920][width<=1920]+ba/b" if alta else "bv*[height<=360]+ba/b[height<=360]/wv*+ba/w"
     longo = c.get("dur", 0) > (420 if alta else 1500)
     if longo and not alta: return None, "vídeo com mais de 25 min: procure um clipe da cena, ou use pegar com o tempo certo"
     op = ["-o", base + ".%(ext)s"]
+    if alta and 0 < c.get("dur", 0) <= 300: fmt = "bv*[dynamic_range=SDR][protocol=https]+ba/bv*[dynamic_range=SDR]+ba/b"; op += ["-S", "res:2160,+size"]   # cena curta: até 4K, sem HDR
     if longo and re.search(r"youtu\.?be", c["url"]):     # trecho do YouTube vem quebrado: baixa inteiro, na versão mais leve em 1080p
         if c["dur"] > 1500: return None, "vídeo do YouTube com mais de 25 min: procure um clipe curto da cena"
         longo = False; fmt = "bv*[protocol=https]+ba/b"; op += ["-S", "res:1080,+size"]
     if longo: nome += f"_t{int(de * 10)}_{int(dur * 10)}"; base = f"{d}/{nome}"; op = ["-o", base + ".%(ext)s", "--download-sections", f"*{max(0, de - 2)}-{de + dur + 2}", "--force-keyframes-at-cuts"]
-    r = sh(YT + ["-f", fmt, "--write-info-json", *op, c["url"]], 240)
+    inf = f"{d}/{info(c)}"; velho = os.path.exists(inf) and time.time() - os.path.getmtime(inf) < 4 * 3600     # já abriu antes: usa a mesma resposta do site
+    r = sh(YT + ["-f", fmt, "--write-info-json", *op] + (["--load-info-json", inf] if velho else [c["url"]]), 240)
     A = [f for f in os.listdir(d) if f.startswith(nome + ".") and f.endswith((".mp4", ".webm", ".mkv", ".mov"))]
     if r.returncode or not A: return None, motivo(r.stderr)
     for f in os.listdir(d):
         if f.startswith(nome + ".") and f.endswith(".info.json"):
-            j = json.load(open(f"{d}/{f}")); c["autor"] = j.get("uploader") or c.get("autor", ""); c["titulo"] = j.get("title") or c.get("titulo", ""); os.remove(f"{d}/{f}")
+            j = json.load(open(f"{d}/{f}")); c["autor"] = j.get("uploader") or c.get("autor", ""); c["titulo"] = j.get("title") or c.get("titulo", ""); c["alt"] = melhor(j) or c.get("alt", 0); os.replace(f"{d}/{f}", inf)
     return f"{d}/{A[0]}", (max(0, de - 2) if longo else 0)
 
 
@@ -186,20 +200,20 @@ def cortes(Q, fps):
     m = float(np.median(d)); return [round((i + 1) / fps, 2) for i, x in enumerate(d) if x > min(max(.42, 3.5 * m), .6)]
 
 
-def ver(P, i, nums):
+def ver(P, i, nums, de=0, ate=None):
     C, d = ler(P, i), pasta(P, i)
     def um(n):
         if not 1 <= n <= len(C): return f"  {n}: não existe (vai de 1 a {len(C)})"
         c = dict(C[n - 1]); v, m = baixar(c, d, f"v{n:02d}", False)
         if not v: return f"  {n}: não abriu, {m}. Use outro."
-        Q, W, H, D = quadros(v, 200, 4)
+        Q, W, H, D = quadros(v, 200, 4 if ate is None else 10, de, ate and ate - de); fq = 4 if ate is None else 10
         if not len(Q): return f"  {n}: arquivo sem imagem"
-        K = cortes(Q, 4); q = 30; T = []
+        K = [round(de + k, 2) for k in cortes(Q, fq)]; q = 30; T = []
         for k in np.linspace(0, len(Q) - 1, min(q, len(Q))).astype(int):
-            t = imagem(cv2.imencode(".jpg", Q[k])[1].tobytes(), 200, 200); escreve(t, f"{k / 4:.1f}s", 5, 192, .5, (80, 230, 255)); T.append(t)
-        s = f"{d}/ver_{n:02d}.jpg"; mosaico(T, 6, s); L = [0] + K + [round(D, 2)]
+            t = imagem(cv2.imencode(".jpg", Q[k])[1].tobytes(), 200, 200); escreve(t, f"{de + k / fq:.1f}s", 5, 192, .5, (80, 230, 255)); T.append(t)
+        s = f"{d}/ver_{n:02d}.jpg"; mosaico(T, 6, s); L = [de] + K + [round(ate or D, 2)]; nit = f" (baixa até {c['alt']}p)" if c.get("alt") else ""
         tk = sorted(((b - a, a) for a, b in zip(L, L[1:])), reverse=True)[:6]
-        return f"  {n}: {W}x{H}, {D:.1f}s, {len(K)} cortes. Tomadas mais longas: " + ", ".join(f"{a:.1f}-{a + x:.1f}" for x, a in tk) + f"\n     {s}"
+        return f"  {n}: prévia {W}x{H}{nit}, {D:.1f}s, {len(K)} cortes. Tomadas mais longas: " + ", ".join(f"{a:.1f}-{a + x:.1f}" for x, a in tk) + f"\n     {s}"
     with TP(3) as ex: print(f"[{i}]"); [print(x) for x in ex.map(um, nums)]
 
 
@@ -218,10 +232,13 @@ def barras(Q):
 
 def foco(Q):
     """centro do assunto (0 a 1): rosto; sem rosto, onde há mais movimento e detalhe"""
-    det = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml"); F = []
-    for q in Q[:: max(1, len(Q) // 8)]:
-        g = cv2.cvtColor(cv2.resize(q, None, fx=2, fy=2), cv2.COLOR_BGR2GRAY); r = det.detectMultiScale(g, 1.1, 6, minSize=(int(g.shape[0] * .12),) * 2)
-        if len(r): x, y, w, h = max(r, key=lambda a: a[2]); F.append(((x + w / 2) / g.shape[1], (y + h / 2) / g.shape[0]))
+    D = [cv2.CascadeClassifier(cv2.data.haarcascades + f"haarcascade_{n}.xml") for n in ("frontalface_default", "profileface")]; F = []
+    for q in Q[:: max(1, len(Q) // 14)]:
+        g = cv2.cvtColor(cv2.resize(q, None, fx=2, fy=2), cv2.COLOR_BGR2GRAY); L = g.shape[1]; m = (int(g.shape[0] * .12),) * 2
+        r = list(D[0].detectMultiScale(g, 1.1, 6, minSize=m))
+        if not r:       # rosto de lado, para a esquerda e para a direita
+            r = list(D[1].detectMultiScale(g, 1.1, 5, minSize=m)) + [(L - x - w, y, w, h) for x, y, w, h in D[1].detectMultiScale(cv2.flip(g, 1), 1.1, 5, minSize=m)]
+        if len(r): x, y, w, h = max(r, key=lambda a: a[2]); F.append(((x + w / 2) / L, (y + h / 2) / g.shape[0]))
     if len(F) >= 2: return float(np.median([f[0] for f in F])), float(np.median([f[1] for f in F])), "rosto"
     G = Q.astype(np.float32).mean(axis=3); e = np.abs(np.diff(G, axis=0)).mean(axis=0) if len(G) > 1 else np.zeros(G.shape[1:]); e = e + .35 * np.abs(cv2.Laplacian(G.mean(axis=0), cv2.CV_32F))
     cx, cy = e.sum(axis=0), e.sum(axis=1); f = lambda c: float((c * np.arange(len(c))).sum() / max(c.sum(), 1e-6) / len(c))
@@ -236,6 +253,7 @@ def pegar(P, i, n, a):
     de = a.de - ini; Q, W, H, D = quadros(v, 320, 10, de, a.dur)
     if len(Q) < a.dur * 10 - 2: sys.exit(f"[{i}] {n}: o vídeo tem {D + ini:.1f}s; não cabe {a.de}s + {a.dur}s")
     y0, y1, x0, x1 = barras(Q); cw, ch = (x1 - x0) * W, (y1 - y0) * H; av = []
+    if a.formato == "auto": a.formato = "cheia" if min(cw, ch * 1080 / 1920) >= 600 else "metade"     # tela cheia só com imagem que aguenta
     if a.formato == "original": w, h, X, Y, vf, q = cw, ch, x0 * W, y0 * H, "", "-"
     else:
         tw, th = TAM[a.formato]; r = tw / th; w, h = (cw, cw / r) if cw / ch < r else (ch * r, ch)
@@ -243,7 +261,8 @@ def pegar(P, i, n, a):
         if a.foco is not None: fx, q = a.foco, "manual"
         X = x0 * W + min(max(fx * cw - w / 2, 0), cw - w); Y = y0 * H + min(max(fy * ch - h * .42, 0), ch - h)
         vf = f",scale={tw}:{th}:flags=lanczos,setsar=1"
-        if w < tw * .5: av.append(f"imagem pequena (recorte de {w:.0f} px de largura): pode ficar borrada, " + ("prefira --formato metade ou outro candidato" if a.formato == "cheia" else "procure outro candidato"))
+        if w < tw * .4 and not a.baixa: sys.exit(f"[{i}] {n}: REPROVADO por qualidade, a imagem útil tem só {w:.0f} px de largura para {tw}. " + ("Use --formato metade ou outro candidato" if a.formato == "cheia" and min(cw, ch * 1080 / 960) >= 432 else "Use outro candidato") + " (--baixa só se o visual ruim combinar: meme, VHS, câmera antiga)")
+        if w < tw * .55: av.append(f"qualidade média ({w:.0f} px esticados para {tw}): olhe o quadro_{a.nome or i}.jpg em tamanho real" + (" ou use --formato metade" if a.formato == "cheia" else ""))
     par = lambda z: int(z) // 2 * 2
     nome = a.nome or i; s = os.path.join(P, "broll", nome + ".mp4")
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{de:.3f}", "-i", v, "-t", str(a.dur), "-vf", f"fps=30,crop={par(w)}:{par(h)}:{par(X)}:{par(Y)}{vf},format=yuv420p", "-map", "0:v:0"]
@@ -252,10 +271,61 @@ def pegar(P, i, n, a):
     if r.returncode: sys.exit("ffmpeg: " + r.stderr.decode()[-300:])
     K = [k for k in cortes(Q, 10) if .05 < k < a.dur - .05]
     if K: av.append("tem corte de cena dentro em " + ", ".join(f"{k:.1f}s" for k in K))
-    T = [imagem(cv2.imencode(".jpg", x)[1].tobytes(), 200, 356) for x in quadros(s, 200, 6 / a.dur)[0][:6]]; mosaico(T, 6, f"{d}/pronto_{nome}.jpg")
+    T = [imagem(cv2.imencode(".jpg", x)[1].tobytes(), 200, 356) for x in quadros(s, 200, 6 / a.dur)[0][:6]]; mosaico(T, 6, f"{d}/pronto_{nome}.jpg"); sh(["ffmpeg", "-v", "error", "-y", "-ss", str(a.dur / 2), "-i", s, "-frames:v", "1", "-q:v", "2", f"{d}/quadro_{nome}.jpg"])
     cr = os.path.join(P, "broll", "creditos.txt"); L = [l for l in (open(cr).read().splitlines() if os.path.exists(cr) else []) if not l.startswith(nome + ".mp4 |")]
     L.append(f"{nome}.mp4 | {c['fonte']} | {c.get('autor', '')} | {c.get('titulo', '')} | {a.de}s a {a.de + a.dur}s | {c.get('pagina') or c['url']}"); open(cr, "w").write("\n".join(L) + "\n")
     print(f"[{i}] pronto: {s} ({a.dur}s, {a.formato}, foco: {q})\n     {d}/pronto_{nome}.jpg" + "".join(f"\n     ATENÇÃO: {x}" for x in av))
+
+
+# ---------- frase de filme (o que o Clip.Cafe faz, por fontes que abrem)
+LIXO = re.compile(r"reaction|redubla|dublador|parody|lyrics|explained|remix|gameplay|cover\b|karaoke|ringtone|review|how to|tutorial|soundboard|green ?screen", re.I)
+def norma(t): return re.sub(r"[^a-z0-9 ]", "", unicodedata.normalize("NFD", re.sub(r"[’']", "", t.lower()))).split()
+
+
+def ouvir(m, arq, lingua, alvo):
+    """(nota, começo, fim, texto) do trecho mais parecido com a frase"""
+    seg, _ = m.transcribe(arq, language=lingua, word_timestamps=True, beam_size=1); W = [w for g in seg for w in g.words or []]; N = ["".join(norma(w.word)) for w in W]; b = (0, 0, 0, "")
+    for k in range(len(W)):
+        for z in range(max(1, len(alvo) - 2), len(alvo) + 3):
+            if k + z > len(W): break
+            x = difflib.SequenceMatcher(None, " ".join(N[k:k + z]), " ".join(alvo)).ratio()
+            if x > b[0] + 1e-6: b = (x, W[k].start, W[k + z - 1].end, "".join(w.word for w in W[k:k + z]).strip())
+    return b
+
+
+def frase(P, i, q, filme, lingua, n):
+    from faster_whisper import WhisperModel
+    d, alvo, al = pasta(P, i), norma(q), set(norma(q + " " + filme)); sfx = "cena dublada" if lingua == "pt" else "movie clip"
+    qs = [f'"{q}" {filme} {sfx}', f"{filme} {q} scene 4K" if lingua != "pt" else f"{filme} {q} dublado"]
+    with TP(2) as ex: A, B = ex.map(lambda f: f(qs, 8), (f_youtube, f_dailymotion))
+    V, tf = {}, set(norma(filme)) - {"the", "a", "an", "of", "and", "in", "to", "o", "os", "as", "de", "da", "do", "e", "um", "uma"}
+    for k, c in enumerate(A + [b for b in B if b.get("alt", 0) >= 720]):
+        if 3 <= c["dur"] <= 720 and not LIXO.search(c["titulo"]) and (not tf or len(tf & set(norma(c["titulo"]))) >= len(tf) / 2): c["nota"] = len(al & set(norma(c["titulo"]))) / len(al) - k * .004 - c["dur"] / 2500; V.setdefault(c["url"], c)
+    C = sorted(V.values(), key=lambda c: -c["nota"])[:n]
+    def som(c):
+        b = f"{d}/som_{abs(hash(c['url']))}"; r = sh(YT + ["-f", "ba[ext=m4a]/ba/w", "--write-info-json", "-o", b + ".%(ext)s", c["url"]], 60); A = [f for f in glob.glob(b + ".*") if not f.endswith((".json", ".part"))]
+        if r.returncode or not A: return None, motivo(r.stderr)
+        c["alt"] = melhor(json.load(open(b + ".info.json"))); os.replace(b + ".info.json", f"{d}/{info(c)}"); return A[0], None
+    ok, m1, m2, fila, fora = [], None, None, [], {}
+    while C or fila:                       # de 4 em 4 até ter 2 cenas boas (o YouTube pede login em parte dos vídeos)
+        if not fila:
+            if len(ok) >= 2: break
+            with TP(4) as ex: fila = list(zip(C[:4], ex.map(som, C[:4])))
+            C = C[4:]
+        c, (f, e) = fila.pop(0)
+        if not f: fora[e] = fora.get(e, 0) + 1; continue
+        m1 = m1 or WhisperModel("tiny", device="cpu", compute_type="int8"); x, a, b, t = ouvir(m1, f, lingua, alvo)
+        if x >= .45:                       # confere só o pedaço, com o modelo melhor
+            a0 = max(0, a - 5); w = f + ".wav"; sh(["ffmpeg", "-v", "error", "-y", "-ss", str(a0), "-i", f, "-t", str(b - a + 10), "-ac", "1", "-ar", "16000", w])
+            m2 = m2 or WhisperModel("small", device="cpu", compute_type="int8"); x, a, b, t = ouvir(m2, w, lingua, alvo); a, b = a + a0, b + a0
+        if x >= .8 and c["alt"] >= 720: c.update(de=round(a, 2), ate=round(b, 2), dito=t, nota=round(x, 2)); ok.append(c)
+        else: print(f"  pulei: {c['titulo'][:60]} (" + (f"só {c['alt']}p" if x >= .8 else "a frase não é dita") + ")")
+    for f in glob.glob(d + "/som_*"): os.remove(f)
+    if fora: print("  não abriram: " + ", ".join(f"{k} {e}" for e, k in fora.items()))
+    if not ok: sys.exit(f"[{i}] não achei a frase falada em boa qualidade. Confira as palavras, diga o --filme, tente outra frase da mesma cena ou espere uns minutos se muitos pediram login")
+    ok.sort(key=lambda c: (-min(c["alt"], 1080), -round(c["nota"], 1), -c["alt"])); T = ler(P, i); T = [c for c in T if c["url"] not in {o["url"] for o in ok}] + ok; k0 = len(T) - len(ok)
+    json.dump(T, open(d + "/candidatos.json", "w"), ensure_ascii=False, indent=1); folha(P, i, T); print(f"[{i}] melhores primeiro -> {d}/folha.jpg")
+    for k, c in enumerate(ok, k0 + 1): print(f"  {k:2d} {c['alt']}p  {c['de']:.1f}s a {c['ate']:.1f}s  \"{c['dito']}\" | {c['titulo'][:60]} | {c['autor']}")
 
 
 def montar(P, v, mapa, saida):
@@ -304,15 +374,17 @@ def novo(n, *pos):
     return x
 x = novo("buscar"); x.add_argument("--q", action="append", required=True); x.add_argument("--fontes", default="youtube,pinterest,dailymotion"); x.add_argument("--n", type=int, default=6)
 x = novo("plano", ("plano", {})); x.add_argument("--n", type=int, default=5)
-novo("link", ("urls", {"nargs": "+"})); novo("ver", ("nums", {}))
-x = novo("pegar", ("num", {"type": int})); x.add_argument("--de", type=float, default=0); x.add_argument("--dur", type=float, default=3); x.add_argument("--formato", choices=[*TAM, "original"], default="cheia")
+[y.add_argument("--baixa", action="store_true") for y in (sp.choices["buscar"], sp.choices["plano"])]
+novo("link", ("urls", {"nargs": "+"})); x = novo("ver", ("nums", {})); x.add_argument("--de", type=float, default=0); x.add_argument("--ate", type=float)
+x = novo("frase", ("texto", {})); x.add_argument("--filme", default=""); x.add_argument("--lingua", default="en"); x.add_argument("--n", type=int, default=12)
+x = novo("pegar", ("num", {"type": int})); x.add_argument("--de", type=float, default=0); x.add_argument("--dur", type=float, default=3); x.add_argument("--formato", choices=["auto", *TAM, "original"], default="auto"); x.add_argument("--baixa", action="store_true")
 x.add_argument("--foco", type=float); x.add_argument("--som", action="store_true"); x.add_argument("--nome")
 x = novo("montar", ("video", {}), ("mapa", {})); x.add_argument("--saida", required=True)
 a = ap.parse_args(); i = getattr(a, "id", None)
 if i and not re.fullmatch(r"[\w-]+", i): sys.exit("--id: só letras, números, - e _")
-if a.cmd == "buscar": buscar(a.P, i, a.q, a.fontes, a.n)
+if a.cmd == "buscar": buscar(a.P, i, a.q, a.fontes, a.n, a.baixa)
 elif a.cmd == "plano":
-    with TP(3) as ex: list(ex.map(lambda b: buscar(a.P, b["id"], b["q"], b.get("fontes", "youtube,pinterest,dailymotion"), a.n), json.load(open(a.plano))))
+    with TP(3) as ex: list(ex.map(lambda b: buscar(a.P, b["id"], b["q"], b.get("fontes", "youtube,pinterest,dailymotion"), a.n, a.baixa), json.load(open(a.plano))))
 elif a.cmd == "link":
     C = ler(a.P, i); ex = {c["url"] for c in C}
     for u in a.urls:
@@ -321,5 +393,6 @@ elif a.cmd == "link":
         print(f"[{i}] {[c['url'] for c in C].index(u) + 1}: {h} {u}")
     json.dump(C, open(pasta(a.P, i) + "/candidatos.json", "w"), ensure_ascii=False, indent=1)
 elif a.cmd == "montar": montar(a.P, a.video, a.mapa, a.saida)
-elif a.cmd == "ver": ver(a.P, i, [int(z) for z in a.nums.split(",")])
+elif a.cmd == "ver": ver(a.P, i, [int(z) for z in a.nums.split(",")], a.de, a.ate)
+elif a.cmd == "frase": frase(a.P, i, a.texto, a.filme, a.lingua, a.n)
 else: pegar(a.P, i, a.num, a)

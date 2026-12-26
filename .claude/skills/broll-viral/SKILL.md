@@ -1,6 +1,6 @@
 ---
 name: broll-viral
-description: Acha, baixa e encaixa B-roll de internet no meio da fala - cena de filme e série, meme, Reel, TikTok, Pinterest, YouTube, Dailymotion, GIF. Pesquisa em várias fontes ao mesmo tempo, mostra uma folha numerada, abre o vídeo por dentro para achar o segundo exato, corta na vertical mirando a pessoa, tira barra preta e som, e põe a cena na palavra falada (tela cheia ou dividida). Use quando pedirem "B-roll", "BWO", "BillWolves", "cena de filme no meio", "baixar vídeo do YouTube/Instagram/Pinterest/TikTok", "clipe", "meme no vídeo", "o vídeo está chato", "deixar mais dinâmico com imagens".
+description: Acha, baixa e encaixa B-roll de internet no meio da fala - cena de filme e série, meme, Reel, TikTok, Pinterest, YouTube, Dailymotion, GIF. Pesquisa em várias fontes ao mesmo tempo, mostra uma folha numerada, abre o vídeo por dentro para achar o segundo exato, corta na vertical mirando a pessoa, tira barra preta e som, e põe a cena na palavra falada (tela cheia ou dividida). Use quando pedirem "B-roll", "BWO", "BillWolves", "cena de filme no meio", "baixar vídeo do YouTube/Instagram/Pinterest/TikTok", "clipe", "meme no vídeo", "cena com a frase", "clip.cafe", "o vídeo está chato", "deixar mais dinâmico com imagens".
 ---
 
 # B-roll viral
@@ -12,13 +12,28 @@ cena de terceiros; o cliente pode preferir banco livre (`--fontes banco` ou `est
 ```
 B=<repo>/.claude/skills/broll-viral/scripts/broll.py ; P=~/projetos/<nome>        # nunca dentro do repositório
 python3 $B plano  $P plano.json                 # todas as falas de uma vez (uns 15 s para 3 falas)
+python3 $B frase  $P --id b1 "are you not entertained" --filme "Gladiator" [--lingua pt]   # acha a cena em HD e o segundo da frase
 python3 $B link   $P --id b1 <link TikTok/Instagram/Pinterest/YouTube ou arquivo>
 python3 $B ver    $P --id b1 2,5,8              # quadros com o tempo + tomadas sem corte
-python3 $B pegar  $P --id b1 5 --de 23 --dur 2.5 [--formato cheia|metade] [--foco 0.6] [--nome b1a]
+python3 $B pegar  $P --id b1 5 --de 23 --dur 2.5 [--formato auto|cheia|metade] [--foco 0.6] [--nome b1a]
 python3 $B montar $P decupado.mp4 entradas.json --saida com_broll.mp4
 ```
 `plano.json`: `[{"id":"b1","fala":"...","q":["termo 1","termo 2"],"fontes":"pinterest,youtube,dailymotion,gif"}]`
 `entradas.json`: `[{"clipe":"b1a","palavra":"dinheiro"},{"clipe":"b2","t":7.4,"ate":9.8}]` (`palavra#2` = 2ª vez que aparece)
+
+## Qualidade primeiro (regra do usuário, 26/12/2026)
+"Priorizar sempre qualidade. Pouca qualidade, a menos que vai combinar, não vai bom."
+- A pesquisa tira da lista o que tem menos de 540p, e o `pegar` **reprova** imagem esticada demais. `--baixa` libera **só** quando o visual ruim
+  combina (meme antigo, VHS, câmera de segurança, pixel). Nunca use para "resolver" a reprovação: troque de candidato.
+- O número na folha (720p, 1080p, 2160p) é o máximo daquele vídeo. Entre duas cenas boas, fique com a maior.
+- Formato automático: tela cheia só quando a imagem aguenta; filme deitado em 1080p vai para `metade`, onde fica nítido.
+- **Olhe o `quadro_*.jpg` em tamanho real.** Reprova: borrado, escuro demais, tremido, marca d'água, texto por cima, rosto cortado.
+  Um arquivo 1080p também pode ser feio (ex.: cena noturna do Tropa de Elite, certa na frase e ruim na imagem).
+
+## Frase de filme (no lugar do Clip.Cafe)
+`frase` pesquisa no YouTube e no Dailymotion, ouve o áudio e devolve só os vídeos em que a frase é mesmo dita, com o segundo exato, os melhores
+primeiro. Diga sempre o `--filme`. Depois `ver --de X --ate Y` em volta da frase e `pegar --de X`. Leva de 20 a 70 s por frase.
+Não adivinhe a fala: use a frase curta e exata. Se quase tudo pedir login, espere uns minutos ou use outra frase da mesma cena.
 
 ## Passo a passo
 1. **Leia a fala inteira** e marque só o que merece cena: emoção, virada, comparação, número, piada, nome de coisa. Sem cena boa, fica a pessoa.
@@ -42,7 +57,7 @@ python3 $B montar $P decupado.mp4 entradas.json --saida com_broll.mp4
 | Instagram | não | por link | às vezes recusa (limite de acessos): tente mais tarde ou peça o arquivo |
 | YouTube | sim | uma parte | muitos pedem login por causa da nuvem: pule para o próximo. Até 25 min baixa inteiro em 1080p (uns 11 s para 11 min) |
 | Banco (Coverr) | sim | sim | só com `--fontes banco`; uso comercial liberado |
-| clip.cafe, Yarn, PlayPhrase | - | não | bloqueiam ou proíbem robô: o usuário abre, baixa e manda o arquivo, e entra com `link` |
+| Clip.Cafe, Yarn, PlayPhrase | - | não | bloqueiam robô, e a API do Clip.Cafe foi encerrada (conferido em 26/12/2026): use `frase`. Se o usuário baixar lá e mandar o arquivo, entra com `link` |
 
 - Não contorne login, "não sou robô", idade nem trava de cópia, e não peça senha nem cookies. Troque de candidato.
 - Rodando no computador do usuário, o YouTube tende a recusar menos (não testado).

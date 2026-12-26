@@ -37,7 +37,7 @@ Skills e estilos de edição do Yuri para o Claude Code. As regras de uso ficam 
 | `revisao-final` | Revisão final e trava de entrega de TODO vídeo, de qualquer cliente (TAC, Sin, Studio RB, Serenari, Ingrid, Fênix). Confere o vídeo pronto por medição (não por leitura) e BLOQUEIA a entrega com… |
 | `tratamento-voz` | Melhora o áudio de fala dos vídeos (qualidade de estúdio) e nivela todas as falas no mesmo volume. |
 | `viral-cinematic-broll` | VIRAL CINEMATIC B-ROLL INTELLIGENCE. Curadoria e edição de B-roll de cinema (filmes, séries, memes) com tela dividida, tela cheia, zoom in/out e P&B, sincronizados com a fala e sem "bug" nos cortes… |
-| `broll-viral` | Pesquisa, baixa e encaixa B-roll de internet (filme, meme, Pinterest, TikTok, Instagram, YouTube) na palavra falada. |
+| `broll-viral` | Pesquisa, baixa e encaixa B-roll de internet (filme, meme, Pinterest, TikTok, Instagram, YouTube) na palavra falada; acha a cena pela frase do filme. |
 | `transicoes-gl` | 499 transições prontas entre cenas (zoom, chicote de câmera, filme queimando, papel, luz, glitch), aplicadas no vídeo já cortado sem mexer na fala. |
 | `zoom-enfase` | Zoom na palavra que a pessoa enfatiza, aproximação lenta ou degrau por item de lista, mirando o rosto. |
 | `efeitos-sonoros` | Efeitos sonoros criados por código, no tamanho do movimento (geração ainda não testada neste ambiente). |
