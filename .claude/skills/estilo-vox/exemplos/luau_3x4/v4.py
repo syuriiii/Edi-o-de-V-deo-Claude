@@ -30,8 +30,8 @@ def c1():
      C(celular(),kf((sc-.05,1500),(sc+.35,790,mola)),1000,.95,rot=kf((sc-.05,40),(sc+.35,9,mola)),ini=sc-.05),
      C(xis(),790,1000,.94,esc=bate(sc+.55,.95),ini=sc+.55,foco=False),
      C(curtida(),kf((sk-.05,-500),(sk+.35,300,mola)),1090,.92,rot=kf((sk-.05,-40),(sk+.35,-7,mola)),ini=sk-.05),
-     C(xis(),290,1070,.91,esc=bate(sk+.5,.9),ini=sk+.5,foco=False),PO(0),marca(False)],
-     treme(cam(-.4,ns),[sc+.72,sk+.67],18),1,8)
+     C(xis(),290,1070,.91,esc=bate(sk+.2,.9),ini=sk+.2,foco=False),PO(0),marca(False)],
+     treme(cam(-.4,ns),[sc+.72,sk+.37],18),1,8)
 def c2():
     t=ns-.25
     return Cena([F((30,40,120),(200,20,120),(110,60,180),5,780,560),R((255,200,120),480,.35),
@@ -58,5 +58,5 @@ def c3():
      C(ano,540,kf((t,700),(cq-.1,700),(cq+.2,1240,entrasai)),1,esc=kf((cq-.1,1.45),(cq+.2,.8,entrasai)),foco=False),
      C(tira('ANOS',150,PAPEL,VERMELHO,'Anton-Regular.ttf',4),540,cai(an-.1,1800,1010),.95,rot=-3,ini=an-.1,foco=False,tremor=.1),*L,PO(t),marca()],
      treme(cam(t,FIM,-.2,.1),[cq+.18],30),1,6)
-quadro=Filme([(c1,0,None),(c2,ns-.1,'papel'),(c3,e27-.1,'mergulho'),(lambda:final(FIM-.05),FIM+.05,'vira')]); DUR=FIM+2.9
+quadro=Filme([(c1,0,None),(c2,ns+.05,'papel'),(c3,e27-.1,'mergulho'),(lambda:final(FIM-.05),FIM+.05,'vira')]); DUR=FIM+2.9
 if __name__=='__main__': rodar(quadro,DUR,__file__)
