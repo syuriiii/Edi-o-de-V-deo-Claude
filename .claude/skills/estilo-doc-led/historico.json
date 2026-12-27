@@ -1,0 +1,72 @@
+[
+{
+"nome": "recorde do Pix (prova)",
+"abre": [
+"mosaico",
+"cheia",
+"cheia"
+],
+"fecha": "claro",
+"cenas": [
+"mosaico",
+"cheia",
+"cheia",
+"cheia:termico",
+"pagina",
+"cheia",
+"cheia",
+"cheia:azul",
+"cheia",
+"cheia",
+"cheia:verde",
+"pagina",
+"cheia:verde",
+"cheia",
+"cheia",
+"cheia+pontos",
+"cheia",
+"cheia:pb",
+"cheia",
+"cheia",
+"cheia",
+"cheia",
+"claro"
+],
+"entradas": [
+"suave",
+"clarao",
+"inverte",
+"clarao",
+"suave",
+"suave",
+"clarao",
+"suave",
+"inverte",
+"suave",
+"clarao",
+"suave",
+"suave",
+"suave",
+"suave",
+"clarao",
+"suave",
+"suave",
+"inverte",
+"suave",
+"suave",
+"clarao",
+"suave"
+],
+"textos": "GSNGNONNNGSOXNNGNNNNSNGN",
+"especiais": [
+"cheia+pontos",
+"cheia:azul",
+"cheia:pb",
+"cheia:termico",
+"cheia:verde",
+"claro",
+"mosaico",
+"pagina"
+]
+}
+]
