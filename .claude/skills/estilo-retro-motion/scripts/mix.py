@@ -23,6 +23,9 @@ def som(n):
     if n == "desliza": return vento(.6, 180, 2500, .25) * .9
     if n == "impacto": x = t(.55); return np.sin(2 * np.pi * (48 * x + 9 * (1 - np.exp(-x * 25)))) * np.exp(-x * 8) + ruido(len(x), 800, 4000) * np.exp(-x * 60) * .5
     if n == "clique": x = t(.12); return ruido(len(x), 1500, 7000) * (np.exp(-x * 90) + .7 * np.exp(-np.abs(x - .055) * 260))
+    if n == "cacos": x = t(.4); e = np.zeros(len(x)); [e.__iadd__(np.where(x >= a, np.exp(-(x - a) * 130), 0) * R.uniform(.3, .8)) for a in np.sort(R.uniform(0, .3, 9))]; return ruido(len(x), 900, 6000) * e * .6
+    if n == "fogo": x = t(1.8); e = np.minimum(x / .12, 1) * np.exp(-x * 1.5); return (ruido(len(x), 80, 900) + ruido(len(x), 1500, 7000) * (R.random(len(x) // 600 + 1) > .8).repeat(600)[:len(x)] * .5) * e * .8
+    if n == "lapis": x = t(.6); return ruido(len(x), 1800, 6500) * np.abs(np.sin(x * 21)) * np.minimum(1, (.6 - x) * 9) * .3
     if n == "tecla": x = t(.06); return ruido(len(x), 1200, 6000) * np.exp(-x * 110) * R.uniform(.5, .8)
     x = t(.11); return np.sin(2 * np.pi * (420 * x + 900 * x * x)) * np.exp(-x * 42) * .6  # pop
 s = np.zeros((N, 2)); G = 10 ** (float(sdb) / 20) * .55

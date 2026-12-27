@@ -27,6 +27,8 @@ salva("caderno", cor((140 + 85 * luz()) + am * 5 + nuvem(120) * 18 + grao(5) - g
 k = np.clip(xx / W * .75 + (1 - yy / H) * .4 + nuvem(400) * .3, 0, 1)[..., None]
 lar = np.array([118, 44, 6]) * (1 - k) + np.array([232, 156, 34]) * k
 salva("laranja", lar + (nuvem(60) * 10 + grao(6) + grade(56, 2) * 20)[..., None])
+g = np.clip(luz(.5, .47, 1.5) * 1.12, 0, 1)[..., None]
+salva("amarelo", np.array([92, 48, 0]) * (1 - g) + np.array([240, 176, 16]) * g + (am * 2 + nuvem(60) * 9 + grao(5))[..., None])
 def riscos(n, forca):
     s = np.zeros((H, W), np.float32)
     for _ in range(n):

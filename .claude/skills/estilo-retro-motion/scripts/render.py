@@ -7,20 +7,31 @@ A = argparse.ArgumentParser(); A.add_argument("roteiro"); A.add_argument("--stil
 AQ = pathlib.Path(__file__).resolve().parent; rot = pathlib.Path(a.roteiro).resolve(); D = rot.parent; T = D / "tmp"; T.mkdir(exist_ok=True)
 cfg = json.loads(rot.read_text())
 def img(v):  # caminhos de imagem -> file://
-    if isinstance(v, dict): return {k: (img(x) if k not in ("img", "fundo") else (D / x).as_uri()) for k, x in v.items()}
+    if isinstance(v, dict): return {k: (img(x) if k not in ("img", "fundo", "mao") else (D / x).as_uri()) for k, x in v.items()}
     return [img(x) for x in v] if isinstance(v, list) else v
 faltam = []
 def confere(v):
     if isinstance(v, dict):
         for k, x in v.items():
-            if k in ("img", "fundo") and not (D / x).exists(): faltam.append(x)
+            if k in ("img", "fundo", "mao", "video") and not (D / x).exists(): faltam.append(x)
             else: confere(x)
     elif isinstance(v, list): [confere(x) for x in v]
 confere(cfg["cenas"])
 if faltam: sys.exit(f"faltam imagens: {sorted(set(faltam))}")
 if not (T / "tex/trama.png").exists() or (T / "tex/trama.png").stat().st_mtime < (AQ / "texturas.py").stat().st_mtime: subprocess.check_call([sys.executable, AQ / "texturas.py", T / "tex"])
 dv = lambda p: float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]))
-cfg.setdefault("dur", round(dv(D / cfg["voz"]) + cfg.get("respiro", 1.0), 2)); cfg["cenas"] = img(cfg["cenas"])
+cfg.setdefault("dur", round(dv(D / cfg["voz"]) + cfg.get("respiro", 1.0), 2)); 
+def quadros(v):  # {"video": arq, "de": s} -> pasta de quadros 30 fps 1080x1920 (só o trecho que pode aparecer)
+    if isinstance(v, list): [quadros(x) for x in v]
+    elif isinstance(v, dict):
+        if "video" in v:
+            p = D / v["video"]; P = T / "clipes" / f'{p.stem}_{int(p.stat().st_mtime)}_{v.get("de", 0)}_{v.get("dur", 8)}'
+            if not P.exists():
+                q = P.with_name(P.name + ".tmp"); shutil.rmtree(q, ignore_errors=True); q.mkdir(parents=True)
+                subprocess.check_call(["ffmpeg", "-v", "error", "-ss", str(v.get("de", 0)), "-t", str(v.get("dur", 8)), "-i", p, "-vf", "fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-q:v", "3", q / "%04d.jpg"]); q.rename(P)
+            v["quadros"] = P.as_uri(); v["n"] = len(list(P.glob("*.jpg")))
+        for x in list(v.values()): quadros(x)
+quadros(cfg["cenas"]); cfg["cenas"] = img(cfg["cenas"])
 cfg["palavras"] = json.loads((D / cfg["palavras"]).read_text()); cfg["tex"] = (T / "tex").as_uri()
 c = T / "cfg.json"; c.write_text(json.dumps(cfg)); N = ["node", AQ.parent / "motor/render.cjs", c]
 if a.stills:
