@@ -6,7 +6,7 @@ import {C,it,passo,quica,Pix,Cenario,Acabamento,Px,Janela,TV,Midia,Passagem,Chia
 import {Abertura} from './cenas';import {Mundo,dentro,geral} from './mundo';import F from './falas.json';
 import {s,Bl,Fr,Quadro,Pessoa,Chao,Frase,Placa,Janelas,Fase,Cheia,Mural,Fim} from './pecas';
 import {Cena3D,Hist} from './motor';import * as H from './historias';import {Historia,Palco,Legenda,Balao,tC} from './historia';
-import {Arte,Virada,dArte} from './viradas';import {Viagem} from './mapa';
+import {LIBRAS} from './libras';import {Arte,Virada,dArte} from './viradas';import {Viagem} from './mapa';
 // ---------- mini história com lugar, data e balão
 type Bal=[number,number,number,number,string,boolean?];
 const Hst:React.FC<{h:Hist;leg?:[number,number,string,string?,number?][];bal?:Bal[];entra?:boolean;children?:React.ReactNode}>=({h,leg=[],bal=[],entra,children})=><AbsoluteFill><Cena3D h={h} entra={entra}/>{leg.map(([t,ate,l1,l2,y])=><Legenda key={t} t={t} ate={ate} l1={l1} l2={l2} y={y}/>)}{bal.map(([t,ate,x,y,txt,dir])=><Balao key={t} t={t} ate={ate} x={x} y={y} txt={txt} dir={dir}/>)}{children}</AbsoluteFill>;
@@ -79,7 +79,7 @@ cena('sunset',H.dSunset,<Hst h={H.sunset} leg={[[6,44,'PARQUE VILLA-LOBOS','FJU 
 arte('sunset',{n:'sunset',tipo:'sol'},[[0,'luz',.5],[.4,'encaixa',.5]]);
 fala('v6',0,fim('v6'),[
  ['v6_giro',2.22,t=><Virada n={4} b="v6" t0={t} tipo="giro" T={26} cx={600} esc={1.42} arte="sunset" fr={[{t:1.25,peq:'PRIMEIRA VEZ:',gra:'FJU|SUNSET',x:1090,y:380,w:700,tam:180,rap:true}]}/>,[[.5,'passa',.3],[.9,'encaixa',.3],[1.35,'encaixa',.35]],['portas']],
- ['sunset_v',5.62,t=><Fase n={4} b="v6" t0={t} lado={-1} cx={1380} jan={[{src:'ev/sunset1.jpg',tit:'ao_ar_livre.jpg',cor:C.laranja,t:.3,x:70,y:70,w:620,h:470,r:-2,pos:'40% 50%'},{src:'ev/sunset2.jpg',tit:'parque.jpg',cor:C.lima,t:1.35,x:420,y:300,w:560,h:430,r:2},{src:'ev/sunset3.jpg',tit:'resenha.jpg',cor:C.magenta,t:2.35,x:90,y:470,w:560,h:420,r:-1}]} fr={[{t:1.4,ate:2.35,rap:true,gra:'KARAOKÊ',x:90,y:880,w:690,tam:125,tex:'ret_fogo',ext:'#7A1C5E'},{t:2.35,gra:'RESENHA',x:90,y:880,w:800,tam:125}]}/>,[[.3,'escolhe',.4],[1.4,'escolhe',.4],[2.4,'escolhe',.4]],['cubo']],
+ ['sunset_v',5.62,t=><Fase n={4} b="v6" t0={t} lado={-1} cx={1380} jan={[{src:'ev/sunset1.jpg',tit:'ao_ar_livre.jpg',cor:C.laranja,t:.3,x:70,y:70,w:620,h:470,r:-2,pos:'40% 50%'},{src:'ev/sunset2.jpg',tit:'parque.jpg',cor:C.lima,t:1.35,x:420,y:300,w:560,h:430,r:2},{src:'ev/sunset3.jpg',tit:'resenha.jpg',cor:C.magenta,t:2.35,x:90,y:470,w:560,h:420,r:-1}]} fr={[{t:1.4,ate:2.35,rap:true,gra:'KARAOKÊ',x:LIBRAS?370:90,y:880,w:LIBRAS?530:690,tam:125,tex:'ret_fogo',ext:'#7A1C5E'},{t:2.35,gra:'RESENHA',x:LIBRAS?370:90,y:880,w:LIBRAS?530:800,tam:125}]}/>,[[.3,'escolhe',.4],[1.4,'escolhe',.4],[2.4,'escolhe',.4]],['cubo']],
  ['sunset_amor',8.78,()=><Cheia srcs={['ev/sunset4.jpg']} pos={['50% 55%']} fr={[{t:1.7,peq:'APRENDIZADO SOBRE O',gra:'AMOR INTELIGENTE',tex:'ret_sol'}]}/>,[[1.9,'impacto',.55]],['livro']],
  ['mapa_night',99,(t,D)=>{musica('m6',.95);return <Viagem D={D} de={4} ate={5} b="v6" t0={t} some={s(fim('v6'))-s(t)}/>},S_MAPA(143,[2.6,'passos',.35])]],1.5);
 // 6. FJU NIGHT
@@ -101,7 +101,7 @@ const Fundo:React.FC<{children:React.ReactNode}>=({children})=>{const f=useCurre
 fala('rep',0,340/30,[
  ['so_tv',2.54,()=><Fundo><TV x={-150} y={-85} esc={.8} rot={-1.5} canal="AO VIVO">{REP(0,8)}</TV><Frase t={.5} peq="DIRETO DA" gra="FINAL" x={1290} y={380} w={550} tam={200} tex="ret_help" ext="#1F5A3A"/></Fundo>,[[0,'real_canal',.45],[.5,'encaixa',.5]],['cubo']],
  ['so_lances',4.55,()=><Cheia srcs={['ev/so_dez.mp4','ev/so_falta.mp4','ev/so_gol.mp4']} fr={[{t:.5,peq:'TORNEIO NO',gra:'SOCIETY',tex:'ret_help',ext:'#1F5A3A'}]}/>,[[0,'chute',.5],[.6,'impacto',.5]],['portas']],
- ['so_trofeu',6.75,()=><Fundo><Janela x={840} y={50} w={840} h={950} titulo="troféu.avi" cor={C.lima} rot={1.5}>{REP(137)}</Janela><Frase t={.75} peq="DIVERSAS" gra="EQUIPES" x={90} y={400} w={690} tam={200}/></Fundo>,[[0,'escolhe',.45],[.8,'encaixa',.5]],['livro']],
+ ['so_trofeu',6.75,()=><Fundo><Janela x={840} y={50} w={840} h={950} titulo="troféu.avi" cor={C.lima} rot={1.5}>{REP(137)}</Janela><Frase t={.75} peq="DIVERSAS" gra="EQUIPES" x={90} y={LIBRAS?310:400} w={690} tam={200}/></Fundo>,[[0,'escolhe',.45],[.8,'encaixa',.5]],['livro']],
  ['so_semanas',8.47,()=><Cheia srcs={['ev/so_dois.mp4','ev/so_palma.mp4','ev/so_l1.mp4']} fr={[{t:.45,peq:'DUAS',gra:'SEMANAS',tex:'ret_mar',ext:'#1B4E9E'}]}/>,[[0,'galera',.35],[.55,'impacto',.5]],['cuboV']],
  ['so_juntos',9.85,()=><Fundo><Janelas L={[{src:'ev/so_resenha.mp4',tit:'joinha.avi',cor:C.sol,t:0,x:300,y:70,w:600,h:930,r:-2},{src:'ev/so_torc.mp4',tit:'galera.avi',cor:C.ciano,t:.2,x:1010,y:80,w:600,h:930,r:2}]}/></Fundo>,[[0,'escolhe',.4],[.2,'escolhe',.4]],['chiado']],
  ['so_esse',99,()=><Fundo><Janela x={150} y={60} w={840} h={950} titulo="a_final.avi" cor={C.magenta} rot={-1.5}>{REP(296)}</Janela><Frase t={.55} peq="VALENDO" gra="O TROFÉU" x={1070} y={400} w={750} tam={210} tex="ret_sol"/></Fundo>,[[0,'escolhe',.45],[.6,'encaixa',.55]],['cai']]],.3);
@@ -127,7 +127,7 @@ cena('bairro_jan',s(2.3),<AbsoluteFill><Mundo f={0} e={dentro(0,8)}/><AbsoluteFi
 musica('m9',.95);cena('mapa_batismo',84,<Viagem D={84} de={8} ate={9}/>,S_MAPA(84,[0,'mar',.5]));
 cena('batismo',H.dBatismo,<Hst h={H.batismo} leg={[[6,42,'BATISMO NAS ÁGUAS','O DIA DA DECISÃO']]}/>,[[0,'agua',.3],[.2,'encaixa',.4],[2.6,'mergulhao',.7],[4.1,'agua',.7],[4.2,'galera',.6],[5.1,'onda',.7]]);
 arte('batismo',{n:'batismo',tipo:'onda'},[[0,'agua',.4],[.45,'encaixa',.4]],40);
-cena('batismos',s(3),<AbsoluteFill><Mundo f={0} e={dentro(0,9)}/><AbsoluteFill style={{background:C.noite,opacity:.35}}/><Chao/><Janelas L={[{src:'ev/batismo1.jpg',tit:'dia_1.jpg',cor:C.ciano,t:0,x:950,y:110,w:430,h:760,r:-2,pos:'50% 60%'},{src:'ev/batismo2.jpg',tit:'dia_2.jpg',cor:C.creme,t:.5,x:1390,y:190,w:430,h:760,r:2,pos:'50% 60%'}]}/><Frase t={.3} peq="O DIA DE UMA" gra="NOVA|VIDA" x={110} y={350} w={720} tam={190} tex="ret_mar" ext="#1B4E9E"/></AbsoluteFill>,[[0,'escolhe',.35],[.5,'escolhe',.35]],['mosaico',mix(C.ciano,C.creme,C.violeta)]);
+cena('batismos',s(3),<AbsoluteFill><Mundo f={0} e={dentro(0,9)}/><AbsoluteFill style={{background:C.noite,opacity:.35}}/><Chao/><Janelas L={[{src:'ev/batismo1.jpg',tit:'dia_1.jpg',cor:C.ciano,t:0,x:950,y:110,w:430,h:760,r:-2,pos:'50% 60%'},{src:'ev/batismo2.jpg',tit:'dia_2.jpg',cor:C.creme,t:.5,x:1390,y:190,w:430,h:760,r:2,pos:'50% 60%'}]}/><Frase t={.3} peq="O DIA DE UMA" gra="NOVA|VIDA" x={LIBRAS?370:110} y={350} w={LIBRAS?550:720} tam={190} tex="ret_mar" ext="#1B4E9E"/></AbsoluteFill>,[[0,'escolhe',.35],[.5,'escolhe',.35]],['mosaico',mix(C.ciano,C.creme,C.violeta)]);
 // 10. O ANO INTEIRO e quem se perdeu no caminho
 fala('v8b',0,fim('v8b'),[['tudo_isso',99,t=><AnoTodo b="v8b" t0={t}/>,[[0,'subida',.4]],['livro']]],.1);
 fala('y9',0,fim('y9'),[
@@ -143,7 +143,7 @@ fala('y9',0,fim('y9'),[
 fala('v10',0,fim('v10'),[
  ['mapa_2027',3.62,(t,D)=><Viagem D={D} de={9} ate={10}/>,S_MAPA(109,[.2,'passos',.45],[1.2,'galera',.35])],
  ['v10_novas',5.55,t=><Fase n={10} b="v10" t0={t} cx={520} esc3={.15} ent={8} jan={[{src:'arte/luau27.jpg',tit:'09_jan_2027.jpg',cor:C.sol,t:.1,x:970,y:180,w:860,h:600,r:2}]}/>,[[.1,'escolhe',.45]],['portas']],
- ['v10_deus',8.62,t=><Fase n={10} b="v10" t0={t} lado={-1} cx={1330} esc3={.15} fr={[{t:.25,ate:1.95,peq:'NOVAS',gra:'OPORTUNIDADES',x:70,y:620,w:960,tam:140,tex:'ret_fogo',ext:'#7A1C5E'},{t:1.95,peq:'VIVENDO',gra:'COM DEUS',x:90,y:600,w:820,tam:150}]}/>,[[.3,'encaixa',.5],[2.1,'impacto',.55]],['cubo']],
+ ['v10_deus',8.62,t=><Fase n={10} b="v10" t0={t} lado={-1} cx={1330} esc3={.15} fr={[{t:.25,ate:1.95,peq:'NOVAS',gra:'OPORTUNIDADES',x:70,y:LIBRAS?440:620,w:960,tam:140,tex:'ret_fogo',ext:'#7A1C5E'},{t:1.95,peq:'VIVENDO',gra:'COM DEUS',x:LIBRAS?370:90,y:600,w:LIBRAS?620:820,tam:150}]}/>,[[.3,'encaixa',.5],[2.1,'impacto',.55]],['cubo']],
  ['v10_voce',9.9,t=><Fase n={10} b="v10" t0={t} cx={620} esc={1.5} esc3={.15} gf={60}/>,[],['circulo',[C.magenta,C.sol]]],
  ['mao',99,()=><Hst h={H.mao} entra={false}><Frase centro y={800} w={1600} tam={135} t={.35} peq="QUEREMOS" gra="VOCÊ COM A GENTE"/></Hst>,[[.4,'impacto',.6],[.5,'galera',.35]],['chiado'],false]],.35);
 // 12. O CONVITE

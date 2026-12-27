@@ -4,7 +4,7 @@ import {AbsoluteFill,Audio,Img,Sequence,staticFile,useCurrentFrame} from 'remoti
 import {C,it,passo,quica,sai as desac,rnd,bayer,Pix,Cenario,Acabamento,Forte,Px,Marca,Midia,Janela,TV,Passagem,digita,Linhas,Chiado,LogoFJU,Blocos,Cidade,MarcaDagua} from './lib';
 import {Abertura} from './cenas';
 import {Mundo,NOS,dentro,geral,Estado} from './mundo';
-import F from './falas.json';import CT from './centros.json';
+import {LIBRAS} from './libras';import F from './falas.json';import CT from './centros.json';
 export const s=(x:number)=>Math.round(x*30);export type Bl=keyof typeof F;
 // ---------- pessoa gravada: quadro exato da fala, com ou sem fundo
 export const qd=(b:Bl,t0:number,f:number)=>{let q=Math.max(0,Math.min(F[b].n-1,s(t0)+f));(F[b].pula as number[][]).forEach(([a,z])=>{if(q>=a)q+=z-a});return q};
@@ -17,7 +17,7 @@ export const Chao:React.FC<{y?:number;forca?:number}>=({y=150,forca=1})=><Pix dr
 // ---------- texto forte: etiqueta + palavra
 export type Fr={t:number;ate?:number;peq?:string;gra:string;x?:number;y?:number;w?:number;tex?:string;ext?:string;tam?:number;centro?:boolean;rap?:boolean};
 export const larg=(t:string)=>[...t].reduce((a,ch)=>a+('IÍ!.,'.includes(ch)?.52:ch==' '?.38:'MW'.includes(ch)?1.14:.9),0);
-export const Frase:React.FC<Fr>=({t,ate=99,peq,gra,x=980,y=700,w=820,tex='ret_sol',ext='#C2380F',tam=150,centro,rap})=>{const f=useCurrentFrame()-s(t);if(f<0||f>=s(ate-t))return null;const L=gra.split('|'),T=Math.min(tam,...L.map(l=>w/larg(l)));return <div style={{position:'absolute',left:centro?0:x,right:centro?0:undefined,top:y,display:'flex',flexDirection:'column',alignItems:centro?'center':'flex-start'}}>
+export const Frase:React.FC<Fr>=({t,ate=99,peq,gra,x=980,y=700,w=820,tex='ret_sol',ext='#C2380F',tam=150,centro,rap})=>{const f=useCurrentFrame()-s(t);if(f<0||f>=s(ate-t))return null;const lb=LIBRAS&&centro&&y>=600;if(lb){w=Math.min(w,1240);tam=Math.min(tam,168);y=y>=735?Math.min(y,740):y-40}const L=gra.split('|'),T=Math.min(tam,...L.map(l=>w/larg(l)));return <div style={{position:'absolute',left:lb?370:centro?0:x,right:lb?60:centro?0:undefined,top:y,display:'flex',flexDirection:'column',alignItems:centro?'center':'flex-start'}}>
  {peq&&<Px tam={74} style={{background:C.noite,padding:'6px 20px 13px',border:`5px solid ${C.creme}`,position:'relative',zIndex:0,marginBottom:10}}>{digita(peq,passo(f)+3,.6)}</Px>}
  {L.map((l,i)=><Forte key={i} txt={l} tam={T} tex={tex} ext={ext} ini={s(t)+(peq?3:0)+i*4} vel={rap?.35:.8} style={{marginTop:i?4:0,position:'relative',zIndex:i+1}}/>)}</div>};
 // nome em pixel

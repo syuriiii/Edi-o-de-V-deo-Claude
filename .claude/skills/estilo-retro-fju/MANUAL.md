@@ -175,4 +175,8 @@ Scripts em `scripts/libras/` (copiar para `~/projetos/libras/` e rodar lá). O b
 
 6. `confere.py saida.mp4`: boneco presente e legenda certa no vídeo inteiro (tem que dar zero erros).
 
-Regras: o vídeo encolhe (70%) e nada fica coberto; fundo escuro e liso atrás das mãos; número de quadros fixo (9039) nos scripts, trocar em vídeo novo. A tradução é automática: pedir para alguém que saiba Libras assistir antes de postar.
+**Formato preferido (pedido do usuário em 2026-12-27): boneca pequena no canto, sem legenda.** O vídeo fica em tela cheia; a boneca, recortada com contorno creme, fica no canto inferior ESQUERDO (o direito tem a logo e o nome das fases). Ele achou que a versão com coluna e legenda dava destaque demais.
+- Em `src/libras.ts`, `LIBRAS=true` empurra os títulos de baixo para a direita da boneca. Renderizar só as cenas com título (`remendos.json`: lista de `[início, fim]`; saída em `out/lib`).
+- `montar_canto.sh mestre.mp4 com_som.mp4 saida.mp4` junta tudo (`canto.py`; `canto.py folha` testa a posição).
+
+Regras da versão com coluna: o vídeo encolhe (70%) e nada fica coberto; fundo escuro e liso atrás das mãos; número de quadros fixo (9039) nos scripts, trocar em vídeo novo. A tradução é automática: pedir para alguém que saiba Libras assistir antes de postar.
