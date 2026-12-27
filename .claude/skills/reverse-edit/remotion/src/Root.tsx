@@ -5,6 +5,8 @@ import { Calibrate } from "./Calibrate";
 import { Example, EXAMPLE_FRAMES } from "./Example";
 import { W, H, FPS } from "./tokens";
 import { Papel, papelFonts, Roteiro } from "./papel/Papel";
+import { Arquivo, arquivoFonts, Roteiro as RoteiroArquivo } from "./arquivo/Arquivo";
+import arquivoExemplo from "../roteiros/arquivo-exemplo.json";
 import { Espaco, espacoFonts, RoteiroEspaco } from "./espaco/Espaco";
 import espacoDemo from "../roteiros/espaco_demo.json";
 import exemplo from "../roteiros/exemplo.json";
@@ -17,6 +19,9 @@ export const Root: React.FC = () => (
     {/* estilo papel-reticula: remotion render Papel out.mp4 --props=roteiro.json  ({"roteiro": {...}}) */}
     <Composition id="Papel" component={Papel} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={exemplo as unknown as { roteiro: Roteiro }}
       calculateMetadata={async ({ props }) => { await papelFonts; return { durationInFrames: Math.round(props.roteiro.dur * FPS) }; }} />
+    {/* estilo arquivo-ensaio (16:9 ou 9:16, pelo campo "formato" do roteiro) */}
+    <Composition id="Arquivo" component={Arquivo} width={1920} height={1080} fps={25} durationInFrames={90} defaultProps={arquivoExemplo as unknown as { roteiro: RoteiroArquivo }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await arquivoFonts; const v = r.formato === "9:16", fps = r.fps ?? 25; return { fps, width: v ? 1080 : 1920, height: v ? 1920 : 1080, durationInFrames: Math.round(r.dur * fps) }; }} />
     {/* estilo palavra-no-espaco: remotion render Espaco out.mp4 --props=roteiro.json */}
     <Composition id="Espaco" component={Espaco} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={espacoDemo as unknown as { roteiro: RoteiroEspaco }}
       calculateMetadata={async ({ props }) => { await espacoFonts; return { durationInFrames: Math.round(props.roteiro.dur * FPS) }; }} />

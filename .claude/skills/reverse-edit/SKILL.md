@@ -29,6 +29,9 @@ scripts/
   recorte_webm.sh       recorta a pessoa em WebM transparente (texto atrás dela)
   conferir_variedade.py acusa fórmula no roteiro do palavra-no-espaco (ordem copiada, repetição)
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
+  quadros.sh            confere quadros do estilo arquivo-ensaio numa folha só (copie para a pasta do projeto)
+  conferir_arquivo.py   acusa fórmula no roteiro do arquivo-ensaio (contra os vídeos já feitos)
+  mixar_arquivo.py      mixagem do arquivo-ensaio sem renderizar de novo
   sfx_detect.py         acha trilha de fundo + whoosh/hit/riser e se caem no corte
   audio_search.py       busca/baixa efeitos sonoros e música
 styles/<estilo>/STYLE.md      manual de cada referência (+ evidence/)
@@ -49,10 +52,13 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | Estilo | Quando usar | Render |
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
+| `arquivo-ensaio` | narração + fotos e vídeos de arquivo cortados a cada ~0,6 s, legenda mínima no centro, motion na palavra-chave (Reel do xadrez/startups, 16:9 ou 9:16) | composição `Arquivo` + roteiro JSON |
 | `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
+**Estilo é linguagem, não molde:** entenda o roteiro primeiro (tema, tom, ideia) e combine os elementos do estilo de um jeito próprio
+para ele. Fontes, cores e jeito de cortar ficam; abertura, ordem das cenas, ritmo e final mudam de vídeo para vídeo.
 
 ---
 
@@ -61,7 +67,7 @@ Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
 ### A1. Análise mecânica
 ```
 scripts/analyze.sh ref.mp4 work/ [x0,y0,x1,y1]
-scripts/analyze.sh https://youtube.com/... work/    # link também serve (yt-dlp); Instagram costuma pedir login: aí peça o arquivo
+scripts/analyze.sh https://youtube.com/... work/    # link também serve (yt-dlp); Instagram público costuma baixar; se pedir login, peça o arquivo. Fala em outro idioma: `IDIOMA=en scripts/analyze.sh …`
 python3 -I scripts/classify_shots.py ref.mp4 work/cuts.txt work/shots.json [--screen ...]
 python3 -I scripts/sfx_detect.py work/audio16.wav work/words.json work/cuts.txt
 ```
