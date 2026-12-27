@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs');
   const [url, saida, trecho, larg] = process.argv.slice(2);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +(larg || 900), height: 1600 }, deviceScaleFactor: 2 });
   await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(4000);
-  const r = await p.evaluate(tr => {
+  const mede = () => p.evaluate(tr => {
     // tira só o que tampa a matéria (barra fixa, aviso de cookies, anúncio em iframe)
     document.querySelectorAll('body *').forEach(e => { const s = getComputedStyle(e); if (s.position === 'fixed' || s.position === 'sticky' || e.tagName === 'IFRAME') e.style.setProperty('display', 'none', 'important'); });
     document.querySelectorAll('img').forEach(e => { const q = e.getBoundingClientRect(); if (q.width > 200 && q.width / q.height > 3.5) e.style.setProperty('display', 'none', 'important'); }); // faixa de anúncio
@@ -18,10 +18,18 @@ const { chromium } = require('playwright'), fs = require('fs');
     }
     cand.sort((a, c) => c[0].h - a[0].h); return cand[0] || null; // o maior (título) primeiro
   }, trecho);
+  let r = await mede();
   if (!r) { console.log('TRECHO NÃO ENCONTRADO: copie exatamente como está na página'); await b.close(); process.exit(1); }
-  const topo = Math.max(0, r[0].y - 900);
-  await p.setViewportSize({ width: +(larg || 900), height: Math.ceil(r[r.length - 1].y + 1300) }); await p.waitForTimeout(800);
-  await p.screenshot({ path: saida, clip: { x: 0, y: topo, width: +(larg || 900), height: r[r.length - 1].y - topo + 1000 } });
+  // rola até o trecho e mede DE NOVO: esticar a janela até o fim sai em branco em página longa, e a rolagem muda a altura da página
+  const alt = Math.ceil(r[r.length - 1].y - r[0].y + 1900); await p.setViewportSize({ width: +(larg || 900), height: alt });
+  for (let v = 0; v < 3; v++) {
+    await p.evaluate(y => { // rola quem rola de verdade: a página ou uma caixa interna
+      document.querySelectorAll('html,body').forEach(e => { e.style.setProperty('scroll-behavior', 'auto', 'important'); e.style.setProperty('overflow', 'visible', 'important'); e.style.setProperty('height', 'auto', 'important'); });
+      const d = y - scrollY; scrollBy(0, d); const falta = y - scrollY; if (Math.abs(falta) > 2) document.querySelectorAll('body *').forEach(e => { if (e.scrollHeight > e.clientHeight + 500 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop += falta; });
+    }, Math.max(0, r[0].y - 900)); await p.waitForTimeout(700); r = await mede();
+  }
+  const topo = await p.evaluate(() => scrollY); await p.screenshot({ path: saida });
+  if (r[0].y - topo < 0 || r[r.length - 1].y - topo > alt) { console.log('TRECHO FORA DA FOTO: tente outra largura'); await b.close(); process.exit(1); }
   fs.writeFileSync(saida.replace(/\.\w+$/, '.json'), JSON.stringify({ url, trecho, linhas: r.map(q => [q.x * 2 - 6, (q.y - topo) * 2, q.w * 2 + 12, q.h * 2]) }, null, 1));
   console.log('ok', saida, r.length, 'linha(s)'); await b.close();
 })();

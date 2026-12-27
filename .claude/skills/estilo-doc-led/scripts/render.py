@@ -32,15 +32,22 @@ for i, c in enumerate(CEN): c["i"] = i; c["f1"] = CEN[i + 1]["f0"] if i + 1 < le
 def ler_legendas():
     k = 0; G = []
     for g in V["legendas"].split("|"):
-        g = g.strip(); m = re.match(r"([GSXO]):\s*", g); modo = m[1] if m else "N"; ws = (g[m.end():] if m else g).split()
+        g = g.strip(); m = re.match(r"([GSXOP]):\s*", g); modo = m[1] if m else "N"; ws = (g[m.end():] if m else g).split(); corta = None
+        if modo == "P":  # pilha: "P: linha pequena > LINHA GRANDE" (> ~ = grande em itálica)
+            corta = ws.index(">"); ws.pop(corta); ita = ws[corta].startswith("~"); ws[corta] = ws[corta].lstrip("~"); corta = (corta, ita)
         n = lambda t: re.sub(r"\W", "", t.lower())
         for j, w in enumerate(ws):
             if k + j >= len(PAL) or n(w) != n(PAL[k + j]["p"]): sys.exit(f"legenda diverge da fala na palavra {k+j}: '{w}' x '{PAL[k+j]['p'] if k+j < len(PAL) else 'fim'}'")
-        G.append({"modo": modo, "ws": ws, "t": [max(0, PAL[k + j]["ini"] - .04) for j in range(len(ws))], "fim": PAL[k + len(ws) - 1]["fim"]}); k += len(ws)
+        G.append({"modo": modo, "corta": corta, "ws": ws, "t": [max(0, PAL[k + j]["ini"] - .04) for j in range(len(ws))], "fim": PAL[k + len(ws) - 1]["fim"]}); k += len(ws)
     if k != len(PAL): sys.exit(f"faltam palavras na legenda a partir de '{PAL[k]['p']}' ({k})")
     for a, b in zip(G, G[1:] + [None]): a["ate"] = min(b["t"][0] if b else DUR, a["fim"] + .7) if b else DUR
     return G
 LEG = ler_legendas()
+if V.get("escritas"): LEG[-1]["ate"] = LEG[-1]["fim"] + .5
+for e in V.get("escritas", []):  # texto que NÃO é falado (pergunta final, referência): {"em","ate","texto","modo"}; mesmas letras da legenda
+    m = e.get("modo", "N"); ws = e["texto"].split(); c = None
+    if m == "P": i = ws.index(">"); ws.pop(i); c = (i, ws[i].startswith("~")); ws[i] = ws[i].lstrip("~")
+    t0 = tempo(e["em"]); LEG.append({"modo": m, "corta": c, "ws": ws, "t": [t0 + j * e.get("passo", .12) for j in range(len(ws))], "fim": 0, "ate": tempo(e["ate"]) if "ate" in e else DUR, "y": e.get("y"), "escuro": e.get("escuro")})
 _f = {}
 def fonte(n, t):
     if (n, t) not in _f: _f[n, t] = ImageFont.truetype(f"{FT}/{n}", t)
@@ -64,17 +71,27 @@ def cola(F, g, x, y, op=1., brilho=0., cor=(250, 244, 250), sombra=.75):
     if brilho > 0: R += (np.clip(c[s] * 1.7 + b[s] * .8, 0, 1.4) * 215 * brilho * op)[..., None]
     q = (a[s] * op)[..., None]; R *= 1 - q; R += q * np.array(cor, np.float32) * (1 + .1 * brilho)
 suave = lambda p: 1 - (1 - min(1, max(0, p))) ** 3
+def abre_pilha(g):  # uma pilha vira duas linhas coladas: a pequena encosta na grande, com a mesma margem esquerda ou centro
+    i, ita = g["corta"]; W1 = g["ws"][:i]; W2 = g["ws"][i:]; vert = H > W; nb, trb, tb = ("InstrumentSerif-Italic.ttf", -.03, int((250 if vert else 168) * U)) if ita else ("Bricolage-700.ttf", -.04, int((225 if vert else 150) * U))
+    mx = W * (.84 if vert else .74); L = larg(fonte(nb, tb), " ".join(W2), trb); tb = int(tb * min(1, mx / L)); tp = int(max(54, min(84, tb * .40)) * U); L1 = larg(fonte("Bricolage-500.ttf", tp), " ".join(W1), -.022); tp = int(tp * min(1, mx / L1))
+    yc = H * (g.get("y") or V.get("altura_legenda", .5)); yb = yc - tb * .55
+    base = dict(g); a = {**base, "modo": "N", "ws": W1, "t": g["t"][:i], "tam": tp, "ytop": yb + tb * (.30 if ita else .20) - tp * 1.16}
+    return [a, {**base, "modo": "S" if ita else "G", "ws": W2, "t": g["t"][i:], "tam": tb, "ytop": yb, "peso": nb}]
+LEG = [h for g in LEG for h in (abre_pilha(g) if g["modo"] == "P" else [g])]
 def legenda(F, f, claro, dentro=None):
     t = f / FPS
     for g in LEG:
         if not (g["t"][0] <= t < g["ate"]) or g["modo"] == "O": continue
-        N, tr, modo = "Bricolage-500.ttf", -.022, g["modo"]; vert = H > W; maxw = W * (.86 if vert else .74); tam = int((58 if vert else 52) * U)
+        N, tr, modo = "Bricolage-500.ttf", -.022, g["modo"]; vert = H > W; maxw = W * (.86 if vert else .74); tam = int(V.get("tamanho_legenda", 58 if vert else 52) * U)
         if dentro: maxw = dentro
         if modo == "G": tam = int(150 * U); N = "Bricolage-700.ttf" if claro else N; tr = -.035
         if modo == "S": N, tr, tam = "InstrumentSerif-Italic.ttf", -.03, int(168 * U)
+        if g.get("tam"): tam = g["tam"]; N = g.get("peso") or N; maxw = W
         fr = " ".join(g["ws"]); L = larg(fonte(N, tam), fr, tr)
         if L > maxw: tam = int(tam * maxw / L)
         ft = fonte(N, tam); esp = ft.getlength(" ") + tr * tam; ls = [larg(ft, w, tr) for w in g["ws"]]; tot = sum(ls) + (esp + tr * tam) * (len(ls) - 1); x = (W - tot) / 2; y = H * V.get("altura_legenda", .5) - tam * .62; xs = []
+        if g.get("y") and not g.get("tam"): y = H * g["y"] - tam * .62
+        if g.get("tam"): y = g["ytop"]
         for l in ls: xs.append(x); x += l + esp + tr * tam
         if modo == "X":  # palavras abertas dos dois lados da pessoa
             m = (len(ls) + 1) // 2; e = sum(ls[:m]) + esp * (m - 1); d = sum(ls[m:]) + esp * max(0, len(ls) - m - 1); xs = []; x = W * .25 - e / 2
@@ -95,7 +112,7 @@ def legenda(F, f, claro, dentro=None):
                     cx += ft.getlength(c) + tr * tam
             elif modo == "S": cola(F, glifo(N, tam, w, tr), x, y, .95 * suave((k + 1) / 7), .35 * max(0, 1 - k / 12))
             else:
-                p = suave(k / 9); cola(F, glifo(N, tam, w, tr), x, y - 13 * U * (1 - p), min(1, (k + 1) / 2), .8 * (1 - p) ** 1.2)
+                p = suave(k / 9); esc = g.get("escuro"); cola(F, glifo(N, tam, w, tr), x, y - 13 * U * (1 - p), min(1, (k + 1) / 2), 0 if esc else .8 * (1 - p) ** 1.2, *(((20, 16, 16), 0) if esc else ()))
 
 # ---------- fontes de imagem ----------
 def eh_foto(a): return a.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "webp")

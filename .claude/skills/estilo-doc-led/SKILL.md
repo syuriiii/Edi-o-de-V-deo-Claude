@@ -30,8 +30,11 @@ Leia o `MANUAL.md` antes, principalmente "Direção". `K=<repo>/.claude/skills`,
 - `formato`: `4:3` (o da referência, 1440x1080), `9:16`, `1:1`, `16:9`. `altura_legenda` (0 a 1, padrão 0.5). `respiro` final em segundos.
 - `legendas`: a fala INTEIRA em grupos separados por `|` (o programa acusa se divergir). Prefixo do grupo:
   sem prefixo = legenda pequena · `G:` gigante, letra por letra · `S:` serifa itálica · `X:` palavras abertas dos dois lados da pessoa · `O:` oculta (use em cima de matéria).
+  `P: linha pequena > palavra` = pilha: linha pequena encostada na palavra grande (`> ~palavra` = grande em itálica). É a que mais ajuda a mensagem no 9:16; use na palavra que carrega a frase.
+- `tamanho_legenda` (9:16: 80 lê bem no celular; o padrão 58 é o da referência). `escritas`: texto que NÃO é falado, como referência bíblica ou pergunta final:
+  `[{"em":52,"ate":"#130","texto":"E você, > ~em que crê?","modo":"P","y":0.66,"escuro":1}]` (`escuro` = letra preta em cima de página clara).
 - `cenas`: `em` = `"#12"` (quando a palavra 12 é dita), `"#12+0.3"` ou segundos. Campos: `midia`, `de` (segundo do clipe), `vel`, `foco` [x,y],
   `zoom` [de,até], `luz` (0.6 escurece, 1.4 clareia), `cor` (`pb`, `termico`, `azul`, `verde`, `negativo`, `crua`),
   `entrada` (`suave` padrão, `clarao`, `inverte`, `seco`), `grade` e `pontos` [[x,y],...].
 - `tipo`: `cheia` (padrão) · `mosaico` (`itens`: 8 mídias; `vira`: a imagem em que os quadros se transformam) · `pagina` · `claro` (chamada final) · `preto`.
-- `sons`: extras `[{"t":1.2,"nome":"pop","vol":1}]`. Os do estilo entram sozinhos.
+- `sons`: extras `[{"t":1.2,"nome":"pop","vol":1}]`. Os do estilo entram sozinhos. `nome` aceita caminho completo sem `.mp3` (efeito próprio do projeto).
