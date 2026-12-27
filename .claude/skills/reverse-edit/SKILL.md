@@ -28,6 +28,7 @@ scripts/
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
   quadros.sh            confere quadros do estilo arquivo-ensaio numa folha só (copie para a pasta do projeto)
+  mixar_arquivo.py      mixagem do arquivo-ensaio sem renderizar de novo
   sfx_detect.py         acha trilha de fundo + whoosh/hit/riser e se caem no corte
   audio_search.py       busca/baixa efeitos sonoros e música
 styles/<estilo>/STYLE.md      manual de cada referência (+ evidence/)

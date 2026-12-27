@@ -63,7 +63,9 @@ Fala de ~180 palavras por minuto na referência.
 5. Escreva o roteiro em Python a partir do modelo. A legenda **não** repete o texto grande da cena.
 6. `scripts/quadros.sh roteiro.json pasta 0.5 1.2 …` e olhe a folha; corrija; só então
    `npx remotion render src/index.ts Arquivo saida.mp4 --props=roteiro.json --crf=17`.
-7. Master -14 LUFS e skill `revisao-final`.
+7. `scripts/mixar_arquivo.py video.mp4 roteiro.json public saida.mp4`: voz ~12 dB à frente da música, ducking leve, -14 LUFS (não renderiza de novo).
+   O Remotion sai em faixa cheia (`yuvj420p`); converta para `yuv420p` bt709 `tv` antes de entregar, senão a cor pode mudar no Instagram.
+8. Skill `revisao-final`. Aqui ela acusa "fim de palavra cortado" quando a imagem troca junto com a fala: confirme que a narração não tem emenda.
 
 O texto se encolhe e volta para dentro da margem sozinho. No 9:16, `tiras` pede fotos menos largas.
 
