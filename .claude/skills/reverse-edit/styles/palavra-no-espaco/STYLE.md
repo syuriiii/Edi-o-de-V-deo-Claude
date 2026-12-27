@@ -68,12 +68,43 @@ Fala em ~65% do tempo, mundos gráficos em ~35%. Cena média de 2,5 s. Loudness 
 Lista curta → `pilulas`. Uma palavra decisiva → `selecao`. Lista de problemas → `investigacao`. Frase de impacto → `jornal`. Pessoas e situações → `quadrinho`.
 Não repita o mesmo tipo em duas cenas seguidas.
 
-## 6. Fazer um vídeo novo
+## 6. Adaptar ao roteiro (pedido do usuário em 27/12/2026)
+O estilo é a **identidade**, não uma receita. A tabela do item 5 mostra o que a referência fez com o texto dela; não é ordem a seguir.
+
+**Fixo:** branco e amarelo, as fontes, letra a letra no tempo da fala, texto preso à cena, câmera sempre viva, som em cada movimento.
+**Livre:** quais cenas entram, a ordem, a quantidade, o lado e o tamanho do texto, o caminho da câmera, as entradas, o conteúdo dos mundos.
+
+Antes do JSON, leia o roteiro inteiro e escreva para cada frase:
+1. **O que ela faz:** pergunta, promete, explica, compara, lista, conta uma cena, dá prova, emociona, vira o jogo, chama para agir.
+2. **A palavra que carrega o sentido:** é a amarela, e uma só por bloco na maioria das vezes.
+3. **A imagem que só ESTE assunto tem.** Ela decide a cena.
+
+| A frase… | Possibilidades (escolha pelo assunto, não a primeira) |
+|---|---|
+| pergunta ou provoca | placa atrás da cabeça · palavras soltas dos lados · balão de quadrinho · manuscrito sozinho |
+| conta uma cena | quadrinho com as situações · cena em camadas · pilha que muda de lado com a câmera |
+| lista | pílulas · uma nota por item na investigação · um quadro de quadrinho por item |
+| compara ou contrapõe | dois arcos · bloco à esquerda e resposta à direita · dois quadros |
+| dá notícia, dado ou prova | jornal · investigação com o número em alfinetes · caixa preta |
+| emociona | manuscrito, câmera lenta, cena quase sem gráfico |
+| vira o jogo | seleção numa palavra só · negativo · corte para silêncio visual |
+| chama para agir | palavra grande em manuscrito · placa · faixa |
+
+- **O tom manda na dose.** Humor e venda: mais mundos, mais balão, câmera nervosa. Fé, luto e testemunho: 1 mundo ou nenhum, câmera lenta, mais manuscrito.
+- **Os mundos mudam por dentro:** jornal pode ser manchete do bairro ou página de esporte; a investigação pode ser um plano de viagem ou de obra; o quadrinho pode ter 1 ou 6 quadros.
+- **Mundo novo é bem-vindo** quando o assunto pede (conversa de celular, mapa, nota fiscal, caderno, receita): crie um tipo de cena novo no `Espaco.tsx`
+  com a mesma identidade, e devolva para a skill se ficar bom.
+- Sem motivo no texto, a cena não entra. Fala boa com a câmera viva e uma pilha bem colocada também é o estilo.
+- O vídeo seguinte do mesmo cliente começa e termina de outro jeito.
+
+Confira: `python3 scripts/conferir_variedade.py roteiro.json [roteiros anteriores]`. Corrija cada aviso ou justifique pelo roteiro.
+
+## 7. Fazer um vídeo novo
 1. Decupar antes (skill `decupagem-profissional`) e tratar a voz. O estilo entra no vídeo já cortado.
 2. `cp -r remotion ~/projetos/<nome>/` e `npm ci` lá. Mídia em `public/`, em 1080×1920 a 30 fps.
 3. Transcrever por palavra (`scripts/transcribe.py`) e conferir o português à mão.
 4. Texto atrás da pessoa: `bash scripts/recorte_webm.sh clipe.mp4 public/pessoa.webm` → `"recorte"` na cena e `"atras": true` no texto.
-5. Escrever o roteiro: tempos em segundos do **vídeo final**; `x,y` em pixels do quadro sem zoom; `ini` = segundo de entrada do clipe.
+5. Fazer a leitura do item 6 e só então escrever o roteiro: tempos em segundos do **vídeo final**; `x,y` em pixels do quadro sem zoom; `ini` = segundo de entrada do clipe.
    Voz inteira em `"voz"`; os vídeos entram sempre mudos. Em vídeo contínuo, `ini` = `de`, senão a boca sai de sincronia.
 6. Conferir um quadro parado no **fim** de cada cena (é quando o zoom está maior e corta texto na borda):
    `npx remotion still src/index.ts Espaco q.jpg --frame=N --props=roteiro.json --scale=0.4`
@@ -82,15 +113,15 @@ Não repita o mesmo tipo em duas cenas seguidas.
 Área visível = 1080 ÷ zoom. Com zoom 1,4, só aparecem 770 px de largura em volta do `x` da câmera.
 Texto importante acima de y≈1500, fora da interface do Instagram.
 
-## 7. Som
+## 8. Som
 Whoosh em troca de cena, swoosh no pulo da câmera, pop em balão, seleção e pílula, impacto no número e na queda das fotos.
 Trilha buscada pronta, conforme as regras do repositório. O `sfx_detect.py` indica trilha contínua na referência e efeitos em 1,9 s, 31,6 s, 38,5 s, 39,2 s e 43,2 s.
 
-## 8. Não fazer
-Terceira cor no texto · legenda fixa no rodapé junto com este estilo · texto em cima da boca ou dos olhos · entrada da frase inteira de uma vez ·
+## 9. Não fazer
+Copiar a ordem do exemplo · Terceira cor no texto · legenda fixa no rodapé junto com este estilo · texto em cima da boca ou dos olhos · entrada da frase inteira de uma vez ·
 mais de ~5 palavras vivas por bloco · câmera parada · `negativo` em toda troca.
 
-## 9. Lacunas
+## 10. Lacunas
 - **Rastreamento de câmera:** na referência o texto acompanha a gravação tremida. Aqui ele acompanha só a câmera virtual. Peça tripé, ou estabilize antes.
 - Manuscrito e cursiva são parecidas, não idênticas (confiança baixa). Se o cliente tiver a Ink Free licenciada, basta trocar o arquivo.
 - Pessoa surgindo em luz amarela (0 a 0,6 s), interrogação metálica, raio ligando palavra ao objeto e granulado de impressão do quadrinho: não reproduzidos ou simplificados.

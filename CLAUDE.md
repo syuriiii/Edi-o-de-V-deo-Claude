@@ -54,6 +54,8 @@
   aprender cortes, tempos, zoom e textos; nunca componha em cima dela. Textos (legendas e destaques) sempre novos, com
   animação; transição de papel = pacote da cliente; troca entre cenas = "combinar" suave (mix de ~0,3 s), nada travado;
   aplique só as alterações pedidas e **revise o português** das legendas (ex.: "desvenda", concordância).
+- **Estilo não é fórmula (vale para todos os estilos):** entenda o roteiro e use os elementos da skill de formas diferentes a cada vídeo, sem sair da identidade
+  (cores, fontes, movimento) nem das regras fixas do cliente. Não repita a sequência do exemplo ou do último vídeo.
 - Áudio: para deixar a voz em nível profissional (ruído, chiado, eco, voz abafada) use a skill **`audio-profissional`**
   (`restaurar.py` na voz montada, antes de mixar a música). Ela valida original × tratado e mantém o original se a IA piorar.
 - Copiar o estilo de um vídeo de referência, ou editar no estilo **papel-reticula** (colagem P&B com mostarda e retícula) ou **palavra-no-espaco** (texto branco e amarelo em volta da pessoa, quadrinho, jornal, investigação; Reel Df88tV5hVmE): use a skill **`reverse-edit`** (`.claude/skills/reverse-edit/`). Leia o `SKILL.md` e o `styles/<estilo>/STYLE.md` inteiros antes de editar.
