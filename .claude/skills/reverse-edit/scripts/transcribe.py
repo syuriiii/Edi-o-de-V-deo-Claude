@@ -7,7 +7,7 @@ m = WhisperModel(size, device="cpu", compute_type="int8")
 def load(p):  # 16k mono wav -> float32 (avoids PyAV)
     w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16)
     return x.astype(np.float32) / 32768.0
-segs, info = m.transcribe(load(audio), language="pt", word_timestamps=True, vad_filter=True)
+segs, info = m.transcribe(load(audio), language=(__import__("os").environ.get("IDIOMA","pt")), word_timestamps=True, vad_filter=True)
 words = []
 for s in segs:
     for w in s.words:
