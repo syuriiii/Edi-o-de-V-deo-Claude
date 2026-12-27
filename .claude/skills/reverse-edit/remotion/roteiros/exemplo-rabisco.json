@@ -1,0 +1,386 @@
+{
+ "roteiro": {
+  "fps": 25,
+  "dur": 8.4,
+  "pessoa": {
+   "pele": "#A86B42",
+   "cabelo": "#2B1A14",
+   "estilo": "cacheado",
+   "oculos": false,
+   "barba": true,
+   "camisa": "#FBD600",
+   "calca": "#1F4BF7"
+  },
+  "planos": [
+   {
+    "de": 0,
+    "ate": 2.8,
+    "tipo": "papel",
+    "camadas": [
+     {
+      "tipo": "forma",
+      "forma": "flor",
+      "cor": "amarelo",
+      "at": 0.24,
+      "x": 540,
+      "y": 870,
+      "w": 510
+     },
+     {
+      "tipo": "linha",
+      "at": 0.08,
+      "x": 540,
+      "y": 494,
+      "palavras": [
+       {
+        "w": "Trocar",
+        "at": 0.08,
+        "size": 100,
+        "rot": -1
+       },
+       {
+        "w": "de",
+        "at": 0.24,
+        "size": 84,
+        "rot": 2
+       },
+       {
+        "w": "ângulo",
+        "at": 0.32,
+        "size": 124,
+        "rot": 1,
+        "marca": "oliva"
+       }
+      ]
+     },
+     {
+      "tipo": "quadro",
+      "desenho": "notebook",
+      "at": 0.56,
+      "x": 345,
+      "y": 850,
+      "w": 360,
+      "rot": 1.5
+     },
+     {
+      "tipo": "seta",
+      "at": 0.96,
+      "x": 538,
+      "y": 846,
+      "w": 140
+     },
+     {
+      "tipo": "quadro",
+      "desenho": "close",
+      "at": 1.04,
+      "x": 732,
+      "y": 864,
+      "w": 360,
+      "rot": 1.5
+     },
+     {
+      "tipo": "linha",
+      "at": 1.2,
+      "x": 540,
+      "y": 1090,
+      "palavras": [
+       {
+        "w": "deixa",
+        "at": 1.2,
+        "size": 92,
+        "rot": -2
+       },
+       {
+        "w": "o",
+        "at": 1.36,
+        "size": 92,
+        "rot": 1,
+        "dy": 6
+       },
+       {
+        "w": "vídeo",
+        "at": 1.44,
+        "size": 108,
+        "rot": 1
+       }
+      ]
+     },
+     {
+      "tipo": "linha",
+      "at": 1.68,
+      "x": 540,
+      "y": 1220,
+      "palavras": [
+       {
+        "w": "mais",
+        "at": 1.68,
+        "size": 96,
+        "rot": -1
+       },
+       {
+        "w": "engraçado",
+        "at": 1.84,
+        "size": 116,
+        "rot": -1,
+        "marca": "amarelo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "de": 2.8,
+    "ate": 6.0,
+    "tipo": "papel",
+    "camadas": [
+     {
+      "tipo": "folha",
+      "at": 2.8,
+      "x": 390,
+      "y": 705,
+      "w": 400,
+      "titulo": "ROTEIRO",
+      "riscos": [
+       {
+        "linha": 1,
+        "de": 0.35,
+        "ate": 0.95,
+        "cor": "azul",
+        "at": 4.0
+       },
+       {
+        "linha": 2,
+        "de": 0,
+        "ate": 0.3,
+        "cor": "azul",
+        "at": 4.16
+       },
+       {
+        "linha": 5,
+        "cor": "amarelo",
+        "at": 4.6
+       },
+       {
+        "linha": 7,
+        "de": 0.6,
+        "ate": 0.95,
+        "cor": "oliva",
+        "at": 5.12
+       },
+       {
+        "linha": 8,
+        "de": 0,
+        "ate": 0.8,
+        "cor": "oliva",
+        "at": 5.2
+       }
+      ]
+     },
+     {
+      "tipo": "boneco",
+      "at": 2.72,
+      "x": 690,
+      "y": 1070,
+      "h": 590,
+      "aponta": 3.92
+     },
+     {
+      "tipo": "forma",
+      "forma": "estrela",
+      "cor": "azul",
+      "at": 4.0,
+      "x": 522,
+      "y": 308,
+      "w": 280
+     },
+     {
+      "tipo": "palavra",
+      "w": "Perto",
+      "at": 4.08,
+      "x": 524,
+      "y": 312,
+      "size": 84,
+      "rot": 2
+     },
+     {
+      "tipo": "risco",
+      "at": 4.2,
+      "x": 600,
+      "y": 400,
+      "para": [
+       548,
+       560
+      ],
+      "curva": -0.3
+     },
+     {
+      "tipo": "forma",
+      "forma": "estrela",
+      "cor": "amarelo",
+      "at": 4.6,
+      "x": 700,
+      "y": 640,
+      "w": 270
+     },
+     {
+      "tipo": "palavra",
+      "w": "Médio",
+      "at": 4.68,
+      "x": 712,
+      "y": 632,
+      "size": 84,
+      "rot": 0
+     },
+     {
+      "tipo": "risco",
+      "at": 4.8,
+      "x": 672,
+      "y": 690,
+      "para": [
+       560,
+       720
+      ],
+      "curva": 0.2
+     },
+     {
+      "tipo": "forma",
+      "forma": "estrela",
+      "cor": "oliva",
+      "at": 5.12,
+      "x": 308,
+      "y": 1112,
+      "w": 300
+     },
+     {
+      "tipo": "palavra",
+      "w": "Aberto",
+      "at": 5.2,
+      "x": 312,
+      "y": 1106,
+      "size": 84,
+      "rot": -2
+     },
+     {
+      "tipo": "risco",
+      "at": 5.3,
+      "x": 372,
+      "y": 1036,
+      "para": [
+       392,
+       950
+      ],
+      "curva": -0.1
+     }
+    ]
+   },
+   {
+    "de": 6.0,
+    "ate": 8.4,
+    "tipo": "papel",
+    "camadas": [
+     {
+      "tipo": "forma",
+      "forma": "elipse",
+      "cor": "oliva",
+      "at": 6.08,
+      "x": 540,
+      "y": 860,
+      "w": 860,
+      "h": 560,
+      "rot": -45
+     },
+     {
+      "tipo": "palavra",
+      "w": "TRÊS",
+      "at": 6.08,
+      "x": 420,
+      "y": 470,
+      "size": 116,
+      "rot": -4,
+      "marca": "amarelo",
+      "forma": "fita",
+      "ponta": "dir",
+      "largura": 430
+     },
+     {
+      "tipo": "palavra",
+      "w": "ÂNGULOS",
+      "at": 6.24,
+      "x": 480,
+      "y": 622,
+      "size": 116,
+      "rot": 1,
+      "marca": "amarelo",
+      "forma": "fita",
+      "ponta": "esq",
+      "largura": 690
+     },
+     {
+      "tipo": "quadro",
+      "desenho": "microfone",
+      "at": 6.5,
+      "x": 764,
+      "y": 800,
+      "w": 370,
+      "rot": -1
+     },
+     {
+      "tipo": "quadro",
+      "desenho": "sofa",
+      "at": 6.74,
+      "x": 350,
+      "y": 870,
+      "w": 370,
+      "rot": -2
+     },
+     {
+      "tipo": "quadro",
+      "desenho": "celular",
+      "at": 6.9,
+      "x": 742,
+      "y": 1080,
+      "w": 370,
+      "rot": 2
+     },
+     {
+      "tipo": "palavra",
+      "w": "+ Ritmo",
+      "at": 7.1,
+      "x": 360,
+      "y": 1180,
+      "size": 96,
+      "rot": -4,
+      "marca": "amarelo"
+     },
+     {
+      "tipo": "palavra",
+      "w": "+ Impacto",
+      "at": 7.4,
+      "x": 470,
+      "y": 1300,
+      "size": 98,
+      "rot": 2,
+      "marca": "oliva"
+     }
+    ]
+   }
+  ],
+  "legendas": [
+   {
+    "de": 2.8,
+    "ate": 3.9,
+    "w": "Marca o roteiro"
+   },
+   {
+    "de": 3.9,
+    "ate": 4.6,
+    "w": "Perto"
+   },
+   {
+    "de": 4.6,
+    "ate": 6.0,
+    "w": "Médio e aberto"
+   }
+  ]
+ }
+}

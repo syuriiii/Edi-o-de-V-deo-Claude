@@ -47,6 +47,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | Estilo | Quando usar | Render |
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
+| `rabisco-papel` | pessoa falando (podcast, entrevista, aula) intercalada com colagem desenhada à mão em papel creme: personagem, marca-texto, setas, legenda amarela com sombra | composição `Rabisco` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
@@ -58,7 +59,7 @@ Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
 ### A1. Análise mecânica
 ```
 scripts/analyze.sh ref.mp4 work/ [x0,y0,x1,y1]
-scripts/analyze.sh https://youtube.com/... work/    # link também serve (yt-dlp); Instagram costuma pedir login: aí peça o arquivo
+scripts/analyze.sh https://youtube.com/... work/    # link também serve (yt-dlp); Instagram público costuma baixar; se pedir login, peça o arquivo. Fala em inglês: `IDIOMA=en` antes
 python3 -I scripts/classify_shots.py ref.mp4 work/cuts.txt work/shots.json [--screen ...]
 python3 -I scripts/sfx_detect.py work/audio16.wav work/words.json work/cuts.txt
 ```

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # STEP 1 — mechanical analysis of a reference video.
+# IDIOMA=en|auto quando a referência não for em português
 # usage: analyze.sh reference.mp4|https://link workdir [crop x0,y0,x1,y1 if the edit sits inside a mockup]
 set -euo pipefail
 V="$1"; O="$2"; CROP="${3:-}"; D="$(cd "$(dirname "$0")" && pwd)"
@@ -19,5 +20,5 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 "$O/audio16.wav"
 ffmpeg -v error -y -i "$V" -vn -c:a aac -b:a 192k "$O/audio.m4a"
 python3 -I "$D/contact_sheet.py" "$V" "$O/sheets" 2 $CROP
 echo "== transcribe (word timestamps)"
-python3 -I "$D/transcribe.py" "$O/audio16.wav" "$O/words.json" "${WHISPER:-medium}" 2>/dev/null | tail -1
+python3 -I "$D/transcribe.py" "$O/audio16.wav" "$O/words.json" "${WHISPER:-medium}" "${IDIOMA:-pt}" 2>/dev/null | tail -1
 echo "done -> $O  (now LOOK at $O/sheets/sheet_*.jpg)"

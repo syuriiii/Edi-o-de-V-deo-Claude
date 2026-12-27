@@ -3,11 +3,12 @@ import numpy as np
 from faster_whisper import WhisperModel
 audio, out = sys.argv[1], sys.argv[2]
 size = sys.argv[3] if len(sys.argv) > 3 else "small"
+lang = sys.argv[4] if len(sys.argv) > 4 else "pt"  # "auto" detecta (referência em inglês: use en ou auto)
 m = WhisperModel(size, device="cpu", compute_type="int8")
 def load(p):  # 16k mono wav -> float32 (avoids PyAV)
     w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16)
     return x.astype(np.float32) / 32768.0
-segs, info = m.transcribe(load(audio), language="pt", word_timestamps=True, vad_filter=True)
+segs, info = m.transcribe(load(audio), language=None if lang == "auto" else lang, word_timestamps=True, vad_filter=True)
 words = []
 for s in segs:
     for w in s.words:
