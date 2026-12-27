@@ -97,3 +97,28 @@ cinematográfica escura com foco de luz no centro, texto **atrás** do assunto, 
 **Lacunas**: a fonte da referência não foi identificada com certeza (Gasoek One é a mais parecida no olho; IoU 0,71 em "Ole Kirk", onde Modak deu 0,74).
 A qualidade final depende das imagens: personagem, fachada, mesa e mão precisam ser geradas ou fornecidas; o motor só faz fogo, texto e texturas.
 Tema com marca de terceiros: a referência usa logo real; em vídeo de cliente ou anúncio, avisar antes.
+
+## 7. Adaptar ao roteiro (pedido do usuário em 27/12/2026; vale para as duas referências)
+O estilo é a **identidade**, não uma receita. As tabelas das seções 1 e 6 mostram o que cada referência fez com o texto **dela**; não são ordem a seguir.
+
+**Fixo:** recortes em camadas com câmera, texto no tempo da palavra, um estilo de texto por cena, luz e acabamento retrô, som em cada movimento.
+**Livre:** quais cenas entram, ordem, quantidade, lado e tamanho do texto, câmera, transições, objetos, cor de fundo.
+As duas variantes podem se misturar (ex.: polaroid num vídeo de cacos), desde que o **título** use uma família só.
+
+Antes do JSON, leia o roteiro inteiro e anote por frase: **o que ela faz**, **a palavra que carrega o sentido** e **a imagem que só este assunto tem**. A imagem decide a cena.
+
+| A frase... | Possibilidades (escolha pelo assunto, não a primeira) |
+|---|---|
+| abre com contraste | algo grande que sobe de trás · o mesmo lugar rico e pobre · objeto sozinho e texto atrás |
+| apresenta alguém | personagem que vira · polaroid com nome · mãos trabalhando, sem rosto |
+| dá data ou lugar | ano atrás do objeto · ano escrito à mão · placa ou quadro que balança |
+| mostra problema | a mesma cena de noite · fogo (só se houver fogo na história) · preto com poucas palavras · objeto que cai |
+| explica como foi feito | mesa com as etapas · mãos entrando · peças que se empilham · papel com desenho |
+| dá nome ou ideia | escrita à mão · cor lisa com a palavra sozinha · letreiro neon |
+| mostra escala | peças caindo · faixa correndo · clipes reais · contagem em neon |
+| vira o jogo | negativo · palavras dispersas · escuro e pausa |
+
+- **O tom manda na dose.** Humor: mais giro, queda e balanço. Fé, luto e testemunho: câmera lenta, menos efeitos, mais escuro e silêncio visual.
+- Efeito marcante (fogo, mão escrevendo, pêndulo, negativo) entra quando o texto pede, em geral uma vez por vídeo.
+- `python3 scripts/conferir_variedade.py roteiro.json [vídeos anteriores]` antes do render: acusa sequência copiada e recurso repetido.
+- `exemplos/roteiro_picole.json` usa o estilo dos cacos com outra história e outra montagem.

@@ -13,7 +13,7 @@ Leia o `MANUAL.md` inteiro antes de montar. São 2 referências: escova de dente
    `python3 scripts/apertar.py som/voz.mp3 som/voz.wav` e `python3 scripts/transcrever.py som/voz.wav palavras.json`.
    Leia as palavras e corrija a grafia no `palavras.json` (sem mexer nos tempos).
 4. **Imagens** (seção 4 do manual): recortes PNG transparentes + fundos 9:16.
-5. **`roteiro.json`**: parta de `exemplos/roteiro_postit.json` (escova) ou `exemplos/roteiro_blocos.json` (bloquinhos). Tempos por palavra: `"@palavra"`.
+5. **`roteiro.json`**: estilo não é fórmula: leia o roteiro e escolha as cenas pelo conteúdo (seção 7 do manual). Rode `scripts/conferir_variedade.py`. Para a sintaxe, veja `exemplos/roteiro_postit.json` (escova) ou `exemplos/roteiro_blocos.json` (bloquinhos). Tempos por palavra: `"@palavra"`.
 6. **Conferir barato**: `python3 scripts/render.py roteiro.json --stills 1,2.5,4` → olhar `stills.jpg` (1 instante parado por cena + 1 em cada transição). Corrigir tudo aqui antes de renderizar.
 7. **Final**: `python3 scripts/render.py roteiro.json` → `final.mp4`. O 1º render leva alguns minutos (rode em segundo plano); depois só as cenas alteradas são refeitas. `--rapido` = prévia 540x960.
 8. Conferir o MP4: folha de quadros, transcrever o `final.mp4` (fala clara sobre a música) e volume perto de -14 LUFS.
