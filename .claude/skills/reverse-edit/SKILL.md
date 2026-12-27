@@ -26,6 +26,7 @@ scripts/
   grade_match.py        mede o grade da referência e gera LUT .cube para qualquer clipe
   broll_search.py       busca semântica de B-roll → contact sheet de candidatos
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
+  recorte_webm.sh       recorta a pessoa em WebM transparente (texto atrás dela)
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
   sfx_detect.py         acha trilha de fundo + whoosh/hit/riser e se caem no corte
   audio_search.py       busca/baixa efeitos sonoros e música
@@ -47,6 +48,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | Estilo | Quando usar | Render |
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
+| `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
