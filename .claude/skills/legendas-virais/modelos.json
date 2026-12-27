@@ -61,7 +61,12 @@
       "passo": 1
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "escada": {
    "ref": "A2",
@@ -74,18 +79,19 @@
    "kmax": 205,
    "pre": {
     "f": "G",
-    "w": 600,
-    "tam": 0.79,
+    "w": 300,
+    "tam": 0.62,
     "esp": -0.045,
     "dx": 0.62,
-    "dy": -0.56, "sobe": 0.2,
+    "dy": -0.56,
+    "sobe": 0.2,
     "ent": {}
    },
    "key": {
     "f": "G",
-    "w": 600,
+    "w": 800,
     "tam": 1,
-    "esp": -0.05,
+    "esp": -0.065,
     "ent": {
      "linha": {
       "d": 12,
@@ -96,8 +102,8 @@
    },
    "pos": {
     "f": "G",
-    "w": 600,
-    "tam": 0.86,
+    "w": 500,
+    "tam": 0.74,
     "esp": -0.05,
     "anc": "dir",
     "dx": 0.38,
@@ -112,7 +118,13 @@
     },
     "foge": 0.3
    },
-   "separa": 1
+   "separa": 1,
+   "diag": [
+    "degrau",
+    "camada",
+    "encaixe",
+    "lado"
+   ]
   },
   "lilas": {
    "ref": "A3",
@@ -171,7 +183,13 @@
      }
     },
     "foge": 0
-   }
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
   },
   "cool": {
    "ref": "A4",
@@ -184,7 +202,7 @@
    "kmax": 235,
    "pre": {
     "f": "C",
-    "tam": 0.66,
+    "tam": 0.52,
     "esp": -0.05,
     "cor": "#f1b465",
     "dx": -0.24,
@@ -213,7 +231,7 @@
    },
    "pos": {
     "f": "C",
-    "tam": 0.66,
+    "tam": 0.5,
     "esp": -0.05,
     "cor": "#f1b465",
     "anc": "dir",
@@ -229,7 +247,11 @@
       "dop": 1
      }
     }
-   }
+   },
+   "diag": [
+    "degrau",
+    "encaixe"
+   ]
   },
   "verde": {
    "ref": "A5",
@@ -244,9 +266,9 @@
     "f": "G",
     "w": 300,
     "it": 1,
-    "tam": 0.52,
+    "tam": 0.54,
     "esp": -0.03,
-    "pal": 0.8,
+    "pal": 0.18,
     "anc": "centro",
     "dx": 0,
     "dy": -0.7,
@@ -283,9 +305,9 @@
     "f": "G",
     "w": 300,
     "it": 1,
-    "tam": 0.52,
+    "tam": 0.54,
     "esp": -0.03,
-    "pal": 0.8,
+    "pal": 0.18,
     "anc": "centro",
     "dx": 0,
     "dy": 0.62,
@@ -301,7 +323,12 @@
       "junto": 1
      }
     }
-   }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
   },
   "carmim": {
    "ref": "A6",
@@ -358,7 +385,13 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "camada",
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
   },
   "subida": {
    "ref": "B1",
@@ -368,7 +401,7 @@
     "branca",
     "básica"
    ],
-   "kmax": 120,
+   "kmax": 190,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -387,7 +420,43 @@
       "dop": 7
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.75,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.56,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.75,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "azul": {
    "ref": "B2",
@@ -446,7 +515,13 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "camada",
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
   },
   "impulso": {
    "ref": "B3",
@@ -455,7 +530,7 @@
    "apelidos": [
     "foguete branco"
    ],
-   "kmax": 126,
+   "kmax": 190,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -474,7 +549,44 @@
       "dop": 4
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 2.4,
+      "blur": 0.2,
+      "op": 0,
+      "dop": 4
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.54,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 2.4,
+      "blur": 0.2,
+      "op": 0,
+      "dop": 4
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "lima": {
    "ref": "B4",
@@ -489,7 +601,7 @@
    "pre": {
     "f": "P",
     "w": 500,
-    "tam": 0.34,
+    "tam": 0.38,
     "esp": 0.03,
     "cor": "#8bdc25",
     "dx": -0.35,
@@ -518,7 +630,7 @@
    "pos": {
     "f": "P",
     "w": 800,
-    "tam": 0.36,
+    "tam": 0.42,
     "esp": -0.08,
     "anc": "dir",
     "dx": 0.12,
@@ -530,7 +642,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "roxo": {
    "ref": "B5",
@@ -593,7 +710,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "degrau"
+   ]
   },
   "descida": {
    "ref": "B6",
@@ -602,7 +724,7 @@
    "apelidos": [
     "branca de cima"
    ],
-   "kmax": 120,
+   "kmax": 190,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -621,7 +743,44 @@
       "dop": 7
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": -0.04,
+    "w": 500,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": -1.1,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": -1.1,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
   },
   "lateral": {
    "ref": "B7",
@@ -630,7 +789,7 @@
    "apelidos": [
     "branca do lado"
    ],
-   "kmax": 120,
+   "kmax": 185,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -649,7 +808,44 @@
       "dop": 5
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.52,
+    "esp": -0.04,
+    "w": 300,
+    "it": 0,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "x": 2.6,
+      "blur": 0.22,
+      "op": 0,
+      "dop": 5
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "x": 2.6,
+      "blur": 0.22,
+      "op": 0,
+      "dop": 5
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
   },
   "rosa": {
    "ref": "B8",
@@ -704,7 +900,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "nevoa": {
    "ref": "B9",
@@ -714,7 +915,7 @@
     "branca no foco",
     "neblina branca"
    ],
-   "kmax": 120,
+   "kmax": 185,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -732,7 +933,40 @@
       "dop": 18
      }
     }
-   }
+   },
+   "pre": {
+    "f": "S",
+    "tam": 0.7,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 24,
+      "blur": 0.42,
+      "op": 0,
+      "dop": 18
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.48,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 24,
+      "blur": 0.42,
+      "op": 0,
+      "dop": 18
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "menta": {
    "ref": "C1",
@@ -745,14 +979,15 @@
    "kmax": 200,
    "pre": {
     "f": "G",
-    "w": 600,
-    "tam": 0.62,
+    "w": 400,
+    "tam": 0.56,
     "esp": -0.05,
     "anc": "centro",
     "dx": 0,
     "dy": -0.68,
     "acento": {
-     "cor": "#0bfd94"
+     "cor": "#0bfd94",
+     "w": 700
     },
     "ent": {
      "linha": {
@@ -779,14 +1014,15 @@
    },
    "pos": {
     "f": "G",
-    "w": 600,
-    "tam": 0.62,
+    "w": 400,
+    "tam": 0.56,
     "esp": -0.05,
     "anc": "centro",
     "dx": 0,
     "dy": 0.6,
     "acento": {
-     "cor": "#0bfd94"
+     "cor": "#0bfd94",
+     "w": 700
     },
     "ent": {
      "linha": {
@@ -795,7 +1031,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
   },
   "nuvem": {
    "ref": "C2",
@@ -804,7 +1045,7 @@
    "apelidos": [
     "branca bem desfocada"
    ],
-   "kmax": 126,
+   "kmax": 185,
    "frase": {
     "max": 17,
     "lh": 1.02
@@ -823,7 +1064,42 @@
       "dop": 14
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 26,
+      "y": 1.35,
+      "blur": 0.5,
+      "op": 0,
+      "dop": 14
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.74,
+    "esp": 0,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 26,
+      "y": 1.35,
+      "blur": 0.5,
+      "op": 0,
+      "dop": 14
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
   },
   "trio": {
    "ref": "C3",
@@ -879,7 +1155,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
   },
   "laranja": {
    "ref": "C4",
@@ -888,7 +1169,7 @@
    "apelidos": [
     "serifa laranja"
    ],
-   "kmax": 185,
+   "kmax": 240,
    "frase": {
     "max": 19,
     "lh": 0.86
@@ -905,7 +1186,39 @@
       "op": 0
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.4,
+    "esp": -0.02,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.2,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.4,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.2,
+      "op": 0
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "camada"
+   ]
   },
   "centro": {
    "ref": "C5",
@@ -921,7 +1234,7 @@
    "pre": {
     "f": "G",
     "w": 400,
-    "tam": 0.45,
+    "tam": 0.5,
     "esp": -0.05,
     "dx": -0.3,
     "dy": -0.8,
@@ -967,7 +1280,11 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
   },
   "brasa": {
    "ref": "C6",
@@ -1024,7 +1341,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "lado"
+   ]
   },
   "amarelo": {
    "ref": "C7",
@@ -1080,7 +1402,13 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "lado",
+    "bloco"
+   ]
   },
   "sopro": {
    "ref": "C8",
@@ -1090,16 +1418,16 @@
     "luz",
     "espaçada com brilho"
    ],
-   "kmax": 104,
+   "kmax": 165,
    "frase": {
     "max": 15,
     "lh": 1.25
    },
    "key": {
     "f": "P",
-    "w": 300,
+    "w": 500,
     "tam": 1,
-    "esp": 0.09,
+    "esp": 0.02,
     "brilho": "#ffffff",
     "forca": 0.75,
     "ent": {
@@ -1109,7 +1437,43 @@
       "ordem": "volta"
      }
     }
-   }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": 0.06,
+    "w": 300,
+    "brilho": "#ffffff",
+    "forca": 0.6,
+    "anc": "centro",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "ordem": "volta"
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": 0.06,
+    "w": 300,
+    "brilho": "#ffffff",
+    "forca": 0.6,
+    "anc": "centro",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "ordem": "volta"
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe"
+   ]
   },
   "placar": {
    "ref": "C9",
@@ -1157,9 +1521,9 @@
    },
    "pos": {
     "f": "P",
-    "w": 800,
-    "tam": 0.95,
-    "esp": -0.03,
+    "w": 300,
+    "tam": 0.62,
+    "esp": 0.02,
     "cor": "#00fe30",
     "caixa": "MAI",
     "brilho": true,
@@ -1176,7 +1540,12 @@
       "dop": 3
      }
     }
-   }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
   },
   "ciano": {
    "ref": "D1",
@@ -1189,7 +1558,7 @@
    "kmax": 195,
    "pre": {
     "f": "S",
-    "tam": 0.92,
+    "tam": 0.78,
     "esp": -0.01,
     "cor": "#1fc4f4",
     "anc": "centro",
@@ -1221,7 +1590,7 @@
    },
    "pos": {
     "f": "S",
-    "tam": 0.92,
+    "tam": 0.78,
     "esp": -0.01,
     "cor": "#1fc4f4",
     "anc": "centro",
@@ -1234,7 +1603,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "camada"
+   ]
   },
   "triplo": {
    "ref": "D2",
@@ -1247,8 +1621,8 @@
    "kmax": 190,
    "pre": {
     "f": "G",
-    "w": 400,
-    "tam": 0.72,
+    "w": 300,
+    "tam": 0.56,
     "esp": -0.05,
     "dx": 0.02,
     "dy": -0.74,
@@ -1292,7 +1666,12 @@
       "op": 0
      }
     }
-   }
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
   }
  },
  "combos": {

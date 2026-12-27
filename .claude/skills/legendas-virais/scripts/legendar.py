@@ -75,8 +75,9 @@ def nota(p,l,n):
     if n==len(l)-1: s+=.7
     if len(k)>13: s-=1
     return s
+DIAG=['encaixe','camada','bloco','degrau','lado','simples']
 def dirige(bl,modelo,combo):
-    out=[];nf=0;nb=0;ult=-9
+    out=[];us={};ant='';nf=0;nb=0;ult=-9
     for n,l in enumerate(bl):
         ns=[nota(p,l,i) for i,p in enumerate(l)]; k=max(range(len(l)),key=lambda i:ns[i]); forca=ns[k]
         if modelo: m=modelo
@@ -86,7 +87,12 @@ def dirige(bl,modelo,combo):
             else: m=c['base'][nb%len(c['base'])]; nb+=1
         ch={k} if forca>0 else set()
         if ch and re.search(r'\d',l[k]['t']) and '%' not in l[k]['t'] and k+1<len(l) and norm(l[k+1]['t']) not in STOP and len(l[k+1]['t'])<10: ch.add(k+1) # "3 segundos" é uma ideia só
-        out.append((m,[('*'+p['t']+'*' if i in ch and not MOD[m].get('frase') else p['t']) for i,p in enumerate(l)]))
+        # diagramação: chave curta ganha apoio ao lado; no resto, gira entre as do modelo para o vídeo não ficar repetido
+        ds=MOD[m]['diag']; tk=' '.join(l[i]['t'] for i in sorted(ch)); poss=[x for x in ds if x!='lado']
+        if 'lado' in ds and 0<len(tk.strip('.,!?'))<=5 and ant!='lado' and 2<=len(l)-len(ch)<=6: dg='lado'
+        else: dg=poss[us.get(m,0)%len(poss)]; us[m]=us.get(m,0)+1
+        ant=dg
+        out.append((f'{m} d={dg}',[('*'+p['t']+'*' if i in ch else p['t']) for i,p in enumerate(l)]))
     return out
 def limpa(t,minus): 
     t=re.sub(r'^[\"“”\'«]+|[\"“”\'»,.;:…]+$','',t)
@@ -123,7 +129,7 @@ def le_roteiro(arq,ps):
     return bl
 
 # ---------- contraste: olha o vídeo atrás da legenda ----------
-BRANCA=False
+BRANCA=False; DGERAL=None
 def rgb_(h): return [int(h[i:i+2],16) for i in(1,3,5)] if isinstance(h,str) else h
 def lum(h): return sum(k*((v/255/12.92) if v<=10 else ((v/255+.055)/1.055)**2.4) for k,v in zip((.2126,.7152,.0722),rgb_(h)))
 def razao(a,b): return (max(a,b)+.05)/(min(a,b)+.05)
@@ -221,9 +227,11 @@ def blocos(bl,W,H,dur,video=None,y=.66,cor=None,padrao=None,minus=True):
             t=p['t']; q=limpa(t,minus and i==0 and b.get('inicio',True)); 
             if q: ps.append({'t':q,'i':p['i'],'f':p['f'],'k':p['k'],'s':int(norm(q) in STOP or len(q)<4)})
         if not ps: continue
-        if m.get('frase'): [p.update(k=0) for p in ps]
+        dg=b['op'].get('d',DGERAL) or m['diag'][0]
+        if dg not in DIAG: sys.exit('diagramações: '+', '.join(DIAG))
+        if dg=='simples' and m.get('frase'): [p.update(k=0) for p in ps]
         elif not any(p['k'] for p in ps): ps[max(range(len(ps)),key=lambda i:nota(ps[i],ps,i))]['k']=1
-        out.append({'n':n,'fixo':'y' in b['op'],'m':mm,'modelo':mid,'p':ps,'ini':b['ini'],'fim':b['fim'],'some':some,'y':yy,'x':float(b['op'].get('x',.5)),'tam':float(b['op'].get('tam',1)),'larg':b.get('larg',.84),'sombra':round(s,2),'av':av,'L':round(L,2)})
+        out.append({'n':n,'diag':dg,'fixo':'y' in b['op'],'m':mm,'modelo':mid,'p':ps,'ini':b['ini'],'fim':b['fim'],'some':some,'y':yy,'x':float(b['op'].get('x',.5)),'tam':float(b['op'].get('tam',1)),'larg':b.get('larg',.84),'sombra':round(s,2),'av':av,'L':round(L,2)})
     return out
 def motor(job,pasta):
     pasta.mkdir(parents=True,exist_ok=True); [f.unlink() for f in pasta.glob('*.png')]; j=pasta/'job.json'; json.dump(job,open(j,'w'),ensure_ascii=False)
@@ -254,12 +262,12 @@ def folha(ims,out,col=4,w=360):
 
 def main():
     a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('cmd',choices=['lista','roteiro','previa','render','mostruario']); a.add_argument('video',nargs='?'); a.add_argument('mais',nargs='*')
-    for f,d in(('--modelo',None),('--combo',None),('--palavras',None),('--pasta',None),('--saida',None),('--cor',None),('--texto',None),('--idioma','pt'),('--whisper','small')): a.add_argument(f,default=d)
+    for f,d in(('--modelo',None),('--combo',None),('--palavras',None),('--pasta',None),('--saida',None),('--cor',None),('--texto',None),('--diagramacao',None),('--idioma','pt'),('--whisper','small')): a.add_argument(f,default=d)
     a.add_argument('--y',type=float); a.add_argument('--transparente',action='store_true'); a.add_argument('--sempre-branca',action='store_true',help='nunca vira tinta escura em fundo claro'); a.add_argument('--manter-maiuscula',action='store_true'); o=a.parse_intermixed_args()
     if o.cmd=='lista':
         for i,m in MOD.items(): print(f"{m['ref']:3} {i:9} {m['nome']:18} {m['clima']}")
         print('\nCOMBOS (base + destaque alternando):'); [print(f"  {k:10} {'/'.join(c['base'])} + {'/'.join(c['fortes'])}  → {c['quando']}") for k,c in COMBO.items()]; return
-    global BRANCA; BRANCA=o.sempre_branca
+    global BRANCA,DGERAL; BRANCA=o.sempre_branca; DGERAL=o.diagramacao
     if o.cor and not re.fullmatch(r'#[0-9a-fA-F]{6}',o.cor): sys.exit('--cor precisa ser #rrggbb')
     if o.cmd=='mostruario': return mostruario(o)
     if not o.video or not os.path.exists(o.video): sys.exit('vídeo não encontrado')
@@ -273,7 +281,7 @@ def main():
         d=dirige(frases(ps),acha(o.modelo) if o.modelo else None,o.combo or 'viral')
         if rt.exists(): shutil.copy(rt,P/'roteiro_anterior.txt')
         with open(rt,'w',encoding='utf8') as f:
-            f.write('# modelo | texto com a *palavra-chave* entre asteriscos. Pode corrigir palavra, juntar/quebrar linhas, trocar modelo.\n# Opções por linha: escada cor=#ff0000 y=0.6 tam=1.1 | texto\n')
+            f.write('# modelo | texto com a *palavra-chave* entre asteriscos. Pode corrigir palavra, juntar/quebrar linhas, trocar modelo.\n# Opções por linha: escada d=camada cor=#ff0000 y=0.6 tam=1.1 | texto  (d= encaixe, camada, bloco, degrau, lado, simples)\n')
             for m,t in d: f.write(f"{m} | {' '.join(t)}\n")
         print(open(rt,encoding='utf8').read()); print('->',rt); return
     if not rt.exists(): sys.exit('rode antes: legendar.py roteiro')
@@ -301,15 +309,17 @@ def main():
 EX={'neon':'isso vai *mudar* a forma que você *edita* seus vídeos','escada':'edite sua *legenda* aqui','cool':'cool *vetica*'}
 def mostruario(o):
     """Folha animada: cada modelo num cartão com nome, em 9:16, 2 por linha."""
-    sai=o.video or 'mostruario.mp4'; ms=[acha(x) for x in o.mais] or list(MOD); T=2.6; por=8; W,H=1080,1920; bl=[]; P=Path(tempfile.mkdtemp())
+    sai=o.video or 'mostruario.mp4'; ps_=[x.partition(':') for x in o.mais] or [(x,'','') for x in MOD]; ms=[acha(x[0]) for x in ps_]; T=2.6; por=8; W,H=1080,1920; bl=[]; P=Path(tempfile.mkdtemp())
     tx=o.texto or 'isso vai *mudar* tudo hoje'; rot=[]
     for n,m in enumerate(ms):
         pg,c=divmod(n,por); t0=pg*T+.1; ks=[]; ln=P/'l.txt'; ln.write_text(f'{m} | {tx}'); w=tx.replace('*','').split(); ps=[{'t':x,'i':t0+.17*i,'f':t0+.17*i+.16} for i,x in enumerate(w)]
-        b=le_roteiro(ln,ps)[0]; b['op'].update(x=.25+.5*(c%2),y=(210+c//2*450)/H+.02); b['larg']=.40; b['larg']=.42; bl.append(b); rot.append((pg,c,MOD[m]))
+        b=le_roteiro(ln,ps)[0]; b['op'].update(x=.25+.5*(c%2),y=(210+c//2*450)/H+.02); b['larg']=.42; b['op'].update({'d':ps_[n][2]} if ps_[n][2] else {}); bl.append(b); rot.append((pg,c,{**MOD[m],'ref':ps_[n][2] or MOD[m]['ref']}))
     out=[]; 
     for b in bl:
         r=blocos([b],W,H,999,None,cor=o.cor)[0]; r['n']=len(out); pg=int(b['p'][0]['i']/T); r['fim']=(pg+1)*T; r['ini']=pg*T+.02; r['some']=False; r['tam']=.62; out.append(r)
-    pgs=-(-len(ms)//por); job=dict(W=W,H=H,fps=30,dur=pgs*T,blocos=out,fontes=fontes(),quadroInteiro=1); q=motor(job,P/'q')
+    pgs=-(-len(ms)//por); foto=sai.lower().endswith(('.png','.jpg')); job=dict(W=W,H=H,fps=30,dur=pgs*T,blocos=out,fontes=fontes(),quadroInteiro=1)
+    if foto: job['fotos']=[(g+1)*T-.2 for g in range(pgs)]
+    q=motor(job,P/'q')
     from PIL import Image,ImageDraw,ImageFont
     f1=ImageFont.truetype(str(R/'fontes/Poppins-500.ttf'),26); f2=ImageFont.truetype(str(R/'fontes/Poppins-300.ttf'),22)
     for pg in range(pgs):
@@ -318,5 +328,9 @@ def mostruario(o):
             if g!=pg: continue
             x0,y0=24+c%2*522,40+c//2*462; d.rounded_rectangle((x0,y0,x0+510,y0+446),26,fill='#141416',outline='#2a2a2e',width=2); d.text((x0+26,y0+392),m['nome'],font=f1,fill='#d8d8dc'); d.text((x0+484,y0+394),m['ref'],font=f2,fill='#77777d',anchor='ra')
         i.save(P/f'f{pg}.png')
+    if foto: # folha parada, rápida, para conferir a diagramação
+        fo=Image.new('RGB',(W*pgs,H))
+        for g in range(pgs): i=Image.open(P/f'f{g}.png').convert('RGBA'); i.alpha_composite(Image.open(P/f'q/foto_{g:03d}.png')); fo.paste(i.convert('RGB'),(W*g,0))
+        fo.resize((540*pgs,960)).save(sai); shutil.rmtree(P); print('->',sai); return
     compoe(q,P/'q','30',['-framerate',f'1/{T}','-i',str(P/'f%d.png')],sai,'fps=30',audio=False,dur=pgs*T); shutil.rmtree(P); print('->',sai)
 if __name__=='__main__': main()

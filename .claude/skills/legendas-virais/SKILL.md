@@ -29,12 +29,27 @@ python3 $L mostruario amostra.mp4 --texto "seu *texto* aqui" [modelos]
 
 ## Revisão do roteiro (é aqui que a legenda fica inteligente)
 
-Uma linha = uma legenda: `modelo cor=#hex y=0.6 x=0.5 tam=1.1 | texto com a *palavra-chave*`. O script dá o primeiro palpite; você lê a fala e decide:
+Uma linha = uma legenda: `modelo d=camada cor=#hex y=0.6 x=0.5 tam=1.1 | texto com a *palavra-chave*`. O script dá o primeiro palpite; você lê a fala e decide:
 
 1. Português, nomes próprios e números. Corrigir a palavra não perde o tempo dela.
 2. A chave é a palavra que **carrega o sentido** (promessa, número, dor, virada), nunca artigo ou verbo de ligação. Número vai com o que ele conta: `*3 segundos*`.
 3. A linha termina onde a ideia termina. De 3 a 7 palavras. Não deixe sobra de uma palavra fraca sozinha.
 4. Destaque só onde há peso. Duas falas fortes seguidas: varie o modelo dentro do combo.
+
+## Diagramação (o que separa legenda bonita de texto jogado)
+
+O bloco é montado pelo **contorno real das letras**: as linhas encostam sem buraco, a haste de uma entra no vão da outra e as bordas fecham alinhadas. Em todo modelo há uma linha que manda (grande e pesada) e apoio menor e mais leve. Quem fica por cima faz sombra suave em quem fica embaixo; se a sobreposição cobrir letra demais, o motor recua sozinho.
+
+| `d=` | Como fica | Bom para |
+|---|---|---|
+| `encaixe` | coladinho, bordas alinhadas | qualquer frase |
+| `camada` | a linha de baixo pisa na palavra-chave, com sombra | cor forte + serifa: carmim, azul, brasa, lilás |
+| `bloco` | todas as linhas na mesma largura, como um carimbo | frase de impacto, título |
+| `degrau` | linhas escapando para os lados, em diagonal | ritmo, energia |
+| `lado` | apoio empilhado ao lado da chave | chave curta: 90%, nada, final |
+| `simples` | a frase toda igual, como nos 8 modelos lisos do anúncio | só se pedirem |
+
+Uso: na linha do roteiro (`carmim d=degrau | ...`), no vídeo todo (`--diagramacao bloco`) ou no mostruário (`mostruario folha.png carmim:camada roxo:bloco`; saída `.png` é a folha parada e rápida). O roteiro automático já varia; **revise pelo sentido**, e não deixe duas legendas seguidas com o mesmo desenho.
 
 ## Contraste automático
 
