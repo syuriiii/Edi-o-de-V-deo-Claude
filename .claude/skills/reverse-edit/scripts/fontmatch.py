@@ -57,7 +57,7 @@ def score(m):
     return iou, nw / W, c
 
 res = []
-for fp in sorted(glob.glob(os.path.join(a.fontdir, "*.ttf"))):
+for fp in sorted(glob.glob(os.path.join(a.fontdir, "*.[to]tf"))):
     best = None
     for t in np.arange(a.tmin, a.tmax + 1e-6, 0.01):
         m = render(fp, a.text, t)

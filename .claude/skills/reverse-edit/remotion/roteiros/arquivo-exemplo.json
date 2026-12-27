@@ -1,0 +1,6 @@
+{"roteiro": {"dur": 6, "formato": "16:9", "cenas": [
+ {"de": 0, "ate": 1.6, "fundo": {"tipo": "digita", "t": "é saber", "at": 0.1, "ate": 0.7}},
+ {"de": 1.6, "ate": 3, "entra": "ciano", "fundo": {"tipo": "digita", "cor": "vermelho", "t": "cair", "at": 1.7, "ate": 2.1}},
+ {"de": 3, "ate": 4.6, "fundo": {"tipo": "liso"}, "textos": [{"t": "essa peça", "at": 3, "ate": 3.7, "estilo": "legenda", "cor": "#1B1B1E"}, {"t": "VALE", "at": 3.7, "estilo": "espacado"}]},
+ {"de": 4.6, "ate": 6, "fundo": {"tipo": "manchete", "veiculo": "JORNAL", "linhas": [{"t": "Manchete com marca-texto", "marca": true}, {"t": "que acende com a fala"}], "at": 4.8, "ate": 5.6, "corpo": "Texto pequeno de apoio, só textura."}}
+]}}
