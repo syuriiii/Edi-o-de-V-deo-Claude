@@ -12,6 +12,33 @@ Referência: Reel DgGECDuRJZI (@dopemotionzone), 55,5 s, 1440x1080 (4:3), 30 qps
 5. **Matéria real**: começa com a página inteira, salta para o trecho, marca-texto laranja RGB (196,107,13) (medido) correndo com a fala. Legenda oculta nessa hora.
 6. **Final**: fundo lilás-claro RGB (242,234,243) (medido); cada palavra nasce de uma tarja preta; só a palavra do comentário é grande e pesada.
 
+## Direção: o roteiro escolhe os elementos
+**Fixo (a identidade):** textura de LED, Bricolage + itálica, texto no centro, imagens curtas que mostram o que é dito, laranja no marca-texto, som em cada ação.
+**Livre (muda a cada vídeo):** abertura, ordem, quais elementos entram, cores das cenas, ritmo, tamanho dos textos e fechamento. Não precisa usar todos; 2 ou 3 bem escolhidos bastam.
+
+1. Leia tudo e responda: qual é a frase que a pessoa vai lembrar? Onde a história vira? O tom é espanto, tensão, admiração, humor, esperança?
+2. Escolha pelo que a frase FAZ, não pela posição dela:
+
+| A frase... | Pode virar |
+|---|---|
+| dá um número que impressiona | gigante sobre uma imagem só; ou mosaico de tudo que ele representa; ou número no preto, sem imagem |
+| afirma algo que duvidam | matéria real com marca-texto |
+| fala de várias coisas ou muita gente | mosaico; ou rajada de cenas de 0,2 a 0,3 s, sem texto |
+| mostra crescimento, caminho, anos passando | pontos verdes sobre a imagem; ou o mesmo lugar em épocas diferentes |
+| apresenta alguém | rosto parado com palavras abertas dos dois lados; ou detalhes (mão, objeto) antes do rosto |
+| contradiz a anterior | corte `inverte`; ou a mesma cena que volta em `negativo` ou `pb` |
+| tem emoção ou intimidade | cena mais longa, luz baixa, itálica sozinha, sem efeito |
+| tem perigo ou exagero | `termico`; cortes mais curtos |
+| pergunta | olhar direto da pessoa, texto pequeno, som quase sumindo |
+
+3. **Abertura** é a parte mais forte deste roteiro: mosaico, matéria, rosto, detalhe em close, pergunta no preto, rajada. Não repita a do vídeo anterior.
+4. **Ritmo respira**: aperte antes da virada e segure nela. Nada de cena com duração sempre igual.
+5. **Fechamento** responde à abertura: fundo claro com tarja só quando há chamada para comentar; senão, última imagem, preto com itálica ou a volta da primeira cena.
+6. O tema traz imagens próprias. Igreja, esporte, saúde e história não usam gráfico de bolsa nem código só porque a referência usava. As regras do cliente continuam valendo.
+
+Exemplos do mesmo estilo com direções diferentes: *recorde do Pix* (espanto) = mosaico, gigante, matéria; *história de um atleta* (superação) = close da mão, rosto com
+palavras abertas, pontos no caminho, fecho na itálica; *golpe no celular* (tensão) = pergunta no preto, `inverte`, `termico`, matéria no meio.
+
 ## Texto
 | Papel | Fonte | Tamanho (4:3) | Entrada |
 |---|---|---|---|

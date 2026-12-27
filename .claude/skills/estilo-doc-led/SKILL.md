@@ -5,7 +5,10 @@ description: Mini-documentário narrado de notícia, negócio ou dinheiro, sem a
 
 # Estilo Doc LED
 
-Leia o `MANUAL.md` antes. `K=<repo>/.claude/skills`, projeto em `P=~/projetos/<nome>` (nunca no Git).
+**Estilo não é fórmula** (regra do usuário, 27/12/2026): o que se repete é a identidade; abertura, ordem, elementos e fechamento saem do roteiro.
+O `exemplo/` mostra a sintaxe, não é molde para trocar as palavras.
+
+Leia o `MANUAL.md` antes, principalmente "Direção". `K=<repo>/.claude/skills`, projeto em `P=~/projetos/<nome>` (nunca no Git).
 
 1. **Roteiro** em `$P/roteiro.txt`, uma frase por linha, 60 a 110 palavras. Número e data só com fonte conferida; anote o link em `fontes.txt`.
 2. **Voz**: gravação do cliente em `voz_bruta.mp3`. Sem ela: Magnific `audio_tts` (gasta crédito) ou `python3 $K/estilo-doc-led/scripts/tts_gratis.py $P`.
@@ -14,11 +17,14 @@ Leia o `MANUAL.md` antes. `K=<repo>/.claude/skills`, projeto em `P=~/projetos/<n
    Olhe por dentro antes de usar: o Coverr às vezes entrega clipe com marca d'água "coverr+" (não use).
 4. **Matéria real**: `node $K/estilo-doc-led/scripts/pagina.js <url> $P/midia/materia.png "trecho exato"`. Acha o trecho, tira barra fixa, cookies e
    faixa de anúncio. Nunca monte matéria falsa nem mude o texto dela.
-5. **`video.json`**: parta de `exemplo/video.json`.
+5. **Direção antes de montar** (MANUAL, "Direção"): leia o roteiro inteiro e escreva em `"direcao"`, no `video.json`, uma frase com o que ESTE roteiro pede.
+   Só então escreva as cenas e as legendas. Confira: `python3 $K/estilo-doc-led/scripts/conferir.py $P`. Ele compara com os vídeos anteriores e acusa mesmice.
+   Corrija ou tenha um motivo do roteiro para manter.
 6. **Olhar antes**: `python3 $K/estilo-doc-led/scripts/render.py $P --quadros 0.1,0.9,2.6,...` (1 por cena) → `quadros/`.
 7. **Render**: `render.py $P` (1 min para 21 s de vídeo). Mudou uma cena só: `--cenas 4` e pronto.
 8. **Som**: `python3 $K/estilo-motion/scripts/mixar.py $P --musica <faixa> --inicio-musica <ponto cheio> --abaixo 9` → `final.mp4`.
 9. `revisao-final` e folha de contato antes de entregar. "FIM DE PALAVRA CORTADO?" numa troca de imagem costuma ser alarme falso (a voz é contínua): prove comparando `voz.wav` com `voz_bruta.mp3` no ponto.
+10. Aprovado pelo usuário: `conferir.py $P --registrar "nome curto"` e commit do `historico.json`, para o próximo sair diferente.
 
 ## video.json
 - `formato`: `4:3` (o da referência, 1440x1080), `9:16`, `1:1`, `16:9`. `altura_legenda` (0 a 1, padrão 0.5). `respiro` final em segundos.
