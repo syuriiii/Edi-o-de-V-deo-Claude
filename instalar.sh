@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepara o ambiente para editar (rodar 1x no começo de cada conversa nova). Idempotente.
 set -e
+RAIZ="$(cd "$(dirname "$0")" && pwd)"
 command -v ffmpeg >/dev/null || (apt-get update -qq && apt-get install -y -qq ffmpeg)
 P="python3 -m pip install -q --disable-pip-version-check"
 python3 -c "import faster_whisper, gdown, rapidfuzz, numpy, PIL" 2>/dev/null || $P faster-whisper gdown rapidfuzz numpy pillow
@@ -18,4 +19,5 @@ if [ ! -d ~/.cache/DeepFilterNet/DeepFilterNet3 ]; then
   mkdir -p ~/.cache/DeepFilterNet && cd ~/.cache/DeepFilterNet && \
   curl -sLO https://cdn.jsdelivr.net/gh/Rikorose/DeepFilterNet@main/models/DeepFilterNet3.zip && unzip -qo DeepFilterNet3.zip
 fi
+bash "$RAIZ/.claude/skills/legendas-virais/scripts/fontes.sh" || true   # fontes das legendas virais que não podem ficar no Git
 python3 -c "import faster_whisper, df, torch; print('ambiente pronto para editar')"

@@ -15,5 +15,6 @@ Consulte antes de baixar skill nova. Avaliação de 26/12/2026, a partir do víd
 | Igualar cor | isaacrowntree/color-grade-ai | - | **Fica a nossa** (`reverse-edit/scripts/grade_match.py`, `conversao-hdr`) | RB e TAC são sem LUT, e o caso do dia a dia é iPhone HDR, que já temos. Vale voltar nela se chegar gravação em log (Sony, Canon) | Código |
 | Efeitos sonoros | suggest-sfx (hassancs91), nome aproximado | clipwing real-sfx, latentastronaut/la-sfx-skill | **Instalada a la-sfx** (`efeitos-sonoros`) | suggest-sfx usa chave paga; real-sfx precisa de uma biblioteca de sons própria; a la-sfx gera sem chave | Código; falta testar a geração |
 | Limpar áudio | Audacity MCP | - | **Fica a nossa** (`audio-profissional`, `tratamento-voz`) | Precisa do Audacity aberto num computador, não roda na nuvem e não funciona no Audacity 4 | Código |
+| Legenda animada | Legendas Express (site pago) | tscaps (`legenda-premium`, repo legendas-animadas) | **Criada a nossa** (`legendas-virais`, 27/12/2026) | Refeita só pelos vídeos públicos do site: 26 modelos com nome, contraste medido no vídeo e saída transparente. O tscaps não mistura fonte e tamanho na mesma legenda como o anúncio | Testado |
 
 Lista grande para procurar mais: https://github.com/zhuyansen/awesome-claude-video-skills

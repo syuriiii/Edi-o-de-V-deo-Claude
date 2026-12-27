@@ -75,6 +75,8 @@
   Regras fixas: texto sempre logo abaixo do queixo e acima de 78% da altura; cenas escolhidas pelo conteúdo, nunca em ordem fixa
   (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
 - Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
+- Legenda animada pedida por nome ou "legenda viral" (26 modelos: Neon Pincel, Escada, Carmim, Roxo Gigante, Ciano Assinatura...): skill **`legendas-virais`** (`legendar.py roteiro → previa → render`).
+  Leia o `SKILL.md`. Em vídeo de cliente com manual próprio, vale a legenda do manual. Em anúncio/cliente use `SO_LIVRES=1` se não houver licença da serifa.
 - Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**. Efeito sonoro que o estilo não tem: skill **`efeitos-sonoros`**.
   Ordem: decupagem → zoom → transição → legenda → som. Se o manual do cliente já define transição, zoom ou som, vale o do cliente.
 - Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
