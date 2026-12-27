@@ -1,6 +1,6 @@
 ---
 name: estilo-retro-motion
-description: Vídeo 9:16 de história/curiosidade 100% em motion retrô, sem gravação (engenharia reversa do vídeo da escova de dentes / EarnEdits) - recortes em camadas com câmera, polaroid, papel rasgado, faixa vermelha, letreiro neon, serifa itálica e transições com motion blur, tudo no tempo da locução. Use quando pedirem "vídeo retrô", "motion retrô", "estilo da escova de dentes", "igual ao do Lego", "história de marca", "texto em cacos", "vídeo igual ao de referência retrô", "vídeo de curiosidade/história em motion" ou mandarem um tema/roteiro/narração para virar vídeo nesse estilo.
+description: Vídeo 9:16 de história/curiosidade 100% em motion retrô, sem gravação (engenharia reversa do vídeo da escova de dentes / EarnEdits) - recortes em camadas com câmera, polaroid, papel rasgado, faixa vermelha, letreiro neon, serifa itálica e transições com motion blur, tudo no tempo da locução. Use quando pedirem "vídeo retrô", "motion retrô", "estilo da escova de dentes", "igual ao do Lego", "história de marca", "texto em cacos", "história em cacos", "vídeo igual ao de referência retrô", "vídeo de curiosidade/história em motion" ou mandarem um tema/roteiro/narração para virar vídeo nesse estilo.
 ---
 
 # Estilo retrô motion
