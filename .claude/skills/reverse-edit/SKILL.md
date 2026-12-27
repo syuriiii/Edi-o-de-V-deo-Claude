@@ -26,6 +26,8 @@ scripts/
   grade_match.py        mede o grade da referência e gera LUT .cube para qualquer clipe
   broll_search.py       busca semântica de B-roll → contact sheet de candidatos
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
+  recorte_webm.sh       recorta a pessoa em WebM transparente (texto atrás dela)
+  conferir_variedade.py acusa fórmula no roteiro do palavra-no-espaco (ordem copiada, repetição)
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
   quadros.sh            confere quadros do estilo arquivo-ensaio numa folha só (copie para a pasta do projeto)
   conferir_arquivo.py   acusa fórmula no roteiro do arquivo-ensaio (contra os vídeos já feitos)
@@ -51,6 +53,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
 | `arquivo-ensaio` | narração + fotos e vídeos de arquivo cortados a cada ~0,6 s, legenda mínima no centro, motion na palavra-chave (Reel do xadrez/startups, 16:9 ou 9:16) | composição `Arquivo` + roteiro JSON |
+| `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
@@ -169,6 +172,8 @@ treatment, focus}]>` — `focus` vira objectPosition + origem do push-in. Para c
 ---
 
 ## PARTE D — Aplicar o estilo a um vídeo novo
+**Estilo não é fórmula.** Copie a identidade (cor, fonte, movimento, som), nunca a sequência de cenas da referência ou do último vídeo.
+Leia o roteiro inteiro, entenda o que cada frase faz e escolha o elemento que serve a ela; varie de um vídeo para o outro.
 1. `analyze.sh` no vídeo novo (transcrição por palavra + grade da fala).
 2. Roteiro visual: para cada frase escolha o tratamento conforme a gramática do STYLE.md
    (pilha com 1 palavra-destaque = palavra enfatizada; legenda simples nas transições; cena de motion

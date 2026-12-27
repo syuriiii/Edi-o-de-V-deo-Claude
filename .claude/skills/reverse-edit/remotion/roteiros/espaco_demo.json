@@ -1,0 +1,873 @@
+{
+ "roteiro": {
+  "dur": 24.4,
+  "cenas": [
+   {
+    "tipo": "fala",
+    "src": "demo/empe.mp4",
+    "recorte": "demo/empe_pessoa.webm",
+    "de": 0,
+    "ate": 2.6,
+    "cam": [
+     {
+      "t": 0,
+      "x": 540,
+      "y": 960,
+      "z": 1
+     },
+     {
+      "t": 1.0,
+      "x": 540,
+      "y": 860,
+      "z": 1.08,
+      "dur": 0.5
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "solto",
+      "x": 95,
+      "y": 860,
+      "rot": -5,
+      "palavras": [
+       {
+        "p": "ENTÃO",
+        "t": 0.1,
+        "am": false,
+        "dx": 150,
+        "tam": 64,
+        "dy": -62
+       },
+       {
+        "p": "COMO",
+        "t": 0.22,
+        "am": true,
+        "dx": 0,
+        "tam": 138
+       }
+      ]
+     },
+     {
+      "tipo": "solto",
+      "x": 745,
+      "y": 845,
+      "rot": 4,
+      "palavras": [
+       {
+        "p": "VOCÊ",
+        "t": 0.5,
+        "am": true,
+        "dx": 0,
+        "tam": 122
+       },
+       {
+        "p": "FAZ",
+        "t": 0.72,
+        "am": false,
+        "dx": 0,
+        "tam": 100,
+        "dy": 122
+       }
+      ]
+     },
+     {
+      "tipo": "placa",
+      "atras": true,
+      "balao": true,
+      "x": 165,
+      "y": 300,
+      "rot": -3,
+      "tam": 178,
+      "linhas": [
+       {
+        "p": "PRENDER A",
+        "t": 0.95,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "ATENÇÃO",
+        "t": 1.25,
+        "am": false,
+        "dx": 0
+       }
+      ],
+      "interroga": 1.6
+     }
+    ]
+   },
+   {
+    "tipo": "fala",
+    "src": "demo/sentado.mp4",
+    "ini": 0,
+    "de": 2.6,
+    "ate": 5.4,
+    "entra": "negativo",
+    "cam": [
+     {
+      "t": 2.6,
+      "x": 540,
+      "y": 960,
+      "z": 1.02
+     },
+     {
+      "t": 4.35,
+      "x": 600,
+      "y": 900,
+      "z": 1.42
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "pilha",
+      "x": 40,
+      "y": 1010,
+      "rot": -5,
+      "tam": 94,
+      "palavras": [
+       {
+        "p": "Todo",
+        "t": 2.75,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "vídeo",
+        "t": 3.0,
+        "am": true,
+        "dx": 0.0
+       },
+       {
+        "p": "que você",
+        "t": 3.3,
+        "am": false,
+        "dx": 0.5
+       },
+       {
+        "p": "já assistiu",
+        "t": 3.7,
+        "am": true,
+        "dx": 0.2
+       }
+      ],
+      "desfoca": 4.4
+     },
+     {
+      "tipo": "selecao",
+      "x": 500,
+      "y": 1130,
+      "rot": -3,
+      "tam": 78,
+      "texto": "Até o fim",
+      "t": 4.45
+     }
+    ]
+   },
+   {
+    "tipo": "quadrinho",
+    "de": 5.4,
+    "ate": 8.8,
+    "entra": "zoom",
+    "cam": [
+     {
+      "t": 5.4,
+      "x": 520,
+      "y": 900,
+      "z": 1.12
+     },
+     {
+      "t": 6.9,
+      "x": 1370,
+      "y": 930,
+      "z": 1.1
+     },
+     {
+      "t": 8.0,
+      "x": 1370,
+      "y": 1080,
+      "z": 0.92
+     }
+    ],
+    "nuvens": [
+     [
+      20,
+      1500,
+      2.1
+     ],
+     [
+      1650,
+      1420,
+      1.7
+     ]
+    ],
+    "paineis": [
+     {
+      "x": 130,
+      "y": 330,
+      "w": 780,
+      "h": 1130,
+      "src": "demo/sentado.mp4",
+      "de": 5,
+      "foco": "40% 30%"
+     },
+     {
+      "x": 970,
+      "y": 360,
+      "w": 800,
+      "h": 1130,
+      "src": "demo/empe.mp4",
+      "de": 2
+     },
+     {
+      "x": 130,
+      "y": -640,
+      "w": 780,
+      "h": 900,
+      "cor": "#B0651B"
+     },
+     {
+      "x": 970,
+      "y": -640,
+      "w": 800,
+      "h": 930,
+      "cor": "#B9C233"
+     },
+     {
+      "x": 130,
+      "y": 1530,
+      "w": 780,
+      "h": 900,
+      "cor": "#D2CF63"
+     },
+     {
+      "x": 970,
+      "y": 1560,
+      "w": 800,
+      "h": 900,
+      "cor": "#C98A1E"
+     },
+     {
+      "x": -760,
+      "y": 330,
+      "w": 830,
+      "h": 1130,
+      "cor": "#C98A1E"
+     },
+     {
+      "x": 1830,
+      "y": 360,
+      "w": 800,
+      "h": 1130,
+      "cor": "#D9DE96"
+     },
+     {
+      "x": -760,
+      "y": -640,
+      "w": 830,
+      "h": 900,
+      "cor": "#B9C233"
+     },
+     {
+      "x": 1830,
+      "y": -640,
+      "w": 800,
+      "h": 930,
+      "cor": "#B0651B"
+     },
+     {
+      "x": -760,
+      "y": 1530,
+      "w": 830,
+      "h": 900,
+      "cor": "#B0651B"
+     },
+     {
+      "x": 1830,
+      "y": 1560,
+      "w": 800,
+      "h": 900,
+      "cor": "#B9C233"
+     }
+    ],
+    "baloes": [
+     {
+      "x": 250,
+      "y": 400,
+      "w": 390,
+      "h": 215,
+      "texto": "QUEM?",
+      "t": 6.2
+     },
+     {
+      "x": 1290,
+      "y": 1500,
+      "w": 520,
+      "h": 290,
+      "texto": "O QUE ELE\nQUER?",
+      "t": 7.7,
+      "rot": 10,
+      "ponta": "cima"
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "pilha",
+      "x": 430,
+      "y": 1130,
+      "rot": -3,
+      "tam": 104,
+      "palavras": [
+       {
+        "p": "tem as",
+        "t": 5.6,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "mesmas",
+        "t": 5.9,
+        "am": true,
+        "dx": 0.3
+       }
+      ]
+     },
+     {
+      "tipo": "solto",
+      "x": 1300,
+      "y": 880,
+      "rot": -4,
+      "palavras": [
+       {
+        "p": "3",
+        "t": 7.0,
+        "am": true,
+        "dx": 60,
+        "tam": 250
+       },
+       {
+        "p": "partes",
+        "t": 7.25,
+        "am": false,
+        "dx": 0,
+        "tam": 130,
+        "dy": 250
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tipo": "jornal",
+    "de": 8.8,
+    "ate": 11.6,
+    "entra": "chicote",
+    "cam": [
+     {
+      "t": 8.8,
+      "x": 545,
+      "y": 560,
+      "z": 1.06,
+      "r": -2
+     },
+     {
+      "t": 9.9,
+      "x": 535,
+      "y": 800,
+      "z": 0.97,
+      "r": -6
+     }
+    ],
+    "video": "demo/sentado.mp4",
+    "ini": 9,
+    "titulo": [
+     {
+      "p": "Você",
+      "t": 8.9,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "pode",
+      "t": 9.1,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "contar",
+      "t": 9.25,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "uma",
+      "t": 9.4,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "grande",
+      "t": 9.5,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "história",
+      "t": 9.7,
+      "am": false,
+      "dx": 0
+     }
+    ],
+    "legenda": [
+     {
+      "p": "que",
+      "t": 10.0,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "ninguém",
+      "t": 10.15,
+      "am": false,
+      "dx": 0
+     },
+     {
+      "p": "esquece.",
+      "t": 10.4,
+      "am": false,
+      "dx": 0
+     }
+    ],
+    "circulo": {
+     "x": 490,
+     "w": 330,
+     "t": 10.55
+    }
+   },
+   {
+    "tipo": "fala",
+    "src": "demo/sentado.mp4",
+    "ini": 6,
+    "de": 11.6,
+    "ate": 14.4,
+    "entra": "negativo",
+    "cam": [
+     {
+      "t": 11.6,
+      "x": 540,
+      "y": 960,
+      "z": 1.02
+     },
+     {
+      "t": 13.0,
+      "x": 540,
+      "y": 880,
+      "z": 1.1
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "arco",
+      "x": 560,
+      "y": 640,
+      "raio": 480,
+      "inicio": 150,
+      "tam": 74,
+      "palavras": [
+       {
+        "p": "Quanto",
+        "t": 11.7,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "maior",
+        "t": 11.95,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "o",
+        "t": 12.15,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "risco,",
+        "t": 12.3,
+        "am": true,
+        "dx": 0
+       }
+      ]
+     },
+     {
+      "tipo": "arco",
+      "x": 560,
+      "y": 640,
+      "raio": 585,
+      "inicio": 128,
+      "tam": 80,
+      "palavras": [
+       {
+        "p": "maior",
+        "t": 13.05,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "a",
+        "t": 13.25,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "história.",
+        "t": 13.4,
+        "am": true,
+        "dx": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tipo": "investigacao",
+    "numero": 2,
+    "de": 14.4,
+    "ate": 18.4,
+    "entra": "chicote",
+    "cai": 17.75,
+    "cam": [
+     {
+      "t": 14.4,
+      "x": 760,
+      "y": 640,
+      "z": 1.32
+     },
+     {
+      "t": 15.5,
+      "x": 350,
+      "y": 720,
+      "z": 1.32
+     },
+     {
+      "t": 16.4,
+      "x": 520,
+      "y": 1130,
+      "z": 1.2
+     },
+     {
+      "t": 17.1,
+      "x": 540,
+      "y": 880,
+      "z": 0.88
+     }
+    ],
+    "fotos": [
+     {
+      "x": 610,
+      "y": 250,
+      "w": 430,
+      "h": 310,
+      "rot": 5,
+      "src": "demo/empe.mp4",
+      "ini": 1
+     },
+     {
+      "x": -20,
+      "y": 800,
+      "w": 410,
+      "h": 330,
+      "rot": -1,
+      "src": "demo/sentado.mp4",
+      "ini": 3
+     },
+     {
+      "x": 620,
+      "y": 1430,
+      "w": 430,
+      "h": 330,
+      "rot": -5,
+      "src": "demo/empe.mp4",
+      "ini": 4
+     }
+    ],
+    "notas": [
+     {
+      "x": 770,
+      "y": 800,
+      "w": 310,
+      "linhas": [
+       "A PERDA"
+      ],
+      "t": 14.6,
+      "rot": 1
+     },
+     {
+      "x": 60,
+      "y": 480,
+      "w": 430,
+      "linhas": [
+       "A REJEIÇÃO"
+      ],
+      "t": 15.6
+     },
+     {
+      "x": 290,
+      "y": 1200,
+      "w": 520,
+      "linhas": [
+       "O MOMENTO EM QUE",
+       "TUDO DESABA"
+      ],
+      "t": 16.5,
+      "rot": 1
+     }
+    ]
+   },
+   {
+    "tipo": "fala",
+    "src": "demo/sentado.mp4",
+    "ini": 2,
+    "de": 18.4,
+    "ate": 21.4,
+    "entra": "zoom",
+    "cam": [
+     {
+      "t": 18.4,
+      "x": 430,
+      "y": 960,
+      "z": 1.12
+     },
+     {
+      "t": 19.6,
+      "x": 560,
+      "y": 980,
+      "z": 1.16
+     },
+     {
+      "t": 20.2,
+      "x": 1080,
+      "y": 980,
+      "z": 1.16
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "pilulas",
+      "x": 70,
+      "y": 970,
+      "tam": 60,
+      "antes": "o que ele",
+      "t": 18.6,
+      "itens": [
+       {
+        "p": "ganha",
+        "t": 19.1,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "perde",
+        "t": 19.7,
+        "am": false,
+        "dx": 0
+       },
+       {
+        "p": "aprende",
+        "t": 20.3,
+        "am": false,
+        "dx": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tipo": "fala",
+    "src": "demo/empe.mp4",
+    "ini": 4,
+    "de": 21.4,
+    "ate": 24.4,
+    "entra": "negativo",
+    "cam": [
+     {
+      "t": 21.4,
+      "x": 540,
+      "y": 960,
+      "z": 1.05
+     },
+     {
+      "t": 22.6,
+      "x": 640,
+      "y": 830,
+      "z": 1.42
+     }
+    ],
+    "textos": [
+     {
+      "tipo": "linha",
+      "x": 330,
+      "y": 900,
+      "rot": -1,
+      "tam": 98,
+      "palavras": [
+       {
+        "p": "Comenta",
+        "t": 21.55,
+        "am": false,
+        "dx": 0
+       }
+      ]
+     },
+     {
+      "tipo": "mao",
+      "x": 265,
+      "y": 960,
+      "rot": -3,
+      "tam": 225,
+      "texto": "“História”",
+      "t": 21.95
+     },
+     {
+      "tipo": "pilha",
+      "x": 690,
+      "y": 600,
+      "tam": 62,
+      "palavras": [
+       {
+        "p": "e eu te",
+        "t": 22.7,
+        "am": true,
+        "dx": 0
+       },
+       {
+        "p": "mando o",
+        "t": 22.95,
+        "am": true,
+        "dx": 0.25
+       },
+       {
+        "p": "meu guia.",
+        "t": 23.2,
+        "am": true,
+        "dx": 0
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sfx": [
+   {
+    "t": 0,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.5
+   },
+   {
+    "t": 1.0,
+    "src": "sons/swoosh_quick.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 1.6,
+    "src": "sons/pop.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 4.45,
+    "src": "sons/pop.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 6.2,
+    "src": "sons/pop.mp3",
+    "vol": 0.6
+   },
+   {
+    "t": 7.0,
+    "src": "sons/impacto.mp3",
+    "vol": 0.5
+   },
+   {
+    "t": 7.7,
+    "src": "sons/pop.mp3",
+    "vol": 0.6
+   },
+   {
+    "t": 10.55,
+    "src": "sons/swoosh_quick.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 15.45,
+    "src": "sons/swoosh_quick.mp3",
+    "vol": 0.6
+   },
+   {
+    "t": 16.35,
+    "src": "sons/swoosh_quick.mp3",
+    "vol": 0.6
+   },
+   {
+    "t": 17.75,
+    "src": "sons/impacto.mp3",
+    "vol": 0.45
+   },
+   {
+    "t": 19.1,
+    "src": "sons/pop.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 19.7,
+    "src": "sons/pop.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 20.3,
+    "src": "sons/pop.mp3",
+    "vol": 0.7
+   },
+   {
+    "t": 21.95,
+    "src": "sons/swoosh_quick.mp3",
+    "vol": 0.6
+   },
+   {
+    "t": 2.5,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 5.300000000000001,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 8.700000000000001,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 11.5,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 14.3,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 18.299999999999997,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   },
+   {
+    "t": 21.299999999999997,
+    "src": "sons/whoosh.mp3",
+    "vol": 0.55
+   }
+  ]
+ }
+}
