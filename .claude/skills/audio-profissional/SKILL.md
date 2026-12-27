@@ -29,6 +29,16 @@ Opções: `--motor auto|mossformer2|deepfilter|resemble|nenhum` · `--wet auto|0
 Saídas: o arquivo pedido + `*_relatorio.md` (análise, decisão, cada tentativa validada) + `*_AB.wav`
 (4 s original → 4 s tratado, alternando, com nível casado) para ouvir antes de entregar.
 
+## Áudio que os filtros não salvam: `reconstruir.py` (Sidon)
+Celular longe, eco, som de ventilador: limpar mais só abafa. O Sidon (aberto, MIT, sem chave) **recria** a fala limpa.
+```bash
+python3 .claude/skills/audio-profissional/scripts/reconstruir.py bruto.wav r1.wav bruto_mossformer.wav r2.wav
+```
+- Rode na gravação **inteira, antes dos cortes** (precisa de contexto), em 2 ou 3 entradas (bruto, limpo pelo MossFormer2, a soma dos dois), e fique com a melhor **frase a frase**.
+- Como recria, pode trocar som de palavra. Sempre: comparar com o texto certo, misturar por baixo a voz real (~20 %; ~60 % na frase em que ele enrola) e conferir tom e timbre contra o original.
+- Master leve depois (sem reforço forte de agudo: a voz já volta com brilho).
+- Caso real (fala no altar gravada de longe): fundo 8 dB mais baixo que na limpeza anterior, trechos que ninguém entendia ficaram legíveis, mesmo tom de voz.
+
 ## O que ele faz
 1. **Analisa**: piso de ruído, SNR, rolloff/agudos (voz abafada), RT60 aproximado nas pausas (eco), clipping, sibilância.
 2. **Escolhe** o motor: ruído pesado ou eco → `mossformer2` (MossFormer2_SE_48K, full-band 48 kHz, mais forte);
