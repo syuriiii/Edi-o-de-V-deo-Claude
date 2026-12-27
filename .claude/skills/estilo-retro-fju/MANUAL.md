@@ -173,4 +173,6 @@ Scripts em `scripts/libras/` (copiar para `~/projetos/libras/` e rodar lá). O b
 4. `tudo.sh`: mede e grava quadro a quadro (`q/*.png`, transparente). Trecho marcado "rapido" (acima de 1,7x) = tirar palavra. O início parado de cada frase (1,3 s) é pulado.
 5. `moldura.js` (moldura e legendas), `ext.py` (desliza o boneco para a mão não sair da coluna; tem que dar quase zero cortados), `montar.sh mestre.mp4 com_som.mp4 saida.mp4` (compõe com `compor.py`, quadro a quadro; o overlay+concat do ffmpeg perdia legenda e boneco). O mestre do Remotion é faixa completa (yuvj420p): ler com `in_range=pc`, senão a cor escurece.
 
+6. `confere.py saida.mp4`: boneco presente e legenda certa no vídeo inteiro (tem que dar zero erros).
+
 Regras: o vídeo encolhe (70%) e nada fica coberto; fundo escuro e liso atrás das mãos; número de quadros fixo (9039) nos scripts, trocar em vídeo novo. A tradução é automática: pedir para alguém que saiba Libras assistir antes de postar.
