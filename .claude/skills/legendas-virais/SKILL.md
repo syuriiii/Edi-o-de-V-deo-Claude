@@ -1,6 +1,6 @@
 ---
 name: legendas-virais
-description: Pack profissional de 26 legendas animadas com nome (Neon Pincel, Escada, Lilás Cascata, Carmim, Azul Veloz, Roxo Gigante, Rosa Sussurro, Brasa, Amarelo Manchete, Placar, Ciano Assinatura...), tiradas quadro a quadro do anúncio Legendas Express. Transcreve, escolhe a palavra-chave, mistura fontes (grotesca pesada + serifa itálica + fina), sincroniza cada linha com a fala, mede o fundo do vídeo e corrige a cor, e entrega MP4 ou camada transparente para CapCut/Premiere. Use quando pedirem "legenda animada", "legenda viral", "legenda do Instagram", "legenda braba", "coloca a legenda <nome>", "legenda com contraste de fonte", "Legendas Express", ou legenda em vídeo sem estilo de cliente definido.
+description: Pack profissional de 42 legendas animadas com nome (Neon Pincel, Escada, Lilás Cascata, Carmim, Azul Veloz, Roxo Gigante, Rosa Sussurro, Brasa, Amarelo Manchete, Placar, Ciano Assinatura, Cartaz, Marca-Texto, Etiqueta, Ouro, Carimbo, Tubo Neon...), tiradas quadro a quadro do anúncio Legendas Express. Transcreve, escolhe a palavra-chave, mistura fontes (grotesca pesada + serifa itálica + fina), sincroniza cada linha com a fala, mede o fundo do vídeo e corrige a cor, e entrega MP4 ou camada transparente para CapCut/Premiere. Use quando pedirem "legenda animada", "legenda viral", "legenda do Instagram", "legenda braba", "coloca a legenda <nome>", "legenda com contraste de fonte", "Legendas Express", ou legenda em vídeo sem estilo de cliente definido.
 ---
 
 # Legendas Virais
@@ -23,8 +23,8 @@ python3 $L mostruario amostra.mp4 --texto "seu *texto* aqui" [modelos]
 
 ## Escolha
 
-- O usuário disse um nome ou apelido: `--modelo`. Disse o clima: `--combo` (negocios, viral, elegante, feminino, dinheiro, emocao, jovem, tech, podcast).
-- Não disse nada: escolha o combo pelo assunto e conte qual foi. Um vídeo usa **1 combo**, não um desfile dos 26.
+- O usuário disse um nome ou apelido: `--modelo`. Disse o clima: `--combo` (negocios, viral, elegante, feminino, dinheiro, emocao, jovem, tech, podcast, manchete, luxo, aula, trailer, festa).
+- Não disse nada: escolha o combo pelo assunto e conte qual foi. Um vídeo usa **1 combo**, não um desfile dos 42.
 - O combo já alterna: legenda **base** (frase branca) nas falas de ligação e **destaque** (3 fontes + cor) nas falas fortes.
 
 ## Revisão do roteiro (é aqui que a legenda fica inteligente)
@@ -60,6 +60,8 @@ Cada legenda mede o pedaço do vídeo atrás dela: cor que some é clareada dent
 Olhe a `previa.jpg` inteira: rosto livre, nada ilegível, português. No vídeo pronto, veja alguns quadros da entrada. Depois siga a `revisao-final`.
 
 ## Fontes e licença
+
+As 16 da série E (Cartaz, Marca-Texto, Etiqueta, Contorno, Anotado, Assinado, Capa de Revista, Ouro, Letra 3D, Expandida, Circulado, Cinema, Cromo, Pôr do Sol, Carimbo, Tubo Neon) usam só fontes livres: **primeira opção para cliente e anúncio pago**. O aviso abaixo vale para as antigas.
 
 A serifa itálica (Relationship of Mélodrame) é **só para uso pessoal**. Em anúncio ou vídeo de cliente: comprar a licença, ou rodar com `SO_LIVRES=1` na frente do comando, que troca as fontes baixadas por reservas livres. Avise o usuário na entrega. `fontes/baixadas/` nunca vai para o Git (repositório público).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Legendas Virais: 26 modelos de legenda animada com contraste de fonte, sincronizados com a fala.
+"""Legendas Virais: 42 modelos de legenda animada com contraste de fonte, sincronizados com a fala.
 
   legendar.py lista                                       modelos e combos
   legendar.py roteiro video.mp4 [--modelo X | --combo Y]  transcreve e escreve roteiro.txt (revise as palavras-chave!)
@@ -149,6 +149,9 @@ def contrasta(m,cor,L,rgb,tex):
     if cor:
         k=m['key']; c0=k.get('cor')
         k['cor']=[cor,mistura(cor,'#0a0a12',.68)] if isinstance(c0,list) else cor
+        if (k.get('fundo') or {}).get('cor'): k['fundo']['cor']=cor; k['cor']='#111114' if lum(cor)>.3 else '#ffffff'
+        if k.get('risco'): k['risco']['cor']=cor; k['cor']=c0 or '#ffffff'
+        if k.get('extrusa'): k['extrusa']=mistura(cor,'#0a0a12',.5)
         for pp in('pre','pos'):
             e=m.get(pp)
             if not e: continue
@@ -165,6 +168,11 @@ def contrasta(m,cor,L,rgb,tex):
     for pp in('pre','key','pos'):
         e=m.get(pp)
         if not e: continue
+        if e.get('risco'): e['risco']['cor']=passa(e['risco']['cor'],1.8)
+        if (e.get('fundo') or {}).get('cor'): # a tarja é o próprio contraste: só ajusta se ela sumir no vídeo
+            if razao(lum(e['fundo']['cor']),fl)<1.35 and not claro: e['fundo']['cor']=passa(e['fundo']['cor'],1.6)
+            continue
+        if e.get('extrusa'): continue
         c=e.get('cor','#ffffff'); alvo=2.3 if pp=='key' else 2.8
         if claro: # fundo claro: branco com sombra fica sujo; vira tinta escura com respiro claro
             vistos['fundo claro: tinta escura']=1; e['brilho']=None; alvo+=.7
@@ -204,6 +212,8 @@ def fontes():
     for w,n in((300,'Light'),(400,'Regular'),(600,'SemiBold'),(700,'Bold'),(800,'ExtraBold'),(900,'Black')): L.append(dict(fam='Virais Grotesk',w=w,url=u(R/f'fontes/ViraisGrotesk-{n}.ttf')))
     for w,n in((300,'LightItalic'),(700,'BoldItalic'),(800,'ExtraBoldItalic'),(900,'BlackItalic')): L.append(dict(fam='Virais Grotesk',w=w,it=1,url=u(R/f'fontes/ViraisGrotesk-{n}.ttf')))
     for w in(300,500,800): L.append(dict(fam='PoppinsV',w=w,url=u(R/f'fontes/Poppins-{w}.ttf')))
+    for fam,a,w,it in(('Anton','Anton',400,0),('Oswald','Oswald','200 700',0),('Unbounded','Unbounded','200 900',0),('ViraisTubo','ViraisTubo',700,0),('Caveat','Caveat','400 700',0),('Kaushan','Kaushan',400,0),('Playfair','Playfair','400 900',0),('Playfair','PlayfairIt','400 900',1),('Bodoni','BodoniIt','400 900',1)): L.append(dict(fam=fam,w=w,url=u(R/f'fontes/livres/{a}.ttf'),**({'it':1} if it else {})))
+    L.append(dict(fam='InstrumentIt',url=u(R/'fontes/InstrumentSerif-Italic.ttf')))
     livre=os.environ.get('SO_LIVRES')
     for fam,a,res in(('Coolvetica','Coolvetica.otf','ViraisGrotesk-ExtraBold.ttf'),('Melodrame','Melodrame.ttf','InstrumentSerif-Italic.ttf'),('HeyNovember','HeyNovember.ttf','ProtestRevolution.ttf')):
         p=B/a

@@ -1,4 +1,4 @@
-# Catálogo das 26 legendas
+# Catálogo das 42 legendas
 
 Fonte da análise: os vídeos de demonstração do site (1280x720, 24 fps), que são a mesma demonstração do anúncio com o dobro da resolução. Cada legenda foi medida quadro a quadro. O site anuncia "+40", mas só **26 aparecem**; as outras não dá para copiar sem ver.
 Tamanho relativo à palavra-chave; o motor ajusta para fechar a largura. O movimento de cada um está em `modelos.json` (medidas em quadros de 1/24 s).
@@ -31,6 +31,24 @@ Tamanho relativo à palavra-chave; o motor ajusta para fechar a largura. O movim
 | C9 | `placar` | **Placar** | oferta, chamada, número, resultado | Poppins 300 · até 0.42x · branco | Poppins 800 · até 1x · branco | Poppins 300 · até 0.62x · #00fe30 | bloco, encaixe, lado |
 | D1 | `ciano` | **Ciano Assinatura** | profissional, autoridade, marca pessoal | Mélodrame itálica · até 0.78x · #1fc4f4 | Virais Grotesk 800 · até 1x · branco | Mélodrame itálica · até 0.78x · #1fc4f4 | bloco, encaixe, camada |
 | D2 | `triplo` | **Triplo Branco** | sofisticado, consultoria, aula, entrevista | Virais Grotesk 300 · até 0.56x · branco | Virais Grotesk 800 · até 1x · branco | Virais Grotesk 300 · até 0.62x · branco | encaixe, bloco, lado |
+| E1 | `cartaz` | **Cartaz** | manchete, polêmica, notícia | Instrument Serif itálica · até 0.62x · #ffd21f | Anton · até 1x · branco | Instrument Serif itálica · até 0.62x · #ffd21f | encaixe, bloco, lado |
+| E2 | `marcatexto` | **Marca-Texto** | aula, dica, ponto importante | Virais Grotesk 300 · até 0.56x · branco | Virais Grotesk 800 · até 1x · #121216 · tarja #ffe814 | Virais Grotesk 500 · até 0.52x · branco | encaixe, degrau, lado |
+| E3 | `etiqueta` | **Etiqueta** | oferta, alerta, promoção | Poppins 500 · até 0.46x · branco | Anton · até 1x · #ffffff · tarja #f0232e | Poppins 500 · até 0.46x · branco | encaixe, degrau, lado |
+| E4 | `contorno` | **Contorno** | moda, esporte, rua | Anton · até 0.66x · branco · só contorno | Anton · até 1x · #c8ff2e | Anton · até 0.66x · branco · só contorno | bloco, encaixe, lado |
+| E5 | `anotado` | **Anotado** | ensino, bastidor, conselho | Caveat 700 · até 0.74x · #ffd84a | Virais Grotesk 900 · até 1x · branco · risco linha #ffd84a | Caveat 700 · até 0.74x · #ffd84a | encaixe, degrau |
+| E6 | `assinado` | **Assinado** | afeto, comida, marca pessoal | Poppins 300 · até 0.44x · branco | Kaushan Script · até 1x · #ff7d5c | Poppins 500 · até 0.42x · branco | encaixe, camada, degrau |
+| E7 | `revista` | **Capa de Revista** | moda, beleza, premium | Poppins 500 · até 0.24x · branco | Bodoni Moda itálica 600 · até 1x · #fff0d9 | Poppins 500 · até 0.24x · branco | encaixe, degrau |
+| E8 | `ouro` | **Ouro** | luxo, conquista, honra | Playfair 400 · até 0.5x · #fff3d6 | Playfair 900 · até 1x · #ffe59a → #b9761b | Playfair 400 · até 0.5x · #fff3d6 | encaixe, camada, degrau |
+| E9 | `bloco3d` | **Letra 3D** | humor, jogo, viral | Poppins 800 · até 0.42x · branco | Anton · até 1x · #ffd60a · lateral 3D #d3400c | Poppins 800 · até 0.42x · branco | encaixe, bloco, lado |
+| E10 | `expandida` | **Expandida** | tecnologia, lançamento, futuro | Unbounded 300 · até 0.42x · branco | Unbounded 800 · até 1x · #ffffff → #5fa9ff | Unbounded 300 · até 0.42x · branco | encaixe, bloco, degrau |
+| E11 | `circulo` | **Circulado** | erro comum, atenção, detalhe | Virais Grotesk 300 · até 0.58x · branco | Virais Grotesk 800 · até 1x · branco · risco circulo #ff3b30 | Virais Grotesk 500 · até 0.54x · branco | encaixe, degrau |
+| E12 | `cinema` | **Cinema** | história, documentário, depoimento | Oswald 300 · até 0.4x · #ecdcb9 | Oswald 700 · até 1x · branco | Oswald 300 · até 0.4x · #ecdcb9 | bloco, encaixe |
+| E13 | `cromo` | **Cromo** | carro, treino, tecnologia | Instrument Serif itálica · até 0.62x · branco | Virais Grotesk 900 · até 1x · #ffffff → #717c8c | Instrument Serif itálica · até 0.62x · branco | camada, encaixe, degrau |
+| E14 | `pordosol` | **Pôr do Sol** | festa, verão, juventude | Instrument Serif itálica · até 0.62x · branco | Virais Grotesk 900 · até 1x · #ffc94d → #ff2f7d | Instrument Serif itálica · até 0.62x · branco | camada, encaixe, degrau |
+| E15 | `carimbo` | **Carimbo** | verdade, aprovado, polêmica | Oswald 500 · até 0.42x · branco | Anton · até 1x · #ff5341 · moldura | Oswald 500 · até 0.42x · branco | encaixe, degrau |
+| E16 | `tubo` | **Tubo Neon** | balada, games, evento | Unbounded 300 · até 0.4x · branco | Unbounded 700 · até 1x · #cfbcff · só contorno | Unbounded 300 · até 0.4x · branco | encaixe, bloco, lado |
+
+As E1 a E16 são criação própria (27/12/2026), não estão no anúncio, e usam só fontes livres para uso comercial. Nas B4, B8, C3, C4 e C5 a palavra-chave ficou mais grossa e maior e o apoio menor (pedido do usuário).
 
 ## Combos
 
@@ -45,6 +63,11 @@ Tamanho relativo à palavra-chave; o motor ajusta para fechar a largura. O movim
 | `jovem` | impulso | neon, cool, placar | FJU, evento, games, humor |
 | `tech` | subida | azul, ciano | tecnologia, produto, corporativo |
 | `podcast` | subida, nevoa | escada, triplo, trio | entrevista, corte de podcast, aula |
+| `manchete` | subida | cartaz, marcatexto, etiqueta | notícia, opinião, oferta |
+| `luxo` | nevoa | ouro, revista | marca premium, moda, conquista |
+| `aula` | descida | anotado, circulo, marcatexto | ensino, dica, passo a passo |
+| `trailer` | cinema | cartaz, cromo | documentário, história, chamada |
+| `festa` | impulso | pordosol, bloco3d, tubo | evento, convite, balada |
 
 ## A lógica por trás (o que faz parecer profissional)
 
