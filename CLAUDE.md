@@ -5,6 +5,8 @@
 - Vídeos do Serenari Spa: use a skill **`estilo-serenari`** (`.claude/skills/estilo-serenari/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
 - Vídeos da Dra. Ingrid Villarraso: use a skill **`estilo-ingrid-villarraso`** (`.claude/skills/estilo-ingrid-villarraso/`).
   Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+- **Estilo é linguagem, não molde** (todas as skills de estilo): entenda o roteiro e adapte os elementos do estilo a ele. Nunca repita a mesma abertura,
+  ordem de cenas e final do vídeo anterior; as regras fixas de cada cliente continuam valendo.
 - Começo de cada conversa: `bash instalar.sh` (ffmpeg, Whisper, DeepFilterNet).
 - **Decupagem de qualquer cliente: skill `decupagem-profissional`** (leia o `SKILL.md` inteiro: catálogo de erros que as
   clientes já apontaram + conferência automática `conferir_decupagem.py`). Nenhum vídeo sai com alerta da conferência

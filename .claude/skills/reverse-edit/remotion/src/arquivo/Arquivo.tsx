@@ -43,6 +43,8 @@ export type Cena = {
 export type Legenda = { t: string; at: number; ate: number; cor?: string };
 export type Roteiro = {
   dur: number; formato?: "16:9" | "9:16"; fps?: number; audio?: string; audioVol?: number; musica?: string; musicaIni?: number; musicaVol?: number;
+  paleta?: Partial<typeof COR>;      // troca a cor de destaque (hex de 6 dígitos); vermelho/ciano = destaque e o negativo dele
+  direcao?: { tema: string; tom: string; ideia: string };   // não aparece no vídeo: conferir_arquivo.py cobra
   sfx?: { src: string; at: number; vol?: number }[]; cenas: Cena[]; legendas?: Legenda[]; legendaY?: number;
 };
 
@@ -72,7 +74,7 @@ const T: React.FC<{ x: Texto }> = ({ x }) => {
   if (q < 0 || (x.ate != null && t >= x.ate - 1e-6)) return null;
   const e = {
     legenda: { fontFamily: "Heros", tr: -0.09, size: 74, cor: COR.branco, traco: 0.024 }, numero: { fontFamily: "Heros", tr: -0.075, size: 311, cor: COR.branco, traco: 0.03 },
-    cond: { fontFamily: "HerosCn", tr: -0.065, size: 262, cor: COR.vermelho, traco: 0 }, caixa: { fontFamily: "HerosCn", tr: -0.045, size: 128, cor: "#FFF3F0", traco: 0 },
+    cond: { fontFamily: "HerosCn", tr: -0.065, size: 262, get cor() { return COR.vermelho; }, traco: 0 }, caixa: { fontFamily: "HerosCn", tr: -0.045, size: 128, cor: "#FFF3F0", traco: 0 },
     serif: { fontFamily: "Garamond", tr: -0.055, size: 236, cor: COR.branco, traco: 0.006 }, mono: { fontFamily: "JetBrains Mono", tr: -0.1, size: 96, cor: "#F2F0DF", traco: 0 },
     espacado: { fontFamily: "HerosCn", tr: 0, size: 150, cor: COR.tinta, traco: 0 }, manuscrita: { fontFamily: "Manuscrita", tr: -0.03, size: 120, cor: COR.branco, traco: 0.02 },
   }[x.estilo];
@@ -92,8 +94,8 @@ const T: React.FC<{ x: Texto }> = ({ x }) => {
   return <div style={{ position: "absolute", left: cx, top: (x.y ?? 0.5) * H, transform: `translate(${x.ancora === "esq" ? "0" : "-50%"},-50%) ${x.estilo === "serif" ? "scaleX(.8)" : ""}`, whiteSpace: "pre", lineHeight: 0.86, textAlign: x.ancora === "esq" ? "left" : "center",
     fontFamily: e.fontFamily, fontWeight: e.fontFamily.startsWith("Heros") && e.fontFamily !== "Heros" || x.estilo === "mono" ? 700 : 400, fontSize: size, letterSpacing: `${tr}em`, marginRight: `${tr}em`, color: cor,
     WebkitTextStroke: e.traco ? `${e.traco * size}px ${cor}` : undefined, filter: borr > 0.3 ? `url(#borra-x) blur(${borr * 0.25}px)` : undefined,
-    textShadow: x.estilo === "cond" && !x.cor ? `0 0 ${size * 0.07}px rgba(255,20,10,.55)` : x.estilo === "mono" ? `0 0 ${size * 0.12}px ${cor}, 0 0 ${size * 0.4}px ${cor}` : claro && cor === COR.branco ? "0 1px 6px rgba(0,0,0,.55), 0 0 26px rgba(0,0,0,.45)" : undefined }}>
-    {x.estilo === "caixa" ? <span style={{ background: COR.vermelho, padding: "0.03em 0.09em 0.0em 0.08em", display: "inline-block", lineHeight: 0.98, boxShadow: "0 0 26px rgba(235,4,6,.35)" }}>{s}</span> : s}</div>;
+    textShadow: x.estilo === "cond" && !x.cor ? `0 0 ${size * 0.07}px ${COR.vermelho}8C` : x.estilo === "mono" ? `0 0 ${size * 0.12}px ${cor}, 0 0 ${size * 0.4}px ${cor}` : claro && cor === COR.branco ? "0 1px 6px rgba(0,0,0,.55), 0 0 26px rgba(0,0,0,.45)" : undefined }}>
+    {x.estilo === "caixa" ? <span style={{ background: COR.vermelho, padding: "0.03em 0.09em 0.0em 0.08em", display: "inline-block", lineHeight: 0.98, boxShadow: `0 0 26px ${COR.vermelho}59` }}>{s}</span> : s}</div>;
 };
 
 // ---------- texto digitado na "lente": letras do centro normais, as da borda esticam
@@ -260,7 +262,7 @@ const CenaV: React.FC<{ c: Cena; prox?: Cena; pre: number }> = ({ c, prox, pre }
   return <div style={{ position: "absolute", width: W, height: H, transform: `scale(${lado})`, transformOrigin: "0 0", overflow: "hidden" }}>
     <AbsoluteFill style={{ clipPath: clip, filter: [neg ? "invert(1)" : "", b > 0.4 ? `blur(${b}px)` : ""].join(" ").trim() || undefined, background: "#000" }}>{miolo}</AbsoluteFill>
     {cel.map((x, i) => x.q >= 0 && x.q < 8 ? <div key={i} style={{ position: "absolute", left: x.x * W - 1, top: x.y * H - 1, width: x.w * W + 2, height: x.h * H + 2, background: "#F1EFF2", opacity: x.q < 2 ? 1 : Math.pow(1 - (x.q - 1) / 7, 1.4) }} /> : null)}
-    {e === "ciano" && f === 0 && <AbsoluteFill style={{ background: `radial-gradient(circle ${W * 0.42}px, ${COR.ciano} 35%, rgba(18,245,230,.45) 80%, ${COR.vermelho} 130%)`, mixBlendMode: "normal", opacity: 0.92 }} />}
+    {e === "ciano" && f === 0 && <AbsoluteFill style={{ background: `radial-gradient(circle ${W * 0.42}px, ${COR.ciano} 35%, ${COR.ciano}73 80%, ${COR.vermelho} 130%)`, mixBlendMode: "normal", opacity: 0.92 }} />}
     {prox?.entra === "ciano" && f === D - 1 && <AbsoluteFill style={{ background: COR.vermelho, mixBlendMode: "screen" }} />}
     {(c.ret ?? []).map((x, i) => { const q = Math.round((t - x.at) * fps); return q >= 0 && q < (x.q ?? 2) ? <div key={i} style={{ position: "absolute", left: x.x * W, top: x.y * H, width: x.w * W, height: x.h * H, backdropFilter: "invert(1)" }} /> : null; })}
   </div>;
@@ -281,6 +283,7 @@ export const Arquivo: React.FC<{ roteiro: Roteiro }> = (p) => {      // só dese
   return ok ? <Video {...p} /> : null;
 };
 const Video: React.FC<{ roteiro: Roteiro }> = ({ roteiro: R }) => {
+  Object.assign(COR, R.paleta);
   const f = useCurrentFrame(), { fps, width, height } = useVideoConfig(), t = f / fps, lado = Math.min(width, height) / 1080, W = width / lado, H = height / lado;
   return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
     <svg width={0} height={0} style={{ position: "absolute" }}><filter id="borra-x" x="-20%" width="140%"><feGaussianBlur stdDeviation="14 1" /></filter></svg>

@@ -1,4 +1,5 @@
-# Demo de 26 s do estilo arquivo-ensaio (mídia fora do Git). Modelo de roteiro: copie para ~/projetos/<nome>/ e troque cenas, tempos e mídias.
+# Demo de 26 s do estilo arquivo-ensaio (mídia fora do Git). Exemplo de SINTAXE, não de estrutura: escreva a direção do
+# vídeo novo (STYLE.md, seção 0) e escolha cenas próprias. conferir_arquivo.py acusa se ficar igual a este.
 import json, os
 s=lambda n,**k:dict(src=f'santos/{n}.jpg',**k); v=lambda n,**k:dict(src=f'santos/{n}.mp4',**k); c=lambda n:f'santos/c_{n}.png'
 L=lambda t,a,b,**k:dict(t=t,at=a,ate=b,**k); m=lambda d:dict(tipo='midia',**d)
@@ -39,5 +40,5 @@ cenas=[
 leg=[L('em Paris',5.0,5.9),L('em Mônaco',6.72,7.5),L('todo mundo',7.72,8.04),L('achou',8.04,8.38),L('mas toda queda',9.66,10.36),L('deixava',10.4,11.0),L('e por último',15.6,16.16),L('saiu',19.46,19.88),L('do chão',19.9,20.5)]
 f=lambda n,at,vol:dict(src=f'santos/som/{n}.mp3',at=round(max(0,at),2),vol=vol)
 sfx=[f('click',t/12.5,.22) for t in range(0,9)]+[f('impacto',t,.42) for t in(2.44,3.36,6.4,11.48,17.4,23.12)]+[f('whoosh',t-.12,.34) for t in(1.16,8.38,12.72,14.12,16.2,18.76,19.9,24.4)]+[f('swoosh_quick',t-.04,.4) for t in(4.1,6.0,7.66,9.6,20.68)]+[f('click',1.8+i*.05,.3) for i in range(6)]+[f('click',22.5+i*.06,.3) for i in range(8)]+[f('click',24.9+i*.06,.25) for i in range(9)]+[f('pop',t,.3) for t in(1.24,1.32,5.6,8.7,15.29)]
-r=dict(dur=26.4,formato='16:9',audio='santos/voz.wav',musica='santos/musica.mp3',musicaIni=17.1,musicaVol=.34,cenas=cenas,legendas=leg,sfx=sfx)
+r=dict(direcao=dict(tema='Santos Dumont',tom='épico, de superação',ideia='cada queda deixa uma peça; as três peças viram o 14-Bis'),dur=26.4,formato='16:9',audio='santos/voz.wav',musica='santos/musica.mp3',musicaIni=17.1,musicaVol=.34,cenas=cenas,legendas=leg,sfx=sfx)
 json.dump(dict(roteiro=r),open(os.environ.get('SAIDA','roteiro.json'),'w'),ensure_ascii=False)

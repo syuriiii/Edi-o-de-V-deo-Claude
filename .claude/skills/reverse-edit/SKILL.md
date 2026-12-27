@@ -28,6 +28,7 @@ scripts/
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
   quadros.sh            confere quadros do estilo arquivo-ensaio numa folha só (copie para a pasta do projeto)
+  conferir_arquivo.py   acusa fórmula no roteiro do arquivo-ensaio (contra os vídeos já feitos)
   mixar_arquivo.py      mixagem do arquivo-ensaio sem renderizar de novo
   sfx_detect.py         acha trilha de fundo + whoosh/hit/riser e se caem no corte
   audio_search.py       busca/baixa efeitos sonoros e música
@@ -53,6 +54,8 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
+**Estilo é linguagem, não molde:** entenda o roteiro primeiro (tema, tom, ideia) e combine os elementos do estilo de um jeito próprio
+para ele. Fontes, cores e jeito de cortar ficam; abertura, ordem das cenas, ritmo e final mudam de vídeo para vídeo.
 
 ---
 
