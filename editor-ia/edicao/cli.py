@@ -323,6 +323,9 @@ def montar(a):
     if hist.get("trilha_db"):   # cliente pediu a música mais baixa/alta: desloca todos os atos (a voz não muda)
         cfg["trilha"]["atos"] = {k: v_ + float(hist["trilha_db"]) for k, v_ in cfg["trilha"]["atos"].items()}
         print(f"  trilha {float(hist['trilha_db']):+.1f} dB em todos os atos")
+    for ato, d in hist.get("trilha_atos", {}).items():   # ajuste fino por ato (ex.: {"climax": -5})
+        cfg["trilha"]["atos"][ato] = cfg["trilha"]["atos"].get(ato, -17) + float(d)
+        print(f"  trilha {float(d):+.1f} dB no ato {ato}")
     audio = trilha.mix(v, total, marcos, musicas, cfg["trilha"], os.path.join(T, "mix.wav"))
     nome = hist.get("nome", os.path.basename(P.rstrip("/")))
     saida = os.path.join(P, f"{nome}_{'rascunho' if a.rascunho else 'final'}.mp4")
