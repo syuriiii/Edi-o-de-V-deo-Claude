@@ -113,3 +113,7 @@ câmera e imagem borrada. Não repita desenho em piadas diferentes, e confira se
 legenda de fala que ninguém ouve. Palavra incerta sai da legenda, não se adivinha. `projeto.py` grava os cortes reais no formato da
 `revisao-final` (rode com `--projeto`); sem ele, chicote de câmera vira alarme falso de corte. Imagem trocada por cima da fala do narrador
 acusa sincronia: meça à parte onde a pessoa fala em cena.
+
+**"Tira só essa parte" com o vídeo já pronto:** não refaça tudo. Ponha o intervalo em quadros em `tirar.json` (`[[918,1036]]`): o `montar.py`
+retira das imagens, legendas, falas e efeitos de uma vez e a música é remixada inteira, sem tranco. A imagem sai do vídeo pronto pulando os
+mesmos quadros. Tire junto o desenho que respondia à fala retirada, senão ele fica sem sentido.

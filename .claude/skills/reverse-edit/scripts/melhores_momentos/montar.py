@@ -105,6 +105,21 @@ for s in EDL:
         if i+1<len(gr) and gr[i+1]["de"]<q["ate"]: gr[i+1]["de"]=q["ate"]
         if not any(x-.02<=q["de"]<y or x+.05<q["ate"]<=y for x,y in esc): leg.append(dict(de=round(q["de"],3),ate=round(q["ate"],3),w=re.sub(r'[.,]+$','',' '.join(q["p"])) if not ' '.join(q["p"]).endswith('...') else ' '.join(q["p"])))
     t=fim
+import os
+if os.path.exists('tirar.json'):                 # intervalos [ini,fim) em quadros, tirados depois de tudo montado
+    for x,y in sorted(json.load(open('tirar.json')),reverse=True):
+        x,y=x/FPS,y/FPS; D=y-x; dentro=lambda q:x-.01<=q<y-.01; an=lambda q:q-D if q>=y-.01 else q
+        for l in (planos,leg):
+            l[:]=[p for p in l if not dentro(p["de"])]
+            for p in l:
+                p["de"],p["ate"]=an(p["de"]),an(p["ate"])
+                for c in p.get("camadas",[]):
+                    c["at"]=an(c["at"])
+                    for w in c.get("palavras",[]): w["at"]=an(w["at"])
+        rel[:]=[r for r in rel if not dentro(r["ini"])]
+        for r in rel: r["ini"],r["fim"]=an(r["ini"]),an(r["fim"])
+        sfx[:]=[(n,an(q),g) for n,q,g in sfx if not dentro(q)]; mus[:]=[(n,an(q)) for n,q in mus]
+        voz[:]=[(s_,an(q)) for s_,q in voz if not dentro(q)]; amb[:]=[(s_,an(q),k,z) for s_,q,k,z in amb if not dentro(q)]; t-=D
 DUR=t; N=int(DUR*SR)+SR
 V=np.zeros(N,'f4');A=np.zeros(N,'f4');S=np.zeros(N,'f4');Mu=np.zeros(N,'f4')
 def poe(B,x,at): i=int(at*SR); x=x[:max(0,N-i)]; B[i:i+len(x)]+=x
