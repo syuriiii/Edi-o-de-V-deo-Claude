@@ -38,7 +38,7 @@ def _zoom(pl, k, fps, socos):
 def _leitor(cam, src, n, W, H, fps):
     info = sonda(cam["arq"])
     w, h = int(W * SOBRA) // 2 * 2, int(H * SOBRA) // 2 * 2
-    vf = (f"{filtro_cor(info)},fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+    vf = (f"{filtro_cor(info)},{cam['ajuste'] + ',' if cam.get('ajuste') else ''}fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
           f"crop={w}:{h},format=rgb24")
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{tempo_cam(cam, src):.4f}", "-i", cam["arq"],
                           "-frames:v", str(n), "-vf", vf, "-f", "rawvideo", "-"], stdout=subprocess.PIPE)

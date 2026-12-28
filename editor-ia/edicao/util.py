@@ -118,3 +118,9 @@ def tc(t):
     s = "-" if t < 0 else ""
     t = round(abs(t), 1)
     return f"{s}{int(t // 60)}:{t % 60:04.1f}"
+
+
+def curva_exposicao(k=1.0):
+    """Mais exposição sem lavar: sobe os meios-tons, prende o preto e o branco (k=1: moderado, ~+1/2 stop no rosto)."""
+    pts = [(0, 0), (0.10, 0.03), (0.30, 0.12), (0.55, 0.15), (0.80, 0.10), (1, 0)]
+    return "curves=all='" + " ".join(f"{x:g}/{min(1, x + k * d):.3f}" for x, d in pts) + "'"

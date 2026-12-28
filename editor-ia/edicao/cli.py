@@ -15,7 +15,7 @@ import sys
 
 from . import destaque3d, cameras, conferencia, falantes, legenda, montagem, motion, multicam, render, trilha
 from .transcrever import transcrever
-from .util import ASSETS, SR_MIX, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, sonda, tc
+from .util import ASSETS, SR_MIX, curva_exposicao, extrair_wav, gravar_json, ler_json, ler_wav, perfil, sh, sonda, tc
 
 EXT = (".mp4", ".mov", ".m4v", ".mkv")
 
@@ -91,6 +91,9 @@ def montar(a):
     x, _ = ler_wav(mc["audio_mestre"])
     en = montagem.Energia(x)
     mestre = mc["cameras"][mc["mestre"]]
+    if hist.get("exposicao"):   # clareia só as câmeras do protagonista (meios-tons; preto continua preto)
+        for c in mc["cameras"]:
+            c["ajuste"] = curva_exposicao(float(hist["exposicao"]))
     fmt = hist.get("formato", cfg["formato"])
     if fmt == "auto":
         fmt = "16:9" if mestre["w"] >= mestre["h"] else "9:16"
@@ -317,6 +320,9 @@ def montar(a):
               "passagens": passagens}
     musicas = [os.path.expanduser(m) if isinstance(m, str) else dict(m, arq=os.path.expanduser(m["arq"]))
                for m in hist.get("musicas", [])]
+    if hist.get("trilha_db"):   # cliente pediu a música mais baixa/alta: desloca todos os atos (a voz não muda)
+        cfg["trilha"]["atos"] = {k: v_ + float(hist["trilha_db"]) for k, v_ in cfg["trilha"]["atos"].items()}
+        print(f"  trilha {float(hist['trilha_db']):+.1f} dB em todos os atos")
     audio = trilha.mix(v, total, marcos, musicas, cfg["trilha"], os.path.join(T, "mix.wav"))
     nome = hist.get("nome", os.path.basename(P.rstrip("/")))
     saida = os.path.join(P, f"{nome}_{'rascunho' if a.rascunho else 'final'}.mp4")

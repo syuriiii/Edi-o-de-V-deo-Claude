@@ -2,6 +2,13 @@
 
 Uma linha por mudança de estilo/comportamento: data · o quê · por quê (palavras do cliente entre aspas).
 
+## 2026-12-28: v0.6.1
+- `"exposicao": 1.0` no historia.json: clareia só as câmeras do protagonista (curva nos meios-tons, preto e branco
+  presos), sem mudar o estilo escuro. Pedido do pastor via cliente: "melhorar a iluminação na parte dele".
+  Não é LUT nem look: a cor continua a conversão padrão; só a exposição sobe.
+- `"trilha_db"` no historia.json: desloca o volume da música em todos os atos. Pedido: "abaixar a trilha um pouco"
+  (testemunho do Fernando: −3 dB).
+
 ## 2026-12-25: v0.6 (segunda pessoa no testemunho)
 - `"fontes"` + itens `{"mae": [i, j]}`: outra pessoa com vídeo, transcrição e energia próprios, intercalada na história.
   Pedido: "conforme vai avançando a narrativa do Fernando, você vai avançando a narrativa dela… o volume dele e o dela

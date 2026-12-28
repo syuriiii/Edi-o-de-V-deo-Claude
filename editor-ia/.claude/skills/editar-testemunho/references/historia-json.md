@@ -33,6 +33,8 @@
    // nº = "Transição -N.mp4" da pasta do cliente (ou nome do arquivo); entram na entrada/saída de cada tela de frase
  "galeria": {"trevas": ["~/projetos/joao/fundos/galeria_escura1.png"], "luz": ["~/projetos/joao/fundos/galeria_clara1.png"]},
  "legenda": true,
+ "trilha_db": -3,    // música mais baixa (−) ou mais alta (+) em todos os atos; ajuste rápido: montar --so-audio
+ "exposicao": 1.0,   // gravação escura demais: sobe os meios-tons só nas câmeras dele (0,5 leve … 1,5 forte); omitir = original
  // segunda pessoa (mãe, pai…): vídeo próprio, transcrita sozinha (mae_transcricao.json ao lado do vídeo)
  "fontes": {"mae": {"video": "~/projetos/joao/mae/mae.mp4", "centro": [0.5, 0.42]}}
 }
