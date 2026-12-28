@@ -4,7 +4,7 @@ import React from "react";
 // `p` = passo da animação (12,5 por segundo): braço, boca e piscada andam em passos.
 // ============================================================
 export const COR = { papel: "#F4F1D7", tinta: "#050304", amarelo: "#FBD600", azul: "#1F4BF7", oliva: "#949A30", pele: "#FCD2A3", cabelo: "#A07448", camisa: "#6488F5", creme: "#F5F1DA", cinza: "#9A9A9E", madeira: "#8A5A3C", laranja: "#D99248" };
-export type Pessoa = { pele?: string; cabelo?: string; estilo?: "curto" | "longo" | "cacheado" | "careca"; oculos?: boolean; barba?: boolean; camisa?: string; calca?: string };
+export type Pessoa = { pele?: string; cabelo?: string; estilo?: "curto" | "longo" | "cacheado" | "careca" | "black" | "militar"; oculos?: boolean; barba?: boolean; bigode?: boolean; bone?: string; camisa?: string; manga?: string; listras?: string; gola?: string; calca?: string; longa?: boolean; tenis?: string; luvas?: boolean };
 export type Expr = { boca?: "fala" | "o" | "sorriso" | "seria"; olhos?: "abertos" | "arregalados"; olhar?: [number, number] };
 const L = { fill: "none", stroke: COR.tinta, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 export const escura = (h: string, k: number) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
@@ -30,12 +30,16 @@ export const Cabeca: React.FC<{ pessoa: Pessoa; p: number; e?: Expr; t?: number 
       <path d="M36,98 C52,108 76,104 88,87" {...L} strokeWidth={t * 0.9} />
       {pessoa.barba && <path d="M19,72 C20,90 32,103 50,105 C74,106 90,92 95,62 L86,62 C82,78 66,80 54,75 C42,71 30,72 19,72 Z" fill={cab} />}
       {/* cabelo */}
-      {est !== "careca" && est !== "cacheado" && <g>
+      {(est === "curto" || est === "longo") && <g>
         <path d="M15,40 C8,16 34,2 62,3 C92,3 108,20 102,50 L93,52 C92,44 90,38 86,33 L80,40 L74,31 L66,39 L58,30 L50,39 L43,31 L35,40 L29,33 L22,41 Z" fill={cab} />
         {[[26, 14, 20, 32], [44, 9, 38, 29], [60, 8, 57, 27], [76, 10, 78, 30], [90, 18, 94, 40]].map((a, i) => <path key={i} d={`M${a[0]},${a[1]} Q${(a[0] + a[2]) / 2 - 4},${(a[1] + a[3]) / 2} ${a[2]},${a[3]}`} fill="none" stroke={escura(cab, i % 2 ? 1.25 : 0.72)} strokeWidth={3} strokeLinecap="round" />)}
         {[[34,8,24,24],[52,6,46,22],[69,7,69,22],[84,14,87,28],[96,26,99,44]].map((a, i) => <path key={i} d={`M${a[0]},${a[1]} L${a[2]},${a[3]}`} fill="none" stroke={escura(cab, i % 2 ? 0.8 : 1.22)} strokeWidth={2} strokeLinecap="round" />)}
       </g>}
       {est === "cacheado" && [[22, 28, 13], [32, 14, 14], [50, 7, 15], [70, 7, 15], [88, 15, 14], [99, 32, 13], [40, 24, 12], [60, 20, 13], [80, 26, 13], [102, 46, 9]].map((c, i) => <circle key={i} cx={c[0]} cy={c[1]} r={c[2]} fill={i % 3 ? cab : escura(cab, 0.86)} />)}
+      {est === "black" && <g>{Array.from({ length: 15 }, (_, i) => { const a = 2.95 + i * 0.268; return <circle key={i} cx={60 + Math.cos(a) * 52} cy={22 + Math.sin(a) * 40} r={17} fill={i % 3 ? cab : escura(cab, 0.8)} />; })}<path d="M12,40 C6,-14 114,-18 108,44 L96,48 C94,38 90,32 84,30 Q52,18 24,34 Z" fill={cab} />{[[28, 4], [48, -12], [70, -13], [90, 2], [38, 16], [60, 6], [80, 16]].map(([x, y], i) => <path key={i} d={`M${x},${y} q5,-7 9,0 q-3,6 -7,3`} fill="none" stroke={escura(cab, 1.9)} strokeWidth={2.2} strokeLinecap="round" />)}</g>}
+      {est === "militar" && <g><path d="M20,36 C18,12 40,6 62,6 C90,6 104,22 100,50 L93,52 C93,42 90,34 85,30 Q52,20 24,34 Z" fill={cab} /><path d="M34,14 l4,9 M48,10 l2,10 M62,9 l0,10 M76,12 l-2,10 M89,20 l-4,8" fill="none" stroke={escura(cab, 1.7)} strokeWidth={2.2} strokeLinecap="round" /></g>}
+      {pessoa.bone && <g><path d="M20,34 C16,2 44,-6 66,-4 C96,-2 108,18 102,42 Q62,24 20,34 Z" fill={pessoa.bone} /><path d="M24,28 C2,26 -18,34 -22,42 Q4,44 30,36 Q26,30 24,28 Z" fill={escura(pessoa.bone, 0.82)} /><path d="M20,34 C16,2 44,-6 66,-4 C96,-2 108,18 102,42 M20,34 Q62,24 102,42 M24,28 C2,26 -18,34 -22,42 Q4,44 30,36" {...L} strokeWidth={t * 0.85} /></g>}
+      {pessoa.bigode && <path d="M32,82 Q40,77 46,81 Q54,77 61,82 Q54,84 46,83 Q38,85 32,82 Z" fill={cab} />}
       {/* sobrancelhas, olhos, nariz, boca */}
       <path d={k > 1 ? "M24,37 Q31,32 38,37 M56,37 Q66,31 74,38" : "M24,42 Q31,38 38,42 M56,42 Q66,38 74,43"} {...L} strokeWidth={t} />
       {oc && <path d="M80,56 L96,56" stroke={COR.cinza} strokeWidth={3.6} />}{oc && <path d="M42,55 Q46,51 50,55" fill="none" stroke={COR.cinza} strokeWidth={3.6} />}

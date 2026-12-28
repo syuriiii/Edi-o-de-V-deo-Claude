@@ -82,4 +82,34 @@ Papel que já escreve a frase não leva legenda; papel com só rótulos (a folha
 - Na referência as palavras vizinhas se empurram um pouco enquanto a nova entra; aqui cada uma cresce no próprio lugar.
 - Som: `sfx_detect.py` não achou efeito nas entradas; nas pausas há um fundo contínuo que não deu para separar (música ou som de sala).
 - Glitch e poeira da cartela são aproximados.
-- Ainda não foi usado num vídeo de cliente: a tela dividida e o `zoom` foram testados só com a própria referência.
+- A tela dividida foi testada só com a própria referência.
+
+## 9. Variação "melhores momentos" (futebol e dia da turma, ~3 min)
+Vários clipes de celular, narrador atrás da câmera, falas engraçadas + lances + desenhos. Montador: `scripts/melhores_momentos/`.
+
+**Pasta de trabalho** (fora do repositório): `hd/` (clipes 1080×1920 a 30 q/s, sem som), `w48/` (som original 48 kHz), `dfc/` (som limpo no
+DeepFilterNet), `tx/<clipe>.json` (tempo por palavra), `musica/`, `sfx/`, `rot/`. Copie os scripts, preencha `elenco.py` e `edl.py`, rode
+`montar.py` (corta pelo som, tira pausa, alinha a legenda, grava o roteiro) e `mix.py` (nivela frase por frase, abaixa a música na fala e mede).
+`quadros.cjs` tira 1 quadro de cada plano, para conferir tudo antes do render. Com `hd/` grande, faça o bundle sem ele e ligue por atalho em `build/public/hd`.
+
+| Peça do `edl.py` | Para quê |
+|---|---|
+| `V` | fala; `txt` já com o português certo. `papel(...)` cobre um trecho com desenho, `take(...)` cobre com outra imagem |
+| `P` | desenho sozinho: a reação depois da piada (1 a 2 s) |
+| `L` | lance com o som da quadra; deixe **até a jogada acabar** |
+| `exato=(ini, fim)` | corte no vale de som medido; use quando `cortes.py` acusar (torcida ao fundo engana o corte automático) |
+| `sinc=True` | pessoa falando em cena: não tira pausa, para a boca não sair do tempo |
+
+**Cenas** (`Futebol.tsx`, camada `futebol`, `elenco` = pessoas): titulo, organizado, garcom, coach, milagre, placar, passe, caderno, cansado, tv,
+tvnuvem, defesa, tombo, trave, trofeu, escorpiao, briga, bolacara, naovar, sera, temporal, andachuva, guardachuva, buraco.
+Camisas, bonés e cabelos podem fugir das 4 cores: é o que faz a turma se reconhecer.
+
+**Ritmo:** fala → desenho no **fim da frase, na palavra da piada** → próxima fala. Papel ≈ 30% do tempo. O desenho também cobre chicote de
+câmera e imagem borrada. Não repita desenho em piadas diferentes, e confira se ele diz o mesmo que o texto (gol ≠ goleiro defendendo).
+**Som:** voz ~13 dB acima de música + efeitos (medido durante a fala); efeito na entrada do desenho; a música troca quando muda o assunto.
+**Marca:** `marca` no roteiro põe a logo clara no canto (escura no papel); plano `fim` fecha com a logo e a turma desenhada.
+
+**Revisão:** releia a voz já montada (`voz.wav`) com o Whisper e compare com as legendas: foi assim que apareceu palavra que ficou de fora e
+legenda de fala que ninguém ouve. Palavra incerta sai da legenda, não se adivinha. `projeto.py` grava os cortes reais no formato da
+`revisao-final` (rode com `--projeto`); sem ele, chicote de câmera vira alarme falso de corte. Imagem trocada por cima da fala do narrador
+acusa sincronia: meça à parte onde a pessoa fala em cena.

@@ -70,7 +70,7 @@ def dur(f):
 
 def fps_de(f):
     r = saida(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", f])
-    n, d = (r or "30/1").split("/")
+    n, d = (r or "30/1").strip().rstrip(",").split("/")
     return float(n) / float(d)
 
 

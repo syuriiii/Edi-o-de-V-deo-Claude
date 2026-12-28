@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, random } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { Cena, COR, Desenho, EmPe, estrelaPath, Expr, florPath, Folha, Pessoa, Risco } from "./Desenho";
+import { Cena2, Futebol } from "./Futebol";
 // ============================================================
 // Estilo "rabisco-papel" — medido na referência (styles/rabisco-papel/STYLE.md)
 // Fala de câmera + legenda amarela, intercalada com colagem desenhada em papel creme.
@@ -20,15 +21,17 @@ export type Camada = Base & (
   | { tipo: "risco"; para: [number, number]; curva?: number }      // seta fina desenhada de (x,y) até `para`
   | { tipo: "folha"; w: number; titulo: string; riscos?: Risco[]; cai?: boolean }
   | { tipo: "boneco"; h: number; aponta?: number; expr?: Expr }
+  | { tipo: "futebol"; cena: Cena2; w: number; elenco?: Pessoa[] }   // cenas de futebol 600x600 (Futebol.tsx)
   | { tipo: "img"; src: string; w: number }
 );
 type Take = { src: string; in: number; zoom?: number; x?: number; y?: number };  // zoom 1 = cobre; x,y = foco 0..1
 export type Plano = { de: number; ate: number } & (
   | { tipo: "fala"; take: Take } | { tipo: "dividida"; cima: Take; baixo: Take; corte: number }
   | { tipo: "papel"; camadas: Camada[] }
-  | { tipo: "final"; logo?: string; linha1: string; linha2: string; arroba: string; img?: string });
+  | { tipo: "final"; logo?: string; linha1: string; linha2: string; arroba: string; img?: string }
+  | { tipo: "fim"; logo: string; frase?: string; elenco?: Pessoa[]; fundo?: string }); // cartela de encerramento: logo clara + turma desenhada
 export type Roteiro = { fps?: number; dur: number; pessoa?: Pessoa; audio?: string; musica?: string; musicaVol?: number; planos: Plano[];
-  legendas: { de: number; ate: number; w: string }[]; glitch?: number[]; sfx?: { src: string; at: number; vol?: number }[] };
+  legendas: { de: number; ate: number; w: string }[]; marca?: string; glitch?: number[]; sfx?: { src: string; at: number; vol?: number }[] };
 
 export const PASSO = 0.08;                                  // tudo no papel anda a 12,5 q/s (cada pose segura 2 quadros a 25)
 const POP = [0.6, 1.0, 1.08, 1.04];                          // medido em "changing"/"angles"
@@ -72,6 +75,7 @@ const Item: React.FC<{ c: Camada; t: number; pessoa: Pessoa; id: string }> = ({ 
     return <div style={{ position: "absolute", left: c.x, top: c.y + q, transform: `rotate(${(c.rot ?? 0) - q * 0.008}deg)` }}><svg width={c.w} height={h} viewBox="0 0 350 520" style={{ position: "absolute", left: -c.w / 2, top: -h / 2, overflow: "visible" }}><Folha titulo={c.titulo} riscos={c.riscos ?? []} t={t} /></svg></div>; }
   if (c.tipo === "boneco") { const a = c.aponta == null ? 0 : [0, 0.45, 1.08][Math.max(-1, passo(t, c.aponta)) + 0] ?? (passo(t, c.aponta) < 0 ? 0 : 1 + [0, 0.05, 0, -0.05][Math.floor(k / 3) % 4]), w = c.h * 300 / 470;
     return <div style={{ position: "absolute", left: c.x, top: c.y }}><svg width={w} height={c.h} viewBox="0 0 300 470" style={{ position: "absolute", left: -w / 2, top: -c.h / 2, overflow: "visible" }}><EmPe pessoa={pessoa} p={k} braco={a} e={{ olhar: [-4, -3], ...(a ? {} : { boca: "seria" as const }), ...c.expr }} /></svg></div>; }
+  if (c.tipo === "futebol") return em(pop(k), <svg width={c.w} height={c.w} viewBox="0 0 600 600" style={{ position: "absolute", left: -c.w / 2, top: -c.w / 2, overflow: "visible" }}><Futebol d={c.cena} elenco={c.elenco ?? [pessoa]} p={k} id={id} /></svg>);
   if (c.tipo !== "img") return null; // "linha" já virou "palavra" em expande()
   return em(pop(k), <Img src={staticFile(c.src)} style={{ position: "absolute", width: c.w, transform: "translate(-50%,-50%)" }} />);
 };
@@ -127,6 +131,13 @@ const Final: React.FC<{ p: Extract<Plano, { tipo: "final" }>; t: number }> = ({ 
     {p.img && <Img src={staticFile(p.img)} style={{ position: "absolute", left: 175, top: 1105 + (t - p.de) * 4, width: 714, height: 404, boxSizing: "border-box", objectFit: "cover", border: "7px solid #fff", borderRadius: 18 }} />}
   </AbsoluteFill>; };
 
+const Fim: React.FC<{ p: Extract<Plano, { tipo: "fim" }>; t: number }> = ({ p, t }) => { const k = passo(t, p.de + 0.3), k2 = passo(t, p.de + 0.9);
+  return <AbsoluteFill style={{ background: p.fundo ?? "#1D2C78" }}>
+    <Img src={staticFile(p.logo)} style={{ position: "absolute", left: 190, top: 430, width: 700, transform: `scale(${pop(k)})` }} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 760, textAlign: "center", fontFamily: "Rabisco Mao", fontSize: 76, color: "#F9DE74", transform: `scale(${pop(k2)}) rotate(-2deg)` }}>{p.frase}</div>
+    <svg width={840} height={840} viewBox="0 0 600 600" style={{ position: "absolute", left: 120, top: 860, overflow: "visible", transform: `scale(${pop(passo(t, p.de))})` }}><Futebol d="titulo" elenco={p.elenco ?? []} p={Math.max(0, passo(t, p.de))} id="fim" /></svg>
+  </AbsoluteFill>; };
+
 export const Rabisco: React.FC<{ roteiro: Roteiro }> = ({ roteiro: r }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps + 1e-6;
   const plano = r.planos.find((p) => t >= p.de && t < p.ate), leg = r.legendas.find((l) => t >= l.de && t < l.ate);
@@ -135,8 +146,9 @@ export const Rabisco: React.FC<{ roteiro: Roteiro }> = ({ roteiro: r }) => {
       {r.planos.map((p, i) => { const de = Math.round(p.de * fps);
         return <Sequence key={i} from={de} durationInFrames={Math.max(1, Math.round(p.ate * fps) - de)}>
           {p.tipo === "fala" ? <Video k={p.take} h={1920} /> : p.tipo === "dividida" ? <AbsoluteFill><Video k={p.cima} h={p.corte} /><Video k={p.baixo} h={1920 - p.corte} /></AbsoluteFill>
-            : p.tipo === "papel" ? <Papel camadas={p.camadas} t={t} pessoa={r.pessoa ?? {}} n={i} /> : <Final p={p} t={t} />}
+            : p.tipo === "papel" ? <Papel camadas={p.camadas} t={t} pessoa={r.pessoa ?? {}} n={i} /> : p.tipo === "fim" ? <Fim p={p} t={t} /> : <Final p={p} t={t} />}
         </Sequence>; })}
+      {r.marca && plano && plano.tipo !== "fim" && plano.tipo !== "final" && <Img src={staticFile(r.marca)} style={{ position: "absolute", right: 64, top: 130, width: 176, opacity: plano.tipo === "papel" ? 0.55 : 0.8, filter: plano.tipo === "papel" ? "brightness(0)" : "drop-shadow(0 2px 5px rgba(0,0,0,.45))" }} />}
       {leg && <Legenda w={leg.w} y={plano?.tipo === "dividida" ? plano.corte - 44 : 1490} />}
       {(r.glitch ?? []).map((g) => <Glitch key={g} f={Math.floor((t - g) * 25)} />)}
       {r.audio && <Audio src={staticFile(r.audio)} />}
