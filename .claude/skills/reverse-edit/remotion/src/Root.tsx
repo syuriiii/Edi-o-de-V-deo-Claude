@@ -9,6 +9,8 @@ import { Arquivo, arquivoFonts, Roteiro as RoteiroArquivo } from "./arquivo/Arqu
 import arquivoExemplo from "../roteiros/arquivo-exemplo.json";
 import { Espaco, espacoFonts, RoteiroEspaco } from "./espaco/Espaco";
 import espacoDemo from "../roteiros/espaco_demo.json";
+import { Cinetica, cineticaFonts, RoteiroCinetica } from "./cinetica/Cinetica";
+import cineticaDemo from "../roteiros/cinetica-exemplo.json";
 import exemplo from "../roteiros/exemplo.json";
 
 const Gated = (C: React.FC<any>) => (p: any) => <FontGate><C {...p} /></FontGate>;
@@ -25,5 +27,8 @@ export const Root: React.FC = () => (
     {/* estilo palavra-no-espaco: remotion render Espaco out.mp4 --props=roteiro.json */}
     <Composition id="Espaco" component={Espaco} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={espacoDemo as unknown as { roteiro: RoteiroEspaco }}
       calculateMetadata={async ({ props }) => { await espacoFonts; return { durationInFrames: Math.round(props.roteiro.dur * FPS) }; }} />
+    {/* estilo tipografia-cinetica (16:9 ou 9:16, pelo campo "formato" do roteiro) */}
+    <Composition id="Cinetica" component={Cinetica} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={cineticaDemo as unknown as { roteiro: RoteiroCinetica }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await cineticaFonts; const h = r.formato === "16:9", fps = r.fps ?? 30; return { fps, width: h ? 1920 : 1080, height: h ? 1080 : 1920, durationInFrames: Math.round(r.dur * fps) }; }} />
   </>
 );

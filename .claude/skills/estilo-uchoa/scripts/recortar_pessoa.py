@@ -4,9 +4,9 @@ Saída: <projeto>/trabalho/alpha.mp4 (máscara em cinza, 30 fps, mesmo tamanho d
 import sys,os,subprocess,argparse,time,numpy as np,onnxruntime as ort
 ap=argparse.ArgumentParser(); ap.add_argument("projeto")
 ap.add_argument("--modelo",default=os.path.expanduser("~/.cache/estilo-uchoa/rvm_resnet50_fp32.onnx"))
-ap.add_argument("--inicio",default="0"); ap.add_argument("--dur"); ap.add_argument("--saida")
+ap.add_argument("--inicio",default="0"); ap.add_argument("--dur"); ap.add_argument("--saida"); ap.add_argument("--tam",default="1080x1920")   # ex.: 1920x1080 para vídeo deitado
 a=ap.parse_args()
-W,H=1080,1920
+W,H=map(int,a.tam.split('x'))
 so=ort.SessionOptions(); so.intra_op_num_threads=os.cpu_count() or 4
 sess=ort.InferenceSession(a.modelo,so,providers=["CPUExecutionProvider"])
 out=a.saida or os.path.join(a.projeto,"trabalho","alpha.mp4")
