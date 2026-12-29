@@ -1,0 +1,7 @@
+fastapi==0.121.*
+uvicorn==0.38.*
+python-multipart>=0.0.20
+numpy>=2,<3
+soundfile>=0.13
+psutil>=6
+uv>=0.9
