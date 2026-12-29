@@ -56,6 +56,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | `arquivo-ensaio` | narração + fotos e vídeos de arquivo cortados a cada ~0,6 s, legenda mínima no centro, motion na palavra-chave (Reel do xadrez/startups, 16:9 ou 9:16) | composição `Arquivo` + roteiro JSON |
 | `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
 | `depoimento-cinema` | corte de podcast, testemunho ou história emocional: fala + cenas de filme escuras, legenda serifada pequena no centro, destaque dourado ou vermelho no gancho, logo escrita à mão no final (16:9 ou 9:16) | composição `Depoimento` + roteiro JSON |
+| `impacto-pb` | fala curta e forte com virada; Helvetica pesada no centro, preto ↔ branco, estrobo negativo, fotos escuras, golpe grave (vídeo "Pressure") | composição `Impacto` + roteiro JSON |
 | `tipografia-cinetica` | frase curta e forte (15 a 40 s), de podcast ou fala: branco e vermelho, serifa pixelada, contador, recorte P&B com palavra gigante; 9:16 ou 16:9 | composição `Cinetica` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
