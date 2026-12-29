@@ -28,6 +28,8 @@ scripts/
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
   recorte_webm.sh       recorta a pessoa em WebM transparente (texto atrás dela)
   conferir_variedade.py acusa fórmula no roteiro do palavra-no-espaco (ordem copiada, repetição)
+  paleta_cena.py        tira da cena a cor do letreiro, miolo + contorno (letreiro-seriado)
+  rastrear.py           gruda o texto no cenário quando a câmera mexe (letreiro-seriado)
   serifa_cinetica.py    refaz a serifa do estilo tipografia-cinetica a partir da Playfair
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
   quadros.sh            confere quadros do arquivo-ensaio e do piada-visual (COMP=Piada FPS=30) numa folha só (copie para a pasta do projeto)
@@ -61,6 +63,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | `impacto-pb` | fala curta e forte com virada; Helvetica pesada no centro, preto ↔ branco, estrobo negativo, fotos escuras, golpe grave (vídeo "Pressure") | composição `Impacto` + roteiro JSON |
 | `ideia-literal` | pessoa falando e cada frase vira uma cena ao pé da letra ("tipo Todo Mundo Odeia o Chris"): falou dinheiro, cai dinheiro; vermelho e preto, palavra gigante atrás da pessoa, 11 cenas e 8 trocas (Reel da Barsol Media) | composição `Ideia` + roteiro JSON |
 | `tipografia-cinetica` | frase curta e forte (15 a 40 s), de podcast ou fala: branco e vermelho, serifa pixelada, contador, recorte P&B com palavra gigante; 9:16 ou 16:9 | composição `Cinetica` + roteiro JSON |
+| `letreiro-seriado` | ensaio narrado ou fala com cenas inteiras: letra gorda anos 70 com contorno, na cor da própria cena, crescendo letra por letra atrás da pessoa; contorno de adesivo, colagem (vídeo do "Todo Mundo Odeia o Chris"; 16:9 ou 9:16) | composição `Letreiro` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
