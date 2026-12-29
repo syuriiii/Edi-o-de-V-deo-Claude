@@ -217,10 +217,12 @@ def comparar(orig, trat, falas=True):
     # artefato metálico: planura espectral nos trechos de voz (muito tonal/esburacado = metálico)
     from scipy.signal import stft
     def plan(x):
-        _, _, Z = stft(x, SR, nperseg=1024); P = np.abs(Z) ** 2 + 1e-12; e = P.sum(0); v = e > np.percentile(e, 60)
+        fr, _, Z = stft(x, SR, nperseg=1024); P = (np.abs(Z) ** 2 + 1e-12)[(fr > 300) & (fr < 7000)]; e = P.sum(0); v = e > np.percentile(e, 60)
         return float(np.mean(np.exp(np.mean(np.log(P[:, v]), 0)) / np.mean(P[:, v], 0)))
     po, pt = plan(orig), plan(trat); rel['planura_orig'] = round(po, 4); rel['planura_trat'] = round(pt, 4)
-    if pt < po * 0.35: ok = False; rel['falha_metalico'] = True
+    # Ruído AUMENTA a planura; tirar ruído a faz cair, e isso não é "metálico". Por isso o limite usa no máximo a planura
+    # de uma voz limpa (0,009 medido em 300-7000 Hz: limpa 0,009-0,012; tratada boa 0,004-0,008; estragada 0,0003).
+    if pt < min(po, 0.009) * 0.35: ok = False; rel['falha_metalico'] = True
     # finais de frase / respirações: energia nos 150 ms finais de cada trecho de voz (nível casado)
     do, dt = frames_db(orig), frames_db(trat); g = np.median(dt[do > np.percentile(do, 70)] - do[do > np.percentile(do, 70)])
     piso = np.percentile(do, 10); voz = do > piso + 0.4 * (np.percentile(do, 95) - piso)

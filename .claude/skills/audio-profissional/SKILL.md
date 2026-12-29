@@ -43,9 +43,15 @@ Saídas: o arquivo pedido + `*_relatorio.md` (análise, decisão, cada tentativa
    - fala: transcrição Whisper dos dois; fidelidade ≥ 95 % das palavras (nada comido);
    - finais de frase/respirações: energia dos 150 ms finais de cada trecho não pode cair > 14 dB;
    - timbre: LTAS em 1/3 de oitava (200 Hz–5 kHz) com desvio ≤ 9 dB;
-   - metálico/artificial: planura espectral da voz não pode despencar (< 35 % da original).
+   - metálico/artificial: planura espectral da voz (300 Hz–7 kHz) não pode despencar (< 35 % da original, com teto de voz limpa: tirar ruído
+     também baixa a planura, e até 29/12/2026 isso reprovava tratamento bom).
    Reprovou → refaz com wet ×0,7, depois ×0,45; se ainda reprovar, **mantém o original** (só a master).
 6. Mede o resultado final (LUFS/pico) e grava o relatório.
+
+## Voz já misturada com música
+Live, Reel baixado, vídeo sem o projeto: `python3 .claude/skills/audio-profissional/scripts/separar_musica.py video.mp4 --saida pasta` → `voz.wav` e
+`fundo.wav` (Demucs, MIT). Para ruído de gravação continue no `restaurar.py`.
+Limite conhecido: com barulho de rua forte, a trava de "finais de frase" pode reprovar um tratamento bom; ouça o A/B antes de aceitar o wet baixo.
 
 ## Na edição de vídeo (fluxo-rapido / skills de cliente)
 Rode na **voz montada** (depois da decupagem, antes de mixar a música):

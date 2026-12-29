@@ -38,6 +38,10 @@ não os logs nem o `mapa.md` inteiro.
    (`--musica trilha.mp3` se tiver trilha; `--extra "..."` para opções da skill, ex.: `--transicoes 12.3,40.1`).
    Ele renderiza, roda a conferência e a **revisão final** (skill `revisao-final`); só copia para `/home/user/entregas/<nome>/`
    se não houver erro aberto. Bloqueou: corrija (ou justifique o que estiver certo) e rode de novo.
+   **Tempo das palavras:** o `decupar` já acerta cada palavra pelo som (`alinhar_palavras.py`, erro típico de 108 ms → 32 ms), para legenda, destaque
+   e efeito caírem na sílaba. Cópia do original em `palavras_whisper.json`; para pular, `SEM_ALINHAR=1`.
+   **Som além do estilo:** quando o vídeo pede história com som (narrado, motion, suspense, humor), use `efeitos-sonoros` + `direcao-musical` depois
+   do `finalizar` e rode a `revisao-final` de novo no arquivo novo. Em cliente com manual, valem os sons e volumes dele.
    **TAC**: o final é no Remotion (siga o SKILL da TAC) e depois a revisão final: `python3 .claude/skills/revisao-final/scripts/revisar.py <final> --projeto ...`.
    **Sin**: igual à TAC, com `roteiro.json` (SKILL da Sin).
    Música: **pronta da internet**, `python3 $(dirname $E)/buscar_musica.py --estilo lofi --saida ~/projetos/<nome>/trilha`

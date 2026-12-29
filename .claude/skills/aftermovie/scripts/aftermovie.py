@@ -143,6 +143,11 @@ def cmd_musica(P, a):
     y, sr = librosa.load(arq, sr=22050, mono=True); hop = 128; dur_m = len(y) / sr
     tempo, bts = librosa.beat.beat_track(y=y, sr=sr, hop_length=512, units='time', tightness=200)
     tempo = float(np.atleast_1d(tempo)[0])
+    try:    # beat_this acerta mais (teste de 28/12/2026: F 0,987 x 0,902 do librosa, e não confunde 72 com 144 BPM)
+        from beat_this.inference import Audio2Beats
+        b2, _ = Audio2Beats(checkpoint_path='final0', device='cpu', dbn=False)(y, sr); b2 = np.asarray(b2)
+        if len(b2) > 16: bts = b2; tempo = 60 / float(np.median((b2[16:] - b2[:-16]) / 16))
+    except Exception as e: print(f'(beat_this indisponível, usando librosa: {str(e)[:60]})')
     S = np.abs(librosa.stft(y, n_fft=2048, hop_length=hop)); fr = librosa.fft_frequencies(sr=sr, n_fft=2048)
     low = np.log1p(S[(fr >= 30) & (fr <= 150)].sum(0)); lf = np.maximum(0, np.diff(low, prepend=low[0]))
     oe = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)

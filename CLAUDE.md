@@ -81,8 +81,11 @@
 - Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
 - Legenda animada pedida por nome ou "legenda viral" (42 modelos: Neon Pincel, Carmim, Roxo Gigante, Cartaz, Marca-Texto, Etiqueta, Ouro, Carimbo...): skill **`legendas-virais`** (`legendar.py roteiro → previa → render`).
   Leia o `SKILL.md`. Em vídeo de cliente com manual próprio, vale a legenda do manual. Em anúncio/cliente use `SO_LIVRES=1` se não houver licença da serifa.
-- Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**. Efeito sonoro que o estilo não tem: skill **`efeitos-sonoros`**.
+- Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**.
   Ordem: decupagem → zoom → transição → legenda → som. Se o manual do cliente já define transição, zoom ou som, vale o do cliente.
+- **Direção sonora: skill `efeitos-sonoros`** (leia o `DIRECAO.md`): entenda o roteiro antes, todo efeito com um porquê escrito, som da cena antes de som genérico,
+  um só grande momento, silêncio de propósito, nunca um som em cada corte. O rascunho do `som.py propor` nunca vai direto. Sons e volumes do manual do cliente ganham.
+- **Direção musical: skill `direcao-musical`**: a virada da faixa cai no grande momento; música sempre pronta. Faixa do catálogo local (CC BY) exige crédito no post.
 - Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
 - Chamada de evento/futebol com legenda 3D que atravessa a câmera e bola voando ("estilo do festival", "Festinal"): skill **`estilo-festival`**.
