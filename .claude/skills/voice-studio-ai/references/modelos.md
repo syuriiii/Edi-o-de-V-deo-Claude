@@ -42,3 +42,17 @@ Com uma frase curta e voz clonada, também passaram com 100% das palavras: Qwen3
 - As 9 vozes do Qwen Vozes são de falantes de outros idiomas: podem ter sotaque em português.
 
 Direção em texto funciona melhor em inglês: `calm, intimate, documentary tone`.
+
+## Sotaque brasileiro no Qwen (29/12/2026)
+
+O usuário gostou da qualidade do Qwen e do Chatterbox Multilingual, mas o Qwen soou português de Portugal. O Qwen trata "português" como uma língua só e, na clonagem, **copia o sotaque da amostra**. Medido pelos sons (wav2vec2 de fonemas; voz de Portugal = -0,45, vozes brasileiras = +0,15 a +0,21, uma régua com poucas vozes):
+
+| Como | Sotaque |
+|---|---|
+| Qwen Clonagem com amostra criada no próprio Qwen | -0,26 (Portugal) |
+| Qwen Clonagem com amostra do VoxCPM2 que descendia da anterior | -0,07 a -0,15 |
+| Qwen Criação, pedindo sotaque paulistano na descrição | +0,03 a +0,13 |
+| **Qwen Clonagem 1.7B ou 0.6B com amostra da voz Alex do Kokoro** | **+0,19 a +0,21** ("noitchi", "djisse") |
+| Chatterbox Multilingual, com qualquer amostra | +0,15 a +0,21 |
+
+Receita: gere no Kokoro (`pm_alex`, velocidade 0,9) o texto "Bom dia, gente! Ontem de noite, o Tiago me disse uma verdade: de repente, a vida muda de direção. Eu ri, tive vontade de desistir, mas decidi tentar de novo."; em Clonar voz, use esse áudio com essa transcrição e, como dono, "voz sintética do Kokoro"; narre no Qwen Clonagem. Gravação real e autorizada de um brasileiro também serve de amostra. Não use amostra criada no Qwen.
