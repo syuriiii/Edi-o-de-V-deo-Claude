@@ -1,0 +1,25 @@
+{
+ "roteiro": {
+  "dur": 3,
+  "clipes": [],
+  "legendas": [
+   {
+    "t": "sua legenda aqui",
+    "at": 0,
+    "ate": 1.4,
+    "surge": true
+   }
+  ],
+  "destaques": [
+   {
+    "palavra": "palavra",
+    "antes": "a sua",
+    "depois": "em destaque",
+    "at": 1.5,
+    "ate": 3,
+    "x": 0.3,
+    "y": 0.53
+   }
+  ]
+ }
+}

@@ -8,6 +8,8 @@ import { Papel, papelFonts, Roteiro } from "./papel/Papel";
 import { Arquivo, arquivoFonts, Roteiro as RoteiroArquivo } from "./arquivo/Arquivo";
 import arquivoExemplo from "../roteiros/arquivo-exemplo.json";
 import { Espaco, espacoFonts, RoteiroEspaco } from "./espaco/Espaco";
+import { Depoimento, depoimentoFonts, RoteiroDepoimento } from "./depoimento/Depoimento";
+import depoimentoExemplo from "../roteiros/depoimento-exemplo.json";
 import espacoDemo from "../roteiros/espaco_demo.json";
 import exemplo from "../roteiros/exemplo.json";
 
@@ -25,5 +27,8 @@ export const Root: React.FC = () => (
     {/* estilo palavra-no-espaco: remotion render Espaco out.mp4 --props=roteiro.json */}
     <Composition id="Espaco" component={Espaco} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={espacoDemo as unknown as { roteiro: RoteiroEspaco }}
       calculateMetadata={async ({ props }) => { await espacoFonts; return { durationInFrames: Math.round(props.roteiro.dur * FPS) }; }} />
+    {/* estilo depoimento-cinema (16:9 ou 9:16): remotion render Depoimento out.mp4 --props=roteiro.json */}
+    <Composition id="Depoimento" component={Depoimento} width={1920} height={1080} fps={30} durationInFrames={90} defaultProps={depoimentoExemplo as unknown as { roteiro: RoteiroDepoimento }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await depoimentoFonts; const v = r.formato === "9:16", fps = r.fps ?? 30; return { fps, width: v ? 1080 : 1920, height: v ? 1920 : 1080, durationInFrames: Math.round(r.dur * fps) }; }} />
   </>
 );
