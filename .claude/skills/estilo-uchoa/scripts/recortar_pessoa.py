@@ -6,14 +6,14 @@ ap=argparse.ArgumentParser(); ap.add_argument("projeto")
 ap.add_argument("--modelo",default=os.path.expanduser("~/.cache/estilo-uchoa/rvm_resnet50_fp32.onnx"))
 ap.add_argument("--inicio",default="0"); ap.add_argument("--dur"); ap.add_argument("--saida"); ap.add_argument("--tam",default="1080x1920")   # ex.: 1920x1080 para vídeo deitado
 a=ap.parse_args()
-W,H=map(int,a.tam.split('x'))
+W,H=map(int,a.tam.split('x')); FPS=os.environ.get('FPS','30')   # FPS=24 para vídeo de 24 quadros
 so=ort.SessionOptions(); so.intra_op_num_threads=os.cpu_count() or 4
 sess=ort.InferenceSession(a.modelo,so,providers=["CPUExecutionProvider"])
 out=a.saida or os.path.join(a.projeto,"trabalho","alpha.mp4")
 cmd=["ffmpeg","-v","error","-ss",a.inicio,"-i",os.path.join(a.projeto,"bruto.mp4")]+(["-t",a.dur] if a.dur else [])+ \
-    ["-vf",f"fps=30,scale={W}:{H}","-f","rawvideo","-pix_fmt","rgb24","-"]
+    ["-vf",f"fps={FPS},scale={W}:{H}","-f","rawvideo","-pix_fmt","rgb24","-"]
 dec=subprocess.Popen(cmd,stdout=subprocess.PIPE)
-enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","gray","-s",f"{W}x{H}","-r","30","-i","-",
+enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","gray","-s",f"{W}x{H}","-r",FPS,"-i","-",
     "-c:v","libx264","-crf","8","-preset","fast","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
 rec=[np.zeros([1,1,1,1],np.float32)]*4; dr=np.array([0.25],np.float32)   # downsample 0.25 = recomendado p/ 1080p+
 n=0;t0=time.time()
