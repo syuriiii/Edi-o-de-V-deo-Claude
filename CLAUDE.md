@@ -26,6 +26,7 @@
 - Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
   (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
+- **Narração de vídeo sem gravação: o usuário gera a voz no Gemini e manda o arquivo.** Leia o `VOZ-GEMINI.md`: entregue roteiro + prompt, espere o áudio e só então anime. Nunca a voz Kokoro `pf_dora`.
 - **Música: buscar pronta, nunca gerar** (exceto trilha própria que o cliente mandar): internet com licença livre para uso comercial, anotando a fonte
   (`fluxo-rapido/scripts/buscar_musica.py --estilo lofi` ou `buscar_trilha.py listar`), ou a busca do Magnific
   (`estilo-sin/scripts/audio_search.py music "<clima>"`; se der erro 401, avise o editor).
