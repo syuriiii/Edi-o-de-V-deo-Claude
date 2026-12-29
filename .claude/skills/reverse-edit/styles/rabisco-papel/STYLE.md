@@ -117,3 +117,42 @@ acusa sincronia: meça à parte onde a pessoa fala em cena.
 **"Tira só essa parte" com o vídeo já pronto:** não refaça tudo. Ponha o intervalo em quadros em `tirar.json` (`[[918,1036]]`): o `montar.py`
 retira das imagens, legendas, falas e efeitos de uma vez e a música é remixada inteira, sem tranco. A imagem sai do vídeo pronto pulando os
 mesmos quadros. Tire junto o desenho que respondia à fala retirada, senão ele fica sem sentido.
+
+## 10. Várias telas: plano `mural` (2ª referência do mesmo estúdio)
+Referência: vídeo do Digital Spaghetti sobre texto de miniatura (40,3 s, 720×1280, base de 24 q/s, desenho em poses de 2 quadros).
+Código: `remotion/src/rabisco/Mural.tsx`.
+A fala deixa de ser sempre tela cheia: vira **filmagem dentro de moldura desenhada**, sozinha ou com outras telas, sobre fundo colorido.
+
+| Peça | Medido na referência (em 1080×1920) | No roteiro |
+|---|---|---|
+| Fundo | verde `#3F8252` com quadriculado torto claro; vermelho `#EF4239` manchado; vinho `#6F221E` | `fundo` grade, pintado, chuva · `cor` verde, vermelho, vinho, noite |
+| Moldura | ~735×1040 em pé, centro y 760; borda rosa `#A9444A` ou ouro `#E3B341`; sombra dura preta para baixo-direita; cantos fora do esquadro | `moldura` com `w h take cor` · `de` pop, cima, lado |
+| Plaquinha | bolinha + nome em serifada torta em cima à esquerda, X à direita | `nome` |
+| Duas telas | principal deitada + tela pequena por cima do canto de baixo à direita | duas `moldura`, a pequena com `at` maior |
+| Estouro e brilhos | estrela creme saindo **de trás** da moldura, estrelinhas de 4 pontas piscando | `estouro` antes da moldura, `brilhos` |
+| Letreiro | letras recortadas que **saltam de baixo**, 2 por pose, passam do ponto e assentam | `letreiro` (`pula`) |
+| Etiqueta | plaquinha creme à mão com seta | `etiqueta` com `seta: [x, y]` |
+| Volta à mão, barbante | laranja em volta da palavra; barbante amarelo entrando pelos cantos | `circulo`, `barbante` |
+| Cortina | fechada 1 pose, aperta na cintura, sai pelos lados: ~0,75 s | `cortina: true` |
+| Empurrão | cena nova entra da direita levando a velha: 80% → 5% → 0 (2 poses) | `empurra: true` em qualquer plano |
+| Legenda | no mesmo lugar; quem fala em segundo lugar tem legenda **branca** | `cor` na legenda |
+| Dividida | slide em cima (31%) e fala embaixo (69%), por 11 s | plano `dividida` |
+
+**Fontes** (`fontmatch.py`): letreiro Grandstander 900 (0,65 em "WASTE", 0,40 em "FULL": média/baixa; a original é desenhada à mão) · etiqueta Patrick Hand
+(0,55 em "TITLE") · plaquinha Simonetta 900 (0,47: baixa). As três têm acento em português; candidatas sem acento foram descartadas.
+
+**Quando usar cada uma (pela fala, não em rodízio):**
+- apresentar alguém → moldura com plaquinha · "participação especial", revelação → cortina · mostrar detalhe da mesma coisa → três telas
+- "a gravação mostrou" → tela principal + telinha · gol, impacto, título → vermelho com letreiro · chuva, noite → fundo `noite` com `chuva`
+- **lance de jogo continua em tela cheia**: na moldura a bola some. Papel creme continua sendo a piada desenhada.
+- mural ≈ 20 a 25% do tempo em vídeo que já tem papel creme. Cor do fundo muda quando muda o assunto, não a cada corte.
+
+**Cuidados:** a moldura corta a filmagem em pé para ~0,7: ajuste `take.x`/`take.y` olhando **começo, meio e fim** do plano (gente sai do quadro).
+A filmagem segue no tempo real: a boca continua sincronizada. Tela que entra depois já vem tocando no ponto certo.
+
+**Aplicar num vídeo pronto:** `scripts/melhores_momentos/mural.py` (exemplo) troca planos do `video.json` sem mexer na fala nem na duração;
+`trechos.py` lista os quadros que mudaram, para renderizar só eles; `encaixa.py` troca
+esses quadros no vídeo pronto. **Cor:** o Remotion entrega BT.601 full range; ao recodificar é preciso **converter** para BT.709 (o `encaixa.py` faz), não só trocar a etiqueta.
+
+**Lacunas:** cenários ilustrados completos (lixeira na garagem, isca, prato de espaguete) são arte própria da referência; aqui a base é a turma
+desenhada e as peças acima. Objeto pendurado que balança e mão que entra em cena ainda não têm peça pronta.

@@ -3,13 +3,14 @@ import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurr
 import { loadFont } from "@remotion/fonts";
 import { Cena, COR, Desenho, EmPe, estrelaPath, Expr, florPath, Folha, Pessoa, Risco } from "./Desenho";
 import { Cena2, Futebol } from "./Futebol";
+import { CamadaMural, Fundo, Mural, Tom } from "./Mural";
 // ============================================================
 // Estilo "rabisco-papel" — medido na referência (styles/rabisco-papel/STYLE.md)
 // Fala de câmera + legenda amarela, intercalada com colagem desenhada em papel creme.
 // Guiado por roteiro JSON. Canvas 1080x1920. Posições x,y = CENTRO do elemento.
 // ============================================================
 const F = (family: string, file: string, weight: string) => loadFont({ family, url: staticFile(`fonts/${file}`), weight });
-export const rabiscoFonts = Promise.all([F("Nimbus Sans", "NimbusSans-Regular.otf", "400"), F("Poppins", "Poppins-800.ttf", "800"), F("Archivo Black", "ArchivoBlack-400.ttf", "400"), F("Rabisco Mao", "Kalam-400.ttf", "400")]);
+export const rabiscoFonts = Promise.all([F("Nimbus Sans", "NimbusSans-Regular.otf", "400"), F("Poppins", "Poppins-800.ttf", "800"), F("Archivo Black", "ArchivoBlack-400.ttf", "400"), F("Rabisco Mao", "Kalam-400.ttf", "400"), F("Grandstander", "Grandstander-900.ttf", "900"), F("Patrick Hand", "PatrickHand-400.ttf", "400"), F("Simonetta", "Simonetta-900.ttf", "900")]);
 type Cor = keyof typeof COR;
 type Base = { at: number; x: number; y: number; rot?: number; ate?: number };
 export type Camada = Base & (
@@ -25,13 +26,14 @@ export type Camada = Base & (
   | { tipo: "img"; src: string; w: number }
 );
 type Take = { src: string; in: number; zoom?: number; x?: number; y?: number };  // zoom 1 = cobre; x,y = foco 0..1
-export type Plano = { de: number; ate: number } & (
+export type Plano = { de: number; ate: number; empurra?: boolean } & (   // empurra: entra da direita levando a cena anterior
+  | { tipo: "mural"; fundo?: Fundo; cor?: Tom; cortina?: boolean; camadas: (Camada | CamadaMural)[] }
   | { tipo: "fala"; take: Take } | { tipo: "dividida"; cima: Take; baixo: Take; corte: number }
   | { tipo: "papel"; camadas: Camada[] }
   | { tipo: "final"; logo?: string; linha1: string; linha2: string; arroba: string; img?: string }
   | { tipo: "fim"; logo: string; frase?: string; elenco?: Pessoa[]; fundo?: string }); // cartela de encerramento: logo clara + turma desenhada
 export type Roteiro = { fps?: number; dur: number; pessoa?: Pessoa; audio?: string; musica?: string; musicaVol?: number; planos: Plano[];
-  legendas: { de: number; ate: number; w: string }[]; marca?: string; glitch?: number[]; sfx?: { src: string; at: number; vol?: number }[] };
+  legendas: { de: number; ate: number; w: string; cor?: string }[]; marca?: string; glitch?: number[]; sfx?: { src: string; at: number; vol?: number }[] };
 
 export const PASSO = 0.08;                                  // tudo no papel anda a 12,5 q/s (cada pose segura 2 quadros a 25)
 const POP = [0.6, 1.0, 1.08, 1.04];                          // medido em "changing"/"angles"
@@ -105,11 +107,11 @@ const Video: React.FC<{ k: Take; h: number }> = ({ k, h }) => { const { fps } = 
   return <div style={{ position: "relative", width: 1080, height: h, overflow: "hidden", background: "#000" }}><OffthreadVideo muted src={staticFile(k.src)} startFrom={Math.round(k.in * fps)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${(k.x ?? 0.5) * 100}% ${(k.y ?? 0.5) * 100}%`, transform: `scale(${z})`, transformOrigin: `${(k.x ?? 0.5) * 100}% ${(k.y ?? 0.4) * 100}%` }} /></div>; };
 
 // legenda: Poppins 800 amarela, contorno preto e extrusão para baixo-esquerda; troca seca, 1 a 3 palavras
-export const Legenda: React.FC<{ w: string; y: number }> = ({ w, y }) => {
+export const Legenda: React.FC<{ w: string; y: number; cor?: string }> = ({ w, y, cor = "#F9DE74" }) => {
   const st: React.CSSProperties = { position: "absolute", left: 0, right: 0, top: y - 60, height: 120, lineHeight: "120px", textAlign: "center", fontFamily: "Poppins", fontWeight: 800, fontSize: 80, letterSpacing: "0.005em", whiteSpace: "pre" };
   const T = w.toLocaleUpperCase("pt-BR"), E = 14;
   return <>{Array.from({ length: E }, (_, i) => <div key={i} style={{ ...st, color: "#000", WebkitTextStroke: "8px #000", transform: `translate(${-(E - i)}px,${(E - i) * 0.62}px)` }}>{T}</div>)}
-    <div style={{ ...st, color: "#000", WebkitTextStroke: "9px #000" }}>{T}</div><div style={{ ...st, color: "#F9DE74" }}>{T}</div></>;
+    <div style={{ ...st, color: "#000", WebkitTextStroke: "9px #000" }}>{T}</div><div style={{ ...st, color: cor }}>{T}</div></>;
 };
 
 const Glitch: React.FC<{ f: number }> = ({ f }) => { // 6 quadros: faixas estouradas + chiado colorido
@@ -143,13 +145,14 @@ export const Rabisco: React.FC<{ roteiro: Roteiro }> = ({ roteiro: r }) => {
   const plano = r.planos.find((p) => t >= p.de && t < p.ate), leg = r.legendas.find((l) => t >= l.de && t < l.ate);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {r.planos.map((p, i) => { const de = Math.round(p.de * fps);
-        return <Sequence key={i} from={de} durationInFrames={Math.max(1, Math.round(p.ate * fps) - de)}>
-          {p.tipo === "fala" ? <Video k={p.take} h={1920} /> : p.tipo === "dividida" ? <AbsoluteFill><Video k={p.cima} h={p.corte} /><Video k={p.baixo} h={1920 - p.corte} /></AbsoluteFill>
+      {r.planos.map((p, i) => { const de = Math.round(p.de * fps), sai = r.planos[i + 1]?.empurra ? Math.round(PASSO * 2 * fps) : 0;
+        const vai = (q: number) => [0.8, 0.05][q] ?? 0, ke = p.empurra ? vai(passo(t, p.de)) : 0, ks = sai && t >= p.ate - 1e-4 ? vai(passo(t, p.ate)) - 1 : 0; // medido: 80% -> 5% -> 0
+        return <Sequence key={i} from={de} durationInFrames={Math.max(1, Math.round(p.ate * fps) - de) + sai} style={{ transform: `translateX(${(ke + ks) * 1080}px)` }}>
+          {p.tipo === "mural" ? <Mural {...p} t={t} outra={(c, n) => expande([c]).map((q, m) => <Item key={m} c={q} t={t} pessoa={r.pessoa ?? {}} id={`u${i}-${n}-${m}`} />)} /> : p.tipo === "fala" ? <Video k={p.take} h={1920} /> : p.tipo === "dividida" ? <AbsoluteFill><Video k={p.cima} h={p.corte} /><Video k={p.baixo} h={1920 - p.corte} /></AbsoluteFill>
             : p.tipo === "papel" ? <Papel camadas={p.camadas} t={t} pessoa={r.pessoa ?? {}} n={i} /> : p.tipo === "fim" ? <Fim p={p} t={t} /> : <Final p={p} t={t} />}
         </Sequence>; })}
-      {r.marca && plano && plano.tipo !== "fim" && plano.tipo !== "final" && <Img src={staticFile(r.marca)} style={{ position: "absolute", right: 64, top: 130, width: 176, opacity: plano.tipo === "papel" ? 0.55 : 0.8, filter: plano.tipo === "papel" ? "brightness(0)" : "drop-shadow(0 2px 5px rgba(0,0,0,.45))" }} />}
-      {leg && <Legenda w={leg.w} y={plano?.tipo === "dividida" ? plano.corte - 44 : 1490} />}
+      {r.marca && plano && plano.tipo !== "fim" && plano.tipo !== "final" && <Img src={staticFile(r.marca)} style={{ position: "absolute", right: 64, top: 130, width: 176, zIndex: 2, opacity: plano.tipo === "papel" ? 0.55 : 0.8, filter: plano.tipo === "papel" ? "brightness(0)" : "drop-shadow(0 2px 5px rgba(0,0,0,.45))" }} />}
+      {leg && <Legenda w={leg.w} cor={leg.cor} y={plano?.tipo === "dividida" ? plano.corte - 44 : 1490} />}
       {(r.glitch ?? []).map((g) => <Glitch key={g} f={Math.floor((t - g) * 25)} />)}
       {r.audio && <Audio src={staticFile(r.audio)} />}
       {r.musica && <Audio src={staticFile(r.musica)} volume={r.musicaVol ?? 0.3} />}
