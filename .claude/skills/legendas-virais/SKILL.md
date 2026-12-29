@@ -59,6 +59,11 @@ Cada legenda mede o pedaço do vídeo atrás dela: cor que some é clareada dent
 
 Olhe a `previa.jpg` inteira: rosto livre, nada ilegível, português. No vídeo pronto, veja alguns quadros da entrada. Depois siga a `revisao-final`.
 
+## Página para escolher (nome e número)
+
+O usuário escolhe em https://claude.ai/artifact/Q9qunksPZKGAp5vgq44nvE ("42 legendas virais"). O número de lá é a ordem no `modelos.json` e vale em qualquer comando: `--modelo 27` = Cartaz. **Nunca mude a ordem**; legenda nova entra no fim.
+Mudou ou criou legenda: `python3 scripts/catalogo.py PASTA [ids]` e atualize esse mesmo artefato com `PASTA/pg/` (não crie outro).
+
 ## Fontes e licença
 
 As 16 da série E (Cartaz, Marca-Texto, Etiqueta, Contorno, Anotado, Assinado, Capa de Revista, Ouro, Letra 3D, Expandida, Circulado, Cinema, Cromo, Pôr do Sol, Carimbo, Tubo Neon) usam só fontes livres: **primeira opção para cliente e anúncio pago**. O aviso abaixo vale para as antigas.

@@ -24,7 +24,8 @@ def info(v):
     if rot in(90,270): W,H=H,W
     a,b=map(int,x['r_frame_rate'].split('/')); return W,H,a/b,float(s['format']['duration']),x['r_frame_rate']
 def acha(n):
-    k=norm(n)
+    k=norm(n); num=re.fullmatch(r'\D*?(\d+)',str(n).strip()) if not norm(n) in {norm(m['ref']) for m in MOD.values()} else None
+    if num and norm(n) not in {norm(a) for m in MOD.values() for a in m['apelidos']} and 1<=int(num[1])<=len(MOD): return list(MOD)[int(num[1])-1] # número da página das 42
     for i,m in MOD.items():
         if k in {norm(i),norm(m['nome']),norm(m['ref'])}|{norm(a) for a in m['apelidos']}: return i
     c=difflib.get_close_matches(k,[norm(i) for i in MOD]+[norm(m['nome']) for m in MOD.values()],1,.75)
@@ -94,7 +95,9 @@ def dirige(bl,modelo,combo):
         ant=dg
         out.append((f'{m} d={dg}',[('*'+p['t']+'*' if i in ch else p['t']) for i,p in enumerate(l)]))
     return out
+NOMES={'deus','jesus','cristo','senhor','messias','jeova','instagram','tiktok','brasil','universal','natal','google','whatsapp','youtube','facebook'} # nunca perdem a maiúscula
 def limpa(t,minus): 
+    if sem(re.sub(r'\W','',t)) in NOMES: minus=False
     t=re.sub(r'^[\"“”\'«]+|[\"“”\'»,.;:…]+$','',t)
     return t[0].lower()+t[1:] if minus and t[:1].isupper() and not t[1:2].isupper() and len(t)>0 else t
 
