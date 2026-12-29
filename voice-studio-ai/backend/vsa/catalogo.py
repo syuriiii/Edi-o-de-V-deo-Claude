@@ -103,7 +103,7 @@ MODELOS = {
     "qwen-06-base": dict(_QWEN, nome="Qwen3-TTS 0.6B Clonagem", resumo="Clonagem leve a partir de uma amostra curta. Sem direção de emoção.",
         ram_gb=3.4, vram_gb=3, medido=True, recursos=["clonagem"], emocao=0, opcoes=dict(tipo="clone"), vozes=[], controles=[_TEMP(0.9)]),
     "qwen-17-base": dict(_QWEN, nome="Qwen3-TTS 1.7B Clonagem", resumo="Clonagem na versão maior. Sem direção de emoção.",
-        ram_gb=5.3, vram_gb=6, medido=False, recursos=["clonagem"], emocao=0, opcoes=dict(tipo="clone"), vozes=[], controles=[_TEMP(0.9)]),
+        ram_gb=5.5, vram_gb=6, medido=True, recursos=["clonagem"], emocao=0, opcoes=dict(tipo="clone"), vozes=[], controles=[_TEMP(0.9)]),
     "fish-s2-pro": dict(
         nome="Fish Audio S2 Pro", motor="Fish Audio", ambiente="fish", operario="fish", fonte="https://github.com/fishaudio/fish-speech",
         resumo="Modelo de 4 bilhões de parâmetros com marcações de emoção dentro do texto. Exige placa de vídeo grande.",

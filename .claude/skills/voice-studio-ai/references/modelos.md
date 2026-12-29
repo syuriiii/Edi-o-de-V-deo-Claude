@@ -10,7 +10,7 @@
 | `qwen-17-custom` | Qwen3-TTS 1.7B Vozes | Apache 2.0: uso comercial liberado | direção em texto | 9 prontas | 4,5 GB | 5,8 GB | 6 GB |
 | `qwen-17-design` | Qwen3-TTS 1.7B Criação | Apache 2.0: uso comercial liberado | direção em texto | criação por descrição | 4,5 GB | 5,2 GB | 6 GB |
 | `qwen-06-base` | Qwen3-TTS 0.6B Clonagem | Apache 2.0: uso comercial liberado | não tem | clonagem | 2,5 GB | 3,4 GB | 3 GB |
-| `qwen-17-base` | Qwen3-TTS 1.7B Clonagem | Apache 2.0: uso comercial liberado | não tem | clonagem | 4,5 GB | 5,3 GB | 6 GB |
+| `qwen-17-base` | Qwen3-TTS 1.7B Clonagem | Apache 2.0: uso comercial liberado | não tem | clonagem | 4,5 GB | 5,5 GB | 6 GB |
 | `fish-s2-pro` | Fish Audio S2 Pro | Fish Audio Research License: só uso pessoal ou pesquisa | marcações | voz padrão, clonagem | 11,0 GB | não roda | 24 GB |
 
 Memória de placa de vídeo é estimativa: não houve placa para medir. O Fish Audio S2 Pro está integrado pelo código oficial, mas **nunca gerou áudio aqui**, porque pede placa de 24 GB.
@@ -30,6 +30,8 @@ Mesmo roteiro em todos ("Em 25/12/2026, às 19h30, 2 mulheres voltaram para casa
 | VoxCPM2 | voz criada no estúdio | 17,4 s | 4,8 s | 11,6 GB | 100% | 165 |
 
 A espera inclui abrir o modelo quando ele estava fechado. "Palavras reconhecidas" é o Whisper small ouvindo o resultado: mostra se as palavras saíram, não se a voz é bonita. Uma amostra por modelo é pouco para ordenar os que empataram. O Chatterbox V3 Brasil falou rápido e tropeçou em "vinte e seis" e "capítulo" (85% numa geração, 91% na outra): confira sempre os trechos dele com número.
+
+Com uma frase curta e voz clonada, também passaram com 100% das palavras: Qwen3-TTS 1.7B Clonagem (5,5 GB de pico) e Chatterbox Multilingual V3 (6,5 GB).
 
 ## Qual usar
 

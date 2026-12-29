@@ -8,7 +8,7 @@ export const useEstudio = () => useContext(Ctx);
 export function Provedor({ children }) {
   const [cat, setCat] = useState(null), [vozes, setVozes] = useState([]), [tarefas, setTarefas] = useState([]), [recados, setRecados] = useState([]);
   const [tocando, setTocando] = useState(null), [pos, setPos] = useState(0), [dur, setDur] = useState(0), [rodando, setRodando] = useState(false), [fora, setFora] = useState(false);
-  const som = useRef(null), espera = useRef(new Map()), vistas = useRef(new Set());
+  const som = useRef(null), espera = useRef(new Map()), vistas = useRef(null);
   const dizer = useCallback((texto, tipo = "ok") => {
     const id = Math.random();
     setRecados((r) => [...r.slice(-2), { id, texto, tipo }]);
@@ -24,6 +24,7 @@ export function Provedor({ children }) {
     try {
       const ts = await api("/tarefas");
       setTarefas(ts); setFora(false);
+      if (!vistas.current) vistas.current = new Set(ts.filter((t) => t.fim && !espera.current.has(t.id)).map((t) => t.id)); // o que já tinha acabado não vira aviso
       for (const t of ts) if (t.fim && !vistas.current.has(t.id)) {
         vistas.current.add(t.id);
         const fs = espera.current.get(t.id);
