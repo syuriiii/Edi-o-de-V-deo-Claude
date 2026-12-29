@@ -34,7 +34,7 @@ export type RoteiroImpacto = {
 export const TAMANHO = { p: 38, m: 56, g: 91, gg: 103, xg: 152 };
 export const DIM = { "4:3": [1440, 1080], "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080] } as const;
 
-const useU = () => { const { width: W, height: H } = useVideoConfig(); return { W, H, u: H > W ? (W / 960) * 1.25 : H / 720 }; };
+const useU = () => { const { width: W, height: H } = useVideoConfig(); return { W, H, u: H > W ? (W / 960) * 1.5 : H / 720 }; };
 const q = (s: number, fps: number) => Math.round(s * fps);
 
 let ctx: CanvasRenderingContext2D | null = null;

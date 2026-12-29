@@ -2,7 +2,7 @@
 
 Referência: vídeo "Pressure" enviado pelo usuário em 29/12/2026 (27,7 s, 960×720 = 4:3, 30 fps, inglês).
 Código: `remotion/src/impacto/Impacto.tsx` (composição `Impacto`), guiado por roteiro JSON. Sai em 4:3, 9:16, 16:9 ou 1:1.
-Exemplo de sintaxe (não de estrutura): `remotion/roteiros/impacto-exemplo.py` = a referência reconstruída.
+Exemplo de sintaxe (não de estrutura): `remotion/roteiros/impacto-exemplo.py` = a referência reconstruída; `impacto-boxe.py` = exemplo próprio em 9:16.
 
 ## 0. Em uma frase
 Uma fala curta e forte vira texto Helvetica pesado no centro; **nada tem animação de entrada, tudo aparece seco num quadro**;
@@ -92,7 +92,7 @@ Fala de só ~40 palavras em 23 s: as pausas foram abertas de propósito para a m
 6. `npx remotion render src/index.ts Impacto saida.mp4 --props=roteiro.json --crf=16`; golpes em `sfx`; skill `revisao-final`.
 
 Fazendo à mão (CapCut/Premiere): texto sem animação, mesclagem Diferença, uma camada por palavra ou recorte no tempo; camada preta a ~58% sobre a foto; negativo = efeito Inverter por 1 quadro, alternado.
-No 9:16 o texto sobe 25% em relação à largura e nunca passa de 88% dela. Imagem clara demais atrás do texto deixa a Diferença cinza: escureça mais.
+No 9:16 o texto fica 50% maior em relação à largura e nunca passa de 88% dela. Pele ou roupa clara atrás do texto: `escuro` 0,68 a 0,72. Imagem clara demais atrás do texto deixa a Diferença cinza: escureça mais.
 
 ## 7. Não fazer
 Fade, pop, bounce ou slide no texto · cor de destaque · legenda embaixo · emoji ou ícone · foto clara de tela cheia · zoom chamativo · música com batida animada · golpe em todo corte · copiar as fotos, a voz ou a trilha da referência.
@@ -101,5 +101,6 @@ Fade, pop, bounce ou slide no texto · cor de destaque · legenda embaixo · emo
 - Fonte original não confirmada; a livre é um pouco menos larga nas letras. Frases inteiras ficam a 0–7 px (de 960) da posição original, mas a sobreposição das letras é só 0,36 a 0,77, porque os desenhos e os espaços diferem.
 - Giro borrado imitado com 6 cópias; o desfoque original é mais suave e um pouco mais forte no 1º quadro.
 - Som descrito por medição do áudio misturado (voz, trilha e efeitos não foram separados). O tipo exato de cada efeito é interpretação, e ainda não há pacote de sons próprio deste estilo.
-- Cenas `rajada`, `mosaico` e `midia` só foram testadas com fotos; falta um vídeo novo completo com narração em português.
-- 9:16 conferido em 5 quadros; `mosaico`, `rajada` e `estouro` não foram vistos nesse formato.
+- Exemplo próprio feito em 9:16 (15 s, boxe, vídeos livres do Mixkit, português): todas as cenas menos o `cartao`, testado à parte. Foi sem voz e sem música; falta um vídeo completo com fala real.
+- Golpe usado no exemplo: `ominous_boom_phone_mid` da `efeitos-sonoros` (os outros "boom" somem no celular: quase tudo abaixo de 250 Hz). Falta o usuário aprovar o som.
+- Vídeos do exemplo (Mixkit, licença "Free" conferida em 29/12/2026): 4596, 40962, 40276, 40948, 52317.
