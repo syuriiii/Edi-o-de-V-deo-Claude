@@ -67,6 +67,14 @@ Sem legenda corrida: as palavras-chave **são** o título. Uma palavra por títu
 - Encontro Jovem **Retro** se escreve sem acento. Trilha de virada: `trilha_retro.py`.
 - Render longo: faça em pedaços de ~120 quadros, cada um salvo em arquivo, e junte no fim com `concat` (uma queda não perde tudo).
 
+## 7c. Vídeo de livro / Clube do Livro FJU (aprovado em 29/12/2026)
+Exemplo: `exemplos/mais_linda_40_dias/` (Reels de 26 s, "Mais linda em 40 dias"). É referência de lógica, não fórmula: outro livro pede outra metáfora.
+- **A ideia sai do próprio livro**: leia a sinopse e a prévia (Everand, Skeelo) e transforme uma imagem da autora em cena (aqui, o "armário do coração").
+- Paleta e ícones tirados da capa oficial; o vermelho Vox fica só na ênfase. A pessoa da capa salta do livro em 2.5D.
+- Fecha com convite + logo do Clube do Livro + @, e depois a finalização da FJU (skill `marca-fju`, na branch `claude/serene-keller-csceza` enquanto não for para a main).
+- Reels: texto importante entre 12% e 82% da altura (o resto fica sob os botões e a legenda do Instagram).
+- A virada da música cai na entrada do livro. Sem crédito no Magnific: voz Kokoro `pf_dora` (`narra.py`).
+
 ## 8. Engenharia reversa de outro estilo
 1. Rode o script; se a arte estiver dentro de uma moldura, use `--recorte`.
 2. Preencha a tabela da §1: tempo, fala, o que entra, de onde, por quanto tempo, como troca de cena.
