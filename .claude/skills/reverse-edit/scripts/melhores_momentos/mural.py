@@ -14,9 +14,9 @@ tk=lambda c,i,**k:dict(src=f'hd/{c}.mp4',**{'in':i},**k)
 # 0 abertura: quatro telas de uma vez = "melhores momentos" já no primeiro quadro
 M(0,[bri(),mold(tk('183625',22.3,x=.4,y=.1),x=300,y=560,w=400,h=600,rot=-2,cor='ouro'),mold(tk('185630',60),x=785,y=600,w=400,h=600,rot=2),mold(tk('183625',6.2,x=.25,y=.08),x=300,y=1240,w=400,h=440,rot=1.5),mold(tk('183823',4.2),x=785,y=1280,w=400,h=440,rot=-1.5,cor='ouro')])
 # 7 título em letreiro
-M(7,[dict(tipo='barbante'),est(540,1230,900,at=.25),let('melhores',420,150,cor='creme',at=.0),let('momentos',590,176,cor='amarelo',at=.35),eti('(e os piores também)',540,735,at=.95,rot=-2),dict(tipo='futebol',cena='titulo',w=620,x=540,y=1240,at=.3,elenco=[E['joao'],E['black'],E['verde']])],fundo='pintado',cor='vermelho',empurra=True,som=[('whoosh',0,-3)])
+M(7,[dict(tipo='barbante'),est(540,1230,900,at=.25),let('melhores',420,150,cor='creme',at=.0),let('momentos',590,176,cor='amarelo',at=.35),eti('(e os piores também)',540,735,at=.95,rot=-2),dict(tipo='futebol',cena='titulo',w=620,x=540,y=1240,at=.3,elenco=[E['cacheado'],E['black'],E['oculos']])],fundo='pintado',cor='vermelho',empurra=True,som=[('whoosh',0,-3)])
 M(8,[est(120,1080,460),bri(),mold(T(8),nome='nosso mídia')])
-M(14,[dict(tipo='barbante'),est(540,980,980,cor='amarelo'),let('goooool!',470,190,cor='creme'),dict(tipo='futebol',cena='titulo',w=700,x=540,y=1010,at=.1,elenco=[E['promorar'],E['promorar2'],E['promorar']])],fundo='pintado',cor='vermelho',empurra=False)
+M(14,[dict(tipo='barbante'),est(540,980,980,cor='amarelo'),let('goooool!',470,190,cor='creme'),dict(tipo='futebol',cena='titulo',w=700,x=540,y=1010,at=.1,elenco=[E['listrado'],E['listrado'],E['listrado']])],fundo='pintado',cor='vermelho',empurra=False)
 for i in (15,16,17): M(i,[est(990,420,430),bri(),mold(T(i,x=.1,y=.05),nome='Nome')])
 M(21,[bri(at=.8),mold(T(21,y=0),cor='ouro',nome='participação especial')],fundo='pintado',cor='vinho',cortina=True,som=[('brilho',.45,-4)])
 M(36,[est(960,440,460,cor='amarelo'),mold(T(36),cor='ouro'),eti('campeão dos travessões',400,1330,at=.7,rot=-3,size=62)],fundo='pintado',cor='vermelho')

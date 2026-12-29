@@ -27,7 +27,7 @@ export type Camada = Base & (
 );
 type Take = { src: string; in: number; zoom?: number; x?: number; y?: number };  // zoom 1 = cobre; x,y = foco 0..1
 export type Plano = { de: number; ate: number; empurra?: boolean } & (   // empurra: entra da direita levando a cena anterior
-  | { tipo: "mural"; fundo?: Fundo; cor?: Tom; cortina?: boolean; camadas: (Camada | CamadaMural)[] }
+  | { tipo: "mural"; fundo?: Fundo; cor?: Tom; cortina?: boolean; take?: Take; congela?: string; treme?: number; camadas: (Camada | CamadaMural)[] }
   | { tipo: "fala"; take: Take } | { tipo: "dividida"; cima: Take; baixo: Take; corte: number }
   | { tipo: "papel"; camadas: Camada[] }
   | { tipo: "final"; logo?: string; linha1: string; linha2: string; arroba: string; img?: string }
@@ -148,7 +148,7 @@ export const Rabisco: React.FC<{ roteiro: Roteiro }> = ({ roteiro: r }) => {
       {r.planos.map((p, i) => { const de = Math.round(p.de * fps), sai = r.planos[i + 1]?.empurra ? Math.round(PASSO * 2 * fps) : 0;
         const vai = (q: number) => [0.8, 0.05][q] ?? 0, ke = p.empurra ? vai(passo(t, p.de)) : 0, ks = sai && t >= p.ate - 1e-4 ? vai(passo(t, p.ate)) - 1 : 0; // medido: 80% -> 5% -> 0
         return <Sequence key={i} from={de} durationInFrames={Math.max(1, Math.round(p.ate * fps) - de) + sai} style={{ transform: `translateX(${(ke + ks) * 1080}px)` }}>
-          {p.tipo === "mural" ? <Mural {...p} t={t} outra={(c, n) => expande([c]).map((q, m) => <Item key={m} c={q} t={t} pessoa={r.pessoa ?? {}} id={`u${i}-${n}-${m}`} />)} /> : p.tipo === "fala" ? <Video k={p.take} h={1920} /> : p.tipo === "dividida" ? <AbsoluteFill><Video k={p.cima} h={p.corte} /><Video k={p.baixo} h={1920 - p.corte} /></AbsoluteFill>
+          {p.tipo === "mural" ? <AbsoluteFill style={p.treme != null && t >= p.treme && t < p.treme + 0.32 ? { transform: `translate(${[22, -18, 12, -7][passo(t, p.treme)] ?? 0}px,${[-14, 16, -8, 5][passo(t, p.treme)] ?? 0}px) scale(1.03)` } : undefined}>{p.take && <AbsoluteFill><Video k={p.take} h={1920} /></AbsoluteFill>}{p.congela && <AbsoluteFill style={{ overflow: "hidden" }}><Img src={staticFile(p.congela)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(1) contrast(1.15)", transform: `scale(${[1, 1.1, 1.06][passo(t, p.de)] ?? 1.06})` }} /></AbsoluteFill>}<Mural {...p} nu={!!(p.take || p.congela)} t={t} outra={(c, n) => expande([c]).map((q, m) => <Item key={m} c={q} t={t} pessoa={r.pessoa ?? {}} id={`u${i}-${n}-${m}`} />)} /></AbsoluteFill> : p.tipo === "fala" ? <Video k={p.take} h={1920} /> : p.tipo === "dividida" ? <AbsoluteFill><Video k={p.cima} h={p.corte} /><Video k={p.baixo} h={1920 - p.corte} /></AbsoluteFill>
             : p.tipo === "papel" ? <Papel camadas={p.camadas} t={t} pessoa={r.pessoa ?? {}} n={i} /> : p.tipo === "fim" ? <Fim p={p} t={t} /> : <Final p={p} t={t} />}
         </Sequence>; })}
       {r.marca && plano && plano.tipo !== "fim" && plano.tipo !== "final" && <Img src={staticFile(r.marca)} style={{ position: "absolute", right: 64, top: 130, width: 176, zIndex: 2, opacity: plano.tipo === "papel" ? 0.55 : 0.8, filter: plano.tipo === "papel" ? "brightness(0)" : "drop-shadow(0 2px 5px rgba(0,0,0,.45))" }} />}

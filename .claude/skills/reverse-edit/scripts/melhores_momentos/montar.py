@@ -33,7 +33,7 @@ def alinha(c,txt,a,b):
     return [(t,x[0],x[1]) for t,x in zip(toks,T)]
 def fad(x,i=.012,o=.05):
     x=x.copy(); a,b=int(i*SR),int(o*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); return x
-planos=[];leg=[];sfx=[];mus=[("MUSICA1",0)];voz=[];amb=[];t=0.0;rel=[]
+planos=[];leg=[];sfx=[];mus=[];voz=[];amb=[];t=0.0;rel=[]
 def cam(p,at):
     cs=[dict(tipo="futebol",cena=p["cena"],elenco=[E[k] for k in p["el"]],at=at,x=540,y=p["y"],w=p["w"])] if p["cena"] else []
     for y,ps in p["linhas"]:
@@ -45,12 +45,26 @@ def papel(p,a,b):
     for _,ps in p["linhas"]:
         for q in ps:
             if q["dt"]>0 : sfx.append(("pop",a+q["dt"],-5))
-def video(c,vin,a,b,zoom=1,y=.5,vel=1):
-    planos.append(dict(tipo="fala",de=a,ate=b,take={"src":f"hd/{c}.mp4","in":round(vin,3),"zoom":zoom,"y":y,"vel":vel}))
+def video(c,vin,a,b,zoom=1,y=.5,vel=1,x=.5):
+    if isinstance(zoom,tuple): zoom,x,y=zoom
+    planos.append(dict(tipo="fala",de=a,ate=b,take={"src":f"hd/{c}.mp4","in":round(vin,3),"zoom":zoom,"x":x,"y":y,"vel":vel}))
+def mural(m,a,b,sync=None):
+    import copy
+    cam=copy.deepcopy(m["cam"])
+    for c in cam:
+        c["at"]=round(a+c.get("at",0),3)
+        if c.get("take")=="sync": c["take"]=dict(src=sync[0],**{"in":round(sync[1],3)})
+        elif isinstance(c.get("take"),dict) and "png" in c["take"]: c["src"]=c.pop("take")["png"]
+    p=dict(tipo="mural",de=a,ate=b,fundo=m["fundo"],cor=m["cor"],camadas=cam,**{k:v for k,v in m["x"].items() if k!="trm"})
+    if "trm" in m["x"]: p["treme"]=round(a+m["x"]["trm"],3)
+    if m["sobre"]: p["take"]=dict(src=sync[0],**{"in":round(sync[1],3)})
+    if m["congela"]: p["congela"]=m["congela"]
+    planos.append(p); sfx.extend((n,a+d,g) for n,d,g in m["som"])
 R=lambda x:round(x*FPS)/FPS
 for s in EDL:
     if isinstance(s,str): mus.append((s,t)); continue
-    if s["t"]=="F": planos.append(dict(tipo="fim",de=t,ate=t+s["d"],logo="fju.png",frase=s.get("frase","até a próxima!"),elenco=list(E.values())[:3])); sfx+= [("apito",t,0),("pop",t+.35,0),("torcida",t+.4,-3)]; t+=s["d"]; continue
+    if s["t"]=="F": planos.append(dict(tipo="fim",de=t,ate=t+s["d"],logo="fju.png",frase=s.get("frase","até a próxima!"),elenco=[E[e] for e in s["elenco"]] if "elenco" in s else list(E.values())[:3])); sfx+= [("apito",t,0),("pop",t+.35,0),("torcida",t+.4,-3)]; t+=s["d"]; continue
+    if s["t"]=="PM": mural(s["m"],t,R(t+s["d"])); t=R(t+s["d"]); continue
     if s["t"]=="P":
         papel(s,t,R(t+s["d"])); sfx+=[(n,t+dt,g) for n,dt,g in s["extra"]]; t=R(t+s["d"]); continue
     c=s["clip"]
@@ -91,7 +105,11 @@ for s in EDL:
         if v["k"]=="papel":
             papel(v,x,y)
             if not v["leg"]: esc.append((x,y))
-        else: video(v["clip"],v["vin"],x,y,v["zoom"],v["y"])
+        elif v["k"]=="mural":
+            mural(v,x,y,(f"hd/{c}.mp4",a+x-t))
+            if not v["leg"]: esc.append((x,y))
+        elif v["k"]=="zoom": video(c,a+x-t,x,y,v["zoom"],v["y"],1,v["x"])
+        else: video(v["clip"],v["vin"],x,y,v["zoom"],v["y"],1,v["x"])
         cur=y
     if cur<fim-.01: video(c,a+cur-t,cur,fim,s["zoom"])
     sfx+=[(n,f(x),q) for n,x,q in s["sfx"]]
@@ -120,6 +138,9 @@ if os.path.exists('tirar.json'):                 # intervalos [ini,fim) em quadr
         for r in rel: r["ini"],r["fim"]=an(r["ini"]),an(r["fim"])
         sfx[:]=[(n,an(q),g) for n,q,g in sfx if not dentro(q)]; mus[:]=[(n,an(q)) for n,q in mus]
         voz[:]=[(s_,an(q)) for s_,q in voz if not dentro(q)]; amb[:]=[(s_,an(q),k,z) for s_,q,k,z in amb if not dentro(q)]; t-=D
+for n,q,g in sfx:
+    if n=="MUDO": mus.append((n,q))
+sfx=[z for z in sfx if z[0]!="MUDO"]; mus.sort(key=lambda z:z[1])
 DUR=t; N=int(DUR*SR)+SR
 V=np.zeros(N,'f4');A=np.zeros(N,'f4');S=np.zeros(N,'f4');Mu=np.zeros(N,'f4')
 def poe(B,x,at): i=int(at*SR); x=x[:max(0,N-i)]; B[i:i+len(x)]+=x
@@ -131,15 +152,16 @@ for x,at,k,lance in amb:
 sf.write('voz_bruta.wav',V,SR); sf.write('amb.wav',A,SR)
 def mp3(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; return np.frombuffer(r,'f4').copy()
-LIM=dict(trovao=2.6,torcida=2.6,torcida_curta=2.2,fanfarra=2.8,disco=1.1,falha_xilofone=2.6,passarinho=1.6,queda=1.1,brilho=1.8,conquista=1.8,chute2=.7,pop=.4)
+LIM=dict(grilo=1.5,sino=1.6,trombone=1.6,piano_falha=2.2,risada_palma=2.2,torcida_grito=1.6,metal=.6,camera=.6,whoosh=.7,whoosh2=.7,trovao=2.6,torcida=2.6,torcida_curta=2.2,fanfarra=2.8,disco=1.1,falha_xilofone=2.6,passarinho=1.6,queda=1.1,brilho=1.8,conquista=1.8,chute2=.7,pop=.4)
 for n,at,g in sfx:
     x=mp3(f'sfx/{n}.mp3'); k=np.argmax(np.abs(x)>.02*np.abs(x).max()); x=x[k:k+int(LIM.get(n,3)*SR)]
     r=np.sqrt(np.convolve(x**2,np.ones(4800)/4800,'same').max()); poe(S,fad(x*(10**((-27+g)/20)/r),.002,.15 if len(x)>SR else .03),at)
 for i,(m,at) in enumerate(mus):
+    if MUS[m] is None: continue
     n,ini=MUS[m]; fimm=mus[i+1][1] if i+1<len(mus) else DUR+.6; x=mp3(f'musica/{n}.mp3')[int(ini*SR):]; k=int((fimm-at)*SR)
     corpo=x[:-int(6*SR)]
     if len(corpo)<k: x=np.concatenate([corpo]*(k//len(corpo)+1))
-    x=x[:k]; x*=10**(-26/20)/np.sqrt(np.mean(x**2)); poe(Mu,fad(x,.05,.12 if i+1<len(mus) else 1.2),at)
+    x=x[:k]; x*=10**(-26/20)/np.sqrt(np.mean(x[np.abs(x)>1e-4]**2)); poe(Mu,fad(x,.05,.06 if i+1<len(mus) else 1.2),at)
 sf.write('sfx.wav',S,SR); sf.write('mus.wav',Mu,SR)
 json.dump(rel,open('rel.json','w'),ensure_ascii=False,indent=0)
 json.dump({"roteiro":dict(fps=FPS,dur=round(DUR,3),planos=planos,legendas=leg,marca="fju.png")},open('rot/video.json','w'),ensure_ascii=False)

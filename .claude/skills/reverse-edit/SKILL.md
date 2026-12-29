@@ -47,7 +47,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | Estilo | Quando usar | Render |
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
-| `rabisco-papel` | pessoa falando (podcast, entrevista, aula) intercalada com colagem desenhada à mão em papel creme: personagem, marca-texto, setas, legenda amarela com sombra. Também **melhores momentos / dia de jogo** com a turma desenhada (seção 9 do STYLE) e **várias telas em molduras** sobre fundo colorido, cortina e letreiro (seção 10) | composição `Rabisco` + roteiro JSON |
+| `rabisco-papel` | pessoa falando (podcast, entrevista, aula) intercalada com colagem desenhada à mão em papel creme: personagem, marca-texto, setas, legenda amarela com sombra. Também **melhores momentos / dia de jogo** com a turma desenhada (seção 9 do STYLE) e **várias telas em molduras** sobre fundo colorido, cortina e letreiro (seção 10) e **minissérie em episódios** com cartelas, quadro congelado e etiqueta que desmente a fala (seção 11) | composição `Rabisco` + roteiro JSON |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.

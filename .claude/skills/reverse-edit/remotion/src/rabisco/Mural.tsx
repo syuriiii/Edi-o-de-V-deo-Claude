@@ -91,11 +91,11 @@ const Cortina: React.FC<{ k: number }> = ({ k }) => { if (k > 11) return null;
   const lado = <g transform={`translate(${-sai},0)`}>{tira(0, N, "#F0533F", "f")}{Array.from({ length: N }, (_, i) => [tira(i + 0.62, i + 0.8 + random(`cz${i}`) * 0.12, "#C2342F", `m${i}`), tira(i + 0.06, i + 0.24 + random(`cp${i}`) * 0.24, TOM.preto, `p${i}`)])}</g>;
   return <svg width={1080} height={1920} style={{ position: "absolute" }}><g filter="url(#gm)">{lado}<g transform="translate(1080,0) scale(-1,1)">{lado}</g></g></svg>; };
 
-export const Mural: React.FC<{ camadas: any[]; fundo?: Fundo; cor?: Tom; cortina?: boolean; de: number; t: number; outra: (c: any, i: number) => React.ReactNode }> = ({ camadas, fundo = "grade", cor = "verde", cortina, de, t, outra }) => {
+export const Mural: React.FC<{ camadas: any[]; fundo?: Fundo; cor?: Tom; cortina?: boolean; nu?: boolean; de: number; t: number; outra: (c: any, i: number) => React.ReactNode }> = ({ camadas, fundo = "grade", cor = "verde", cortina, nu, de, t, outra }) => {
   const k = Math.max(0, ps(t, de)), s = Math.floor(k / 2) % 3, novas = ["moldura", "letreiro", "etiqueta", "estouro", "brilhos", "circulo", "barbante"];
-  return <AbsoluteFill style={{ background: TOM[cor], overflow: "hidden" }}>
+  return <AbsoluteFill style={{ background: nu ? undefined : TOM[cor], overflow: "hidden" }}>
     <svg width={0} height={0} style={{ position: "absolute" }}><Grao id="gm" s={s} /></svg>
-    <FundoM f={fundo} cor={TOM[cor]} s={s} k={k} />
+    {!nu && <FundoM f={fundo} cor={TOM[cor]} s={s} k={k} />}
     {camadas.map((c, i) => novas.includes(c.tipo) ? <Peca key={i} c={c} t={t} id={`m${i}${c.x}${c.w}`} /> : <AbsoluteFill key={i} style={{ filter: "url(#gm)" }}>{outra(c, i)}</AbsoluteFill>)}
     {cortina && <Cortina k={k} />}
   </AbsoluteFill>; };

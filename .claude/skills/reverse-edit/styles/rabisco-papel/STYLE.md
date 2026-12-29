@@ -156,3 +156,24 @@ esses quadros no vídeo pronto. **Cor:** o Remotion entrega BT.601 full range; a
 
 **Lacunas:** cenários ilustrados completos (lixeira na garagem, isca, prato de espaguete) são arte própria da referência; aqui a base é a turma
 desenhada e as peças acima. Objeto pendurado que balança e mão que entra em cena ainda não têm peça pronta.
+
+## 11. Variação "minissérie em episódios" (sobras engraçadas)
+Para falas soltas, sem história entre elas: agrupe por assunto e dê a cada grupo um **episódio** com cartela, desenho e música próprios.
+Modelo: `scripts/melhores_momentos/edl_episodios.py` (use como `edl.py`; os outros scripts são os mesmos da seção 9).
+
+| Peça | Como pedir | Quando |
+|---|---|---|
+| Cartela de episódio | `ep(n, nome, cor, cena, elenco, som)`, 1,75 s, entra empurrando | abre cada assunto; cor de fundo diferente em cada uma |
+| Peças por cima da filmagem | `mural(..., sobre="sync")` com `cir` e `eti` | a etiqueta **desmente ou comenta** a fala ("tá salvando" → "(sentado)") |
+| Quadro congelado P&B | `PM(..., congela="hd/quadro.png")` + círculo e seta | apontar o absurdo que passou sem ninguém ver |
+| Tremida | `trm=segundo` no `PM` | impacto do letreiro (trovão, veredito) |
+| Soco de zoom | `zz(ini, fim, zoom, x, y)` | última palavra da piada, no mesmo take |
+| Silêncio cômico | efeito `MUDO` | a música para, sobra o grilo ou o disco arranhado; volta no próximo `"MUSICAx"` |
+
+**Cenas novas** (`Futebol.tsx`): maonabola, tatica, muralha, suspeito, canela, dicionario, mapa, bolha.
+
+**A graça é a resposta da edição**, não o desenho repetindo a frase: contradizer, levar ao pé da letra, contar (3º, 4º, 5º batendo no
+número falado) ou dar veredito. No máximo uma resposta por fala.
+**Corte:** `cortes.py` acusa as bordas; `vale.py` mostra o nível a cada 20 ms em volta de cada ponta, para mover até o vale. `reouve.py`
+transcreve cada fala da voz montada e compara com a legenda. Outra pessoa falando junto no começo da frase: entre depois dela.
+**Cuidado:** placa de carro fica fora do quadro (zoom ou desenho por cima); brinque com a situação, nunca com o corpo de quem aparece.
