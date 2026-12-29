@@ -9,6 +9,8 @@ import { Arquivo, arquivoFonts, Roteiro as RoteiroArquivo } from "./arquivo/Arqu
 import arquivoExemplo from "../roteiros/arquivo-exemplo.json";
 import { Espaco, espacoFonts, RoteiroEspaco } from "./espaco/Espaco";
 import espacoDemo from "../roteiros/espaco_demo.json";
+import { Impacto, impactoFonts, DIM, RoteiroImpacto } from "./impacto/Impacto";
+import impactoDemo from "../roteiros/impacto-demo.json";
 import exemplo from "../roteiros/exemplo.json";
 
 const Gated = (C: React.FC<any>) => (p: any) => <FontGate><C {...p} /></FontGate>;
@@ -25,5 +27,8 @@ export const Root: React.FC = () => (
     {/* estilo palavra-no-espaco: remotion render Espaco out.mp4 --props=roteiro.json */}
     <Composition id="Espaco" component={Espaco} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={espacoDemo as unknown as { roteiro: RoteiroEspaco }}
       calculateMetadata={async ({ props }) => { await espacoFonts; return { durationInFrames: Math.round(props.roteiro.dur * FPS) }; }} />
+    {/* estilo impacto-pb: remotion render Impacto out.mp4 --props=roteiro.json (formato 4:3, 9:16, 16:9 ou 1:1) */}
+    <Composition id="Impacto" component={Impacto} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={impactoDemo as unknown as { roteiro: RoteiroImpacto }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await impactoFonts; const [width, height] = DIM[r.formato ?? "9:16"]; return { width, height, durationInFrames: Math.round(r.dur * 30) }; }} />
   </>
 );
