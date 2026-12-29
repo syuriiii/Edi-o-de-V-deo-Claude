@@ -1,0 +1,1 @@
+{"roteiro":{"dur":3,"formato":"9:16","cenas":[{"de":0,"ate":1.5,"fundo":{"tipo":"preto"},"textos":[{"linhas":[[{"t":"a","at":0.1},{"t":"ideia","at":0.2},{"t":"vira","at":0.5}]]}]},{"de":1.5,"ate":3,"fundo":{"tipo":"branco"},"entra":"estrobo","textos":[{"linhas":[[{"t":"AQUI","at":1.7}]],"tam":"xg"}]}]}}
