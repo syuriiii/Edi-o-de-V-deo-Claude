@@ -17,6 +17,8 @@ import { Cinetica, cineticaFonts, RoteiroCinetica } from "./cinetica/Cinetica";
 import cineticaDemo from "../roteiros/cinetica-exemplo.json";
 import { Letreiro, letreiroFonts, DIM_LETREIRO, RoteiroLetreiro } from "./letreiro/Letreiro";
 import letreiroDemo from "../roteiros/letreiro-exemplo.json";
+import { Ideia, ideiaFonts, RoteiroIdeia } from "./ideia/Ideia";
+import ideiaDemo from "../roteiros/ideia-exemplo.json";
 import exemplo from "../roteiros/exemplo.json";
 
 const Gated = (C: React.FC<any>) => (p: any) => <FontGate><C {...p} /></FontGate>;
@@ -45,5 +47,8 @@ export const Root: React.FC = () => (
     {/* estilo letreiro-seriado: remotion render Letreiro out.mp4 --props=roteiro.json (16:9, 9:16, 1:1 ou 4:5) */}
     <Composition id="Letreiro" component={Letreiro} width={1920} height={1080} fps={24} durationInFrames={72} defaultProps={letreiroDemo as unknown as { roteiro: RoteiroLetreiro }}
       calculateMetadata={async ({ props: { roteiro: r } }) => { await letreiroFonts; const [width, height] = DIM_LETREIRO[r.formato ?? "16:9"], fps = r.fps ?? 24; return { fps, width, height, durationInFrames: Math.round(r.dur * fps) }; }} />
+    {/* estilo ideia-literal: remotion render Ideia out.mp4 --props=roteiro.json (24 fps, 9:16) */}
+    <Composition id="Ideia" component={Ideia} width={1080} height={1920} fps={24} durationInFrames={90} defaultProps={ideiaDemo as unknown as { roteiro: RoteiroIdeia }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await ideiaFonts; const fps = r.fps ?? 24; return { fps, durationInFrames: Math.round(r.dur * fps) }; }} />
   </>
 );

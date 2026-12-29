@@ -112,7 +112,7 @@ Cor igual em todas as cenas · letreiro repetindo a legenda ao mesmo tempo · te
 - `segue` acompanha posição, escala e giro, não perspectiva: parede muito de lado fica aproximada.
 - Mixagem descrita por medição. O exemplo usa voz sintética de prova; falta um vídeo completo com fala real.
 - 9:16 testado de ponta a ponta com cenas **deitadas** cortadas: funciona em cena aberta, cartela, colagem e no final; com rosto em close o letreiro cobre testa e olhos ("a tia", "o tio", "piada"). No vertical use filmagem vertical ou cena aberta, ou deixe o close só com legenda.
-- Um estilo irmão, da mesma família de referência, pode existir com o nome `piada-visual` (corte que comenta a fala com meme e boneco). Este aqui é o do **letreiro dentro da cena**.
+- Estilo irmão: `ideia-literal` (cada frase vira uma cena ao pé da letra, vermelho e preto). Este aqui é o do **letreiro colorido dentro da cena**.
 
 ## 11. Créditos do exemplo
 Vídeos: Coverr (10 cenas de jantar e cozinha) e Mixkit 4760 e 3806, licença "Free" conferida em 29/12/2026. Música: "Got Funk", Kevin MacLeod (incompetech.com), **CC BY 4.0: exige crédito na publicação**.

@@ -1,0 +1,861 @@
+{
+"roteiro": {
+"dur": 17.88,
+"fps": 24,
+"cenas": [
+{
+"tipo": "fala",
+"recorte": "luxo/p0.webm",
+"ini": 0.2,
+"estudio": "vermelho",
+"de": 0,
+"ate": 0.96,
+"py": 60,
+"pz": 0.9,
+"cam": [
+{
+"t": 0,
+"z": 1.25,
+"y": 120
+},
+{
+"t": 0,
+"z": 1.02,
+"y": 0,
+"dur": 0.6
+}
+],
+"objetos": [
+{
+"tipo": "dinheiro",
+"t": 0.55
+}
+],
+"textos": [
+{
+"tipo": "serifa",
+"p": "você",
+"x": 110,
+"y": 130,
+"t": 0.05,
+"tam": 96,
+"frente": true
+},
+{
+"tipo": "serifa",
+"p": "tá",
+"x": 150,
+"y": 225,
+"t": 0.4,
+"tam": 96,
+"frente": true
+},
+{
+"tipo": "bloco",
+"p": "GASTANDO",
+"x": 540,
+"y": 150,
+"t": 0.56,
+"tam": 560,
+"estica": 1.12,
+"entra": "cresce",
+"cantos": true,
+"contorno": true
+}
+]
+},
+{
+"tipo": "poster",
+"entra": "negativo",
+"de": 0.96,
+"ate": 1.9,
+"img": "luxo/edit1.jpg",
+"numero": "1000",
+"tNumero": 0.96,
+"forte": "mil",
+"tForte": 1.0,
+"bloco": "REAIS",
+"tBloco": 1.18,
+"laco": "em vídeo",
+"tLaco": 1.42,
+"miudo": "todo mês, sem ninguém ver",
+"lado": "ORÇAMENTO"
+},
+{
+"tipo": "chao",
+"entra": "raio",
+"de": 1.9,
+"ate": 3.187,
+"imgs": [
+"luxo/cam1.jpg",
+"luxo/foto1.jpg",
+"luxo/edit1.jpg",
+"luxo/ny1.jpg",
+"luxo/olho1.jpg",
+"luxo/rio1.jpg",
+"luxo/sala1.jpg",
+"luxo/sp1.jpg",
+"luxo/ted1.jpg",
+"luxo/vo1.jpg"
+],
+"palavras": [
+{
+"p": "QUE",
+"t": 1.96,
+"col": -1,
+"lin": -1
+},
+{
+"p": "NINGUÉM",
+"t": 2.18,
+"col": -1,
+"lin": 0,
+"tam": 300
+},
+{
+"p": "ASSISTE",
+"t": 2.42,
+"col": -1,
+"lin": 1,
+"tam": 300
+}
+]
+},
+{
+"tipo": "fala",
+"entra": "recorte-negativo",
+"recorte": "luxo/p0.webm",
+"ini": 3.4,
+"estudio": "vermelho",
+"de": 3.187,
+"ate": 5.672,
+"py": 40,
+"cam": [
+{
+"t": 3.187,
+"z": 1.0
+},
+{
+"t": 3.98,
+"z": 1.18,
+"y": -60,
+"dur": 0.6
+}
+],
+"objetos": [
+{
+"tipo": "ponteiro",
+"t": 4.63,
+"ate": 5.622,
+"x": 540,
+"y": 1500,
+"raio": 370
+}
+],
+"textos": [
+{
+"tipo": "arco",
+"p": "a pessoa",
+"x": 520,
+"y": 760,
+"t": 3.35,
+"raio": 450,
+"ini": -168,
+"tam": 104,
+"sai": 4.08
+},
+{
+"tipo": "arco",
+"p": "decide",
+"x": 520,
+"y": 760,
+"t": 3.67,
+"raio": 450,
+"ini": -84,
+"tam": 104,
+"cor": "v",
+"sai": 4.08
+},
+{
+"tipo": "serifa",
+"p": "nos",
+"x": 150,
+"y": 1010,
+"t": 3.97,
+"tam": 92,
+"frente": true
+},
+{
+"tipo": "assina",
+"p": "primeiros",
+"x": 140,
+"y": 1070,
+"t": 4.13,
+"tam": 170,
+"frente": true
+},
+{
+"tipo": "bloco",
+"p": "3",
+"x": 620,
+"y": 1010,
+"t": 4.59,
+"tam": 520,
+"frente": true
+},
+{
+"tipo": "laco",
+"p": "segundos",
+"x": 330,
+"y": 1440,
+"t": 4.83,
+"tam": 165,
+"frente": true,
+"rot": -5
+}
+]
+},
+{
+"tipo": "fala",
+"recorte": "luxo/p0.webm",
+"ini": 5.6,
+"estudio": "petroleo",
+"de": 5.672,
+"ate": 7.068,
+"py": 60,
+"px": 30,
+"pz": 0.92,
+"cam": [
+{
+"t": 5.672,
+"z": 1.12
+},
+{
+"t": 5.672,
+"z": 1.0,
+"dur": 1.2
+}
+],
+"objetos": [
+{
+"tipo": "fotos",
+"t": 5.722,
+"x": 560,
+"y": 170,
+"imgs": [
+"luxo/sp1.jpg",
+"luxo/sala1.jpg",
+"luxo/ny1.jpg"
+],
+"quebra": 6.482
+},
+{
+"tipo": "luz",
+"pts": [
+[
+5.822,
+-40,
+1700
+],
+[
+6.122,
+300,
+1560
+],
+[
+6.322,
+900,
+1180
+],
+[
+6.482,
+860,
+560
+],
+[
+6.672,
+540,
+420
+],
+[
+6.922,
+200,
+300
+],
+[
+7.068,
+-60,
+120
+]
+]
+}
+],
+"textos": [
+{
+"tipo": "arco",
+"p": "imagem",
+"x": 540,
+"y": 960,
+"t": 5.782,
+"raio": 440,
+"ini": 168,
+"baixo": true,
+"tam": 96,
+"frente": true,
+"sai": 7.068
+},
+{
+"tipo": "arco",
+"p": "parada",
+"x": 540,
+"y": 960,
+"t": 6.062,
+"raio": 440,
+"ini": 92,
+"baixo": true,
+"tam": 96,
+"cor": "v",
+"frente": true,
+"sai": 7.068
+},
+{
+"tipo": "grossa",
+"p": "cansa",
+"x": 300,
+"y": 1400,
+"t": 6.502,
+"tam": 170,
+"frente": true
+}
+]
+},
+{
+"tipo": "galeria",
+"entra": "chicote",
+"de": 7.068,
+"ate": 7.851,
+"imgs": [
+"luxo/olho1.jpg",
+"luxo/pol1.jpg",
+"luxo/foto1.jpg"
+],
+"bloco": "IDEIA",
+"tBloco": 7.311,
+"forte": "boa",
+"tForte": 7.551,
+"serifa": "mas",
+"tSerifa": 7.191,
+"gira": 7.351
+},
+{
+"tipo": "tvs",
+"entra": "flash",
+"de": 7.851,
+"ate": 8.471,
+"telas": [
+"luxo/cam.mp4",
+"luxo/olho.mp4",
+"luxo/sp.mp4",
+"luxo/foto.mp4"
+],
+"recorte": "luxo/p0.webm",
+"ini": 7.2,
+"py": 90,
+"pz": 0.86,
+"cam": [
+{
+"t": 7.851,
+"z": 1.3,
+"y": -60
+},
+{
+"t": 8.201,
+"z": 1.02,
+"dur": 0.6
+}
+],
+"textos": [
+{
+"tipo": "bloco",
+"p": "PRENDE",
+"x": 540,
+"y": 130,
+"t": 7.871,
+"tam": 560,
+"estica": 1.05,
+"contorno": true
+}
+]
+},
+{
+"tipo": "fala",
+"entra": "flash",
+"recorte": "luxo/p0.webm",
+"ini": 1.6,
+"estudio": "vermelho",
+"de": 8.471,
+"ate": 10.202,
+"py": 70,
+"pz": 0.92,
+"cam": [
+{
+"t": 8.471,
+"z": 1.15
+},
+{
+"t": 8.471,
+"z": 1.0,
+"dur": 1.4
+},
+{
+"t": 9.501,
+"z": 1.09,
+"dur": 0.25
+}
+],
+"objetos": [
+{
+"tipo": "dinheiro",
+"t": 9.481,
+"modo": "cai",
+"n": 34,
+"frente": true
+},
+{
+"tipo": "dinheiro",
+"t": 9.481,
+"modo": "cai",
+"n": 20
+}
+],
+"textos": [
+{
+"tipo": "limpa",
+"p": "falou",
+"x": 110,
+"y": 200,
+"t": 8.591,
+"tam": 92,
+"sai": 9.481
+},
+{
+"tipo": "bloco",
+"p": "DINHEIRO?",
+"x": 540,
+"y": 300,
+"t": 8.811,
+"tam": 470,
+"estica": 1.1,
+"entra": "acende",
+"sai": 9.481
+},
+{
+"tipo": "bloco",
+"p": "CAI",
+"x": 540,
+"y": 170,
+"t": 9.481,
+"tam": 640,
+"entra": "cresce",
+"cantos": true,
+"contorno": true
+}
+]
+},
+{
+"tipo": "filme",
+"de": 10.202,
+"ate": 11.148,
+"cima": {
+"p": "FALOU",
+"t": 10.302
+},
+"meio": {
+"t": 10.422
+},
+"baixo": {
+"p": "CÂMERA?",
+"t": 10.582
+}
+},
+{
+"tipo": "objeto",
+"de": 11.148,
+"ate": 11.968,
+"entra": "raio",
+"src": "luxo/cam.mp4",
+"textos": [
+{
+"tipo": "tarja",
+"p": "entra",
+"x": 70,
+"y": 560,
+"t": 11.228,
+"tam": 104,
+"rot": -10
+},
+{
+"tipo": "tarja",
+"p": "a câmera",
+"x": 420,
+"y": 1240,
+"t": 11.428,
+"tam": 112,
+"rot": -6,
+"cor": "b"
+}
+]
+},
+{
+"tipo": "fala",
+"entra": "recorte-negativo",
+"recorte": "luxo/p0.webm",
+"ini": 4.2,
+"estudio": "vermelho",
+"de": 11.968,
+"ate": 12.724,
+"py": 110,
+"pz": 0.86,
+"cam": [
+{
+"t": 11.968,
+"z": 1.06
+},
+{
+"t": 11.968,
+"z": 1,
+"dur": 0.8
+}
+],
+"objetos": [
+{
+"tipo": "mapa",
+"t": 12.164,
+"uf": "SP",
+"x": 560,
+"y": 570,
+"w": 820
+},
+{
+"tipo": "selos",
+"x": 250,
+"y": 1420,
+"itens": [
+{
+"p": "São Paulo",
+"s": "SP",
+"t": 12.304
+}
+]
+}
+],
+"textos": [
+{
+"tipo": "neon",
+"p": "São Paulo",
+"x": 210,
+"y": 170,
+"t": 12.204,
+"tam": 140
+}
+]
+},
+{
+"tipo": "fala",
+"recorte": "luxo/p0.webm",
+"ini": 8.1,
+"estudio": "petroleo",
+"de": 12.724,
+"ate": 13.612,
+"py": 110,
+"pz": 0.86,
+"cam": [
+{
+"t": 12.724,
+"z": 1.12
+},
+{
+"t": 12.724,
+"z": 1,
+"dur": 0.8
+}
+],
+"objetos": [
+{
+"tipo": "mapa",
+"t": 12.864,
+"uf": "BA",
+"x": 560,
+"y": 560,
+"w": 700
+},
+{
+"tipo": "selos",
+"x": 250,
+"y": 1420,
+"itens": [
+{
+"p": "São Paulo",
+"s": "SP",
+"t": 12.004
+},
+{
+"p": "Bahia",
+"s": "BA",
+"t": 13.054
+}
+]
+}
+],
+"textos": [
+{
+"tipo": "neon",
+"p": "Bahia",
+"x": 320,
+"y": 120,
+"t": 12.944,
+"tam": 160
+}
+]
+},
+{
+"tipo": "papel",
+"entra": "barras",
+"de": 13.612,
+"ate": 14.282,
+"imgs": [
+"luxo/sp.mp4",
+"luxo/olho.mp4",
+"luxo/foto.mp4"
+],
+"tira": [
+{
+"p": "cada",
+"t": 13.682
+},
+{
+"p": "palavra",
+"t": 13.822
+}
+]
+},
+{
+"tipo": "tiras",
+"entra": "rasgo",
+"de": 14.282,
+"ate": 15.25,
+"imgs": [
+{
+"src": "luxo/olho1.jpg",
+"foco": "66% 50%"
+},
+{
+"src": "luxo/p11.jpg",
+"foco": "58% 40%"
+},
+{
+"src": "luxo/foto1.jpg",
+"foco": "74% 50%"
+}
+],
+"textos": [
+{
+"tipo": "laco",
+"p": "vira uma",
+"x": 590,
+"y": 110,
+"t": 14.282,
+"tam": 130,
+"cor": "p"
+},
+{
+"tipo": "bloco",
+"p": "CENA",
+"x": 780,
+"y": 240,
+"t": 14.642,
+"tam": 400,
+"cor": "p"
+}
+]
+},
+{
+"tipo": "fim",
+"de": 15.25,
+"ate": 17.88,
+"marca": "IDEIA LITERAL",
+"tMarca": 15.74,
+"linhas": [
+"falou, apareceu"
+],
+"textos": [
+{
+"tipo": "limpa",
+"p": "edição com",
+"x": 330,
+"y": 800,
+"t": 15.3,
+"tam": 80,
+"sai": 15.8
+}
+]
+}
+],
+"voz": "luxo/voz.wav",
+"musica": "luxo/musica.mp3",
+"musicaIni": 12.6,
+"musicaVol": 0.32,
+"sfx": [
+{
+"t": 0.16,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 0.84,
+"src": "sons/ideia/glitch_cut.mp3",
+"vol": 0.8
+},
+{
+"t": 1.18,
+"src": "sons/ideia/pop.mp3",
+"vol": 0.45
+},
+{
+"t": 1.56,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 2.18,
+"src": "sons/ideia/pop.mp3",
+"vol": 0.45
+},
+{
+"t": 2.42,
+"src": "sons/ideia/pop.mp3",
+"vol": 0.45
+},
+{
+"t": 3.067,
+"src": "sons/ideia/glitch_cut.mp3",
+"vol": 0.8
+},
+{
+"t": 3.75,
+"src": "sons/ideia/swish_pop.mp3",
+"vol": 0.7
+},
+{
+"t": 4.19,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 5.472,
+"src": "sons/ideia/whoosh.mp3",
+"vol": 0.95
+},
+{
+"t": 6.482,
+"src": "sons/ideia/spark.mp3",
+"vol": 0.5
+},
+{
+"t": 6.642,
+"src": "sons/ideia/spark.mp3",
+"vol": 0.5
+},
+{
+"t": 6.802,
+"src": "sons/ideia/spark.mp3",
+"vol": 0.5
+},
+{
+"t": 6.818,
+"src": "sons/ideia/whoosh.mp3",
+"vol": 0.95
+},
+{
+"t": 7.071,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 7.731,
+"src": "sons/ideia/glitch_cut.mp3",
+"vol": 0.8
+},
+{
+"t": 8.721,
+"src": "sons/ideia/riser_hit.mp3",
+"vol": 0.75
+},
+{
+"t": 10.302,
+"src": "sons/ideia/pop_run.mp3",
+"vol": 0.45
+},
+{
+"t": 10.582,
+"src": "sons/ideia/pop_run.mp3",
+"vol": 0.45
+},
+{
+"t": 10.748,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 11.228,
+"src": "sons/ideia/pop.mp3",
+"vol": 0.45
+},
+{
+"t": 11.208,
+"src": "sons/ideia/swish_pop.mp3",
+"vol": 0.7
+},
+{
+"t": 11.848,
+"src": "sons/ideia/glitch_cut.mp3",
+"vol": 0.8
+},
+{
+"t": 11.974,
+"src": "sons/ideia/whoosh.mp3",
+"vol": 0.95
+},
+{
+"t": 12.654,
+"src": "sons/ideia/whoosh.mp3",
+"vol": 0.95
+},
+{
+"t": 13.462,
+"src": "sons/ideia/swish_pop.mp3",
+"vol": 0.7
+},
+{
+"t": 13.822,
+"src": "sons/ideia/pop.mp3",
+"vol": 0.45
+},
+{
+"t": 14.032,
+"src": "sons/ideia/whoosh.mp3",
+"vol": 0.95
+},
+{
+"t": 14.242,
+"src": "sons/ideia/whoosh_hit.mp3",
+"vol": 1
+},
+{
+"t": 15.24,
+"src": "sons/ideia/logo_sting.mp3",
+"vol": 1
+}
+]
+}
+}
