@@ -1,0 +1,5 @@
+- Capa e retrato: "Mais linda em 40 dias", Nanda Bezerra (Unipro), imagem oficial da loja Skeelo
+- Mão com o livro: arte FJU Norte SP enviada pelo cliente
+- Logo Clube do Livro Online: miniatura oficial do YouTube Força Jovem Universal
+- Guarda-roupa (Kast): Cleveland Museum of Art 2019.59, CC0
+- Música: Dreaming Big (Mixkit, licença livre). Voz: Kokoro pf_dora (Apache 2.0)
