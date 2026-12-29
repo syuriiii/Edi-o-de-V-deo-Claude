@@ -30,9 +30,10 @@ scripts/
   conferir_variedade.py acusa fórmula no roteiro do palavra-no-espaco (ordem copiada, repetição)
   serifa_cinetica.py    refaz a serifa do estilo tipografia-cinetica a partir da Playfair
   focus_point.py        acha o sujeito (rostos/corpo/saliência) → reenquadramento vertical
-  quadros.sh            confere quadros do estilo arquivo-ensaio numa folha só (copie para a pasta do projeto)
+  quadros.sh            confere quadros do arquivo-ensaio e do piada-visual (COMP=Piada FPS=30) numa folha só (copie para a pasta do projeto)
   conferir_arquivo.py   acusa fórmula no roteiro do arquivo-ensaio (contra os vídeos já feitos)
-  mixar_arquivo.py      mixagem do arquivo-ensaio sem renderizar de novo
+  conferir_piada.py     acusa fórmula e cena sem piada no roteiro do piada-visual
+  mixar_arquivo.py      mixagem do arquivo-ensaio e do piada-visual sem renderizar de novo
   sfx_detect.py         acha trilha de fundo + whoosh/hit/riser e se caem no corte
   audio_search.py       busca/baixa efeitos sonoros e música
 styles/<estilo>/STYLE.md      manual de cada referência (+ evidence/)
@@ -54,6 +55,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 |---|---|---|
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
 | `arquivo-ensaio` | narração + fotos e vídeos de arquivo cortados a cada ~0,6 s, legenda mínima no centro, motion na palavra-chave (Reel do xadrez/startups, 16:9 ou 9:16) | composição `Arquivo` + roteiro JSON |
+| `piada-visual` | narração com humor (explicação, opinião, curiosidade): cada frase vira uma piada na tela, no jeito de *Todo Mundo Odeia o Chris*; boneco de traço, meme, manchete, jogo, texto seco na palavra-chave (vídeo "O dólar", 16:9 ou 9:16) | composição `Piada` + roteiro JSON |
 | `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
 | `depoimento-cinema` | corte de podcast, testemunho ou história emocional: fala + cenas de filme escuras, legenda serifada pequena no centro, destaque dourado ou vermelho no gancho, logo escrita à mão no final (16:9 ou 9:16) | composição `Depoimento` + roteiro JSON |
 | `impacto-pb` | fala curta e forte com virada; Helvetica pesada no centro, preto ↔ branco, estrobo negativo, fotos escuras, golpe grave (vídeo "Pressure") | composição `Impacto` + roteiro JSON |

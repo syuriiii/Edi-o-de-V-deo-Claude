@@ -15,6 +15,8 @@ import { Impacto, impactoFonts, DIM, RoteiroImpacto } from "./impacto/Impacto";
 import impactoDemo from "../roteiros/impacto-demo.json";
 import { Cinetica, cineticaFonts, RoteiroCinetica } from "./cinetica/Cinetica";
 import cineticaDemo from "../roteiros/cinetica-exemplo.json";
+import { Piada, piadaFonts, RoteiroPiada } from "./piada/Piada";
+import piadaExemplo from "../roteiros/piada-exemplo.json";
 import exemplo from "../roteiros/exemplo.json";
 
 const Gated = (C: React.FC<any>) => (p: any) => <FontGate><C {...p} /></FontGate>;
@@ -40,5 +42,8 @@ export const Root: React.FC = () => (
     {/* estilo tipografia-cinetica (16:9 ou 9:16, pelo campo "formato" do roteiro) */}
     <Composition id="Cinetica" component={Cinetica} width={W} height={H} fps={FPS} durationInFrames={90} defaultProps={cineticaDemo as unknown as { roteiro: RoteiroCinetica }}
       calculateMetadata={async ({ props: { roteiro: r } }) => { await cineticaFonts; const h = r.formato === "16:9", fps = r.fps ?? 30; return { fps, width: h ? 1920 : 1080, height: h ? 1080 : 1920, durationInFrames: Math.round(r.dur * fps) }; }} />
+    {/* estilo piada-visual (16:9 ou 9:16): remotion render Piada out.mp4 --props=roteiro.json */}
+    <Composition id="Piada" component={Piada} width={1920} height={1080} fps={30} durationInFrames={90} defaultProps={piadaExemplo as unknown as { roteiro: RoteiroPiada }}
+      calculateMetadata={async ({ props: { roteiro: r } }) => { await piadaFonts; const v = r.formato === "9:16"; return { width: v ? 1080 : 1920, height: v ? 1920 : 1080, durationInFrames: Math.round(r.dur * 30) }; }} />
   </>
 );
