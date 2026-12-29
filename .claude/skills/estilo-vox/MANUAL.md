@@ -73,7 +73,9 @@ Exemplo: `exemplos/mais_linda_40_dias/` (Reels de 26 s, "Mais linda em 40 dias")
 - Paleta e ícones tirados da capa oficial; o vermelho Vox fica só na ênfase. A pessoa da capa salta do livro em 2.5D.
 - Fecha com convite + logo do Clube do Livro + @, e depois a finalização da FJU (skill `marca-fju`, na branch `claude/serene-keller-csceza` enquanto não for para a main).
 - Reels: texto importante entre 12% e 82% da altura (o resto fica sob os botões e a legenda do Instagram).
-- A virada da música cai na entrada do livro. Sem crédito no Magnific: voz Kokoro `pf_dora` (`narra.py`).
+- A virada da música cai na entrada do livro. **Nunca a voz Kokoro `pf_dora`**: o cliente achou horrível (29/12/2026). Sem crédito no Magnific, dê o prompt para ele gerar a voz no Gemini (AI Studio, voz única, direção em português do Brasil) e mandar o arquivo.
+- **Trocar a voz sem refazer as cenas** (`ancora.py` → `roteiro2.py` → `som2.py` → `mixa2.py`): casa as palavras da voz nova com as da antiga; cada ação roda na velocidade normal em cima da palavra e a sobra vai para as pausas. Recalcule também a virada da música e os efeitos.
+- Som da v2: ambiência de sala leve na voz, música e efeitos abrindo espaço durante a fala (voz ~8 a 10 dB à frente), sons da cena (armário, coração, papel, caneta, sinos).
 
 ## 8. Engenharia reversa de outro estilo
 1. Rode o script; se a arte estiver dentro de uma moldura, use `--recorte`.
