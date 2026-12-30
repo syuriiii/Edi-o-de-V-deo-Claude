@@ -1,0 +1,289 @@
+{
+ "fala": "fala.mp4",
+ "virada": "#88",
+ "blocos": [
+  {
+   "t": "pergunta *rápida*",
+   "fundo": "fala",
+   "larg": 360,
+   "alt": 150,
+   "y": 615,
+   "zoom": 1
+  },
+  {
+   "t": "se eu te *desse*",
+   "fundo": "papel",
+   "larg": 395,
+   "alt": 195,
+   "y": 600
+  },
+  {
+   "t": "*um* [=círculo]",
+   "larg": 200,
+   "alt": 208,
+   "y": 640,
+   "circulo": {
+    "palavra": 1
+   }
+  },
+  {
+   "t": "e pedisse pra você *desenhar* // *qualquer* coisa nele",
+   "larg": 456,
+   "alt": 136,
+   "vao": 478,
+   "y": 636,
+   "circulo": {
+    "y": 640
+   },
+   "desenhos": [
+    "globo",
+    "relogio",
+    "roda",
+    "sorriso",
+    "basquete",
+    "urso",
+    "pizza",
+    "gato",
+    "sol"
+   ],
+   "desenhos_espera": 10,
+   "desenhos_passo": 4
+  },
+  {
+   "t": "o que você *desenharia?*",
+   "larg": 486,
+   "alt": [
+    123,
+    286
+   ],
+   "y": 615
+  },
+  {
+   "t": "esse é o",
+   "fundo": "fala"
+  },
+  {
+   "t": "teste de *Torrance*",
+   "larg": 506,
+   "alt": 150,
+   "y": 620
+  },
+  {
+   "t": "e é o teste de criatividade"
+  },
+  {
+   "t": "mais *usado* [=no] [=mundo] [=inteiro]",
+   "larg": 325,
+   "alt": 152,
+   "y": 640,
+   "icone": {
+    "nome": "globo",
+    "palavra": 3,
+    "raio": 240,
+    "y": 358
+   }
+  },
+  {
+   "t": "o objetivo é avaliar",
+   "fundo": "papel",
+   "y": 512
+  },
+  {
+   "t": "o quão *original*",
+   "larg": 463,
+   "alt": [
+    165,
+    322
+   ],
+   "y": 615
+  },
+  {
+   "t": "são suas *ideias*",
+   "larg": 330,
+   "alt": [
+    230,
+    330
+   ],
+   "recorte": {
+    "img": "rosto.png",
+    "corte": 0.22,
+    "ate": 0.9,
+    "larg": 440,
+    "y": 590
+   },
+   "topo_texto": 470
+  },
+  {
+   "t": "e o quão *imaginativo*",
+   "larg": 540,
+   "alt": 212,
+   "y": 628
+  },
+  {
+   "t": "*você é* [=uma]",
+   "larg": 490,
+   "alt": 215,
+   "y": 640
+  },
+  {
+   "t": "pesquisadora analisou mais de",
+   "fundo": "fala"
+  },
+  {
+   "t": "*[300K=300 mil]*",
+   "larg": 610,
+   "alt": 400,
+   "y": 285,
+   "atras": true
+  },
+  {
+   "t": "desses testes nos Estados Unidos e"
+  },
+  {
+   "t": "até 1998 a imaginação das pessoas [vinham=vinha] evoluindo",
+   "topo": "topo.jpg"
+  },
+  {
+   "t": "cada vez *mais*",
+   "cor": "branco",
+   "larg": 235,
+   "alt": 150,
+   "y": 626,
+   "segue_topo": true
+  },
+  {
+   "t": "até que nos últimos vinte anos isso"
+  },
+  {
+   "t": "começou a *declinar*",
+   "larg": 270,
+   "alt": 95,
+   "y": 600,
+   "zoom": 1
+  },
+  {
+   "t": "mas"
+  },
+  {
+   "t": "me responde *quando*",
+   "fundo": "papel",
+   "larg": 436,
+   "alt": 165,
+   "y": 600
+  },
+  {
+   "t": "que você *parou*",
+   "larg": 418,
+   "alt": 200,
+   "y": 600
+  },
+  {
+   "t": "de lidar com seu *tédio*",
+   "larg": 400,
+   "alt": 222,
+   "y": 610
+  },
+  {
+   "t": "transformando [uma=uma]",
+   "fundo": "midia",
+   "midia": "up.mp4",
+   "y": 202,
+   "junta": true
+  },
+  {
+   "t": "[transformando uma=] *NUVeM* // em um *ASTRONAUTA*",
+   "midia": "nuvem.mp4",
+   "fonte": "tema",
+   "larg": 500,
+   "alt": 88,
+   "y": 600,
+   "vao": 600
+  },
+  {
+   "t": "e direcionou toda sua *curiosidade*",
+   "midia": "celular.mp4",
+   "cor": "branco",
+   "cor_pequena": "branco",
+   "larg": 534,
+   "alt": 135,
+   "y": 600
+  },
+  {
+   "t": "pra um *algoritmo*",
+   "midia": "celular.mp4",
+   "de": 1.7333333333333334,
+   "cor_pequena": "branco",
+   "larg": 540,
+   "alt": 150,
+   "y": 620
+  },
+  {
+   "t": "na minha visão o problema não é que a gente consome conteúdo o problema é que a gente",
+   "fundo": "fala"
+  },
+  {
+   "t": "parou de ser *artista*",
+   "larg": 366,
+   "alt": 142,
+   "y": 640
+  },
+  {
+   "t": "e aí faz *com que*",
+   "fundo": "papel",
+   "larg": 470,
+   "alt": [
+    162,
+    262
+   ],
+   "y": 620
+  },
+  {
+   "t": "a gente *veja*",
+   "larg": 372,
+   "alt": 250,
+   "y": 640
+  },
+  {
+   "t": "*as coisas*",
+   "larg": 540,
+   "alt": 165,
+   "y": 640
+  },
+  {
+   "t": "só como elas são",
+   "y": 480
+  },
+  {
+   "t": "e não como elas poderiam *ser*",
+   "larg": 500,
+   "alt": 436,
+   "y": 645
+  },
+  {
+   "t": "então",
+   "fundo": "fala"
+  },
+  {
+   "t": "olha pra esse *círculo*",
+   "larg": 420,
+   "alt": 157,
+   "y": 610
+  },
+  {
+   "t": "de *novo*",
+   "larg": 530,
+   "alt": 300,
+   "y": 245,
+   "atras": true
+  },
+  {
+   "t": "e me fala"
+  },
+  {
+   "t": "o que você *enxerga?*",
+   "larg": 456,
+   "alt": 150,
+   "y": 620
+  }
+ ]
+}
