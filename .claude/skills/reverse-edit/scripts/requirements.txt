@@ -2,3 +2,5 @@ faster-whisper
 opencv-python-headless<5
 numpy
 pillow
+shapely
+fonttools

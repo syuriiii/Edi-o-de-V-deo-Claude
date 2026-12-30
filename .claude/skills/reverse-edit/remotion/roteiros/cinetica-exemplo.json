@@ -1,0 +1,275 @@
+{
+ "roteiro": {
+  "formato": "9:16",
+  "fps": 30,
+  "dur": 13,
+  "musica": "trilha.mp3",
+  "musicaVol": 0.46,
+  "cenas": [
+   {
+    "tipo": "cartao",
+    "de": 0,
+    "ate": 2,
+    "entra": "negativo",
+    "src": "um.mp4",
+    "escala": 0.74,
+    "dx": 40,
+    "pontos": {
+     "x": 430,
+     "y": 900
+    },
+    "textos": [
+     {
+      "t": "Um",
+      "f": "serifa",
+      "caixa": true,
+      "pixel": 4,
+      "de": 0,
+      "x": 320,
+      "y": 850,
+      "tam": 120
+     },
+     {
+      "t": "dia",
+      "de": 0.27,
+      "x": 500,
+      "y": 838,
+      "tam": 150
+     },
+     {
+      "t": "tem",
+      "de": 0.5,
+      "x": 300,
+      "y": 945,
+      "tam": 84
+     },
+     {
+      "t": "só",
+      "de": 0.7,
+      "x": 720,
+      "y": 930,
+      "tam": 100
+     },
+     {
+      "t": "24",
+      "f": "negrito",
+      "cor": "verm",
+      "de": 0.87,
+      "x": 200,
+      "y": 1120,
+      "tam": 270,
+      "prof": 1.25
+     },
+     {
+      "t": "horas.",
+      "f": "serifa",
+      "cor": "#fff",
+      "pixel": 5,
+      "de": 1.07,
+      "x": 640,
+      "y": 1125,
+      "tam": 255,
+      "prof": 1.12
+     }
+    ]
+   },
+   {
+    "tipo": "numero",
+    "de": 2,
+    "ate": 5,
+    "inicio": 41250,
+    "fim": 86400,
+    "para": 4,
+    "tam": 300,
+    "unidade": "segundos",
+    "tUnidade": 3.6
+   },
+   {
+    "tipo": "palavras",
+    "de": 5,
+    "ate": 8,
+    "textos": [
+     {
+      "t": "Digamos",
+      "entra": "varre",
+      "de": 5.4,
+      "ate": 5.75,
+      "x": 560,
+      "y": 960,
+      "tam": 190
+     },
+     {
+      "t": "que",
+      "de": 5.75,
+      "ate": 6,
+      "x": 540,
+      "y": 955,
+      "tam": 190
+     },
+     {
+      "t": "você",
+      "de": 6,
+      "ate": 6.2,
+      "x": 540,
+      "y": 950,
+      "tam": 190
+     },
+     {
+      "t": "ganhe",
+      "de": 6.2,
+      "ate": 6.5,
+      "x": 540,
+      "y": 965,
+      "tam": 190
+     },
+     {
+      "t": "cada",
+      "entra": "varre",
+      "de": 6.5,
+      "x": 560,
+      "y": 790,
+      "tam": 190
+     },
+     {
+      "t": "segundo",
+      "f": "media",
+      "cor": "verm",
+      "de": 6.75,
+      "x": 560,
+      "y": 945,
+      "tam": 190
+     },
+     {
+      "t": "menos",
+      "de": 7,
+      "x": 560,
+      "y": 1090,
+      "tam": 190
+     },
+     {
+      "t": "um.",
+      "de": 7.3,
+      "x": 560,
+      "y": 1225,
+      "tam": 190
+     }
+    ]
+   },
+   {
+    "tipo": "recorte",
+    "de": 8,
+    "ate": 10,
+    "entra": "negativo",
+    "src": "dois.mp4",
+    "rec": "dois_rec.webm",
+    "video": {
+     "x": -60,
+     "y": 770,
+     "w": 1200,
+     "h": 675
+    },
+    "painel": {
+     "x": 70,
+     "y": 985,
+     "w": 940,
+     "h": 460
+    },
+    "gigante": {
+     "t": "perdeu",
+     "tam": 430,
+     "x": 540,
+     "y": 905
+    },
+    "textos": [
+     {
+      "t": "Você",
+      "f": "media",
+      "de": 8.1,
+      "x": 370,
+      "y": 590,
+      "tam": 130
+     },
+     {
+      "t": "perdeu.",
+      "f": "serifa",
+      "de": 8.33,
+      "x": 730,
+      "y": 590,
+      "tam": 135
+     }
+    ]
+   },
+   {
+    "tipo": "fala",
+    "de": 10,
+    "ate": 12.5,
+    "entra": "negativo",
+    "src": "lado.mp4",
+    "textos": [
+     {
+      "t": "Basta",
+      "de": 10.1,
+      "ate": 10.5,
+      "x": 540,
+      "y": 900,
+      "tam": 96
+     },
+     {
+      "t": "um",
+      "entra": "desfoca",
+      "de": 10.5,
+      "ate": 11.25,
+      "x": 540,
+      "y": 890,
+      "tam": 190
+     },
+     {
+      "t": "segundo",
+      "de": 10.75,
+      "ate": 11.25,
+      "x": 330,
+      "y": 990,
+      "tam": 84
+     },
+     {
+      "t": "pra",
+      "de": 11,
+      "ate": 11.25,
+      "x": 700,
+      "y": 985,
+      "tam": 64
+     },
+     {
+      "t": "mudar",
+      "entra": "sobe",
+      "de": 11.25,
+      "x": 600,
+      "y": 1120,
+      "tam": 210
+     },
+     {
+      "t": "a história",
+      "entra": "sobe",
+      "de": 11.5,
+      "x": 430,
+      "y": 1240,
+      "tam": 96
+     },
+     {
+      "t": "toda.",
+      "entra": "sobe",
+      "de": 11.75,
+      "x": 380,
+      "y": 1370,
+      "tam": 210
+     }
+    ]
+   },
+   {
+    "tipo": "preto",
+    "de": 12.5,
+    "ate": 13
+   }
+  ]
+ }
+}

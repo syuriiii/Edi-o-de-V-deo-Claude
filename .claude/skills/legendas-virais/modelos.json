@@ -1,0 +1,2802 @@
+{
+ "modelos": {
+  "neon": {
+   "ref": "A1",
+   "nome": "Neon Pincel",
+   "clima": "viral, jovem, mudança, energia",
+   "apelidos": [
+    "pincel",
+    "neon verde"
+   ],
+   "kmax": 235,
+   "larg": 13,
+   "pilha": 1.5,
+   "passoX": 0.05,
+   "pre": {
+    "f": "P",
+    "w": 500,
+    "tam": 0.36,
+    "esp": -0.03,
+    "dx": 0.95,
+    "dy": -0.78,
+    "brilho": "#ffffff",
+    "forca": 0.8,
+    "desce": 0,
+    "z": 3,
+    "ent": {
+     "letra": {
+      "d": 4,
+      "passo": 1
+     }
+    }
+   },
+   "key": {
+    "f": "B",
+    "tam": 1,
+    "esp": 0.01,
+    "cor": "#00fd31",
+    "caixa": "MAI",
+    "brilho": true,
+    "ent": {
+     "linha": {
+      "d": 14,
+      "blur": 0.13,
+      "op": 0,
+      "dop": 8
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "w": 500,
+    "tam": 0.36,
+    "esp": -0.03,
+    "dx": 0.15,
+    "dy": 0.5,
+    "brilho": "#ffffff",
+    "forca": 0.8,
+    "ent": {
+     "letra": {
+      "d": 4,
+      "passo": 1
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "escada": {
+   "ref": "A2",
+   "nome": "Escada",
+   "clima": "direto, limpo, conselho, qualquer assunto",
+   "apelidos": [
+    "degrau",
+    "branca em degraus"
+   ],
+   "kmax": 205,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.62,
+    "esp": -0.045,
+    "dx": 0.62,
+    "dy": -0.56,
+    "sobe": 0.2,
+    "ent": {}
+   },
+   "key": {
+    "f": "G",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.065,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "x": -0.13,
+      "ease": "out"
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 500,
+    "tam": 0.74,
+    "esp": -0.05,
+    "anc": "dir",
+    "dx": 0.38,
+    "dy": 0.47,
+    "lh": 0.85,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "x": 0.13,
+      "ease": "out"
+     }
+    },
+    "foge": 0.3
+   },
+   "separa": 1,
+   "diag": [
+    "degrau",
+    "camada",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "lilas": {
+   "ref": "A3",
+   "nome": "Lilás Cascata",
+   "clima": "criativo, moda, beleza, lançamento",
+   "apelidos": [
+    "cascata",
+    "roxo claro"
+   ],
+   "kmax": 190,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.36,
+    "esp": -0.03,
+    "dx": 0.17,
+    "dy": -0.66,
+    "ent": {
+     "letra": {
+      "d": 7,
+      "passo": 1,
+      "y": -0.75,
+      "ease": "mola"
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 900,
+    "tam": 1,
+    "esp": -0.11,
+    "cor": "#a08bff",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "y": -0.5,
+      "ease": "mola"
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.76,
+    "esp": 0,
+    "pal": -0.1,
+    "anc": "dir",
+    "dx": 0.02,
+    "dy": 0.42,
+    "ent": {
+     "letra": {
+      "d": 9,
+      "passo": 1,
+      "y": -0.5,
+      "ease": "mola"
+     }
+    },
+    "foge": 0
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
+  },
+  "cool": {
+   "ref": "A4",
+   "nome": "Cool Laranja",
+   "clima": "divertido, descontraído, retrô, comida",
+   "apelidos": [
+    "coolvetica",
+    "pulo"
+   ],
+   "kmax": 235,
+   "pre": {
+    "f": "C",
+    "tam": 0.52,
+    "esp": -0.05,
+    "cor": "#f1b465",
+    "dx": -0.24,
+    "dy": -0.64,
+    "ent": {
+     "linha": {
+      "d": 14,
+      "esc": 1.14
+     }
+    }
+   },
+   "key": {
+    "f": "C",
+    "tam": 1,
+    "esp": -0.06,
+    "cor": "#f1b465",
+    "ent": {
+     "letra": {
+      "d": 11,
+      "passo": 1,
+      "esc": 0.12,
+      "ease": "mola",
+      "dop": 1
+     }
+    }
+   },
+   "pos": {
+    "f": "C",
+    "tam": 0.5,
+    "esp": -0.05,
+    "cor": "#f1b465",
+    "anc": "dir",
+    "dx": 0.3,
+    "dy": 0.52,
+    "lh": 0.85,
+    "ent": {
+     "letra": {
+      "d": 11,
+      "passo": 1,
+      "esc": 0.12,
+      "ease": "mola",
+      "dop": 1
+     }
+    }
+   },
+   "diag": [
+    "degrau",
+    "encaixe"
+   ]
+  },
+  "verde": {
+   "ref": "A5",
+   "nome": "Verde Trem",
+   "clima": "dinheiro, saúde, resultado, dica",
+   "apelidos": [
+    "trem",
+    "verde claro"
+   ],
+   "kmax": 200,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "it": 1,
+    "tam": 0.54,
+    "esp": -0.03,
+    "pal": 0.18,
+    "anc": "centro",
+    "dx": 0,
+    "dy": -0.7,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "x": 2.2,
+      "bx": 0.16
+     },
+     "letra": {
+      "d": 2,
+      "passo": 0.8,
+      "junto": 1
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 700,
+    "tam": 1,
+    "esp": -0.075,
+    "cor": "#7cfd87",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 0.9,
+      "x": 0.3,
+      "blur": 0.1,
+      "ease": "out"
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 300,
+    "it": 1,
+    "tam": 0.54,
+    "esp": -0.03,
+    "pal": 0.18,
+    "anc": "centro",
+    "dx": 0,
+    "dy": 0.62,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "x": 2.2,
+      "bx": 0.16
+     },
+     "letra": {
+      "d": 2,
+      "passo": 0.8,
+      "junto": 1
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "carmim": {
+   "ref": "A6",
+   "nome": "Carmim",
+   "clima": "impacto, alerta, erro, paixão",
+   "apelidos": [
+    "vermelho escuro",
+    "degradê vermelho"
+   ],
+   "kmax": 240,
+   "pre": {
+    "f": "S",
+    "tam": 0.55,
+    "esp": 0,
+    "dx": 0.12,
+    "dy": -0.76,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "blur": 0.12,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 900,
+    "tam": 1,
+    "esp": -0.055,
+    "cor": [
+     "#fb0a3d",
+     "#5c1526"
+    ],
+    "ent": {
+     "linha": {
+      "d": 14,
+      "blur": 0.11,
+      "op": 0.2,
+      "dop": 8
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.55,
+    "esp": 0,
+    "anc": "dir",
+    "dx": -0.08,
+    "dy": 0.1,
+    "ent": {
+     "linha": {
+      "d": 11,
+      "blur": 0.12,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "camada",
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "subida": {
+   "ref": "B1",
+   "nome": "Subida",
+   "clima": "base limpa para qualquer vídeo",
+   "apelidos": [
+    "branca",
+    "básica"
+   ],
+   "kmax": 190,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.085,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.75,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.75,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.56,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.75,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "azul": {
+   "ref": "B2",
+   "nome": "Azul Veloz",
+   "clima": "tecnologia, corporativo, esporte, confiança",
+   "apelidos": [
+    "degradê azul",
+    "azul inclinado"
+   ],
+   "kmax": 240,
+   "pre": {
+    "f": "S",
+    "tam": 0.5,
+    "esp": 0,
+    "dx": 0.3,
+    "dy": -0.77,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.22,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 900,
+    "it": 1,
+    "tam": 1,
+    "esp": -0.06,
+    "cor": [
+     "#0f95f8",
+     "#201f5e"
+    ],
+    "ent": {
+     "linha": {
+      "d": 13,
+      "y": 0.3,
+      "blur": 0.06,
+      "op": 0,
+      "dop": 10
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.5,
+    "esp": 0,
+    "anc": "dir",
+    "dx": -0.04,
+    "dy": 0.09,
+    "ent": {
+     "linha": {
+      "d": 11,
+      "y": 0.22,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "camada",
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "impulso": {
+   "ref": "B3",
+   "nome": "Impulso",
+   "clima": "gancho, chamada, energia",
+   "apelidos": [
+    "foguete branco"
+   ],
+   "kmax": 190,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.085,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 2.4,
+      "blur": 0.2,
+      "op": 0,
+      "dop": 4
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 2.4,
+      "blur": 0.2,
+      "op": 0,
+      "dop": 4
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.54,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 2.4,
+      "blur": 0.2,
+      "op": 0,
+      "dop": 4
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "lima": {
+   "ref": "B4",
+   "nome": "Lima Editorial",
+   "clima": "natureza, bem-estar, design, novidade",
+   "apelidos": [
+    "limão",
+    "verde limão"
+   ],
+   "kmax": 274,
+   "larg": 18,
+   "pre": {
+    "f": "P",
+    "w": 500,
+    "tam": 0.38,
+    "esp": 0.03,
+    "cor": "#8bdc25",
+    "dx": -0.35,
+    "dy": -0.72,
+    "ent": {
+     "linha": {
+      "d": 8,
+      "y": 0.35,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "S",
+    "tam": 1,
+    "esp": -0.01,
+    "cor": "#9cf618",
+    "ent": {
+     "linha": {
+      "d": 18,
+      "y": 0.12,
+      "op": 0
+     }
+    },
+    "grosso": 0.02
+   },
+   "pos": {
+    "f": "P",
+    "w": 800,
+    "tam": 0.42,
+    "esp": -0.08,
+    "anc": "dir",
+    "dx": 0.12,
+    "dy": 0.4,
+    "ent": {
+     "linha": {
+      "d": 14,
+      "blur": 0.2,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ],
+   "teto": 0.42
+  },
+  "roxo": {
+   "ref": "B5",
+   "nome": "Roxo Gigante",
+   "clima": "elegante, revelação, moda, evento",
+   "apelidos": [
+    "serifa gigante",
+    "magenta"
+   ],
+   "kmax": 330,
+   "larg": 26,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.24,
+    "esp": 0,
+    "dx": 0.24,
+    "dy": -0.55,
+    "desce": 0.1,
+    "z": 3,
+    "ent": {
+     "linha": {
+      "d": 15,
+      "y": 0.8,
+      "blur": 0.16,
+      "op": 0,
+      "dop": 10
+     }
+    }
+   },
+   "key": {
+    "f": "S",
+    "tam": 1,
+    "esp": -0.012,
+    "cor": [
+     "#cc09e4",
+     "#4b1551"
+    ],
+    "ent": {
+     "linha": {
+      "d": 18,
+      "blur": 0.035,
+      "op": 0,
+      "dop": 16
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.24,
+    "esp": 0,
+    "anc": "dir",
+    "dx": -0.04,
+    "dy": 0.25,
+    "ent": {
+     "linha": {
+      "d": 11,
+      "y": -0.35,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "degrau"
+   ]
+  },
+  "descida": {
+   "ref": "B6",
+   "nome": "Descida",
+   "clima": "base limpa, conclusão, resposta",
+   "apelidos": [
+    "branca de cima"
+   ],
+   "kmax": 190,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.085,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": -1.1,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": -0.04,
+    "w": 500,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": -1.1,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": -1.1,
+      "blur": 0.24,
+      "op": 0,
+      "dop": 7
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "lateral": {
+   "ref": "B7",
+   "nome": "Lateral",
+   "clima": "ritmo rápido, lista, sequência",
+   "apelidos": [
+    "branca do lado"
+   ],
+   "kmax": 185,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.085,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "x": 2.6,
+      "blur": 0.22,
+      "op": 0,
+      "dop": 5
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.52,
+    "esp": -0.04,
+    "w": 300,
+    "it": 0,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "x": 2.6,
+      "blur": 0.22,
+      "op": 0,
+      "dop": 5
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "x": 2.6,
+      "blur": 0.22,
+      "op": 0,
+      "dop": 5
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "degrau",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "rosa": {
+   "ref": "B8",
+   "nome": "Rosa Sussurro",
+   "clima": "feminino, beleza, afeto, rotina",
+   "apelidos": [
+    "pink",
+    "rosinha"
+   ],
+   "kmax": 262,
+   "larg": 17,
+   "pre": {
+    "f": "P",
+    "w": 500,
+    "tam": 0.52,
+    "esp": -0.035,
+    "dx": -0.3,
+    "dy": -0.68,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.75,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "S",
+    "tam": 1,
+    "esp": -0.015,
+    "cor": "#ee6fdb",
+    "ent": {
+     "linha": {
+      "d": 9,
+      "y": 0.2,
+      "op": 0
+     }
+    },
+    "grosso": 0.02
+   },
+   "pos": {
+    "f": "P",
+    "w": 300,
+    "tam": 0.52,
+    "esp": -0.03,
+    "anc": "dir",
+    "dx": 0.35,
+    "dy": 0.52,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.3,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ],
+   "teto": 0.42
+  },
+  "nevoa": {
+   "ref": "B9",
+   "nome": "Névoa",
+   "clima": "calmo, reflexão, fé, história",
+   "apelidos": [
+    "branca no foco",
+    "neblina branca"
+   ],
+   "kmax": 185,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.08,
+    "ent": {
+     "linha": {
+      "d": 24,
+      "blur": 0.42,
+      "op": 0,
+      "dop": 18
+     }
+    }
+   },
+   "pre": {
+    "f": "S",
+    "tam": 0.7,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 24,
+      "blur": 0.42,
+      "op": 0,
+      "dop": 18
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.48,
+    "esp": -0.04,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 24,
+      "blur": 0.42,
+      "op": 0,
+      "dop": 18
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "menta": {
+   "ref": "C1",
+   "nome": "Menta Forte",
+   "clima": "negócios, dica, saúde, vendas",
+   "apelidos": [
+    "verde água",
+    "menta"
+   ],
+   "kmax": 200,
+   "pre": {
+    "f": "G",
+    "w": 400,
+    "tam": 0.56,
+    "esp": -0.05,
+    "anc": "centro",
+    "dx": 0,
+    "dy": -0.68,
+    "acento": {
+     "cor": "#0bfd94",
+     "w": 700
+    },
+    "ent": {
+     "linha": {
+      "d": 7,
+      "y": 0.45,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 900,
+    "tam": 1,
+    "esp": -0.085,
+    "cor": "#0bfd94",
+    "ent": {
+     "linha": {
+      "d": 8,
+      "y": 0.8,
+      "blur": 0.05,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 400,
+    "tam": 0.56,
+    "esp": -0.05,
+    "anc": "centro",
+    "dx": 0,
+    "dy": 0.6,
+    "acento": {
+     "cor": "#0bfd94",
+     "w": 700
+    },
+    "ent": {
+     "linha": {
+      "d": 7,
+      "y": 0.45,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "nuvem": {
+   "ref": "C2",
+   "nome": "Nuvem",
+   "clima": "abertura, suspense, revelação suave",
+   "apelidos": [
+    "branca bem desfocada"
+   ],
+   "kmax": 185,
+   "frase": {
+    "max": 17,
+    "lh": 1.02
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.085,
+    "ent": {
+     "linha": {
+      "d": 26,
+      "y": 1.35,
+      "blur": 0.5,
+      "op": 0,
+      "dop": 14
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.5,
+    "esp": -0.04,
+    "w": 300,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 26,
+      "y": 1.35,
+      "blur": 0.5,
+      "op": 0,
+      "dop": 14
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.74,
+    "esp": 0,
+    "anc": "centro",
+    "ent": {
+     "linha": {
+      "d": 26,
+      "y": 1.35,
+      "blur": 0.5,
+      "op": 0,
+      "dop": 14
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "trio": {
+   "ref": "C3",
+   "nome": "Trio Limão",
+   "clima": "educativo, explicação, podcast",
+   "apelidos": [
+    "amarelinho",
+    "trio"
+   ],
+   "kmax": 262,
+   "larg": 17,
+   "pre": {
+    "f": "P",
+    "w": 500,
+    "tam": 0.52,
+    "esp": -0.02,
+    "anc": "centro",
+    "dx": -0.1,
+    "dy": -0.7,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.75,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "S",
+    "tam": 1,
+    "esp": -0.015,
+    "cor": "#e5f072",
+    "ent": {
+     "linha": {
+      "d": 8,
+      "y": 0.3,
+      "op": 0
+     }
+    },
+    "grosso": 0.02
+   },
+   "pos": {
+    "f": "P",
+    "w": 300,
+    "tam": 0.52,
+    "esp": -0.03,
+    "anc": "centro",
+    "dx": 0.1,
+    "dy": 0.54,
+    "ent": {
+     "linha": {
+      "d": 11,
+      "y": 0.3,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ],
+   "teto": 0.42
+  },
+  "laranja": {
+   "ref": "C4",
+   "nome": "Laranja Serifada",
+   "clima": "história, depoimento, café, viagem",
+   "apelidos": [
+    "serifa laranja"
+   ],
+   "kmax": 288,
+   "frase": {
+    "max": 19,
+    "lh": 0.86
+   },
+   "key": {
+    "f": "S",
+    "tam": 1,
+    "esp": -0.01,
+    "cor": "#fb5901",
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.2,
+      "op": 0
+     }
+    },
+    "grosso": 0.014
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.4,
+    "esp": -0.02,
+    "w": 300,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.2,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.4,
+    "esp": -0.04,
+    "w": 500,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "y": 0.2,
+      "op": 0
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "camada"
+   ],
+   "teto": 0.44
+  },
+  "centro": {
+   "ref": "C5",
+   "nome": "Centro Misto",
+   "clima": "entrevista, raciocínio, comparação",
+   "apelidos": [
+    "misto",
+    "negrito inclinado"
+   ],
+   "kmax": 195,
+   "misto": true,
+   "larg": 22,
+   "pre": {
+    "f": "G",
+    "w": 400,
+    "tam": 0.5,
+    "esp": -0.05,
+    "dx": -0.3,
+    "dy": -0.8,
+    "desce": 0.1,
+    "ent": {
+     "linha": {
+      "d": 6,
+      "x": -0.3,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 300,
+    "tam": 1,
+    "esp": -0.02,
+    "acento": {
+     "w": 700,
+     "it": 1,
+     "esp": -0.03
+    },
+    "ent": {
+     "linha": {
+      "d": 8,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 800,
+    "tam": 0.57,
+    "esp": -0.075,
+    "cor": "#ff1a62",
+    "dx": 0.5,
+    "dy": 0.72,
+    "ent": {
+     "linha": {
+      "d": 8,
+      "y": -0.9,
+      "blur": 0.08,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "brasa": {
+   "ref": "C6",
+   "nome": "Brasa",
+   "clima": "polêmica, urgência, comida, treino",
+   "apelidos": [
+    "fogo",
+    "degradê laranja"
+   ],
+   "kmax": 240,
+   "pre": {
+    "f": "S",
+    "tam": 0.57,
+    "esp": 0,
+    "dx": 0.12,
+    "dy": -0.76,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.22,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 900,
+    "tam": 1,
+    "esp": -0.065,
+    "cor": [
+     "#fb3c12",
+     "#45150f"
+    ],
+    "ent": {
+     "linha": {
+      "d": 12,
+      "y": 0.28,
+      "blur": 0.09,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.57,
+    "esp": 0,
+    "anc": "dir",
+    "dx": 0.15,
+    "dy": 0.1,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.22,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "amarelo": {
+   "ref": "C7",
+   "nome": "Amarelo Manchete",
+   "clima": "viral, notícia, curiosidade, gancho",
+   "apelidos": [
+    "manchete amarela"
+   ],
+   "kmax": 210,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.58,
+    "esp": -0.05,
+    "dx": 0.5,
+    "dy": -0.7,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.25,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.075,
+    "cor": "#fdf508",
+    "ent": {
+     "linha": {
+      "d": 12,
+      "y": 0.35,
+      "blur": 0.12,
+      "op": 0,
+      "dop": 9
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.58,
+    "esp": -0.05,
+    "anc": "dir",
+    "dx": -0.35,
+    "dy": 0.36,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 0.25,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "lado",
+    "bloco"
+   ]
+  },
+  "sopro": {
+   "ref": "C8",
+   "nome": "Sopro de Luz",
+   "clima": "delicado, espiritual, luxo, poesia",
+   "apelidos": [
+    "luz",
+    "espaçada com brilho"
+   ],
+   "kmax": 165,
+   "frase": {
+    "max": 15,
+    "lh": 1.25
+   },
+   "key": {
+    "f": "P",
+    "w": 500,
+    "tam": 1,
+    "esp": 0.02,
+    "brilho": "#ffffff",
+    "forca": 0.75,
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "ordem": "volta"
+     }
+    }
+   },
+   "pre": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": 0.06,
+    "w": 300,
+    "brilho": "#ffffff",
+    "forca": 0.6,
+    "anc": "centro",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "ordem": "volta"
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": 0.06,
+    "w": 300,
+    "brilho": "#ffffff",
+    "forca": 0.6,
+    "anc": "centro",
+    "ent": {
+     "letra": {
+      "d": 8,
+      "passo": 1,
+      "ordem": "volta"
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe"
+   ]
+  },
+  "placar": {
+   "ref": "C9",
+   "nome": "Placar",
+   "clima": "oferta, chamada, número, resultado",
+   "apelidos": [
+    "letreiro",
+    "caixa alta verde"
+   ],
+   "kmax": 205,
+   "larg": 15,
+   "pre": {
+    "f": "P",
+    "w": 300,
+    "tam": 0.42,
+    "esp": -0.01,
+    "dx": 0,
+    "dy": -0.86,
+    "desce": 0,
+    "brilho": "#ffffff",
+    "forca": 0.9,
+    "ent": {
+     "letra": {
+      "d": 4,
+      "passo": 1
+     }
+    }
+   },
+   "key": {
+    "f": "P",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.03,
+    "caixa": "MAI",
+    "brilho": "#ffffff",
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 1.6,
+      "ease": "out",
+      "op": 0,
+      "dop": 3
+     }
+    }
+   },
+   "pos": {
+    "f": "P",
+    "w": 300,
+    "tam": 0.62,
+    "esp": 0.02,
+    "cor": "#00fe30",
+    "caixa": "MAI",
+    "brilho": true,
+    "forca": 0.8,
+    "dx": 0,
+    "dy": 0.68,
+    "lh": 0.95,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "y": 1.6,
+      "ease": "out",
+      "op": 0,
+      "dop": 3
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ]
+  },
+  "ciano": {
+   "ref": "D1",
+   "nome": "Ciano Assinatura",
+   "clima": "profissional, autoridade, marca pessoal",
+   "apelidos": [
+    "azul claro",
+    "serifa ciano"
+   ],
+   "kmax": 195,
+   "pre": {
+    "f": "S",
+    "tam": 0.78,
+    "esp": -0.01,
+    "cor": "#1fc4f4",
+    "anc": "centro",
+    "dx": 0,
+    "dy": -0.66,
+    "z": 3,
+    "desce": 0.14,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "y": 0.2,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.065,
+    "ent": {
+     "linha": {
+      "d": 14,
+      "y": 0.25,
+      "blur": 0.1,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "S",
+    "tam": 0.78,
+    "esp": -0.01,
+    "cor": "#1fc4f4",
+    "anc": "centro",
+    "dx": 0,
+    "dy": 0.68,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "y": 0.2,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "camada"
+   ]
+  },
+  "triplo": {
+   "ref": "D2",
+   "nome": "Triplo Branco",
+   "clima": "sofisticado, consultoria, aula, entrevista",
+   "apelidos": [
+    "três pesos",
+    "todo branco"
+   ],
+   "kmax": 190,
+   "pre": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.56,
+    "esp": -0.05,
+    "dx": 0.02,
+    "dy": -0.74,
+    "ent": {
+     "linha": {
+      "d": 8,
+      "y": 0.3,
+      "op": 0
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "w": 800,
+    "tam": 1,
+    "esp": -0.065,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "x": 0.12,
+      "blur": 0.09,
+      "op": 0
+     }
+    }
+   },
+   "pos": {
+    "f": "G",
+    "w": 300,
+    "tam": 0.62,
+    "esp": -0.02,
+    "anc": "dir",
+    "dx": -0.03,
+    "dy": 0.68,
+    "acento": {
+     "w": 700,
+     "it": 1
+    },
+    "ent": {
+     "linha": {
+      "d": 8,
+      "op": 0
+     }
+    }
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
+  },
+  "cartaz": {
+   "ref": "E1",
+   "nome": "Cartaz",
+   "clima": "manchete, polêmica, notícia",
+   "apelidos": [
+    "poster"
+   ],
+   "kmax": 250,
+   "pre": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "cor": "#ffd21f"
+   },
+   "key": {
+    "f": "A",
+    "tam": 1,
+    "esp": -0.005,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "dop": 6,
+      "y": 0.6,
+      "blur": 0.12
+     }
+    },
+    "caixa": "MAI"
+   },
+   "pos": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "cor": "#ffd21f",
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
+  },
+  "marcatexto": {
+   "ref": "E2",
+   "nome": "Marca-Texto",
+   "clima": "aula, dica, ponto importante",
+   "apelidos": [
+    "marca texto",
+    "grifado"
+   ],
+   "kmax": 190,
+   "pre": {
+    "f": "G",
+    "tam": 0.56,
+    "esp": -0.045,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300
+   },
+   "key": {
+    "f": "G",
+    "tam": 1,
+    "esp": -0.06,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "abre": 1
+     }
+    },
+    "cor": "#121216",
+    "fundo": {
+     "cor": "#ffe814"
+    },
+    "w": 800
+   },
+   "pos": {
+    "f": "G",
+    "tam": 0.52,
+    "esp": -0.045,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "etiqueta": {
+   "ref": "E3",
+   "nome": "Etiqueta",
+   "clima": "oferta, alerta, promoção",
+   "apelidos": [
+    "adesivo",
+    "tarja vermelha"
+   ],
+   "kmax": 205,
+   "pre": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": -0.04,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 500
+   },
+   "key": {
+    "f": "A",
+    "tam": 1,
+    "esp": 0.005,
+    "ent": {
+     "linha": {
+      "d": 9,
+      "esc": 1.5,
+      "op": 0,
+      "dop": 3,
+      "ease": "out"
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#ffffff",
+    "fundo": {
+     "cor": "#f0232e",
+     "raio": 0.05,
+     "px": 0.14,
+     "py": 0.1
+    },
+    "giro": -2.5
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.46,
+    "esp": -0.04,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau",
+    "lado"
+   ]
+  },
+  "contorno": {
+   "ref": "E4",
+   "nome": "Contorno",
+   "clima": "moda, esporte, rua",
+   "apelidos": [
+    "vazada",
+    "outline"
+   ],
+   "kmax": 235,
+   "pre": {
+    "f": "A",
+    "tam": 0.66,
+    "esp": 0.01,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "x": -0.5
+     }
+    },
+    "caixa": "MAI",
+    "traco": 0.02
+   },
+   "key": {
+    "f": "A",
+    "tam": 1,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "y": 0.4,
+      "blur": 0.08
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#c8ff2e"
+   },
+   "pos": {
+    "f": "A",
+    "tam": 0.66,
+    "esp": 0.01,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "x": 0.5
+     }
+    },
+    "caixa": "MAI",
+    "traco": 0.02,
+    "anc": "dir"
+   },
+   "diag": [
+    "bloco",
+    "encaixe",
+    "lado"
+   ],
+   "teto": 0.74
+  },
+  "anotado": {
+   "ref": "E5",
+   "nome": "Anotado",
+   "clima": "ensino, bastidor, conselho",
+   "apelidos": [
+    "sublinhado",
+    "caneta"
+   ],
+   "kmax": 195,
+   "pre": {
+    "f": "V",
+    "tam": 0.74,
+    "esp": -0.01,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "cor": "#ffd84a",
+    "w": 700
+   },
+   "key": {
+    "f": "G",
+    "tam": 1,
+    "esp": -0.065,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "y": 0.3,
+      "blur": 0.1
+     }
+    },
+    "risco": {
+     "tipo": "linha",
+     "cor": "#ffd84a"
+    },
+    "w": 900
+   },
+   "pos": {
+    "f": "V",
+    "tam": 0.74,
+    "esp": -0.01,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "cor": "#ffd84a",
+    "w": 700,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ],
+   "teto": 0.6,
+   "solto": true
+  },
+  "assinado": {
+   "ref": "E6",
+   "nome": "Assinado",
+   "clima": "afeto, comida, marca pessoal",
+   "apelidos": [
+    "manuscrita",
+    "letra de mao"
+   ],
+   "kmax": 225,
+   "pre": {
+    "f": "P",
+    "tam": 0.44,
+    "esp": -0.03,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300
+   },
+   "key": {
+    "f": "K",
+    "tam": 1,
+    "esp": -0.02,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "abre": 1
+     }
+    },
+    "cor": "#ff7d5c"
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.42,
+    "esp": -0.04,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "degrau"
+   ],
+   "teto": 0.66
+  },
+  "revista": {
+   "ref": "E7",
+   "nome": "Capa de Revista",
+   "clima": "moda, beleza, premium",
+   "apelidos": [
+    "vogue",
+    "editorial de moda"
+   ],
+   "kmax": 265,
+   "pre": {
+    "f": "P",
+    "tam": 0.24,
+    "esp": 0.16,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "caixa": "MAI",
+    "w": 500
+   },
+   "key": {
+    "f": "D",
+    "tam": 1,
+    "esp": -0.03,
+    "ent": {
+     "linha": {
+      "d": 18,
+      "op": 0,
+      "dop": 14,
+      "y": 0.1,
+      "blur": 0.06
+     }
+    },
+    "cor": "#fff0d9",
+    "w": 600
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.24,
+    "esp": 0.16,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "caixa": "MAI",
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ],
+   "teto": 0.42
+  },
+  "ouro": {
+   "ref": "E8",
+   "nome": "Ouro",
+   "clima": "luxo, conquista, honra",
+   "apelidos": [
+    "dourada",
+    "gold"
+   ],
+   "kmax": 215,
+   "pre": {
+    "f": "F",
+    "tam": 0.5,
+    "esp": -0.01,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "it": 1,
+    "cor": "#fff3d6",
+    "w": 400
+   },
+   "key": {
+    "f": "F",
+    "tam": 1,
+    "esp": -0.035,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "op": 0,
+      "dop": 12,
+      "y": 0.15,
+      "blur": 0.07
+     }
+    },
+    "cor": [
+     "#ffe59a",
+     "#b9761b"
+    ],
+    "w": 900
+   },
+   "pos": {
+    "f": "F",
+    "tam": 0.5,
+    "esp": -0.01,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "it": 1,
+    "cor": "#fff3d6",
+    "w": 400,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "camada",
+    "degrau"
+   ]
+  },
+  "bloco3d": {
+   "ref": "E9",
+   "nome": "Letra 3D",
+   "clima": "humor, jogo, viral",
+   "apelidos": [
+    "3d",
+    "quadrinho"
+   ],
+   "kmax": 225,
+   "pre": {
+    "f": "P",
+    "tam": 0.42,
+    "esp": -0.05,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 800
+   },
+   "key": {
+    "f": "A",
+    "tam": 1,
+    "esp": 0.012,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "esc": 0.3,
+      "op": 0,
+      "dop": 3,
+      "ease": "mola"
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#ffd60a",
+    "extrusa": "#d3400c"
+   },
+   "pos": {
+    "f": "P",
+    "tam": 0.42,
+    "esp": -0.05,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 800,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
+  },
+  "expandida": {
+   "ref": "E10",
+   "nome": "Expandida",
+   "clima": "tecnologia, lançamento, futuro",
+   "apelidos": [
+    "larga",
+    "futurista"
+   ],
+   "kmax": 150,
+   "pre": {
+    "f": "N",
+    "tam": 0.42,
+    "esp": -0.03,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300
+   },
+   "key": {
+    "f": "N",
+    "tam": 1,
+    "esp": -0.055,
+    "ent": {
+     "linha": {
+      "d": 14,
+      "op": 0,
+      "dop": 9,
+      "blur": 0.14
+     }
+    },
+    "cor": [
+     "#ffffff",
+     "#5fa9ff"
+    ],
+    "w": 800
+   },
+   "pos": {
+    "f": "N",
+    "tam": 0.42,
+    "esp": -0.03,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "degrau"
+   ]
+  },
+  "circulo": {
+   "ref": "E11",
+   "nome": "Circulado",
+   "clima": "erro comum, atenção, detalhe",
+   "apelidos": [
+    "circulo",
+    "caneta vermelha"
+   ],
+   "kmax": 180,
+   "pre": {
+    "f": "G",
+    "tam": 0.58,
+    "esp": -0.045,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300
+   },
+   "key": {
+    "f": "G",
+    "tam": 1,
+    "esp": -0.06,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25,
+      "blur": 0.08
+     }
+    },
+    "risco": {
+     "tipo": "circulo",
+     "cor": "#ff3b30"
+    },
+    "w": 800
+   },
+   "pos": {
+    "f": "G",
+    "tam": 0.54,
+    "esp": -0.045,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "cinema": {
+   "ref": "E12",
+   "nome": "Cinema",
+   "clima": "história, documentário, depoimento",
+   "apelidos": [
+    "filme",
+    "trailer"
+   ],
+   "kmax": 195,
+   "pre": {
+    "f": "O",
+    "tam": 0.4,
+    "esp": 0.1,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "op": 0,
+      "dop": 12,
+      "blur": 0.1
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#ecdcb9",
+    "w": 300
+   },
+   "key": {
+    "f": "O",
+    "tam": 1,
+    "esp": 0.02,
+    "ent": {
+     "linha": {
+      "d": 20,
+      "op": 0,
+      "dop": 14,
+      "blur": 0.16
+     }
+    },
+    "caixa": "MAI",
+    "w": 700
+   },
+   "pos": {
+    "f": "O",
+    "tam": 0.4,
+    "esp": 0.1,
+    "ent": {
+     "linha": {
+      "d": 16,
+      "op": 0,
+      "dop": 12,
+      "blur": 0.1
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#ecdcb9",
+    "w": 300,
+    "anc": "dir"
+   },
+   "diag": [
+    "bloco",
+    "encaixe"
+   ]
+  },
+  "cromo": {
+   "ref": "E13",
+   "nome": "Cromo",
+   "clima": "carro, treino, tecnologia",
+   "apelidos": [
+    "prata",
+    "metal"
+   ],
+   "kmax": 215,
+   "pre": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "tam": 1,
+    "esp": -0.06,
+    "ent": {
+     "linha": {
+      "d": 12,
+      "op": 0,
+      "x": 0.4,
+      "blur": 0.1
+     }
+    },
+    "it": 1,
+    "cor": [
+     "#ffffff",
+     "#717c8c"
+    ],
+    "w": 900
+   },
+   "pos": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "pordosol": {
+   "ref": "E14",
+   "nome": "Pôr do Sol",
+   "clima": "festa, verão, juventude",
+   "apelidos": [
+    "sunset",
+    "laranja e rosa"
+   ],
+   "kmax": 220,
+   "pre": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    }
+   },
+   "key": {
+    "f": "G",
+    "tam": 1,
+    "esp": -0.06,
+    "ent": {
+     "linha": {
+      "d": 13,
+      "op": 0,
+      "y": 0.35,
+      "blur": 0.1
+     }
+    },
+    "cor": [
+     "#ffc94d",
+     "#ff2f7d"
+    ],
+    "w": 900
+   },
+   "pos": {
+    "f": "I",
+    "tam": 0.62,
+    "esp": 0,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "anc": "dir"
+   },
+   "diag": [
+    "camada",
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "carimbo": {
+   "ref": "E15",
+   "nome": "Carimbo",
+   "clima": "verdade, aprovado, polêmica",
+   "apelidos": [
+    "selo"
+   ],
+   "kmax": 185,
+   "pre": {
+    "f": "O",
+    "tam": 0.42,
+    "esp": 0.03,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "caixa": "MAI",
+    "w": 500
+   },
+   "key": {
+    "f": "A",
+    "tam": 1,
+    "esp": 0.03,
+    "ent": {
+     "linha": {
+      "d": 7,
+      "esc": 1.7,
+      "op": 0,
+      "dop": 3,
+      "ease": "out"
+     }
+    },
+    "caixa": "MAI",
+    "cor": "#ff5341",
+    "fundo": {
+     "moldura": 0.05,
+     "raio": 0.07,
+     "px": 0.15,
+     "py": 0.13
+    },
+    "giro": -3.5
+   },
+   "pos": {
+    "f": "O",
+    "tam": 0.42,
+    "esp": 0.03,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "caixa": "MAI",
+    "w": 500,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "degrau"
+   ]
+  },
+  "tubo": {
+   "ref": "E16",
+   "nome": "Tubo Neon",
+   "clima": "balada, games, evento",
+   "apelidos": [
+    "eletrica",
+    "letreiro",
+    "roxo neon"
+   ],
+   "kmax": 160,
+   "pre": {
+    "f": "N",
+    "tam": 0.4,
+    "esp": -0.02,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300
+   },
+   "key": {
+    "f": "T",
+    "tam": 1,
+    "esp": -0.02,
+    "ent": {
+     "letra": {
+      "d": 5,
+      "passo": 1,
+      "op": 0
+     }
+    },
+    "cor": "#cfbcff",
+    "brilho": true,
+    "w": 700,
+    "traco": 0.034,
+    "forca": 0.7
+   },
+   "pos": {
+    "f": "N",
+    "tam": 0.4,
+    "esp": -0.02,
+    "ent": {
+     "linha": {
+      "d": 10,
+      "op": 0,
+      "y": 0.25
+     }
+    },
+    "w": 300,
+    "anc": "dir"
+   },
+   "diag": [
+    "encaixe",
+    "bloco",
+    "lado"
+   ]
+  }
+ },
+ "combos": {
+  "negocios": {
+   "base": [
+    "subida",
+    "descida"
+   ],
+   "fortes": [
+    "ciano",
+    "triplo"
+   ],
+   "quando": "consultoria, vendas, marca pessoal"
+  },
+  "viral": {
+   "base": [
+    "impulso",
+    "lateral"
+   ],
+   "fortes": [
+    "amarelo",
+    "escada",
+    "brasa"
+   ],
+   "quando": "gancho, polêmica, curiosidade"
+  },
+  "elegante": {
+   "base": [
+    "nevoa"
+   ],
+   "fortes": [
+    "roxo",
+    "lilas"
+   ],
+   "quando": "moda, beleza, evento, premium"
+  },
+  "feminino": {
+   "base": [
+    "subida"
+   ],
+   "fortes": [
+    "rosa",
+    "lilas"
+   ],
+   "quando": "estética, rotina, autocuidado"
+  },
+  "dinheiro": {
+   "base": [
+    "subida",
+    "descida"
+   ],
+   "fortes": [
+    "verde",
+    "menta"
+   ],
+   "quando": "finanças, renda, resultado"
+  },
+  "emocao": {
+   "base": [
+    "nevoa",
+    "sopro"
+   ],
+   "fortes": [
+    "laranja",
+    "carmim"
+   ],
+   "quando": "fé, depoimento, história"
+  },
+  "jovem": {
+   "base": [
+    "impulso"
+   ],
+   "fortes": [
+    "neon",
+    "cool",
+    "placar"
+   ],
+   "quando": "FJU, evento, games, humor"
+  },
+  "tech": {
+   "base": [
+    "subida"
+   ],
+   "fortes": [
+    "azul",
+    "ciano"
+   ],
+   "quando": "tecnologia, produto, corporativo"
+  },
+  "podcast": {
+   "base": [
+    "subida",
+    "nevoa"
+   ],
+   "fortes": [
+    "escada",
+    "triplo",
+    "trio"
+   ],
+   "quando": "entrevista, corte de podcast, aula"
+  },
+  "manchete": {
+   "base": [
+    "subida"
+   ],
+   "fortes": [
+    "cartaz",
+    "marcatexto",
+    "etiqueta"
+   ],
+   "quando": "notícia, opinião, oferta"
+  },
+  "luxo": {
+   "base": [
+    "nevoa"
+   ],
+   "fortes": [
+    "ouro",
+    "revista"
+   ],
+   "quando": "marca premium, moda, conquista"
+  },
+  "aula": {
+   "base": [
+    "descida"
+   ],
+   "fortes": [
+    "anotado",
+    "circulo",
+    "marcatexto"
+   ],
+   "quando": "ensino, dica, passo a passo"
+  },
+  "trailer": {
+   "base": [
+    "cinema"
+   ],
+   "fortes": [
+    "cartaz",
+    "cromo"
+   ],
+   "quando": "documentário, história, chamada"
+  },
+  "festa": {
+   "base": [
+    "impulso"
+   ],
+   "fortes": [
+    "pordosol",
+    "bloco3d",
+    "tubo"
+   ],
+   "quando": "evento, convite, balada"
+  }
+ }
+}

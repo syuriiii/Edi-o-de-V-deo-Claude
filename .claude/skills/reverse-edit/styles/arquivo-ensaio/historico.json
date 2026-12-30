@@ -1,0 +1,26 @@
+[
+ {
+  "nome": "Santos Dumont",
+  "tom": "épico, de superação",
+  "abre": "rajada",
+  "fecha": "terminal",
+  "cenas": [
+   "rajada",
+   "tiras",
+   "digita",
+   "retrato",
+   "jornal",
+   "colagem",
+   "liso",
+   "trio",
+   "trio",
+   "trio",
+   "mural",
+   "manchete",
+   "digita",
+   "terminal"
+  ],
+  "paleta": {},
+  "musica": "santos/musica.mp3"
+ }
+]

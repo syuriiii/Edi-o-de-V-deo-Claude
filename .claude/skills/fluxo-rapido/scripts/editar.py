@@ -492,7 +492,9 @@ def cmd_decupar(a):
                 perdidas.append(w)
     # 2) palavras na linha do tempo editada + texto para escolher destaques
     pal = os.path.join(trab, "final", "palavras.json"); os.makedirs(os.path.dirname(pal), exist_ok=True)
-    ws = mapear(P, C, rel, pal)
+    mapear(P, C, rel, pal)
+    subprocess.run(["python3", os.path.join(AQUI, "alinhar_palavras.py"), dec, pal])   # tempo exato pelo som; se falhar, fica o do Whisper
+    ws = json.load(open(pal))["palavras"]
     linhas, cur, t0 = [], [], None
     for w in ws:
         if cur and (w["ini"] - cur[-1]["fim"] > 0.6 or len(cur) >= 14):
