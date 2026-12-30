@@ -1,0 +1,208 @@
+{
+ "cortes": [
+  1.42,
+  2.4,
+  4.93,
+  5.46,
+  5.93,
+  6.7,
+  7.28,
+  7.84,
+  8.36,
+  8.86,
+  9.13,
+  10.32,
+  10.88,
+  11.26,
+  11.72,
+  12.36,
+  13.3,
+  13.98,
+  14.66,
+  15.22,
+  16.66,
+  17.02,
+  17.44,
+  18.1
+ ],
+ "ambientes": [
+  {
+   "som": "cc0_236292",
+   "ini": 0,
+   "fim": 2.75,
+   "db": -19,
+   "entra": 0.02,
+   "sai": 0.9,
+   "porque": "ele sozinho no quarto: chuva do outro lado do vidro",
+   "abafado": 2600
+  },
+  {
+   "som": "cidade_1",
+   "ini": 2.1,
+   "fim": 3.95,
+   "db": -19,
+   "entra": 0.5,
+   "sai": 0.7,
+   "porque": "a rua à noite chega antes da imagem; some quando ele se lembra"
+  },
+  {
+   "som": "cc0_424740",
+   "ini": 3.05,
+   "fim": 5.25,
+   "db": -17,
+   "entra": 0.35,
+   "sai": 0.6,
+   "porque": "o quadro se abre e o vento do campo entra junto"
+  },
+  {
+   "som": "cc0_376796",
+   "ini": 4.55,
+   "fim": 6.62,
+   "db": -15,
+   "entra": 0.5,
+   "sai": 0.12,
+   "porque": "o mar da infância chega antes do corte; a porta fecha e cala o mar"
+  },
+  {
+   "som": "noite_1",
+   "ini": 6.3,
+   "fim": 9.35,
+   "db": -29,
+   "entra": 0.4,
+   "sai": 0.6,
+   "porque": "quarto fechado: só a noite, longe, lá fora",
+   "abafado": 1500
+  },
+  {
+   "som": "cc0_135447",
+   "ini": 8.4,
+   "fim": 10.7,
+   "db": -17,
+   "entra": 1.3,
+   "sai": 0.5,
+   "porque": "a mão contra o sol: céu aberto, vento"
+  },
+  {
+   "som": "cc0_363735",
+   "ini": 10.02,
+   "fim": 11.98,
+   "db": -15,
+   "entra": 0.35,
+   "sai": 0.5,
+   "porque": "hoje: o metrô invade antes da imagem"
+  },
+  {
+   "som": "cidade_2",
+   "ini": 11.5,
+   "fim": 13.1,
+   "db": -20,
+   "entra": 0.4,
+   "sai": 0.7,
+   "porque": "ele na janela: a cidade atrás do vidro",
+   "abafado": 600
+  },
+  {
+   "som": "cc0_232285",
+   "ini": 12.7,
+   "fim": 14.75,
+   "db": -15,
+   "entra": 0.7,
+   "sai": 0.8,
+   "porque": "fogos ao longe: primeiro se ouve, depois se vê",
+   "abafado": 2200
+  },
+  {
+   "som": "cc0_135447",
+   "ini": 14.3,
+   "fim": 17.05,
+   "db": -15,
+   "entra": 0.9,
+   "sai": 0.6,
+   "porque": "o ar da montanha começa no rosto dele e atravessa a luz"
+  },
+  {
+   "som": "cc0_427085",
+   "ini": 16.35,
+   "fim": 19.1,
+   "db": -23,
+   "entra": 0.5,
+   "sai": 0.9,
+   "porque": "manhã no campo"
+  },
+  {
+   "som": "cc0_379246",
+   "ini": 18.4,
+   "fim": 29.9,
+   "db": -29,
+   "entra": 0.8,
+   "sai": 1.6,
+   "porque": "manhã do lado de fora da janela, na mesa",
+   "abafado": 3000
+  }
+ ],
+ "acoes": [
+  {
+   "som": "porta_fecha",
+   "t": 6.62,
+   "db": -7,
+   "sala": "quarto",
+   "na_tela": "a porta termina de fechar"
+  },
+  {
+   "som": "respiro_1",
+   "t": 14.5,
+   "db": -15,
+   "dur": 0.8,
+   "sai": 0.3,
+   "sala": "quarto",
+   "na_tela": "ele olha para cima e puxa o ar"
+  },
+  {
+   "som": "grande_1",
+   "t": 15.32,
+   "db": -7,
+   "dur": 2.2,
+   "sai": 1.5,
+   "entra": 0.05,
+   "abafado": 240,
+   "sala": "grande",
+   "na_tela": "a montanha surge de dentro da luz: só o grave, sem pancada"
+  },
+  {
+   "som": "longo_1",
+   "t": 18.3,
+   "db": -13,
+   "abafado": 3200,
+   "sala": "aberto",
+   "na_tela": "a foto da igreja recua até a mesa"
+  },
+  {
+   "som": "seco_2",
+   "t": 18.96,
+   "db": -17,
+   "dur": 0.4,
+   "abafado": 700,
+   "sala": "quarto",
+   "na_tela": "a foto pousa na madeira"
+  },
+  {
+   "som": "cc0_154710",
+   "t": 26.76,
+   "db": -15,
+   "dur": 1.14,
+   "marca": "inicio",
+   "sai": 0.12,
+   "sala": "quarto",
+   "na_tela": "\"te esperamos aqui\" sendo escrito"
+  }
+ ],
+ "subidas": [
+  {
+   "t": 15.3,
+   "dur": 1.5,
+   "db": -8,
+   "curva": 2.4,
+   "porque": "a própria música ao contrário puxa a luz"
+  }
+ ]
+}

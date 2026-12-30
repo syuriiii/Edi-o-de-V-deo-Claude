@@ -85,7 +85,8 @@
 - Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**.
   Ordem: decupagem → zoom → transição → legenda → som. Se o manual do cliente já define transição, zoom ou som, vale o do cliente.
 - **Direção sonora: skill `efeitos-sonoros`** (leia o `DIRECAO.md`): entenda o roteiro antes, todo efeito com um porquê escrito, som da cena antes de som genérico,
-  um só grande momento, silêncio de propósito, nunca um som em cada corte. O rascunho do `som.py propor` nunca vai direto. Sons e volumes do manual do cliente ganham.
+  um só grande momento, silêncio de propósito, nunca um som em cada corte.
+  Vídeo de emoção, fé, história ou aftermovie = **modo cinema** (`cama.py`): som do lugar contínuo, chegando antes do corte; efeito só para ação que se vê, nunca para palavra. Sem mini zoom de entrada em todo take. O rascunho do `som.py propor` nunca vai direto. Sons e volumes do manual do cliente ganham.
 - **Direção musical: skill `direcao-musical`**: a virada da faixa cai no grande momento; música sempre pronta. Faixa do catálogo local (CC BY) exige crédito no post.
 - Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.

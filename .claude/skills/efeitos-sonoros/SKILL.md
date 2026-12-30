@@ -7,6 +7,17 @@ description: Direção sonora de vídeo - entende o roteiro, a emoção, a image
 
 `X=.claude/skills/efeitos-sonoros/scripts/som.py`. **Antes de escolher qualquer som, leia o `DIRECAO.md`.**
 
+## Modo cinema (emoção, fé, história, convite, aftermovie): comece por aqui
+O som do **lugar** corre por baixo do vídeo inteiro e costura as cenas; efeito, só para ação que se vê. As 7 regras estão no `DIRECAO.md`.
+```
+C=.claude/skills/efeitos-sonoros/scripts/cama.py        # plano: P/som/cama.json (modelo: exemplos/cama_vigilia.json)
+python3 $C conferir --projeto P --voz som/voz.wav --musica som/musica.wav
+python3 $C montar   --projeto P --voz som/voz.wav --musica som/musica.wav --video mudo.mp4 --saida final.mp4
+```
+Reprova: som do nada (salto brusco sem ação na tela), buraco, troca seca de lugar, ambiente que entra colado no corte e voz coberta.
+Escolhe sozinho o pedaço mais firme de cada ambiente (sem buzina nem latido). Preencha `cortes` com os tempos de corte do vídeo.
+Lugares: `som.py banco "subway station"` → `baixar`. O fluxo abaixo (`propor`, efeito por palavra) é para motion, humor, venda e tela.
+
 ## Ordem de escolha do som
 1. **Som do estilo do cliente** (`estilo-*/assets/sons/`): é a identidade dele; sons e volumes do manual sempre ganham desta skill.
 2. **Biblioteca** (`biblioteca/`, 77 tipos): sons reais e derivados de reais. `som.py buscar "medo"`.

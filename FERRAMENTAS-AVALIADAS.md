@@ -30,6 +30,9 @@ Máquina: 4 núcleos, 15 GB, sem placa de vídeo. "Testado" = rodou aqui; "Códi
 | bryllim/fun-sfx | código MIT, sons sem direito claro | **Descartar** | Sons de meme e jogo sem licença comprovada | Código |
 | SonyResearch/MMAudio | código MIT, pesos **sem uso comercial** | **Descartar** | 8,3 GB e 50 a 142 s por som; não ganhou com folga em nada | Testado |
 | nemock/audio-cleanup | MIT | Descartar | PESQ 1,47 contra 1,85 da nossa limpeza; tirar zumbido antes não ajudou | Testado |
+| guia-matthieu/clawfu sound-design-film | MIT (segundo a busca) | **Adaptar ideias** | Princípios de Walter Murch: som que se sente sem notar, poucas camadas. Virou o "modo cinema" da `efeitos-sonoros` | Só a página pública lida |
+| calesthio/sound-design-foley e badgids/sound-design | não conferida / Apache-2.0 | **Adaptar ideias** | Separar ambiente, foley, efeito e silêncio, com distância e sala de cada som. Dependem de som gerado por IA; a nossa usa som real | Só a página pública lida |
+| jarrodwatts/launch-film (sound) | não conferida | Descartar para emoção | Som em todo movimento (352 em 39 s): serve a filme de produto, é o oposto do que o usuário pediu | Só a página pública lida |
 | tonnpa/vocal-separation | sem licença | **Adaptar** pelo Demucs original (MIT) | Voz com música: PESQ 1,16 → 2,92 (`separar_musica.py`) | Testado |
 | ThePlasmak/whisperx | MIT | **Adaptar a técnica** | 23 ms contra 32 ms da nossa, com quase o dobro da memória. A nossa passou a valer para todos os clientes | Testado |
 | OpenMontage | AGPL | Só ideias | Batida igual à do nosso aftermovie antigo; não copiar código | Testado em parte |

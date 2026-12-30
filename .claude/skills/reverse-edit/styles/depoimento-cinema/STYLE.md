@@ -104,6 +104,14 @@ Logo no final: `logo` (PNG/SVG, revelada da esquerda para a direita), `tracos` (
 - Destaque o vídeo inteiro, legenda colorida ou palavra por palavra. · Transição com efeito entre cenas. · Cena clara antes da virada.
 - Copiar as imagens, a música ou a logo da referência.
 
+## 11b. Lições do convite da Vigília (30/12/2026, narração sem apresentador)
+- **Abertura vista fora de contexto**: homem adulto segurando menina que chora pareceu ameaça. Olhe o 1º quadro como quem não conhece o filme.
+  Funciona: uma pessoa sozinha, de cabeça baixa, com uma luz ao fundo.
+- **Um personagem só** costura a história: o mesmo jovem triste, lembrando, olhando para cima e tomado pelo sol (cenas do mesmo filme).
+- **Sem zoom de entrada em todo take**: o usuário achou desconfortável. O movimento é o da própria filmagem.
+- **Virada sem corte brusco**: a luz do último plano escuro cresce e vira a luz do primeiro plano claro, com as barras abrindo junto. Nada de tela preta nem rajada.
+- **Som em modo cinema** (`efeitos-sonoros/scripts/cama.py`): lugar contínuo, chegando antes do corte.
+
 ## 12. Lacunas
 - A palavra grande é a fonte livre mais próxima; o "t" da referência tem o topo mais pontudo, sinal de uma serifa comercial parecida.
 - IoU da sobreposição final: 0,66 a 0,75 na palavra grande; posições a 0–4 px.
