@@ -27,6 +27,8 @@ scripts/
   broll_search.py       busca semântica de B-roll → contact sheet de candidatos
   broll_fetch.py        baixa o escolhido, corta no trecho, aplica LUT, encoda
   recorte_webm.sh       recorta a pessoa em WebM transparente (texto atrás dela)
+  espaco_plano.py       a inteligência do palavra-no-espaco: `planejar` lê a fala e o rosto e monta o roteiro; `conferir` mede
+                        texto no rosto, texto fora da tela, palavra sem texto e entrada fora da fala
   conferir_variedade.py acusa fórmula no roteiro do palavra-no-espaco (ordem copiada, repetição)
   paleta_cena.py        tira da cena a cor do letreiro, miolo + contorno (letreiro-seriado)
   rastrear.py           gruda o texto no cenário quando a câmera mexe (letreiro-seriado)
@@ -58,7 +60,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | `papel-reticula` | narração + fotos recortadas, colagem P&B com mostarda e retícula (sem ninguém falando para a câmera) | composição `Papel` + roteiro JSON |
 | `arquivo-ensaio` | narração + fotos e vídeos de arquivo cortados a cada ~0,6 s, legenda mínima no centro, motion na palavra-chave (Reel do xadrez/startups, 16:9 ou 9:16) | composição `Arquivo` + roteiro JSON |
 | `piada-visual` | narração com humor (explicação, opinião, curiosidade): cada frase vira uma piada na tela, no jeito de *Todo Mundo Odeia o Chris*; boneco de traço, meme, manchete, jogo, texto seco na palavra-chave (vídeo "O dólar", 16:9 ou 9:16) | composição `Piada` + roteiro JSON |
-| `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual, cenas de quadrinho, jornal e quadro de investigação | composição `Espaco` + roteiro JSON |
+| `palavra-no-espaco` | pessoa falando, texto branco e amarelo em volta e atrás dela, câmera virtual; mundos: quadrinho, jornal, investigação, perfil do Instagram, polaroids na mesa verde, celular, bloco de notas, câmera do iPhone, cartaz serifado, céu com TV (Reels Df88tV5hVmE e "How I write them", do imzache) | composição `Espaco` + roteiro JSON |
 | `depoimento-cinema` | corte de podcast, testemunho ou história emocional: fala + cenas de filme escuras, legenda serifada pequena no centro, destaque dourado ou vermelho no gancho, logo escrita à mão no final (16:9 ou 9:16) | composição `Depoimento` + roteiro JSON |
 | `impacto-pb` | fala curta e forte com virada; Helvetica pesada no centro, preto ↔ branco, estrobo negativo, fotos escuras, golpe grave (vídeo "Pressure") | composição `Impacto` + roteiro JSON |
 | `ideia-literal` | pessoa falando e cada frase vira uma cena ao pé da letra ("tipo Todo Mundo Odeia o Chris"): falou dinheiro, cai dinheiro; vermelho e preto, palavra gigante atrás da pessoa, 11 cenas e 8 trocas (Reel da Barsol Media) | composição `Ideia` + roteiro JSON |
