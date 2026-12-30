@@ -37,7 +37,11 @@ def main():
     il = [(a, b) for a, b in il if b - a > .45 or fl.db[int(a * 100):int(b * 100)].max() > fl.sp - 14]   # efeito sonoro fraco não é fala
     from faster_whisper import WhisperModel
     m = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
-    ws = [w for s in m.transcribe(x, language="pt", word_timestamps=True, condition_on_previous_text=False)[0] for w in s.words]
+    ouvir = lambda **k: [w for s in m.transcribe(x, language="pt", word_timestamps=True, condition_on_previous_text=False, **k)[0] for w in s.words]
+    try:
+        ws = ouvir()
+    except IndexError:      # o Whisper quebra ao alinhar trecho sem fala (ex.: cartela final só com música): repete só onde há voz
+        ws = ouvir(vad_filter=True)
     th.join(); F = img["f"]
     n = [re.sub(r"\W", "", w.word.lower()) for w in ws]
     perto = lambda t: " ".join(w.word.strip() for w in ws if t - 1 <= w.start <= t + .8)
