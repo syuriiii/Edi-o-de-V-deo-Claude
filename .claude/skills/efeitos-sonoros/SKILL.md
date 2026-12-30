@@ -1,9 +1,11 @@
 ---
 name: efeitos-sonoros
-description: Direção sonora de vídeo - entende o roteiro, a emoção, a imagem e o ritmo e decide quando, por que e como usar efeito, com biblioteca local de 237 sons reais e licenciados (whoosh, impacto, riser, queda de grave, coração, drone, foley, ambiente, cômico, emocional, interface), mais 19.865 sons CC0 para baixar e um motor que cria som no tamanho exato. Use quando pedirem "efeito sonoro", "sound design", "sonorizar o vídeo", "som na transição", "som cinematográfico", "deixar mais imersivo", "barulho de", ou quando faltar um som que o estilo do cliente não tem.
+description: Direção sonora de vídeo - entende o roteiro, a emoção, a imagem e o ritmo e decide quando, por que e como usar efeito, com biblioteca local de 237 sons reais e licenciados (whoosh, impacto, riser, queda de grave, coração, drone, foley, ambiente, cômico, emocional, interface), kit profissional de cinema em camadas (cinema.py, "som de cinema", "som nível profissional", "trailer"), mais 19.865 sons CC0 para baixar e um motor que cria som no tamanho exato. Use quando pedirem "efeito sonoro", "sound design", "sonorizar o vídeo", "som na transição", "som cinematográfico", "deixar mais imersivo", "barulho de", ou quando faltar um som que o estilo do cliente não tem.
 ---
 
 # Direção sonora
+
+**Trailer, manifesto, abertura, motion, imagens rápidas ou "som nível profissional": leia o `CINEMA.md` e use `scripts/cinema.py`** (golpe em camadas, vazio antes, estéreo, kit profissional).
 
 `X=.claude/skills/efeitos-sonoros/scripts/som.py`. **Antes de escolher qualquer som, leia o `DIRECAO.md`.**
 

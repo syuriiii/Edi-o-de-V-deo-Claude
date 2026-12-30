@@ -1,0 +1,524 @@
+{
+ "video": "mudo.mp4",
+ "voz": "voz.wav",
+ "musica": [
+  {
+   "arq": "trilha/impending_boom.mp3",
+   "de": 24,
+   "ini": 1.3,
+   "fim": 26.5,
+   "db": -11,
+   "entra": 1.2,
+   "sai": 0.05
+  },
+  {
+   "arq": "trilha/impending_boom.mp3",
+   "de": 70,
+   "ini": 30.8,
+   "fim": 51.9,
+   "db": -9.5,
+   "sai": 2
+  }
+ ],
+ "camas": [
+  {
+   "som": "bzbc0238_rumble_004",
+   "ini": 1.3,
+   "fim": 4.2,
+   "db": -20
+  },
+  {
+   "som": "sala_2",
+   "ini": 1.35,
+   "fim": 8.8,
+   "db": -30
+  },
+  {
+   "som": "bzbc0230_ambience_009",
+   "ini": 8.8,
+   "fim": 14.8,
+   "db": -20
+  },
+  {
+   "som": "bzbc0238_ambience_020",
+   "ini": 26.6,
+   "fim": 30.6,
+   "db": -19,
+   "entra": 1.5
+  },
+  {
+   "som": "pessoas_1",
+   "ini": 30.8,
+   "fim": 35.05,
+   "db": -19,
+   "entra": 0.05,
+   "sai": 0.15
+  },
+  {
+   "som": "mar_1",
+   "ini": 47.6,
+   "fim": 51.9,
+   "db": -13,
+   "entra": 1.2,
+   "sai": 1
+  }
+ ],
+ "golpes": [
+  {
+   "t": 0.08,
+   "tam": "medio",
+   "porque": "primeiro clarão: prende no quadro 1",
+   "corpo": "bzbc0253_impact_11",
+   "grave": "boom_005",
+   "brilho": "transition_shutter_009",
+   "vazio": 0
+  },
+  {
+   "t": 0.64,
+   "tam": "medio",
+   "porque": "clarão branco para o foguete digital",
+   "corpo": "3_fast_hit_trailer_dry",
+   "brilho": "scifi_transition_11",
+   "vazio": 0,
+   "db": -1
+  },
+  {
+   "t": 1.28,
+   "tam": "pequeno",
+   "porque": "a TV acende e o mundo cala",
+   "corpo": "bzbc0237_impact_017",
+   "brilho": "transition_shutter_002",
+   "db": 1
+  },
+  {
+   "t": 4.32,
+   "tam": "grande",
+   "porque": "o foguete sobe: a vida pode ser maior",
+   "corpo": "bzbc0238_impact_002",
+   "grave": "boom_091",
+   "brilho": "signum_source_synth_impact_high_pitched",
+   "subida": "riser_088",
+   "subida_dur": 1.5,
+   "dur": 2.2
+  },
+  {
+   "t": 5.84,
+   "tam": "grande",
+   "porque": "fim da rajada de ideias, no olho",
+   "corpo": "6_big_metal_hit",
+   "grave": "sub_drop_2",
+   "brilho": "bzbc0226_hit_impact_004",
+   "subida": "riser_035",
+   "subida_dur": 0.8,
+   "vazio": 0.35,
+   "db": 3
+  },
+  {
+   "t": 7.12,
+   "tam": "medio",
+   "porque": "\"fact\": a palavra pesa",
+   "corpo": "dramatic_e",
+   "grave": "boom_040",
+   "vazio": 0.3
+  },
+  {
+   "t": 8.8,
+   "tam": "medio",
+   "porque": "negativo e tela preta",
+   "corpo": "bzbc0224_impact_016",
+   "brilho": "scifi_transition_172",
+   "db": -1
+  },
+  {
+   "t": 11.28,
+   "tam": "medio",
+   "porque": "os retratos entram com um clarão",
+   "corpo": "bzbc0224_impact_003",
+   "grave": "boom_036",
+   "brilho": "transition_shutter_009",
+   "subida": "wave_swell_001",
+   "subida_dur": 0.9,
+   "db": -1
+  },
+  {
+   "t": 13.24,
+   "tam": "pequeno",
+   "porque": "clarão que limpa a tela para a frase",
+   "corpo": "bzbc0237_impact_017",
+   "brilho": "transition_shutter_002"
+  },
+  {
+   "t": 14.84,
+   "tam": "medio",
+   "porque": "sai a ideia, entra a casa real em cor",
+   "corpo": "angry_e",
+   "grave": "boom_005",
+   "subida": "swell_mixed_002",
+   "subida_dur": 0.8
+  },
+  {
+   "t": 16.6,
+   "tam": "medio",
+   "porque": "sequência da academia",
+   "corpo": "smash_b",
+   "grave": "boom_091",
+   "db": -1.5
+  },
+  {
+   "t": 20.92,
+   "tam": "grande",
+   "porque": "a Terra aparece: escala",
+   "corpo": "braam_029_g",
+   "grave": "sub_low_movement_01",
+   "brilho": "ping_010",
+   "subida": "riser_027",
+   "subida_dur": 1.8,
+   "db": 1
+  },
+  {
+   "t": 21.96,
+   "tam": "medio",
+   "porque": "\"edge\": estilhaça em partículas",
+   "corpo": "cinematic_metallic_hit_boom_trailer_sub",
+   "brilho": [
+    "scifi_transition_158",
+    "signum_source_synth_impact_high_pitched"
+   ],
+   "vazio": 0.3,
+   "db": 2.5
+  },
+  {
+   "t": 24.92,
+   "tam": "medio",
+   "porque": "\"moving\": acelera",
+   "corpo": "bzbc0224_impact_003",
+   "grave": "boom_036",
+   "subida": "reverse_flutter_riser_01",
+   "subida_dur": 0.8,
+   "db": -2
+  },
+  {
+   "t": 26.52,
+   "tam": "grande",
+   "porque": "corta tudo para o preto e o logo",
+   "corpo": "ruin_b",
+   "grave": "downer_013",
+   "brilho": "bzbc0226_hit_impact_004",
+   "vazio": 0.15,
+   "dur": 4.5,
+   "db_cauda": 4
+  },
+  {
+   "t": 30.8,
+   "tam": "grande",
+   "porque": "da mansão para as finais da NBA: a maior virada",
+   "corpo": [
+    "6_big_metal_hit",
+    "braam_dystopian_c"
+   ],
+   "grave": "sub_drop_2",
+   "brilho": "signum_source_composite_impact_2",
+   "subida": "riser_027",
+   "subida_dur": 2.4,
+   "vazio": 0.3,
+   "db": 1
+  },
+  {
+   "t": 34.8,
+   "tam": "medio",
+   "porque": "\"game 7\", fecha a quadra e volta à conversa",
+   "corpo": "smash_b",
+   "grave": "boom_040"
+  },
+  {
+   "t": 38.7,
+   "tam": "medio",
+   "porque": "\"exited\": prova do fundador",
+   "corpo": "dramatic_e",
+   "grave": "boom_005",
+   "db": -2
+  },
+  {
+   "t": 42.7,
+   "tam": "medio",
+   "porque": "\"but want to challenge\": a virada da fala",
+   "corpo": "angry_e",
+   "grave": "boom_091",
+   "subida": "swell_mixed_002",
+   "subida_dur": 0.8,
+   "db": -1
+  },
+  {
+   "t": 46.24,
+   "tam": "medio",
+   "porque": "volta o rosto em \"their current\"",
+   "corpo": "smash_b",
+   "grave": "boom_036",
+   "db": -2
+  },
+  {
+   "t": 48.16,
+   "tam": "grande",
+   "porque": "a ponte: fecha onde começou",
+   "corpo": "braam_029_g",
+   "grave": "sub_low_movement_01",
+   "subida": "async_tonal_deep",
+   "subida_dur": 1.3,
+   "vazio": 0.25,
+   "db": -1
+  }
+ ],
+ "sons": [
+  {
+   "t": 0.2,
+   "som": "bzbc0232_transition_011",
+   "db": -8,
+   "porque": "passagem da ponte",
+   "marca": "pico",
+   "dur": 0.7,
+   "antes": 0.12
+  },
+  {
+   "t": 0.88,
+   "som": "scifi_transition_57",
+   "db": -9,
+   "porque": "números verdes correndo",
+   "dur": 0.35
+  },
+  {
+   "t": 1.04,
+   "som": "transition_shutter_017",
+   "db": -7,
+   "porque": "motor do foguete no papel",
+   "dur": 0.25
+  },
+  {
+   "t": 2.48,
+   "som": "ping_010",
+   "db": -19,
+   "porque": "eco distante na sala da TV",
+   "dur": 1.6,
+   "sala": 2
+  },
+  {
+   "t": 4.64,
+   "som": "tiny_transitions_2_281",
+   "db": -11,
+   "porque": "fórmula",
+   "dur": 0.3
+  },
+  {
+   "t": 4.88,
+   "som": "tiny_transition_066",
+   "db": -13,
+   "porque": "as mãos",
+   "dur": 0.3
+  },
+  {
+   "t": 5.04,
+   "som": "transition_shutter_009",
+   "db": -8,
+   "porque": "a pintura",
+   "dur": 0.3
+  },
+  {
+   "t": 5.2,
+   "som": "tiny_transition_010",
+   "db": -11,
+   "porque": "o desenho",
+   "dur": 0.3,
+   "pan": 0.4
+  },
+  {
+   "t": 5.56,
+   "som": "transition_shutter_002",
+   "db": -9,
+   "porque": "o cérebro",
+   "dur": 0.25,
+   "pan": -0.4
+  },
+  {
+   "t": 6.0,
+   "som": "whooshes_135",
+   "db": -9,
+   "porque": "arrasto depois do olho",
+   "marca": "pico",
+   "antes": 0.1,
+   "dur": 1.2
+  },
+  {
+   "t": 9.0,
+   "som": "ping_003",
+   "db": -14,
+   "porque": "a frase acende no preto",
+   "dur": 2.5,
+   "sala": 2.5
+  },
+  {
+   "t": 10.0,
+   "som": "ping_020",
+   "db": -18,
+   "porque": "segunda metade da frase",
+   "dur": 1.2,
+   "sala": 2
+  },
+  {
+   "t": 11.6,
+   "som": "transition_shutter_009",
+   "db": -12,
+   "porque": "retrato",
+   "dur": 0.2,
+   "pan": -0.35
+  },
+  {
+   "t": 12.2,
+   "som": "transition_shutter_002",
+   "db": -13,
+   "porque": "retrato",
+   "dur": 0.2,
+   "pan": 0.35
+  },
+  {
+   "t": 12.88,
+   "som": "transition_shutter_009",
+   "db": -13,
+   "porque": "retrato",
+   "dur": 0.2,
+   "pan": -0.35
+  },
+  {
+   "t": 13.36,
+   "som": "teclado_2",
+   "db": -17,
+   "porque": "a frase é digitada na tela",
+   "dur": 1.25,
+   "marca": "inicio"
+  },
+  {
+   "t": 17.04,
+   "som": "bzbc0250_transition_pan_05",
+   "db": -11,
+   "porque": "da academia ao remo",
+   "marca": "pico",
+   "antes": 0.35,
+   "dur": 0.9
+  },
+  {
+   "t": 18.56,
+   "som": "whoosh_air_steady_smooth_02",
+   "db": -13,
+   "porque": "\"we are\": o quadro abre",
+   "marca": "pico",
+   "antes": 0.3
+  },
+  {
+   "t": 19.52,
+   "som": "w_a_p_epic_whoosh_8",
+   "db": -12,
+   "porque": "gira em volta dele",
+   "marca": "pico",
+   "antes": 0.4,
+   "dur": 1.0,
+   "inverte_lados": true
+  },
+  {
+   "t": 22.3,
+   "som": "whoosh_transition_049",
+   "db": -10,
+   "porque": "partículas passam pela câmera",
+   "marca": "pico",
+   "antes": 0.4
+  },
+  {
+   "t": 23.8,
+   "som": "tiny_transitions_2_281",
+   "db": -14,
+   "porque": "máquina de placas",
+   "dur": 0.4
+  },
+  {
+   "t": 24.08,
+   "som": "camera_1",
+   "db": -15,
+   "porque": "clarão",
+   "dur": 0.4
+  },
+  {
+   "t": 26.12,
+   "som": "camera_2",
+   "db": -11,
+   "porque": "clarão da foto",
+   "dur": 0.4
+  },
+  {
+   "t": 27.35,
+   "som": "ping_036",
+   "db": -14,
+   "porque": "o logo acende",
+   "dur": 3,
+   "sala": 3
+  },
+  {
+   "t": 29.32,
+   "som": "glow_med_l_to_r_002",
+   "db": -14,
+   "porque": "volta a pessoa",
+   "marca": "pico",
+   "antes": 0.6,
+   "dur": 1.2
+  },
+  {
+   "t": 32.16,
+   "som": "grito_1",
+   "db": -13,
+   "porque": "a torcida na enterrada",
+   "marca": "pico",
+   "antes": 0.5,
+   "dur": 2.4,
+   "sai": 1
+  },
+  {
+   "t": 33.52,
+   "som": "transition_shutter_009",
+   "db": -11,
+   "porque": "corte para o placar",
+   "dur": 0.25
+  },
+  {
+   "t": 35.08,
+   "som": "airy_whoosh_wind_gust_11",
+   "db": -14,
+   "porque": "a quadra some, entra o preto e branco",
+   "marca": "pico",
+   "antes": 0.4,
+   "dur": 1.2
+  },
+  {
+   "t": 43.6,
+   "som": "bzbc0250_transition_pan_05",
+   "db": -13,
+   "porque": "quadro branco",
+   "marca": "pico",
+   "antes": 0.35,
+   "dur": 0.9
+  },
+  {
+   "t": 44.84,
+   "som": "whoosh_air_steady_smooth_02",
+   "db": -14,
+   "porque": "a escada",
+   "marca": "pico",
+   "antes": 0.3
+  },
+  {
+   "t": 49.2,
+   "som": "mar_2",
+   "db": -12,
+   "porque": "a onda bate na pedra",
+   "marca": "pico",
+   "antes": 0.8,
+   "dur": 2.4,
+   "sai": 1.2
+  }
+ ]
+}
