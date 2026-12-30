@@ -18,12 +18,10 @@
   12.36,
   13.3,
   13.98,
-  14.66,
   15.22,
   16.66,
   17.02,
-  17.44,
-  18.1
+  17.4
  ],
  "ambientes": [
   {
@@ -55,13 +53,23 @@
    "porque": "o quadro se abre e o vento do campo entra junto"
   },
   {
-   "som": "cc0_376796",
+   "som": "cc0_337692",
    "ini": 4.55,
    "fim": 6.62,
    "db": -15,
    "entra": 0.5,
    "sai": 0.12,
-   "porque": "o mar da infância chega antes do corte; a porta fecha e cala o mar"
+   "porque": "o campo daquele tempo: vento aberto que chega antes do corte; a porta fecha e cala tudo"
+  },
+  {
+   "som": "cc0_337795",
+   "ini": 4.8,
+   "fim": 6.5,
+   "db": -24,
+   "entra": 0.35,
+   "sai": 0.5,
+   "abafado": 3200,
+   "porque": "risos dos amigos ao longe, como lembrança"
   },
   {
    "som": "noite_1",
@@ -113,12 +121,12 @@
   },
   {
    "som": "cc0_135447",
-   "ini": 14.3,
+   "ini": 13.8,
    "fim": 17.05,
    "db": -15,
    "entra": 0.9,
    "sai": 0.6,
-   "porque": "o ar da montanha começa no rosto dele e atravessa a luz"
+   "porque": "o ar do campo chega com o sol atrás dele e segue até o alto da montanha"
   },
   {
    "som": "cc0_427085",
@@ -149,15 +157,6 @@
    "na_tela": "a porta termina de fechar"
   },
   {
-   "som": "respiro_1",
-   "t": 14.5,
-   "db": -15,
-   "dur": 0.8,
-   "sai": 0.3,
-   "sala": "quarto",
-   "na_tela": "ele olha para cima e puxa o ar"
-  },
-  {
    "som": "grande_1",
    "t": 15.32,
    "db": -7,
@@ -170,15 +169,24 @@
   },
   {
    "som": "longo_1",
-   "t": 18.3,
+   "t": 18.42,
    "db": -13,
    "abafado": 3200,
    "sala": "aberto",
-   "na_tela": "a foto da igreja recua até a mesa"
+   "na_tela": "a cena do sol vira uma foto e gira no ar"
+  },
+  {
+   "som": "cc0_319154",
+   "t": 18.46,
+   "db": -17,
+   "dur": 0.35,
+   "sai": 0.15,
+   "sala": "quarto",
+   "na_tela": "o papel da foto vira"
   },
   {
    "som": "seco_2",
-   "t": 18.96,
+   "t": 18.98,
    "db": -17,
    "dur": 0.4,
    "abafado": 700,

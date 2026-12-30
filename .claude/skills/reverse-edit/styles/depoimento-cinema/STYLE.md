@@ -111,6 +111,11 @@ Logo no final: `logo` (PNG/SVG, revelada da esquerda para a direita), `tracos` (
 - **Sem zoom de entrada em todo take**: o usuário achou desconfortável. O movimento é o da própria filmagem.
 - **Virada sem corte brusco**: a luz do último plano escuro cresce e vira a luz do primeiro plano claro, com as barras abrindo junto. Nada de tela preta nem rajada.
 - **Som em modo cinema** (`efeitos-sonoros/scripts/cama.py`): lugar contínuo, chegando antes do corte.
+- **Lembrança boa = amigos vestidos, conversando no campo dourado.** Rapaz correndo sem camisa foi reprovado ("não combina").
+- **Nada de banco de igreja, vela ou cruz**, nem pingente: parece católico. Amplie o quadro antes de aprovar; se aparecer, feche no rosto.
+- **O mesmo rosto da lembrança volta na virada**: ri com os amigos e depois, sozinho, o sol nasce atrás dele. Truque: plano ao contrário, para o sol surgir.
+- **Contraluz**: escureça e doure o plano antes, para a luz ter de onde crescer. Céu já branco mata a virada e o texto.
+- **Passagem para a cartela sem clarão**: a última cena vira uma foto impressa, a foto gira e do outro lado está a igreja (foto real).
 
 ## 12. Lacunas
 - A palavra grande é a fonte livre mais próxima; o "t" da referência tem o topo mais pontudo, sinal de uma serifa comercial parecida.

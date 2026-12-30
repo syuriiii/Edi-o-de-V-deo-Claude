@@ -47,5 +47,7 @@ Máquina: 4 núcleos, 15 GB, sem placa de vídeo. "Testado" = rodou aqui; "Códi
 | *CPJKU/beat_this* (fora da lista) | MIT | **Instalado** | Batida F 0,987 contra 0,902; 6 de 6 BPM | Testado |
 | *FSD50K* (fora da lista) | sons CC0 | **Instalado** (índice) | 19.865 sons reais com rótulo humano | Testado |
 | *HyperFrames* (fora da lista) | - | Compatível | Vídeo de 33,6 s renderizado em 67 s e sonorizado aqui | Testado |
+| appariciojunior/video-editor-skills | CC BY-NC (proíbe uso em serviço pago) | Descartar | Nada foi aproveitado, por causa da licença; usa DaVinci e Epidemic Sound (pago) | Licença e textos de som e ritmo |
+| atomcut/soundexpert, dungnotnull/sound-design-foley-assistant | MIT / sem licença | A avaliar | Os dois do GitHub mais próximos do que queremos (som de cinema e foley) | Só a descrição: abrir o código foi bloqueado na sessão de 30/12/2026 |
 
 Lista grande para procurar mais: https://github.com/zhuyansen/awesome-claude-video-skills
