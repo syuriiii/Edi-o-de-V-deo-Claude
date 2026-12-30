@@ -1,22 +1,15 @@
-// Estilo palavra-no-espaco: texto preso à cena em volta da pessoa, câmera virtual e 3 mundos (quadrinho, jornal, investigação).
+// Estilo palavra-no-espaco: texto preso à cena em volta da pessoa, câmera virtual e 10 mundos (ver STYLE.md, item 5).
 // Tudo vem do roteiro JSON (ver styles/palavra-no-espaco/STYLE.md). Tempos em segundos ABSOLUTOS do vídeo.
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { loadFont } from "@remotion/fonts";
-
-const W = 1080, H = 1920, FPS = 30, LEAD = 2;
-const AM = "#FCDC2C", AM_TIT = "#FCCC04", BR = "#FFFFFF";
-const ff = (family: string, file: string, weight = "400") => loadFont({ family, url: staticFile(`fonts/${file}`), weight });
-export const espacoFonts = Promise.all([
-  ff("InterTight", "InterTight-700.ttf", "700"), ff("Anton", "Anton-400.ttf"), ff("Mao", "ReenieBeanie-400.ttf"),
-  ff("Script", "Damion-400.ttf"), ff("Marcador", "PermanentMarker-400.ttf"), ff("Prata", "Prata-400.ttf"), ff("Tinos", "Tinos-400.ttf"),
-]);
-
-type Cam = { t: number; x: number; y: number; z: number; r?: number; dur?: number };
-export type Pal = { p: string; t: number; am?: boolean; dx?: number };
-type TextoBase = { x: number; y: number; tam?: number; rot?: number; sai?: number; desfoca?: number; atras?: boolean };
-export type Texto = TextoBase & (
-  | { tipo: "pilha" | "linha"; palavras: Pal[]; italico?: boolean }
+import { AbsoluteFill, Audio, Easing, Img, Sequence, continueRender, delayRender, interpolate, useCurrentFrame } from "remotion";
+import { AM, AM_TIT, BR, Cam, DefsBorrao, FPS, H, LEAD, Letras, Mundo, Pal, Tempo, Vid, Vinheta, W, brilho, camAt, cl, eo, espacoFonts, prog, rnd, sans, tinta, url, useT } from "./base";
+import { TIPOS_NOVOS, TextoNovo, TextoNovoV } from "./TextosNovos";
+import { Frente, Janela, JanelaK, MUNDOS_NOVOS, Mosaico, MundoNovo, MundoNovoV, Tinta } from "./MundosNovos";
+export { espacoFonts };
+export type { Pal } from "./base";
+type TextoBase = { x: number; y: number; tam?: number; rot?: number; sai?: number; desfoca?: number; atras?: boolean; fixo?: boolean };   // fixo = não anda com a câmera (legenda dentro da janela)
+export type Texto = TextoBase & (TextoNovo
+  | { tipo: "pilha" | "linha"; palavras: Pal[]; italico?: boolean; peso?: number }
   | { tipo: "arco"; palavras: Pal[]; raio: number; inicio?: number }              // x,y = centro do círculo; inicio = grau da 1ª letra (180 = esquerda)
   | { tipo: "mao" | "script"; texto: string; t: number; dur?: number; branco?: boolean }
   | { tipo: "selecao"; texto: string; t: number }
@@ -26,56 +19,13 @@ export type Texto = TextoBase & (
   | { tipo: "caixa"; texto: string; t: number }
   | { tipo: "pilulas"; antes: string; t: number; itens: Pal[] });
 type Painel = { x: number; y: number; w: number; h: number; cor?: string; src?: string; de?: number; img?: string; foco?: string };
-export type Cena = { de: number; ate: number; entra?: "corte" | "negativo" | "chicote" | "zoom"; cam?: Cam[]; textos?: Texto[] } & (
-  | { tipo: "fala"; src: string; ini?: number; recorte?: string; escuro?: number }
+export type Cena = { de: number; ate: number; entra?: "corte" | "negativo" | "chicote" | "zoom" | "foco" | "recuo" | "tinta" | "mosaico"; cam?: Cam[]; textos?: Texto[]; janela?: JanelaK[] } & (MundoNovo
+  | { tipo: "fala"; src: string; ini?: number; recorte?: string; escuro?: number; frente?: { lado?: "esq" | "dir" | "dois"; cor?: string } }
   | { tipo: "quadrinho"; paineis: Painel[]; baloes?: { x: number; y: number; w: number; h: number; texto: string; t: number; rot?: number; ponta?: "baixo" | "cima" }[]; nuvens?: number[][] }
   | { tipo: "jornal"; titulo: Pal[]; foto?: string; video?: string; ini?: number; legenda: Pal[]; circulo?: { x: number; w: number; t: number } }
   | { tipo: "investigacao"; numero: number; fotos: { x: number; y: number; w: number; h: number; rot?: number; img?: string; src?: string; ini?: number }[]; notas: { x: number; y: number; w: number; rot?: number; linhas: string[]; t: number }[]; cai?: number }
   | { tipo: "camadas"; fundo: string; camadas: { img: string; prof: number; x: number; y: number; w: number; desfoque?: number }[] });
 export type RoteiroEspaco = { dur: number; voz?: string; musica?: string; musicaVol?: number; cenas: Cena[]; sfx?: { t: number; src: string; vol?: number }[] };
-
-const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const eo = Easing.bezier(0.16, 1, 0.3, 1);
-const rnd = (i: number, s = 1) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
-const url = (s: string) => (/^https?:/.test(s) ? s : staticFile(s));
-const useT = () => React.useContext(Tempo);
-const Tempo = React.createContext(0);                                              // tempo absoluto (s)
-const prog = (t: number, at: number, q: number, e = eo) => interpolate((t - at) * FPS + LEAD, [0, q], [0, 1], { ...cl, easing: e });
-
-// ---------- câmera: cada chave é alcançada rápido (~8 quadros) e depois a câmera deriva devagar ----------
-const camAt = (ks: Cam[], t: number) => {
-  let c = { x: ks[0].x, y: ks[0].y, z: ks[0].z, r: ks[0].r ?? 0 }, ult = ks[0].t;
-  for (const k of ks.slice(1)) {
-    const p = interpolate(t, [k.t, k.t + (k.dur ?? 0.3)], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-    c = { x: c.x + (k.x - c.x) * p, y: c.y + (k.y - c.y) * p, z: c.z + (k.z - c.z) * p, r: c.r + ((k.r ?? 0) - c.r) * p };
-    if (t >= k.t) ult = k.t;
-  }
-  void ult; return { ...c, z: c.z * (1 + 0.022 * Math.max(0, t - ks[0].t)) };
-};
-const Mundo: React.FC<{ cam: Cam[]; prende?: boolean; children: React.ReactNode }> = ({ cam, prende, children }) => {
-  const t = useT(); const trava = (c: ReturnType<typeof camAt>) => {
-    if (!prende) return c; const z = Math.max(1, c.z), mx = W / 2 / z, my = H / 2 / z;     // nunca mostra a borda do vídeo
-    return { ...c, z, x: Math.min(W - mx, Math.max(mx, c.x)), y: Math.min(H - my, Math.max(my, c.y)) };
-  };
-  const a = trava(camAt(cam, t)), b = trava(camAt(cam, t - 1 / FPS));
-  const v = Math.hypot(a.x - b.x, a.y - b.y) * a.z + Math.abs(a.z - b.z) * 700;            // px/quadro -> borrão de movimento
-  const bl = Math.min(13, Math.max(0, v - 9) * 0.11);
-  return <AbsoluteFill style={{ filter: bl > 0.4 ? `blur(${bl}px)` : undefined }}>
-    <div style={{ position: "absolute", width: W, height: H, transformOrigin: "0 0", transform: `translate(${W / 2}px,${H / 2}px) scale(${a.z}) rotate(${a.r}deg) translate(${-a.x}px,${-a.y}px)` }}>{children}</div>
-  </AbsoluteFill>;
-};
-
-// ---------- letra a letra com rastro ----------
-const Letras: React.FC<{ s: string; at: number; dir?: number; passo?: number }> = ({ s, at, dir = 0, passo = 0.6 }) => {
-  const t = useT(); const d = [[1, 0], [0, 1], [-1, 0], [0, -1]][dir % 4];
-  return <>{[...s].map((c, i) => {
-    const p = prog(t, at + (i * passo) / FPS, 6), q = 1 - p;
-    return <span key={i} style={{ display: "inline-block", whiteSpace: "pre", marginRight: c === " " ? "0.07em" : undefined, opacity: p <= 0 ? 0 : Math.min(1, 0.25 + p), filter: q > 0.04 ? `blur(${q * 7}px)` : undefined,
-      transform: q > 0.002 ? `translate(${d[0] * q * 130}px,${d[1] * q * 130}px) scale(${1 + Math.abs(d[0]) * q * 1.6},${1 + Math.abs(d[1]) * q * 1.6})` : undefined }}>{c}</span>;
-  })}</>;
-};
-const brilho = (am?: boolean) => am ? "0 0 16px rgba(252,220,44,.55), 0 0 46px rgba(252,220,44,.38)" : "0 0 16px rgba(255,255,255,.42), 0 0 44px rgba(255,255,255,.28)";
-const sans: React.CSSProperties = { fontFamily: "InterTight", fontWeight: 700, letterSpacing: "-0.015em", whiteSpace: "pre", lineHeight: 1 };
 
 const Placa: React.FC<{ b: Extract<Texto, { tipo: "placa" }> }> = ({ b }) => {
   const t = useT(), tam = b.tam ?? 150, t0 = b.linhas[0].t, abre = prog(t, t0 + 0.12, 9);
@@ -105,10 +55,13 @@ const TextoV: React.FC<{ b: Texto }> = ({ b }) => {
   const df = b.desfoca == null ? 0 : interpolate(t, [b.desfoca, b.desfoca + 0.35], [0, 1], cl);
   const caixa: React.CSSProperties = { position: "absolute", left: b.x, top: b.y, transform: `rotate(${b.rot ?? 0}deg)`, transformOrigin: "0 0", opacity: (1 - sai) * (1 - df * 0.5), filter: sai + df > 0.02 ? `blur(${sai * 14 + df * 5}px)` : undefined, whiteSpace: "pre" };
   if (sai >= 1) return null;
+  if (TIPOS_NOVOS.includes(b.tipo)) return <div style={caixa}><TextoNovoV b={b as TextoNovo & TextoBase} /></div>;
   switch (b.tipo) {
-    case "pilha": case "linha": { const tam = b.tam ?? 74, lin = b.tipo === "linha";
-      return <div style={{ ...caixa, ...sans, fontSize: tam, fontStyle: b.italico ? "italic" : undefined, display: lin ? "flex" : undefined, gap: tam * 0.24 }}>
-        {b.palavras.map((w, i) => <div key={i} style={{ marginLeft: (w.dx ?? 0) * tam, height: lin ? undefined : tam * 0.74, color: w.am ? AM : BR, textShadow: brilho(w.am) }}><Letras s={w.p} at={w.t} dir={i} /></div>)}</div>; }
+    case "pilha": case "linha": { const tam = b.tam ?? 96, umaSo = b.tipo === "linha"; const lin: { w: Pal; i: number }[][] = [];
+      b.palavras.forEach((w, i) => (umaSo || w.cola) && lin.length ? lin[lin.length - 1].push({ w, i }) : lin.push([{ w, i }]));   // tamanhos diferentes e linhas coladas: a de baixo morde a de cima
+      return <div style={{ ...caixa, ...sans, fontWeight: b.peso ?? 700, fontStyle: b.italico ? "italic" : undefined }}>{lin.map((l, k) => { const alto = Math.max(...l.map(({ w }) => w.tam ?? tam));
+        return <div key={k} style={{ position: "relative", marginLeft: (l[0].w.dx ?? 0) * tam, height: umaSo ? undefined : alto * 0.73, display: "flex", alignItems: "baseline", gap: alto * 0.2 }}>{l.map(({ w, i }) => { const forte = w.am && i > 0 && i === b.palavras.length - 1;
+          return <span key={i} style={{ fontSize: w.tam ?? tam, fontStyle: w.italico ? "italic" : undefined, ...tinta(t, w.t, w.am) }}><Letras s={w.p} at={w.t} dir={w.dir ?? (forte ? 1 : [2, 3, 0, 1][i % 4])} longe={forte ? 620 : 240} /></span>; })}</div>; })}</div>; }
     case "arco": { const tam = b.tam ?? 62; let ang = b.inicio ?? 165; const el: React.ReactNode[] = [];
       const c = document.createElement("canvas").getContext("2d")!; c.font = `700 ${tam}px InterTight`;
       b.palavras.forEach((w, i) => { [...(w.p + " ")].forEach((ch, j) => {
@@ -117,7 +70,7 @@ const TextoV: React.FC<{ b: Texto }> = ({ b }) => {
         el.push(<span key={`${i}-${j}`} style={{ position: "absolute", left: Math.cos(r) * b.raio, top: Math.sin(r) * b.raio, transform: `translate(-50%,-50%) rotate(${am - 90}deg) scaleX(${1 + q * 1.5})`, opacity: p <= 0 ? 0 : 1, filter: q > 0.04 ? `blur(${q * 7}px)` : undefined, color: w.am ? AM : BR, textShadow: brilho(w.am) }}>{ch}</span>); }); });
       return <div style={{ ...caixa, ...sans, fontSize: tam }}>{el}</div>; }
     case "mao": case "script": { const tam = b.tam ?? 130, p = interpolate(t, [b.t - LEAD / FPS, b.t + (b.dur ?? 0.45)], [0, 1], cl), mao = b.tipo === "mao", cor = b.branco ? BR : AM;
-      return <div style={{ ...caixa, fontFamily: mao ? "Mao" : "Script", fontSize: tam, lineHeight: 1.1, color: cor, WebkitTextStroke: mao ? `${tam * 0.016}px ${cor}` : undefined, textShadow: brilho(!b.branco), padding: "20px 40px", WebkitMaskImage: `linear-gradient(97deg,#000 ${p * 112 - 12}%,transparent ${p * 112}%)`, visibility: p <= 0 ? "hidden" : undefined }}>{b.texto}</div>; }
+      return <div style={{ ...caixa, fontFamily: mao ? "Mao" : "Script", fontSize: tam, lineHeight: 1.1, color: cor, WebkitTextStroke: `${tam * (mao ? 0.016 : 0.012)}px ${cor}`, textShadow: brilho(!b.branco), padding: "20px 40px", WebkitMaskImage: `linear-gradient(97deg,#000 ${p * 112 - 12}%,transparent ${p * 112}%)`, visibility: p <= 0 ? "hidden" : undefined }}>{b.texto}</div>; }
     case "selecao": { const tam = b.tam ?? 96, p = prog(t, b.t, 8); if (p <= 0) return null;
       const al: React.CSSProperties = { position: "absolute", width: 15, height: 15, background: "#FFF6A8", boxShadow: "0 0 10px rgba(252,220,44,.7)" };
       return <div style={{ ...caixa, ...sans, fontStyle: "italic", fontSize: tam, color: AM, textShadow: brilho(true), wordSpacing: "0.07em", padding: `${tam * 0.2}px ${tam * 0.32}px`, border: `3px dashed ${AM}`, background: "rgba(252,220,44,.13)", transform: `${caixa.transform} scale(${0.55 + 0.45 * p})`, transformOrigin: "0 100%", opacity: (caixa.opacity as number) * p }}>{b.texto}
@@ -141,8 +94,6 @@ const TextoV: React.FC<{ b: Texto }> = ({ b }) => {
 };
 
 // ---------- mundos ----------
-const Vid: React.FC<{ src: string; de: number; ini?: number; transp?: boolean; style?: React.CSSProperties }> = ({ src, de, ini = 0, transp, style }) =>
-  <Sequence from={Math.round(de * FPS)} layout="none"><OffthreadVideo muted transparent={transp} src={url(src)} trimBefore={Math.round(ini * FPS)} style={{ width: "100%", height: "100%", objectFit: "cover", ...style }} /></Sequence>;
 const Raios: React.FC<{ x: number; y: number; w: number; h: number; s: number }> = ({ x, y, w, h, s }) => {
   const f = Math.floor(useCurrentFrame() / 2);
   return <g>{Array.from({ length: 13 }, (_, i) => { const a = rnd(i + f * 13, s) * Math.PI * 2, cx = x + w / 2, cy = y + h / 2, r0 = Math.hypot(w, h) * (0.5 + rnd(i, f + s) * 0.08), r1 = r0 + 130 + rnd(i + 7, f) * 260, l = 0.006 + rnd(i, f) * 0.008;
@@ -202,7 +153,6 @@ const Investigacao: React.FC<{ c: Extract<Cena, { tipo: "investigacao" }> }> = (
     <svg width={W} height={H} style={{ position: "absolute", overflow: "visible" }}><g transform={`translate(${ox} ${oy})`}><polyline points={n.map(([x, y]) => `${x + 10},${y + 16}`).join(" ")} fill="none" stroke="rgba(30,14,0,.4)" strokeWidth={13} /><polyline points={n.map((q) => q.join()).join(" ")} fill="none" stroke="#E8DCC6" strokeWidth={13} />{n.map(([x, y], i) => <Pino key={i} x={x} y={y} />)}</g>
       <g transform={`translate(700 -480) rotate(${bal})`}><path d="M0 -900 V330" stroke="#15100a" strokeWidth={9} /><rect x={-24} y={320} width={48} height={74} rx={9} fill="#15100a" /><path d="M-24 390 C-30 440 -62 455 -62 510 A62 62 0 0 0 62 510 C62 455 30 440 24 390Z" fill="#FFF3B4" style={{ filter: "drop-shadow(0 0 46px #FFD766)" }} /></g></svg></>;
 };
-const Vinheta: React.FC<{ f?: number }> = ({ f = 0.55 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse 78% 68% at 50% 46%,transparent 45%,rgba(0,0,0,${f}))` }} />;
 
 const CenaV: React.FC<{ c: Cena }> = ({ c }) => {
   const t = useT(), fr = Math.round((t - c.de) * FPS), tx = c.textos ?? [], cam = c.cam ?? [{ t: c.de, x: W / 2, y: H / 2, z: 1 }];
@@ -211,21 +161,30 @@ const CenaV: React.FC<{ c: Cena }> = ({ c }) => {
   if (c.entra === "negativo") st = fr < 2 ? { filter: `invert(1) blur(${16 - fr * 6}px) saturate(1.3)`, transform: `scale(${1.25 - fr * 0.06})` } : { filter: q(8) > 0.05 ? `blur(${q(8) * 9}px)` : undefined, transform: `scale(${1 + q(8) * 0.12})` };
   if (c.entra === "chicote") st = { filter: q(7) > 0.03 ? `blur(${q(7) * 20}px)` : undefined, transform: `scale(${1 + q(7) * 0.35}) translateX(${q(7) * 130}px)` };
   if (c.entra === "zoom") st = { filter: q(8) > 0.03 ? `blur(${q(8) * 16}px)` : undefined, transform: `scale(${1 + q(8) * 0.7})` };
-  const T = (a: boolean) => tx.filter((b) => !!b.atras === a).map((b, i) => <TextoV key={i} b={b} />);
-  return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}><AbsoluteFill style={st}>
-    {c.tipo === "fala" && <Mundo cam={cam} prende><AbsoluteFill><Vid src={c.src} de={c.de} ini={c.ini} /></AbsoluteFill><Vinheta f={c.escuro ?? 0.38} />{T(true)}{c.recorte && <AbsoluteFill><Vid src={c.recorte} de={c.de} ini={c.ini} transp /></AbsoluteFill>}{T(false)}</Mundo>}
+  if (c.entra === "foco") st = { filter: q(14) > 0.02 ? `blur(${q(12) * 13}px) brightness(${1 - q(14) * 0.7})` : undefined, transform: `scale(${1 + q(10) * 0.05})` };            // nasce escuro e fora de foco, a câmera avança
+  if (c.entra === "recuo") st = { filter: q(9) > 0.03 ? `blur(${q(9) * 17}px)` : undefined, transformOrigin: "50% 40%", transform: `scale(${1 + q(10) * 0.75})` };              // começa colado no rosto e recua
+  const T = (a: boolean) => tx.filter((b) => !b.fixo && !!b.atras === a).map((b, i) => <TextoV key={i} b={b} />);
+  const jan = (n: React.ReactNode) => c.janela ? <Janela ks={c.janela}>{n}</Janela> : n;
+  return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}><AbsoluteFill style={st}>{jan(<>
+    {c.tipo === "fala" && <Mundo cam={cam} prende><AbsoluteFill><Vid src={c.src} de={c.de} ini={c.ini} /></AbsoluteFill><Vinheta f={c.escuro ?? 0.38} />{T(true)}{c.recorte && <AbsoluteFill><Vid src={c.recorte} de={c.de} ini={c.ini} transp /></AbsoluteFill>}{T(false)}{c.frente && <Frente {...c.frente} de={c.de} />}</Mundo>}
+    {MUNDOS_NOVOS.includes(c.tipo) && <><MundoNovoV c={c as MundoNovo} de={c.de} ate={c.ate} cam={(n) => <Mundo cam={cam}>{n}</Mundo>} texto={(k) => <TextoV b={{ tipo: "serifa", x: k.x ?? 200, y: k.y ?? 300, tam: k.tam ?? 200, palavras: k.palavras }} />} />{T(false)}</>}
     {c.tipo === "quadrinho" && <><Mundo cam={cam}><Quadrinho c={c} />{T(false)}</Mundo><AbsoluteFill style={{ opacity: 0.2, mixBlendMode: "multiply", backgroundImage: "radial-gradient(#000 1.1px,transparent 1.5px)", backgroundSize: "6px 6px" }} /><Vinheta /></>}
     {c.tipo === "jornal" && <><Mundo cam={cam}><Jornal c={c} />{T(false)}</Mundo><AbsoluteFill style={{ filter: "blur(7px)", WebkitMaskImage: "linear-gradient(#000 0,transparent 15%,transparent 66%,#000 94%)" }}><Mundo cam={cam}><Jornal c={c} /></Mundo></AbsoluteFill><AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 60% at 62% 42%,transparent 40%,rgba(0,0,0,.62))" }} /></>}
     {c.tipo === "investigacao" && <><Mundo cam={cam}><Investigacao c={c} />{T(false)}</Mundo><AbsoluteFill style={{ mixBlendMode: "multiply", background: "radial-gradient(circle at 66% 22%,#fff6df 0,#dcb682 38%,#6b4a2c 82%,#33200f)" }} /></>}
     {c.tipo === "camadas" && (() => { const k = camAt(cam, t); return <><AbsoluteFill><Img src={url(c.fundo)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.12 + (k.z - 1) * 0.25}) translate(${(W / 2 - k.x) * 0.15}px,${(H / 2 - k.y) * 0.15}px)` }} /></AbsoluteFill>{T(true)}
       {c.camadas.map((m, i) => <Img key={i} src={url(m.img)} style={{ position: "absolute", left: m.x, top: m.y, width: m.w, transformOrigin: `${W / 2 - m.x}px ${H / 2 - m.y}px`, transform: `scale(${1 + (k.z - 1) * m.prof}) translate(${(W / 2 - k.x) * m.prof}px,${(H / 2 - k.y) * m.prof}px)`, filter: m.desfoque ? `blur(${m.desfoque}px)` : undefined }} />)}{T(false)}<Vinheta f={0.4} /></>; })()}
+    </>)}{tx.filter((b) => b.fixo).map((b, i) => <TextoV key={i} b={b} />)}
   </AbsoluteFill></AbsoluteFill>;
 };
 
 export const Espaco: React.FC<{ roteiro: RoteiroEspaco }> = ({ roteiro: r }) => {
   const f = useCurrentFrame(), t = f / FPS;
-  return <Tempo.Provider value={t}><AbsoluteFill style={{ background: "#000" }}>
+  const [trava] = React.useState(() => delayRender("fontes")), [ok, setOk] = React.useState(false);             // larguras são medidas em canvas: nada desenha antes das fontes
+  React.useEffect(() => { espacoFonts.then(() => { setOk(true); continueRender(trava); }); }, [trava]);
+  if (!ok) return null;
+  return <Tempo.Provider value={t}><AbsoluteFill style={{ background: "#000" }}><DefsBorrao />
     {r.cenas.map((c, i) => f >= Math.round(c.de * FPS) && f < Math.round(c.ate * FPS) && <CenaV key={i} c={c} />)}
+    {r.cenas.map((c, i) => c.entra === "tinta" ? <Tinta key={i} n={f - Math.round(c.de * FPS)} /> : c.entra === "mosaico" ? <Mosaico key={i} n={f - Math.round(c.de * FPS)} /> : null)}
     {r.voz && <Audio src={url(r.voz)} />}{r.musica && <Audio src={url(r.musica)} volume={r.musicaVol ?? 0.3} />}
     {(r.sfx ?? []).map((s, i) => <Sequence key={i} from={Math.max(0, Math.round(s.t * FPS))} layout="none"><Audio src={url(s.src)} volume={s.vol ?? 0.6} /></Sequence>)}
   </AbsoluteFill></Tempo.Provider>;
