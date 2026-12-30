@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js"}}</script>
+<script type=module>
+const q=new URLSearchParams(location.search);
+const M=await import(`/src/${q.get('m')}.js`);
+await M.init();
+const W=1080,H=1920,acc=document.createElement('canvas');acc.width=W;acc.height=H;const a=acc.getContext('2d',{willReadFrequently:true});
+document.body.append(acc);
+const sub=+(q.get('sub')||4),FPS=30;
+window.frame=async(n,s=sub)=>{ const t0=n/FPS; if(M.prep)await M.prep(n);
+  for(let i=0;i<s;i++){const c=await M.render(t0+(i/s)*.55/FPS,n);
+    if(s==1){a.globalAlpha=1;a.drawImage(c,0,0);break}
+    a.globalAlpha=1/(i+1);a.drawImage(c,0,0)}
+  a.globalAlpha=1; if(M.post)M.post(a,n);
+  return acc.toDataURL('image/jpeg',.97)};
+window.DUR=M.DUR;window.ok=1;
+</script>
