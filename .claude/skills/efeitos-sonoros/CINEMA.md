@@ -1,5 +1,8 @@
 # Som de cinema em camadas (`scripts/cinema.py`)
 
+**Aprovado pelo usuário em 30/12/2026.** Para aplicar isto em um vídeo pronto sem marcar tudo à mão, use a skill `som-de-cinema`, que gera o `cinema.json` e chama o `cinema.py`.
+No `cinema.json`: `"como_esta": true` numa música mantém o volume dela; `golpes_db` e `sons_db` baixam ou sobem todos de uma vez.
+
 Use em trailer, manifesto, abertura, doc, motion e vídeo de imagens rápidas, ou quando pedirem "som nível profissional", "som de cinema".
 Fala simples para a câmera continua no `som.py` (um efeito a cada 6 a 12 s). Manual de cliente ganha sempre.
 

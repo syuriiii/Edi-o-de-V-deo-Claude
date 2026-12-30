@@ -87,6 +87,7 @@
 - **Direção sonora: skill `efeitos-sonoros`** (leia o `DIRECAO.md`): entenda o roteiro antes, todo efeito com um porquê escrito, som da cena antes de som genérico,
   um só grande momento, silêncio de propósito, nunca um som em cada corte. O rascunho do `som.py propor` nunca vai direto. Sons e volumes do manual do cliente ganham.
   **Trailer, manifesto, abertura, motion ou imagens rápidas ("som de cinema", "som profissional"): `CINEMA.md` + `cinema.py`** (golpe em camadas, vazio antes do golpe, kit Sonniss; os sons nunca vão para o Git).
+- **Pôr som de cinema em qualquer vídeo pronto ("coloca som", "sonoriza", "som profissional"): skill `som-de-cinema`** (`sonorizar.py preparar → propor → montar`). Leia o `SKILL.md`; o rascunho sempre passa pelos quadros antes de montar. Padrão aprovado em 30/12/2026.
 - **Direção musical: skill `direcao-musical`**: a virada da faixa cai no grande momento; música sempre pronta. Faixa do catálogo local (CC BY) exige crédito no post.
 - Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.

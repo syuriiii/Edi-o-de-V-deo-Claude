@@ -129,7 +129,11 @@ def montar(arq, saida):
     J = json.load(open(arq)); P = os.path.dirname(os.path.abspath(arq)); cam = lambda p: p if os.path.isabs(p) else os.path.join(P, p)
     V = cam(J['video']); dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', V], capture_output=True, text=True, check=True).stdout); N = int(dur * SR)
     enc = lambda x: np.pad(x, ((0, max(0, N - len(x))), (0, 0)))[:N]
-    voz = enc(carregar(cam(J.get('voz', J['video'])))); ev = nivel(voz, .3); VZ = float(np.percentile(ev[ev > ev.max() - 25], 70)) if ev.max() > -50 else -18.
+    for e_ in [V] + [cam(x) for x in [J.get('voz')] + [m['arq'] for m in J.get('musica', [])] if x]:
+        if os.path.realpath(e_) == os.path.realpath(saida): sys.exit(f'a saída tem o mesmo nome de um arquivo de entrada ({saida}): isso apagaria o original. Use outro nome.')
+    tem = lambda p: 'audio' in subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout
+    vz = cam(J.get('voz') or J['video']); voz = enc(carregar(vz)) if tem(vz) else np.zeros((N, 2)); ev = nivel(voz, .3); VZ = float(np.percentile(ev[ev > ev.max() - 25], 70)) if ev.max() > -50 else -18.      # sem fala: referência fixa
+    if J.get('rascunho'): sys.exit('ainda é rascunho: olhe os quadros, ajuste cada som e apague "rascunho"')
     sem_porque = [x['t'] for x in J.get('golpes', []) + J.get('sons', []) if len(str(x.get('porque', ''))) < 6]
     if sem_porque: sys.exit(f'som sem "porque" em {sem_porque}: escreva o motivo ou tire')
     gr = [g['t'] for g in J['golpes'] if g['tam'] == 'grande']
@@ -138,7 +142,7 @@ def montar(arq, saida):
     fundo = np.zeros((N, 2))
     for m in J.get('musica', []):
         a, b = m.get('ini', 0), m.get('fim', dur); x = carregar(cam(m['arq']), m.get('de', 0), b - a); L = np.percentile(nivel(x, .3), 70); f = m.get('entra', .02), m.get('sai', .3); k = [max(1, int(q * SR)) for q in f]
-        x[:k[0]] *= np.linspace(0, 1, k[0])[:len(x), None]; x[-k[1]:] *= np.linspace(1, 0, k[1])[-len(x):, None]; por(fundo, x * db(VZ + m.get('db', -11) - L), a)
+        x[:k[0]] *= np.linspace(0, 1, k[0])[:len(x), None]; x[-k[1]:] *= np.linspace(1, 0, k[1])[-len(x):, None]; por(fundo, x * (1 if m.get('como_esta') else db(VZ + m.get('db', -11) - L)), a)      # como_esta: a música já veio no volume certo
     for c in J.get('camas', []):
         x = som(c['som']); n = int((c['fim'] - c['ini']) * SR); q = int(1.0 * SR); L = np.percentile(nivel(x, .3), 70); y = x.copy()
         while len(y) < n and len(x) > 2 * q: w = np.linspace(0, 1, q)[:, None]; y = np.vstack([y[:-q], y[-q:] * np.sqrt(1 - w) + x[:q] * np.sqrt(w), x[q:]])      # emenda sem estalo
@@ -161,7 +165,7 @@ def montar(arq, saida):
     def um(ig): i, g = ig; b, s = golpe(dict(g, t=A0), int((A0 + 9) * SR), i); return b, s
     with cf.ThreadPoolExecutor(4) as ex: feitos = list(ex.map(um, enumerate(G)))
     for g, (bat, sob) in zip(G, feitos):
-        T = TAM[g['tam']]; alvo = VZ + T['alvo'] + g.get('db', 0); v = g.get('vazio', T['vazio'])
+        T = TAM[g['tam']]; alvo = VZ + T['alvo'] + g.get('db', 0) + J.get('golpes_db', 0); v = g.get('vazio', T['vazio'])
         if v: e = np.zeros(N); buraco(e, g['t'] - v, g['t'] + .3, g.get('fundo', T['fundo']), .3); a = int((g['t'] + .3) * SR); e[a:] = -9; fx *= db(np.minimum(e, 0))[:, None]      # o golpe novo cala a cauda do anterior
         por(fx, bat * db(alvo - nivel(bat).max()) + (sob * db(alvo - 7 + g.get('db_subida', 0) - nivel(sob).max()) if sob.any() else 0), g['t'] - A0)
     for s in J.get('sons', []):
@@ -170,7 +174,7 @@ def montar(arq, saida):
         if s.get('inverte_lados'): x = x[:, ::-1]
         if s.get('pan'): x = x * np.array([min(1, 1 - s['pan']), min(1, 1 + s['pan'])])
         if s.get('sala'): c = cauda(x, s['sala'], 3); x = np.pad(x, ((0, len(c) - len(x)), (0, 0))) + c * db(nivel(x).max() - 10 - nivel(c).max())
-        por(fx, x * db(VZ + s.get('db', -12) - nivel(x).max()), s['t'] - antes)
+        por(fx, x * db(VZ + s.get('db', -12) + J.get('sons_db', 0) - nivel(x).max()), s['t'] - antes)
     fx -= (1 - db(-J.get('escuro', 8))) * filtro(fx, 'highpass', 2200, 1)      # som de cinema é escuro: agudo sobrando é o que soa barato
     # 4) a voz abre espaço só na faixa dela (300 Hz a 5 kHz): o grave e o ar do efeito passam inteiros
     fala = np.interp(np.arange(N) / SR, np.arange(len(ev)) * .01 + .15, np.clip((ev - (VZ - 14)) / 8, 0, 1)); k = int(.12 * SR); fala = np.convolve(fala, np.ones(k) / k, 'same')
@@ -185,12 +189,12 @@ def montar(arq, saida):
     # 6) prova: mede no MP4 pronto, descontada a voz, contra a referência
     fora = fx + fundo; E = nivel(fora); R = ['# Prova do som', '', f'Voz {VZ:.1f} dB. Saída {lufs(saida):.1f} LUFS.', '', '| Tempo | Golpe | Contra a voz | Salto sobre o que vem antes | Largura | Por quê |', '|---|---|---|---|---|---|']; ruim = 0
     for g in sorted(J['golpes'], key=lambda g: g['t']):
-        i = int(g['t'] * 100); pk = E[max(0, i - 5):i + 25].max(); an = np.median(E[max(0, i - 40):max(1, i - 16)]); seg = fora[int(g['t'] * SR):int((g['t'] + 1.2) * SR)]; w = largura(filtro(seg, 'highpass', 150, 2)); av = ''
+        i = int(g['t'] * 100); pk = E[max(0, i - 5):i + 25].max(); an = np.median(E[max(0, i - 40):max(1, i - 16)]); seg = fora[int(g['t'] * SR):int((g['t'] + 1.2) * SR)]; w = max(largura(filtro(z, 'highpass', 150, 2)) for z in (seg, fx[int(g['t'] * SR):int((g['t'] + 1.2) * SR)])); av = ''
         if g.get('vazio', TAM[g['tam']]['vazio']) and pk - an < {'grande': 8.5, 'medio': 6, 'pequeno': 2}[g['tam']]: av += ' ⚠ sem contraste: aumente o vazio ou baixe o que vem antes'
         if w < -14: av += ' ⚠ estreito'
         ruim += bool(av); R.append(f"| {g['t']:.2f}s | {g['tam']} | {pk - VZ:+.1f} dB | {pk - an:+.1f} dB | {w:.1f} dB{av} | {g['porque']} |")
-    mv = filtro(voz, 'bandpass', [1000, 4000]); mf = filtro(fora, 'bandpass', [1000, 4000]); a, b = nivel(mv, .3), nivel(mf, .3); q = a > np.percentile(a, 50); cob = 100 * np.mean((a - b)[q] < 3)
-    R += ['', f'Voz contra todo o resto na faixa da fala (1 a 4 kHz): {np.median((a - b)[q]):+.1f} dB; coberta em {cob:.0f}% do tempo' + (' ⚠' if cob > 8 else '') + '.', '', '## Sons soltos', ''] + [f"- {s['t']:.2f}s {s['som']}: {s['porque']}" for s in J.get('sons', [])]
+    mv = filtro(voz, 'bandpass', [1000, 4000]); mf = filtro(fora, 'bandpass', [1000, 4000]); a, b = nivel(mv, .3), nivel(mf, .3); q = (a > np.percentile(a, 50)) & (a > -60); d_ = (a - b)[q] if q.any() else np.array([99.]); cob = 100 * np.mean(d_ < 3)
+    R += ['', f'Voz contra todo o resto na faixa da fala (1 a 4 kHz): {np.median(d_):+.1f} dB; coberta em {cob:.0f}% do tempo' + (' ⚠' if cob > 8 else '') + '.', '', '## Sons soltos', ''] + [f"- {s['t']:.2f}s {s['som']}: {s['porque']}" for s in J.get('sons', [])]
     open(os.path.join(d, 'prova.md'), 'w').write('\n'.join(R) + '\n'); print('\n'.join(R[:R.index('## Sons soltos')])); print(f"{'REVER' if ruim or cob > 8 else 'OK'}: {saida}")
 
 
