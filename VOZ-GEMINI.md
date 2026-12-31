@@ -18,4 +18,15 @@ Emoção: comece [..]; em "[trecho]" fique [..]; em "[trecho]" traga [..]; termi
 Pronuncie "[nome difícil]" com clareza.
 Só a voz, sem música e sem efeitos. Leia exatamente o texto, sem acrescentar nada.
 ```
-Vozes sugeridas (femininas): Sulafat (calorosa), Aoede (leve), Leda (jovem).
+Vozes sugeridas (femininas): Sulafat (calorosa), Aoede (leve), Leda (jovem). Masculina grave: Charon; mais rouca: Algenib.
+
+O usuário prefere **tudo num prompt só**, pronto para colar: direção e texto no mesmo bloco, começando por
+"Leia em voz alta APENAS o texto que está depois de TEXTO:".
+
+## Modelo aprovado: trailer bíblico (aftermovie da Virada da Honra, 31/12/2026)
+```text
+Voz de homem maduro, por volta de 50 anos, muito grave, encorpada e aveludada, vinda do peito. Narrador de trailer de filme épico bíblico: solene, com temor e reverência diante de Deus, como quem conta algo sagrado, de noite, numa igreja em silêncio.
+Fale baixo, perto do microfone, com peso em cada palavra. A força vem da calma, nunca do grito. Nada de voz de propaganda, de locutor de rádio, de robô ou de leitura.
+Ritmo lento, sem arrastar. Faça 1 segundo inteiro de silêncio entre uma linha e outra. Pronuncie todas as palavras até o fim, sem deixar a última sílaba sumir.
+Emoção: [linha a linha]
+```

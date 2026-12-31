@@ -55,8 +55,9 @@ os sons do final (torcida, trava, tilintar de metal: "nada a ver"), a logo baixa
 1. Takes do Drive (`python3 -m gdown --folder`) → `python3 $S/triagem.py $PROJETO/takes --saida $PROJETO/triagem`. **Olhe todas as folhas.**
    Fora: bebê ou criança em destaque, mão no nariz, bocejo, celular, cara estranha, chão. Se a criança estiver num take que vale
    muito: `borra=[(seg, x, y, raio), ...]` no take desfoca só o rosto, acompanhando.
-2. Falas: transcreva, escolha 4 a 6 frases completas. Limpeza: `audio-profissional/scripts/separar_musica.py` (tira música e
-   ambiente) e depois `python3 $S/voz.py voz.wav voz_pro.wav`. Transcreva de novo: se perdeu palavra, use menos limpeza.
+2. Falas: transcreva, escolha 4 a 6 frases completas. **Voz do pastor: `audio-profissional/scripts/voz_maxima.py GRAVACAO.wav pasta --de X --ate Y --texto "..."`**
+   (reconstrói a voz como se fosse gravada de perto; no teste v7 a nota foi de 1,1–1,6 para 3,2–3,5, a mesma da narração de estúdio). Nunca misture a gravação original por baixo: era ela o "muito ruído" da v6.
+   Escolha frase a frase, palavra certa primeiro. Frase em que toda reconstrução inventa palavra sai do vídeo ou vira narração (caso do "Ninguém sabe o dia de amanhã"). Corte sempre no silêncio, com ~0,07 s de folga antes da palavra.
 3. Música: **trilha em movimentos, que conta a história junto** (a referência vai de piano sozinho a orquestra, quase some, volta maior, aperta, explode e resolve). Uma ou duas faixas **do mesmo tom**, cortadas por frase musical (`por(...)` no `som.py`):
    piano na pergunta → cordas quando a igreja aparece → parada seca → cordas escuras na história → a esperança entra na frase da virada ("um menino escolheu ouvir") → auge na palavra do tema → respiro na oração → quase nada no versículo → subida na contagem → orquestra cheia no ano novo → acorde final que se apaga na logo.
    Emende sempre no começo de frase e no tempo forte, com ~0,3 s de cruzamento e a sala da anterior soando. Meça a batida com `beat_this` e leve a faixa ao andamento do vídeo (`rubberband`, até ~4%). A força da música muda ~10 dB entre o respiro e o auge.
@@ -85,5 +86,6 @@ Corte, texto, motion e som não mudam.
 - Take em pé de baixa qualidade: três painéis lado a lado (`tri=[...]`), nunca esticado na tela toda. Take 4K em pé: corta 16:9 com `fy`.
 - Cena de série: corte que deixe a marca do canal fora do quadro (`fx`, `z`) e evite trecho com legenda queimada.
 - Versículo: confira o texto e a versão na fonte. Trecho com reticências e referência completa.
-- Voz do narrador no teste: Chatterbox pt-BR (Voice Studio). O narrador final pode vir do Gemini (`VOZ-GEMINI.md`). Troque o arquivo em `F` e acerte `C`.
+- **Narrador: voz grave e reverente do Gemini**, gerada pelo usuário (`VOZ-GEMINI.md`, modelo "trailer bíblico"; aprovada em 31/12/2026). Não acelere: se ela respira mais, alongue a cena. As falas e os cortes moram num `falas.json` (início no vídeo, de, até).
+- Voz do narrador nunca em cima de lábio mexendo: no recado de Deus, mostre quem **ouve** (boca fechada, olhos fechados).
 - Nada de zoom de entrada em todo take, efeito sem motivo na imagem ou pessoa recortada para desfocar o fundo (o desfoque de lente do item 6 pode).

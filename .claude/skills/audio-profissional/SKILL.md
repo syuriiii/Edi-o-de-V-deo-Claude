@@ -29,6 +29,16 @@ Opções: `--motor auto|mossformer2|deepfilter|resemble|nenhum` · `--wet auto|0
 Saídas: o arquivo pedido + `*_relatorio.md` (análise, decisão, cada tentativa validada) + `*_AB.wav`
 (4 s original → 4 s tratado, alternando, com nível casado) para ouvir antes de entregar.
 
+## Áudio que os filtros não salvam: `reconstruir.py` (Sidon)
+Celular longe, eco, som de ventilador: limpar mais só abafa. O Sidon (aberto, MIT, sem chave) **recria** a fala limpa.
+```bash
+python3 .claude/skills/audio-profissional/scripts/reconstruir.py bruto.wav r1.wav bruto_mossformer.wav r2.wav
+```
+- Rode na gravação **inteira, antes dos cortes** (precisa de contexto), em 2 ou 3 entradas (bruto, limpo pelo MossFormer2, a soma dos dois), e fique com a melhor **frase a frase**.
+- Como recria, pode trocar som de palavra. Sempre: comparar com o texto certo, misturar por baixo a voz real (~20 %; ~60 % na frase em que ele enrola) e conferir tom e timbre contra o original.
+- Master leve depois (sem reforço forte de agudo: a voz já volta com brilho).
+- Caso real (fala no altar gravada de longe): fundo 8 dB mais baixo que na limpeza anterior, trechos que ninguém entendia ficaram legíveis, mesmo tom de voz.
+
 ## O que ele faz
 1. **Analisa**: piso de ruído, SNR, rolloff/agudos (voz abafada), RT60 aproximado nas pausas (eco), clipping, sibilância.
 2. **Escolhe** o motor: ruído pesado ou eco → `mossformer2` (MossFormer2_SE_48K, full-band 48 kHz, mais forte);
@@ -43,15 +53,9 @@ Saídas: o arquivo pedido + `*_relatorio.md` (análise, decisão, cada tentativa
    - fala: transcrição Whisper dos dois; fidelidade ≥ 95 % das palavras (nada comido);
    - finais de frase/respirações: energia dos 150 ms finais de cada trecho não pode cair > 14 dB;
    - timbre: LTAS em 1/3 de oitava (200 Hz–5 kHz) com desvio ≤ 9 dB;
-   - metálico/artificial: planura espectral da voz (300 Hz–7 kHz) não pode despencar (< 35 % da original, com teto de voz limpa: tirar ruído
-     também baixa a planura, e até 29/12/2026 isso reprovava tratamento bom).
+   - metálico/artificial: planura espectral da voz não pode despencar (< 35 % da original).
    Reprovou → refaz com wet ×0,7, depois ×0,45; se ainda reprovar, **mantém o original** (só a master).
 6. Mede o resultado final (LUFS/pico) e grava o relatório.
-
-## Voz já misturada com música
-Live, Reel baixado, vídeo sem o projeto: `python3 .claude/skills/audio-profissional/scripts/separar_musica.py video.mp4 --saida pasta` → `voz.wav` e
-`fundo.wav` (Demucs, MIT). Para ruído de gravação continue no `restaurar.py`.
-Limite conhecido: com barulho de rua forte, a trava de "finais de frase" pode reprovar um tratamento bom; ouça o A/B antes de aceitar o wet baixo.
 
 ## Na edição de vídeo (fluxo-rapido / skills de cliente)
 Rode na **voz montada** (depois da decupagem, antes de mixar a música):
@@ -60,3 +64,13 @@ Tempo no CPU: MossFormer2 ≈ 6 × a duração do áudio; DeepFilterNet3 ≈ 0,3
 `--motor deepfilter`.
 
 Referências estudadas: ClearerVoice-Studio (modelscope), DeepFilterNet (Rikorose), resemble-enhance (resemble-ai).
+
+## Voz no máximo num comando: `voz_maxima.py`
+Limpa de 5 jeitos, reconstrói cada um (Sidon), dá nota (DNSMOS, 1 a 5) e conta as palavras certas:
+```bash
+python3 .claude/skills/audio-profissional/scripts/voz_maxima.py gravacao.wav pasta --de 6 --ate 18.2 --texto "o que ele fala"
+```
+- Limpar antes de reconstruir (MossFormer2 → Sidon) foi o que acertou mais palavras no salão da igreja: nota 3,5 (bruto 1,1).
+- As saídas `*_sid.wav` têm o mesmo timbre e tempo: emende a melhor de cada frase no silêncio. Palavra que nenhuma acerta: `junta.py` (forma da voz real por cima, sem trazer o ruído).
+- Desconfie da transcrição do bruto: ela "conserta" e engole sílaba. No teste, o "parra" da reconstruída era "Pai, lá" de verdade.
+- Isto substitui misturar 20 a 60 % da gravação real por baixo quando a gravação é ruim: o ruído volta junto.
