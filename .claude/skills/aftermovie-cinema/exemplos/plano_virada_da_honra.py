@@ -9,22 +9,25 @@ def s(t0,t1,a,i,**k): T.append(dict(t0=t0,t1=t1,a=a,i=i,**k))
 def b1(n,l,a,i,**k): s(n*B,(n+l)*B,a,i,**k)
 def b3(n,l,a,i,**k): s(D+n*G,D+(n+l)*G,a,i,**k)
 K=P+'teste/vigilias/VID_20260417_230737536.mp4'
-# ATO 0: silencio e relogio
-b1(0,2,R('072100'),.2,fy=.36,mov='in',look='noite')
-b1(2,2,R('073331'),2,fy=.5,mov='out',look='noite')
-b1(4,2,R('072033'),2.4,fy=.32,mov='in',look='noite')
-# 6-12 relogio
-# ATO 1: a musica abre
-b1(12,1,K,9.4); b1(13,1,R('073951'),.4,fy=.27,mov='in'); b1(14,2,None,0,tri=[(V(78),5.2),(V(66),2.5),(V(73),1.2)])
-b1(16,1,R('072021'),.9,fy=.32,mov='dir'); b1(17,1,K,7.0); b1(18,1,R('072138'),2,fy=.56,mov='dir'); b1(19,1,R('073951'),2.6,fy=.52,z=1.15,mov='in'); b1(20,2,R('074008'),3.0,fy=.29,mov='in')
-b1(22,1,K,5.0); b1(23,2,R('071933'),20.04,tv=1,fy=.38)
-b1(25,.5,R('072012'),1.5,fy=.55,mov='in')
-b1(25.5,2.7,R('072119'),1.9,fy=.41,ate=.80,giga=('OUVIR','A TUA VOZ'),look='claro')
-b1(28.2,2.8,R('072042'),1.2,ate=.48,fy=.33,mov='in',giga=('FAZER','A TUA VONTADE'),look='claro')
-b1(31,1,None,0,tri=[(V(64),8.0),(V(70),6.7),(V(79),12.5)]); b1(32,1,R('073526'),1,fy=.42,mov='in'); b1(33,.5,K,20.7); b1(33.5,.5,R('072250'),9,fy=.5); b1(34,.5,K,9.7); b1(34.5,.5,R('072100'),3,fy=.6); b1(35,.5,K,11.0); b1(35.5,.5,R('074137'),1.2,fy=.42)
+FT=P+'rm/public/fotos/'
+def foto(n,fx=.5,fy=.5,z=1.): return dict(a=FT+n+'.jpg',fx=fx,fy=fy,z=z)
+def f1(n,l,ft,**k): b1(n,l,ft.pop('a'),0,**{**ft,**k})
+def f3(n,l,ft,**k): b3(n,l,ft.pop('a'),0,**{**ft,**k})
+V=lambda n:P+f'banco/v/{n}.mp4'
+# ATO 0: a pergunta
+s(0,3.12,V('ceu2'),1.5,look='azul',mov='in'); s(3.12,4.68,V('sol27'),3,look='azul',mov='in')
+for a,b,n,i,k in [(4.68,5.46,'cidade1',.3,dict(sp=2.2)),(5.46,5.85,'mult16',12,dict(sp=2)),(5.85,6.24,'gente5',1,{}),(6.24,6.63,'grana3',2,{}),(6.63,7.02,'trab22',9,{}),(7.02,7.41,'fone10',3,dict(luz=1.7)),(7.41,7.80,'eu18',3,{}),(7.80,8.58,'abraco0',4,{})]: s(a,b,V(n),i,look='arq',clarao=.55,**k)
+b1(11,1,R('072100'),.4,fy=.36,mov='in',look='noite')
+b1(12,1,R('073609'),2.2,fy=.47,clarao=1)
+f1(13,1,foto('0087',fy=.42),clarao=.5); b1(14,1,R('073951'),.6,fy=.27,mov='in'); f1(15,.5,foto('0011',fy=.42),clarao=.5); f1(15.5,.5,foto('0020',fy=.4)); b1(16,1,R('072021'),.9,fy=.32,mov='dir'); f1(17,.5,foto('0102',fy=.5),clarao=.5); f1(17.5,.5,foto('0023',fy=.45)); b1(18,1,R('072138'),2,fy=.56,mov='dir'); b1(19,1.5,R('074137'),.5,fy=.42,mov='in',clarao=.5); b1(20.5,1.5,R('074008'),2.2,fy=.29,mov='in')
+b1(22,3.2,R('071933'),19.42,fy=.40,fx=.42,z=1.45)
+b1(25.2,3.0,R('072119'),1.7,fy=.41,look='palco')
+s(28.2*B,22.52,R('072042'),1.2,fy=.33,mov='in',look='noite2',clarao=.4); s(22.52,22.88,R('072100'),3,fy=.6,mov='in',look='noite2',clarao=.4); s(22.88,24.18,R('072012'),1.5,fy=.55,mov='in',look='noite2',clarao=.6)
+b1(31,.5,R('073526'),1,fy=.42,clarao=.5); f1(31.5,.5,foto('0004',fy=.4)); f1(32,.5,foto('0015',fy=.4)); b1(32.5,.5,R('072250'),9,fy=.5); f1(33,.5,foto('0024',fy=.5),clarao=.4)
+for k,(n,fy) in enumerate([('abril',.6),('0017',.4),('0012',.4),('0089',.5),('0092',.62),('0011',.42),('0023',.45),('0020',.4)]): f1(33.5+k*.3125,.3125,foto(n,fy=fy,z=1.0+.08*(k%3)))
 # ATO 2: 1 Samuel (fx/z tiram a marca do canal do quadro)
 LH=dict(look='historia',fx=.58); LE=dict(look='historia',z=1.17,fx=.42)
-s(28.62,31.0,H,41.9,mov='in',card=('SILÓ','c. 1100 a.C.'),**LH)
+s(28.62,31.0,H,41.9,mov='in',**LH)
 s(31.0,32.85,E,.9,fy=.45,mov='in',**LE); s(32.85,34.3,E,392.6,fy=.45,mov='dir',**LE); s(34.3,35.65,E,30.7,fy=.42,mov='in',**LE)
 s(35.65,37.75,E,4.75,fy=.42,mov='in',**LE)
 CE=120.36
@@ -39,13 +42,20 @@ for k,(a,i,f) in enumerate(rap):
     if t>56.08: break
     d=max(.13,.72*.82**k); s(t,min(t+d,56.2),a,i,**(dict(fx=f) if a==H else dict(fy=f)),look='historia' if a==H else 'noite',cont=1); t+=d
 T[-1]['t1']=56.2
-# ATO 3: a virada
-b3(0,1,K,7.0,clarao=1); b3(1,1,R('073609'),2,fy=.48,mov='in'); b3(2,1,R('073951'),1.4,fy=.27,mov='in'); b3(3,1,None,0,tri=[(V(70),9.4),(V(66),2.7),(V(65),13.5)]); b3(4,1,R('074137'),.5,fy=.42,mov='in'); b3(5,1,K,9.3); b3(6,2,R('072739'),1,fy=.52,mov='in')
-b3(8,2,R('072250'),4,fy=.46,z=1.25,mov='in'); b3(10,1,R('072033'),3.6,fy=.33,mov='in'); b3(11,1,R('072051'),2,fy=.33,mov='dir'); b3(12,1,R('072012'),3,fy=.33,mov='in'); b3(13,1,R('073526'),4,fy=.42,mov='in'); b3(14,1,K,20.6); b3(15,1,None,0,tri=[(V(63),.7),(V(65),3.9),(V(70),10.8)])
-b3(16,1,R('073951'),3.8,fy=.45); b3(17,1,K,17.2); b3(18,1,R('072235'),3,fy=.45,mov='in'); b3(19,1,R('072138'),4,fy=.55,mov='dir'); b3(20,1,R('074008'),4.4,fy=.29,mov='in')
-# 21-24 mosaico | 24-30 versiculo | relogio e cortes
-b3(31.5,.5,K,9.8); b3(33,.5,R('073951'),.2,fy=.3); b3(33.5,.5,K,20.9)
-MOS=[(R('072100'),1,.36),(K,7,.5),(R('074008'),4,.29),(R('072250'),7,.5),(R('072033'),3,.33),(K,20.6,.5),(R('073526'),2,.42),(R('073951'),2,.3),(R('072021'),2,.33)]
+# ATO 3: honrar e...
+f3(0,1,foto('0087',fy=.42),clarao=1); b3(1,1,R('072739'),1,fy=.52,mov='in'); b3(2,1,R('072051'),2,fy=.33,mov='dir',clarao=.4); b3(3,1,R('072100'),1.6,fy=.6,mov='in'); b3(4,1,R('072012'),3,fy=.33,mov='in',clarao=.4); b3(5,1,R('072033'),3.6,fy=.33,mov='in'); b3(6,1,R('073951'),1.4,fy=.27,mov='in'); b3(7,1.1,R('073609'),4,fy=.47,mov='in')
+b3(8.1,2.1,V('ceu4'),4,look='azul',sp=2,mov='in'); b3(10.2,1.4,V('sol17'),2,look='ouro',mov='in'); b3(11.6,1.6,V('sol0'),12,look='ouro',mov='in')
+b3(13.2,1.3,R('072012'),.6,fy=.33,mov='in'); b3(14.5,.8,V('abraco15'),2.2,look='azul',clarao=.5); f3(15.3,.5,foto('0017',fy=.4),clarao=.4); f3(15.8,.5,foto('0024',fy=.5)); f3(16.3,.5,foto('0004',fy=.4)); f3(16.8,.5,foto('0092',fy=.62,z=1.2)); b3(17.3,1.2,R('072235'),3,fy=.45,mov='in')
+b3(18.5,1.2,R('072138'),4,fy=.55,mov='dir'); b3(19.7,1.3,R('074008'),4.4,fy=.29,mov='in')
+# 21-24 anel de fotos (Remotion) | 24-30 versiculo sobre o ceu
+b3(24,6,V('ceu4'),8,look='azul',sp=1,mov='in',luz=.62)
+# contagem: o ponteiro da uma volta por batida e descobre o take seguinte
+CONTA=[]
+ct=[R('072033'),R('072051'),FT+'0015.jpg',R('073951'),FT+'0020.jpg',FT+'0087.jpg']; cf=[.33,.33,.4,.27,.4,.42]; ci=[2,4,0,2.2,0,0]
+for k in range(6): CONTA.append(dict(a=ct[k],i=ci[k],fy=cf[k],t0=round(D+(30+k)*G-(G if k else 0),3),t1=round(D+(31+k)*G,3),mov='in',**({} if ct[k].endswith('jpg') else {})))
+s(D+36*G,87.6,V('fogos7'),1.0,look='ouro',clarao=1.,mov='in')
+SEQ={}
+MOS=[]
 # falas: (inicio no video, arquivo, de, ate, quem)
 vz=P+'voz/'; c1=vz+'cb/roteiro/trechos/'; c2=vz+'cb2/rot2/trechos/'
 import glob
@@ -56,13 +66,15 @@ F=[(1.9,vz+'pastor_pro.wav',.62,2.92,'p'),(18.08,vz+'pastor_pro.wav',4.98,10.92,
 q=D+8*G
 for a,b in [(11.95,13.62),(14.55,16.7),(17.4,18.95),(19.6,22.15),(22.35,24)]: F.append((round(q,3),vz+'pastor_pro.wav',a,b,'p')); q+=b-a+.12
 F.append((D+21.45*G,N(c2,'003'),0,9,'n'))
-# legendas: (t0,t1,texto) *ouro*
-C=[(1.95,3.0,'Ninguém sabe'),(3.0,4.3,'o dia de *amanhã*'),
-(18.1,19.17,'Nós queremos,'),(19.17,19.87,'meu Pai'),
-(29.9,31.35,'Há mais de *três mil anos*,'),(31.35,32.8,'um sacerdote chamado *Eli*'),(32.8,34.25,'honrou os próprios filhos'),(34.25,35.45,'mais do que a *Deus*.'),
-(35.78,37.5,'E Deus mandou um *recado*.'),
-(38.0,39.5,'“porque eu *honrarei*'),(39.5,40.95,'aqueles que me *honram*,'),(41.42,42.6,'porém desprezarei'),(42.6,43.8,'os que me desprezam.”'),
-(44.35,45.75,'Mas, naquela mesma casa,'),(45.75,47.3,'um menino escolheu *ouvir*.'),(47.8,49.5,'O nome dele era *Samuel*.'),
-(49.98,51.4,'E foi pelas mãos dele'),(51.4,52.7,'que Deus levantou *reis*.'),(53.2,54.65,'Três mil anos depois,'),(54.65,56.15,'a escolha é a *mesma*.'),(73.45,74.15,'E nesta noite,'),(74.15,75.35,'nós escolhemos *honrar*.')]
-p=[x[0] for x in F[10:15]]
-C+=[(p[0],p[0]+1.7,'Quando chegarmos,'),(p[1],p[1]+2.2,'meu Pai, na *glória*,'),(p[2],p[2]+1.6,'possamos ter'),(p[3],p[3]+2.55,'o gozo, a *alegria*'),(p[4],p[4]+1.75,'em nós, meu Pai.')]
+Q3=N(vz+'cb3/rot3/trechos/','002'); F+=[(5.0,Q3,0,.90,'n'),(6.60,Q3,.96,9,'n')]
+F.sort(key=lambda x:x[0])
+# legendas: (t0,t1,texto) ouro
+C=[(1.95,3.0,'Ninguém sabe'),(3.0,4.3,'o dia de amanhã'),
+(18.1,19.17,'Nós queremos,'),(19.17,19.62,'meu Pai'),
+(29.9,31.35,'Há mais de *três mil anos*,'),(31.35,32.8,'um sacerdote chamado Eli'),(32.8,34.25,'honrou os próprios filhos'),(34.25,35.45,'mais do que a Deus.'),
+(35.78,37.5,'E Deus mandou um recado.'),
+(38.0,39.5,'“porque eu honrarei'),(39.5,40.95,'aqueles que me honram,'),(41.42,42.6,'porém desprezarei'),(42.6,43.8,'os que me desprezam.”'),
+(44.35,45.75,'Mas, naquela mesma casa,'),(45.75,47.3,'um menino escolheu ouvir.'),(47.8,49.5,'O nome dele era Samuel.'),
+(49.98,51.4,'E foi pelas mãos dele'),(51.4,52.7,'que Deus levantou reis.'),(53.2,54.65,'Três mil anos depois,'),(54.65,56.15,'a escolha é a mesma.'),]
+p=[x[0] for x in F if x[4]=='p' and x[0]>60]
+C+=[(p[0],p[0]+1.7,'Quando chegarmos,'),(p[1],p[1]+2.2,'meu Pai, na glória,'),(p[2],p[2]+1.6,'possamos ter'),(p[3],p[3]+2.55,'o gozo, a alegria'),(p[4],p[4]+1.75,'em nós, meu Pai.')]

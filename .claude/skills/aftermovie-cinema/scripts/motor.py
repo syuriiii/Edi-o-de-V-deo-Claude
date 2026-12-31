@@ -4,6 +4,16 @@ from functools import lru_cache
 sys.path.insert(0,os.environ.get('PROJETO',os.getcwd())); import plano as p   # plano.py mora na pasta do projeto
 Image.MAX_IMAGE_PIXELS=None; cv2.setNumThreads(1)
 W,HT,FPS=1920,1080,30; P=p.P; CA=P+'cacheh/'; os.makedirs(CA,exist_ok=True); OW,OH=2034,1144
+def rosto(q):   # foto: o brilho da testa e do nariz recebe a cor da propria pele, senao noite() acha que e parede e pinta de azul
+    c=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_alt2.xml'); g=cv2.cvtColor(cv2.resize(q,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY)
+    f=q.astype(np.float32)/255; yy,xx=np.mgrid[0:q.shape[0],0:q.shape[1]].astype(np.float32); st=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
+    for x,y,w,h in c.detectMultiScale(g,1.08,4,minSize=(28,28))*2 if g is not None else []:
+        x0,x1,y0,y1=max(x-w//4,0),x+w+w//4,max(y-h//3,0),y+h+h//3; A=f[y0:y1,x0:x1]; X=A.max(2); S=(X-A.min(2))/(X+1e-3); L=A@np.array([.11,.59,.30],np.float32)
+        d=np.hypot((xx[y0:y1,x0:x1]-x-w/2)/(w*.60),(yy[y0:y1,x0:x1]-y-h*.52)/(h*.74)); ok=(d<.7)&(S>.32)&(S<.62)&(X>.35)&(A[...,2]>A[...,0]*1.2)
+        if ok.sum()<.08*w*h: continue
+        cor=np.median(A[ok]/L[ok][:,None],0); k=((1-st(d,.72,1.))*(1-st(S,.36,.52))*st(S,.05,.13)*st(X,.40,.60)*(A[...,2]>=A[...,0]))[...,None]
+        k=cv2.GaussianBlur(k,(0,0),max(w/90,1.))[...,None]; A[:]=A*(1-k)+np.minimum(L[...,None]*cor,1)*k
+    return (np.clip(f,0,1)*255).astype(np.uint8)
 # ---------- takes
 def info(a):
     import json
@@ -30,29 +40,48 @@ class Ler:
             s.q=q
         return s.q
 AB={}
+class Foto:   # foto em alta como take: empurra devagar
+    def __init__(s,x):
+        q=cv2.imread(x['a']); h,w=q.shape[:2]; e=max(OW/w,OH/h)*x.get('z',1); cw,ch=OW/e,OH/e; a=min(max(x.get('fx',.5)*w-cw/2,0),w-cw); b=min(max(x.get('fy',.5)*h-ch/2,0),h-ch); s.q=cv2.resize(q[int(b):int(b+ch),int(a):int(a+cw)],(OW,OH),interpolation=cv2.INTER_CUBIC); s.q=rosto(s.q)
+    def em(s,i): return s.q
 def ler(s,tw=OW,th=OH):
+    if s['a'].endswith('.jpg'):
+        if id(s) not in AB: AB[id(s)]=Foto(s)
+        return AB[id(s)]
     k=(id(s),tw)
     if k not in AB:
-        if len(AB)>14: AB.pop(next(iter(AB)))
+        if len(AB)>30: AB.pop(next(iter(AB)))
         AB[k]=Ler(cache(s,tw,th)[0])
     return AB[k]
 # ---------- cor
 def curva(pts): x,y=zip(*pts); return np.interp(np.arange(256),x,y)
 def lut(b,g,r): return np.stack([np.clip(curva(c),0,255) for c in (b,g,r)],1).astype(np.uint8)[None]
 LUTS=dict(
- virada=(lut([(0,18),(60,42),(140,96),(205,150),(255,212)],[(0,6),(60,36),(140,104),(205,170),(255,236)],[(0,2),(60,37),(140,120),(205,190),(255,252)]),.96),
- claro=(lut([(0,16),(60,44),(150,128),(255,216)],[(0,7),(60,40),(150,138),(255,238)],[(0,4),(60,42),(150,150),(255,252)]),.8),
- noite=(lut([(0,20),(70,42),(160,104),(255,176)],[(0,6),(70,28),(160,86),(255,170)],[(0,2),(70,24),(160,84),(255,184)]),.6),
+ virada=(lut([(0,17),(50,44),(128,114),(200,176),(255,226)],[(0,5),(50,34),(128,117),(200,188),(255,236)],[(0,1),(50,32),(128,124),(200,200),(255,246)]),1.0),
+ foto=(lut([(0,16),(50,40),(128,106),(200,166),(255,216)],[(0,4),(50,30),(128,103),(200,166),(255,218)],[(0,1),(50,28),(128,107),(200,172),(255,226)]),.96),
+ azul=(lut([(0,20),(60,62),(150,150),(255,250)],[(0,6),(60,38),(150,118),(255,236)],[(0,2),(60,24),(150,98),(255,226)]),.55),
+ ouro=(lut([(0,16),(60,38),(150,96),(255,205)],[(0,5),(60,42),(150,140),(255,240)],[(0,3),(60,56),(150,176),(255,255)]),.95),
+ arq=(lut([(0,18),(60,44),(150,128),(255,236)],[(0,5),(60,34),(150,128),(255,246)],[(0,2),(60,30),(150,134),(255,250)]),.42),
+ palco=(lut([(0,14),(60,40),(150,92),(255,150)],[(0,5),(60,22),(150,60),(255,122)],[(0,2),(60,14),(150,46),(255,120)]),.8),
+ noite2=(lut([(0,18),(60,40),(150,104),(255,190)],[(0,5),(60,26),(150,90),(255,190)],[(0,2),(60,24),(150,94),(255,206)]),.8),
+ noite=(lut([(0,20),(70,44),(160,110),(255,190)],[(0,5),(70,27),(160,92),(255,186)],[(0,2),(70,24),(160,96),(255,206)]),.75),
  historia=(lut([(0,10),(60,48),(150,126),(255,214)],[(0,5),(60,50),(150,144),(255,236)],[(0,4),(60,56),(150,164),(255,255)]),.92))
 yy,xx=np.mgrid[0:HT,0:W].astype(np.float32); rr=np.sqrt(((xx-W/2)/(W*.66))**2+((yy-HT*.48)/(HT*.80))**2)
 VIN=np.clip(1.06-.62*np.clip(rr-.35,0,2)**1.5,0.15,1); VIN3=cv2.merge([VIN]*3)
 rng=np.random.default_rng(7); GR=[cv2.GaussianBlur(rng.normal(0,1,(HT,W)).astype(np.float32),(0,0),.8)*9 for _ in range(6)]
 def grade(q,look):
     l,s=LUTS[look]; q=cv2.LUT(q,l); g=cv2.cvtColor(cv2.cvtColor(q,cv2.COLOR_BGR2GRAY),cv2.COLOR_GRAY2BGR); return cv2.addWeighted(q,s,g,1-s,0)
+def noite(q,k=1.):   # dia vira noite pela curva: so a luz alta e sem cor desce e esfria; sem mascara, sem contorno
+    f=q.astype(np.float32)/255; mx=f.max(2); S=(mx-f.min(2))/(mx+1e-3); st=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
+    m=(st(mx,.40,.95)*(1-.80*st(S,.22,.46))*k)[...,None]; y=(f@np.array([.11,.59,.30],np.float32))[...,None]
+    az=y*np.array([.70,.57,.49],np.float32)
+    f=f*(1-m)+az*m
+    f=np.where(f<.5,2*f*f*.62+f*.38,f*.38+.62*(1-2*(1-f)**2)); b=1-y; f+=np.array([.030,.008,-.004],np.float32)*b*b   # contraste em S + sombra azul
+    y=f.mean(2,keepdims=True); f=y+(f-y)*.98; return np.clip(f*275,0,255).astype(np.uint8)
 def acaba(f,i,gr=1.):
-    f=f.astype(np.float32); f*=VIN3; f+=(GR[i%6]*gr)[...,None]; return np.clip(f,0,255)
+    f=f.astype(np.float32); f*=VIN3; f+=(GR[i%6]*gr*.5)[...,None]; return np.clip(f,0,255)
 def bloom(q,k=.28):
-    m=cv2.resize(q,(W//6,HT//6),interpolation=cv2.INTER_AREA); m=cv2.subtract(m,(150,150,150)); m=cv2.GaussianBlur(m,(0,0),9); return cv2.addWeighted(q,1,cv2.resize(m,(q.shape[1],q.shape[0])),k*2.2,0)
+    m=cv2.resize(q,(W//6,HT//6),interpolation=cv2.INTER_AREA); m=cv2.subtract(m,(178,178,178)); m=cv2.GaussianBlur(m,(0,0),9); return cv2.addWeighted(q,1,cv2.resize(m,(q.shape[1],q.shape[0])),k*2.2,0)
 # ---------- texto e pecas
 FO=P+'fontes/'
 @lru_cache(None)
@@ -83,15 +112,8 @@ def cola(f,peca,cx,cy,esc=1.,al=1.,mask=None):
     r*=np.clip(1-ss*al,0,1)[...,None]; a=(mm*al)[...,None]; r*=1-a; r+=rgb[c]*a
 def ease(x): x=min(max(x,0),1); return 1-(1-x)**3
 def suave(x): x=min(max(x,0),1); return x*x*(3-2*x)
-def frase(f,t,t0,t1,tx,y=900):
-    a=min(ease((t-t0)/.16),max(0,(t1-t)/.10) if t1-t<.10 else 1); pt=[]
-    for k,q in enumerate(tx.split('*')):
-        if q: pt.append((q,k%2))
-    f1,f2=fonte('Montserrat',50,600),fonte('Cinzel',62,700); ls=[larg(q.strip(),f2 if g else f1,1.5 if g else 0) for q,g in pt]; esp=16; tot=sum(ls)+sum(esp for k in range(len(pt)-1) if not pt[k+1][0][0] in ',.”')
-    ex=min(1,1500/tot); x=W/2-tot*ex/2
-    for k,((q,g),l) in enumerate(zip(pt,ls)):
-        pc=texto(q.strip(),'Cinzel' if g else 'Montserrat',62 if g else 50,700 if g else 600,'ouro' if g else 'branco',1.5 if g else 0,1.45 if g else 1.15); at=a*ease((t-t0-.07*k)/.16)
-        cola(f,pc,x+l*ex/2,y+(1-ease((t-t0-.07*k)/.22))*14-(2 if g else 0),ex,at); x+=l*ex+(esp*ex if k+1<len(pt) and not pt[k+1][0][0] in ',.”' else 0)
+def frase(f,t,t0,t1,tx,y=930):   # legenda limpa: uma fonte, uma cor
+    a=min(ease((t-t0)/.14),1); cola(f,texto(tx,'Montserrat',46,600,'branco',0,1.1),W/2,y,1,a)
 def png(a,tw=None):
     q=np.asarray(Image.open(a).convert('RGBA')).astype(np.float32)
     if tw: q=cv2.resize(q,(tw,int(q.shape[0]*tw/q.shape[1])),interpolation=cv2.INTER_AREA)
@@ -137,12 +159,9 @@ def take(s,t):
     if m=='in': e=.950+.045*u
     elif m=='out': e=.998-.045*u
     elif m=='dir': dx=-14+28*u
+    if s['a'].endswith('.jpg'): k=int(s['t0']*7)%3; e=[.948+.05*u,.998-.05*u,.965][k]; dx=[0,0,-28+56*u][k]
     M=np.float32([[e,0,W/2-OW/2*e+dx],[0,e,HT/2-OH/2*e]]); q=cv2.warpAffine(q,M,(W,HT),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-    if s.get('borra'): q=borrar(q,s['borra'],t-s['t0'])
-    return bloom(grade(q,s.get('look','virada')))
-def borrar(q,pts,u):   # rosto de crianca: pts=[(seg no take, x 0-1, y 0-1, raio 0-1 da largura)], a mancha acompanha o rosto entre os pontos
-    ts=[a[0] for a in pts]; x,y,r=[np.interp(u,ts,[a[k] for a in pts]) for k in (1,2,3)]; m=np.zeros((HT,W),np.float32); cv2.ellipse(m,(int(x*W),int(y*HT)),(int(r*W),int(r*W*1.25)),0,0,360,1,-1); m=cv2.GaussianBlur(m,(0,0),r*W*.18)[...,None]
-    z=cv2.resize(cv2.resize(q,(W//40,HT//40),interpolation=cv2.INTER_AREA),(W,HT)); return (q*(1-m)+z*m).astype(np.uint8)
+    l=s.get('look','foto' if s['a'].endswith('.jpg') else 'virada'); q=grade(q,l); q=noite(q,s.get('nt',.95)) if l in ('foto','virada','noite','noite2','palco') else q; return bloom(q)
 TR={}
 def tripla(s,t):   # takes em pe viram tres paineis que entram um a um
     f=np.zeros((HT,W,3),np.uint8); u=t-s['t0']; d=s['t1']-s['t0']; w=636
@@ -201,68 +220,66 @@ def contador(f,t,t0,t1):
 # ---------- quadro
 TB=[(6+k)*p.B for k in range(6)]; AN=[-30,-26.6,-21,-16,-11,-6.5,-3]
 c3=lambda n:p.D+n*p.G
+PASSA=[(round(22*p.B,3),1),(round(c3(8.1),3),-1)]
 def quadro(i):
     t=i/FPS+1e-6; s=next((x for x in p.T if x['t0']<=t<x['t1']),None); f=None; gr=1.
     if s:
         if s.get('tv'): f=moldura(t,s)
         else:
             q=take(s,t); f=q.astype(np.float32)
-            if 'giga' in s: giga(f,q,t,s)
-            if 'card' in s: card(f,t,s)
-            if not (s['a'] or '').startswith((p.H,p.E)) and s.get('look','virada')=='virada':   # luz da identidade respira por cima dos takes
-                k=int(s['t0']*10)%3; luz(f,['Design sem nome - 4','Untitled design - 10','Design sem nome - 1'][k],960,540,1.35,.15+.04*math.sin(t*2),sx=1.75)
         u=t-s['t0']
-        if s.get('clarao'): f+=(255-f)*.85*math.exp(-u*7)*np.array([.75,.92,1.],np.float32)
-    elif 6*p.B<=t<12*p.B:
-        u=(t-6*p.B)/(6*p.B); f=relogio(t,passo(t,TB,AN,p.B),1.8+.55*suave(u),700-45*suave(u)); se=54+min(5,int((t-6*p.B)/p.B))
-        a=ease((t-6*p.B)/.4); cola(f,texto('31 DE DEZEMBRO DE 2026','Montserrat',34,600,'branco',7),960,812,1,a*.9); cola(f,texto(f'23:59:{se}','Cinzel',150,600,'ouro',4),960,920,1,a)
-        f*=ease((t-6*p.B)/.25)
-    elif c3(21)<=t<c3(24):
-        f=mosaico(t,c3(21),c3(24)); e=suave((t-c3(23.1))/(.9*p.G)); luz(f,'Untitled design - 2',960,900-450*e,1.+1.4*e,1.6*e,sx=1.8); f+=(255-f)*e**3*.9*np.array([.7,.9,1.],np.float32)
-    elif c3(24)<=t<c3(30):
-        f=verso(t,c3(24),c3(30)); u=t-c3(24); f+=(255-f)*.9*math.exp(-u*5)*np.array([.7,.9,1.],np.float32); al=ease((u-2.6*p.G)/.4)
-        cola(f,texto('1 Samuel 2:30 (NAA)','Montserrat',38,600,'branco',3),960,965,1,al)
-        e=(t-c3(29.0))/p.G
-        if e>0: luz(f,'Untitled design - 6',960-2400+2700*e,500,1.5,1.3,sx=1.7); f*=1-.9*suave(e*1.3-.3)
-    elif c3(30)<=t<c3(35):
-        n=(t-p.D)/p.G; e=[2.1,2.7,3.4][0 if n<32 else 1 if n<33.5 else 2]; an=[-3,-2.2,-1.5][0 if n<32 else 1 if n<33.5 else 2]; f=relogio(t,an-.8*math.exp(-((n%1)*p.G)*14)*math.cos(n*40),e+.1*(n-30),640-20*(n-30)/5,.1*(n-30)/5)
-    elif c3(35)<=t<c3(36): f=relogio(t,-1.5+.25*math.sin(t*60),4.0,610,.1)*max(0,1-(t-c3(35))/.55)
-    elif t>=c3(36):
-        u=t-c3(36); f=relogio(t,-1.5*math.exp(-u*18)*math.cos(u*30),3.3-1.5*suave(u/1.3),615+75*suave(u/1.3),1.*math.exp(-u*.6)); f+=(255-f)*.9*math.exp(-u*4.5)*np.array([.7,.9,1.],np.float32)
-        a=suave((u-1.15)/.8)
-        if a>0:
-            f*=1-.95*a; f+=fundo()*a*.6; luz(f,'Untitled design - 2',960,900,1.,.42*a,sx=1.9); luz(f,'Untitled design - 6',960+1300*(1-ease((u-1.15)/1.6)),760,1.35,.5*a,sx=1.8); poeira(f,t,a)
-            rgb,m=logo(); z=LX+.022*(u-1.15); M=np.float32([[z,0,960-LCX*z],[0,z,440-LY*z]]); mm=cv2.warpAffine(m,M,(W,HT))*a; q=cv2.warpAffine(rgb,M,(W,HT)); sh=1+.7*np.exp(-((xx+yy*.35-(-200+2100*(u-1.5)))/150)**2); f*=1-mm[...,None]; f+=q*mm[...,None]*sh[...,None]
-            cola(f,texto('“… honrarei aqueles que me honram, …”','CormorantItalic',60,600,'branco',0),960,735,1,ease((u-2.4)/.7)); cola(f,texto('1 SAMUEL 2:30 (NAA)','Montserrat',30,600,'branco',5),960,810,1,ease((u-2.8)/.7)*.9)
-        f*=min(1,max(0,(p.FIM-t)/.7))
+        if s.get('luz'): f*=s['luz']
+        if s.get('clarao'): e=s['clarao']*math.exp(-u*13); f=f*(1+1.6*e)+(255-f)*.55*e*np.array([.72,.90,1.],np.float32)
+        for tc,sg in PASSA:   # o ponteiro varre a tela e descobre o take seguinte
+            v=(t-tc)/.6+.5
+            if 0<v<1:
+                a=next(x for x in p.T if abs(x['t1']-tc)<.02); b=next(x for x in p.T if abs(x['t0']-tc)<.02); A=take(a,min(t,a['t1']-.02)).astype(np.float32); C=take(b,max(t,b['t0'])).astype(np.float32); an=sg*np.degrees(np.arctan2(xx-960,1620-yy)); m=np.clip((-66+132*suave(v)-an)*2.2,0,1)[...,None]; f=A*(1-m)+C*m
     else: f=np.zeros((HT,W,3),np.float32); gr=.4
-    if 52.55<=t<56.2: contador(f,t,53.0,55.7)
+    if p.D+30*p.G<=t<p.D+36*p.G:
+        u=(t-p.D)/p.G-30; k=int(u); g=u-k; A=take(p.CONTA[k],t).astype(np.float32); f=A
+        if k<5:
+            B=take(p.CONTA[k+1],t).astype(np.float32); an=(np.arctan2(xx-960,540-yy)/(2*math.pi))%1; m=np.clip((g-an)*300,0,1)[...,None]; f=A*(1-m)*.80+B*m
+        f=f*.72; gr=1.
     # tarja de cinema so na historia: abre e fecha como cortina
     b=int(106*min(suave((t-28.6)/.9),suave((56.2-t)/.5))) if 28.6<=t<56.2 else 0
-    if t<.5: f*=ease(t/.5)
+    if t<.8: f*=ease(t/.8)
     if t<28.6 and t>=28.08: f*=0
     f=acaba(f,i,gr*(1.25 if s and (s['a'] or '').startswith((p.H,p.E)) else .9))
     if b: f[:b]=0; f[HT-b:]=0
-    for a,b,tx in p.C:
-        if a<=t<b: f*=BASE
-        if a<=t<b: frase(f,t,a,b,tx,985 if s and s.get('tv') else 900)
     return np.clip(f,0,255).astype(np.uint8)
 _,_m=logo(); _y=np.where(_m.max(1)>.3)[0]; LY=(_y[0]+_y[-1])/2; _x=np.where(_m.max(0)>.3)[0]; LCX=(_x[0]+_x[-1])/2; LX=1050/(_x[-1]-_x[0])
+def vagas():   # cada cena da igreja e uma vaga numerada; o banco e a historia nao entram
+    return [x for x in p.T+p.CONTA if x['a'] and (x['a'].startswith(p.R('')[:-4].rsplit('/',1)[0]) or x['a'].startswith(p.FT))]
+def troca():   # takes.json: {"7":{"a":"/caminho/take.mp4","i":3.2,"fy":0.4}} troca so a imagem da vaga
+    import json
+    f=P+'takes.json'
+    if os.path.exists(f):
+        v=vagas()
+        for k,n in json.load(open(f)).items(): v[int(k)-1].update({**dict(fx=.5,fy=.45,z=1.),**n})
 def caixas():
     from concurrent.futures import ThreadPoolExecutor as X
-    j=[(s,1360,766) if s.get('tv') else (s,OW,OH) for s in p.T if s['a']]+[(dict(a=a,i=i,t0=0,t1=c3(24)-c3(21),fy=fy),632,352) for a,i,fy in p.MOS]+[(dict(a=a,i=i,t0=0,t1=s['t1']-s['t0'],fy=.45),636,HT) for s in p.T if s.get('tri') for a,i in s['tri']]
+    j=[(s,1360,766) if s.get('tv') else (s,OW,OH) for s in p.T+p.CONTA if s['a'] and not s['a'].endswith('.jpg')]+[(dict(a=a,i=i,t0=0,t1=c3(24)-c3(21),fy=fy),632,352) for a,i,fy in p.MOS]+[(dict(a=a,i=i,t0=0,t1=s['t1']-s['t0'],fy=.45),636,HT) for s in p.T if s.get('tri') for a,i in s['tri']]
     with X(3) as e: list(e.map(lambda k:cache(*k),j))
-if __name__=='__main__':   # PROJETO=pasta python3 motor.py cache | foto SAIDA.jpg t t t | video
+troca()
+if __name__=='__main__':
     if sys.argv[1]=='cache': caixas()
+    elif sys.argv[1]=='vagas':
+        for k,x in enumerate(vagas(),1): print(f"{k:2d}  {x['t0']:6.2f}s  {x['t1']-x['t0']:.2f}s  {x.get('look','clara'):7s} {os.path.basename(x['a'])}")
     elif sys.argv[1]=='foto':
         ts=list(map(float,sys.argv[3:])); q=[]
         for t in ts: g=cv2.resize(quadro(int(t*FPS)),(480,270),interpolation=cv2.INTER_AREA); cv2.putText(g,f'{t:.1f}',(5,20),0,.6,(0,255,255),2); q.append(g)
         n=5; q+=[q[0]*0]*(-len(q)%n); cv2.imwrite(sys.argv[2],np.vstack([np.hstack(q[k:k+n]) for k in range(0,len(q),n)]))
-    elif sys.argv[1]=='video':   # 8 pedacos, 4 de cada vez (~2 min para 90 s em 4 nucleos)
-        from concurrent.futures import ThreadPoolExecutor as X
-        caixas(); N=int(p.FIM*FPS); Q=8; os.makedirs(P+'partes',exist_ok=True)
-        with X(4) as e: list(e.map(lambda k:subprocess.run([sys.executable,__file__,'render',str(N*k//Q),str(N*(k+1)//Q),f'{P}partes/{k}.mp4'],check=True),range(Q)))
-        open(P+'partes/l.txt','w').write(''.join(f"file '{k}.mp4'\n" for k in range(Q))); subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',P+'partes/l.txt','-c','copy',P+'mudo.mp4'],check=True); print(P+'mudo.mp4')
+    elif sys.argv[1]=='pessoa':   # recorte do pastor de costas: GrabCut por quadro, borda suave
+        s=next(x for x in p.T if x.get('look')=='palco'); d=P+'rm/public/take/pessoa/'; os.makedirs(d,exist_ok=True); ant=None
+        for i in range(int(math.ceil(s['t0']*FPS-1e-6)),int(s['t1']*FPS)+1):
+            x=dict(s); x['look']='virada'; ler(s); AB[(id(x),OW)]=AB[(id(s),OW)]; n=take(x,i/FPS+1e-6); g=cv2.resize(n,(960,540),interpolation=cv2.INTER_AREA); y=cv2.cvtColor(g,cv2.COLOR_BGR2GRAY); m=np.full(y.shape,cv2.GC_PR_BGD,np.uint8); m[y<95]=cv2.GC_PR_FGD; m[y<50]=cv2.GC_FGD; m[:120]=cv2.GC_BGD; m[:,:230]=cv2.GC_BGD
+            hsv=cv2.cvtColor(g,cv2.COLOR_BGR2HSV); per=cv2.dilate((y<60).astype(np.uint8),np.ones((45,45))); m[(hsv[...,1]>85)&(per>0)&(y>50)&(m!=cv2.GC_BGD)]=cv2.GC_PR_FGD
+            cv2.grabCut(g,m,None,np.zeros((1,65)),np.zeros((1,65)),3,cv2.GC_INIT_WITH_MASK); k=((m==1)|(m==3)).astype(np.uint8); nl,lb,st,_=cv2.connectedComponentsWithStats(k); k=(lb==1+st[1:,4].argmax()).astype(np.uint8); k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,np.ones((5,5)))
+            a=cv2.GaussianBlur(cv2.resize(k.astype(np.float32),(W,HT),interpolation=cv2.INTER_CUBIC),(0,0),3); a=np.clip((a-.45)/.4,0,1); ant=a if ant is None else ant*.3+a*.7; q=take(s,i/FPS+1e-6); cv2.imwrite(d+f'{i}.png',np.dstack([q,(ant*255).astype(np.uint8)]),[cv2.IMWRITE_PNG_COMPRESSION,2])
+    elif sys.argv[1]=='seq':
+        for n,(a,b,x) in p.SEQ.items():
+            d=P+f'rm/public/take/{n}/'; os.makedirs(d,exist_ok=True); x=dict(x,t0=a,t1=b)
+            for i in range(int(math.ceil(a*FPS-1e-6)),int(b*FPS)+1): cv2.imwrite(d+f'{i}.jpg',np.clip(acaba(take(x,i/FPS+1e-6),i,.9),0,255).astype(np.uint8),[1,93])
     else:
         a,b,o=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; r=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{HT}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','15','-threads','1','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o],stdin=subprocess.PIPE)
         for i in range(a,b): r.stdin.write(quadro(i).tobytes())
