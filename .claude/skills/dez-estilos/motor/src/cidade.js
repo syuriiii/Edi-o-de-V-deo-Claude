@@ -1,0 +1,23 @@
+import * as THREE from 'three'; import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { corredor } from './corredor.js';
+const W=1080,H=1920,P=12; let sd=11; const R=(a,b)=>{sd=(sd*1664525+1013904223)%4294967296;return a+(b-a)*sd/4294967296}; const esc=a=>a[Math.floor(R(0,a.length))];
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NeutralToneMapping; r.toneMappingExposure=1.0; document.body.append(r.domElement);
+const S=new THREE.Scene(); S.background=new THREE.Color(0xcfeaf6); S.fog=new THREE.Fog(0xdcecf2,11,26); S.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; S.environmentIntensity=.62;
+const sun=new THREE.DirectionalLight(0xffeccf,2.5); sun.position.set(-5,9,6); sun.castShadow=true; sun.shadow.mapSize.set(3072,3072); Object.assign(sun.shadow.camera,{left:-9,right:9,top:12,bottom:-7,far:40}); sun.shadow.normalBias=.03; sun.shadow.radius=5; S.add(sun);
+const mt={}; const M=c=>mt[c]||=new THREE.MeshStandardMaterial({color:c,roughness:.62}); const add=(g,geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,M(c));o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}; const cx=(w,h,d,q=.06)=>new RB(w,h,d,4,Math.min(q,w/2.1,h/2.1,d/2.1));
+const cen=new THREE.Group(); S.add(cen);
+const tile=()=>{ const g=new THREE.Group(); sd=11; const chao=(w,d,c,y,z)=>{const o=add(g,new THREE.BoxGeometry(w,.2,d),c,P/2,y-.1,z);o.castShadow=false};
+ chao(P,60,0xa9dcb0,-.05,-14); chao(P,2.5,0x8d95ab,0,0); chao(P,.55,0xf3e9dc,.06,-1.5); chao(P,.55,0xf3e9dc,.06,1.5); chao(P,1.5,0x8d95ab,0,-6.1);
+ for(let i=0;i<8;i++) add(g,cx(.8,.02,.09,.01),0xffffff,i*1.5+.5,.005,.62);
+ for(let k=0;k<7;k++) add(g,cx(.16,.02,1.9,.01),0xffffff,9.2+k*.28,.004,0);
+ const casa=(x,z,s)=>{ const c=esc([0xffb8a8,0xffd98a,0xa8d8f0,0xd6c0f0,0xffc4dc,0xfff0dc]),t=esc([0xf07a6a,0x6a9ae0,0x58b8a0,0xe89a4a,0x9a7ad8]),w=R(.95,1.3)*s,h=R(.8,1.9)*s,d=1.05*s; add(g,cx(w,h,d),c,x,h/2,z); if(R(0,1)>.45){const o=add(g,new THREE.ConeGeometry(w*.8,.55*s,4),t,x,h+.26*s,z);o.rotation.y=Math.PI/4;o.scale.z=.95}else add(g,cx(w*1.08,.14,d*1.08),t,x,h+.05,z); for(let a=-1;a<=1;a+=2)for(let b=.42*s;b<h-.2;b+=.45*s){add(g,cx(w*.24,.24*s,.05,.02),0xffffff,x+a*w*.25,b,z+d/2);add(g,cx(w*.18,.18*s,.06,.02),0x6fa6d8,x+a*w*.25,b,z+d/2)} };
+ const arv=(x,z,s)=>{add(g,new THREE.CylinderGeometry(.05*s,.07*s,.4*s,12),0xb98a62,x,.2*s,z);const c=esc([0x6fc38a,0x8fd37a,0x55b08a]);add(g,new THREE.SphereGeometry(.34*s,24,18),c,x,.62*s,z);add(g,new THREE.SphereGeometry(.23*s,20,16),c,x+.17*s,.86*s,z+.03)};
+ const carro=(x,z,c,d)=>{add(g,cx(.95,.26,.48,.1),c,x,.24,z);add(g,cx(.55,.24,.42,.09),0xffffff,x-.04*d,.45,z);add(g,cx(.42,.15,.44,.04),0x6f8fb8,x-.04*d,.45,z);for(const a of [-.3,.3])for(const b of [-.23,.23]){const o=add(g,new THREE.CylinderGeometry(.11,.11,.07,20),0x3a3f52,x+a,.11,z+b);o.rotation.x=Math.PI/2}};
+ for(let f=0;f<9;f++){ const z=-2.65-f*1.55-(f>1?1.5:0)-(f>1?.4:0); if(f===2) continue; for(let i=0;i<8;i++){ const x=i*1.5+.6+R(-.12,.12); if(R(0,1)>.2) casa(x,z,.62+f*.045); else {arv(x-.3,z+.2,1.1);arv(x+.3,z-.1,1.3)} } }
+ for(let i=0;i<8;i++) arv(i*1.5+1.3,-1.62,.85); for(let i=0;i<6;i++){arv(i*2+.7,2.95+R(0,.3),.62)} for(let i=0;i<4;i++) casa(i*3+1.9,3.3,.4);
+ carro(1.8,-.78,0xffc93c,1); carro(6.9,-.78,0xff7a7a,1); carro(4.2,-6.1,0x6ab0f0,1); carro(10.5,-6.1,0xffc93c,1);
+ return g; };
+const ts=[-2,-1,0,1,2].map(k=>{const g=tile();g.position.x=k*P;cen.add(g);return g});
+const h=corredor(); h.root.rotation.y=Math.PI/2-.42; h.root.traverse(o=>{if(o.isMesh&&o.material.roughness!==undefined){o.material.roughness=Math.max(.5,o.material.roughness);}}); S.add(h.root);
+const cam=new THREE.PerspectiveCamera(24,W/H,.1,60);
+window.quadro=f=>{ const u=f/72; cen.position.x=-u*P+P*.0; h.corre(f/18); cam.position.set(.6+Math.sin(u*2*Math.PI)*.12,4.3,8.0); cam.lookAt(-.02,1.0,0); r.render(S,cam); return r.domElement.toDataURL('image/png'); };
+window.pronto=true;
