@@ -22,9 +22,9 @@ def por(de,ini,fim,g,entra,sai):
     x=M[int(de*SR):int((de+fim-ini)*SR)].copy(); a=int(entra*SR); b=int(sai*SR); x[:a]*=np.linspace(0,1,a)[:,None]**1.5; x[-b:]*=np.linspace(1,0,b)[:,None]**2
     G=g if np.isscalar(g) else np.interp(np.arange(len(x))/SR+ini,*zip(*g)); x*=np.atleast_1d(db(np.asarray(G,float)))[:,None]; i=int(ini*SR); mus[i:i+len(x)]+=x
 D=p.D; G=p.G
-por(43.62,0,28.4,[(0,3),(8,4),(9.3,1),(9.36,4),(28.5,4)],.6,.42)
+por(43.62,0,28.4,[(0,-6),(1.6,-5),(3,2),(8,4),(9.3,1),(9.36,4),(28.5,4)],.6,.42)
 por(9.6,43.3,56.12,[(43.3,4),(50,0),(56,-1)],2.2,.06)
-por(183.87,D,D+35*G+.1,[(D,3.5),(D+21*G,3.5),(D+24*G,0),(D+36*G,0)],.004,.1)
+por(183.87,D,D+35*G+.1,[(D,3.5),(D+21*G,3.5),(D+24*G,0),(D+29*G,-1),(D+31*G,-4),(D+36*G,-3)],.004,.1)
 por(183.87+36*G,D+36*G,p.FIM,0,.004,3.6)
 # duck: comeca a baixar 0,45 s antes da fala, volta em 0,9 s; pausa curta entre frases nao sobe
 al=np.zeros(N,np.float32); idx=np.flatnonzero(np.diff(np.r_[0,mask,0])); pares=[list(x) for x in zip(idx[::2],idx[1::2])]; j=[]
@@ -38,24 +38,56 @@ prof=np.where(np.arange(N)/SR<28.6,11,np.where(np.arange(N)/SR<56.4,4,15)); mus=
 from scipy.signal import butter,sosfiltfilt
 bp=sosfiltfilt(butter(2,[900,4200],'bandpass',fs=SR,output='sos'),mus,axis=0).astype(np.float32); mus-=bp*(al*.42)[:,None]
 mus*=db(-3.5); sf.write(P+'som/musica.wav',np.clip(mus,-.99,.99),SR)
-nb=.78; bt=lambda n:round(D+n*G,3)
-TK='clocktick_insj_clock_07_ticking_single_0'
-g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='6_big_metal_hit',subida='swell_mixed_002',subida_dur=1.6,vazio=.28,porque='o aro de cobre passa pela camera e a igreja aparece'),
+nb=.78; bt=lambda n:round(D+n*G,3); TK='clocktick_insj_clock_07_ticking_single_0'; SP=os.path.expanduser('~/.cache/sons-pro/')
+import os; os.makedirs(P+'som/feito',exist_ok=True); BB=''
+def lo(n,a=0,b=None): x,_=sf.read((SP+n+'.flac') if os.path.exists(SP+n+'.flac') else n,dtype='float32',always_2d=True); x=x if x.shape[1]==2 else np.repeat(x,2,1); return x[int(a*SR):int(b*SR) if b else None].copy()
+def pre(x,g=0,s=.03): x=x/ (np.abs(x).max()+1e-9)*db(g); n=int(s*SR); x[-n:]*=np.linspace(1,0,n)[:,None]; return x
+def tom(x,k): return np.stack([np.interp(np.arange(0,len(x)-1,k),np.arange(len(x)),x[:,c]) for c in(0,1)],1).astype(np.float32)
+def pista(nome,evs,dur):       # evs=[(t,som)] vira um arquivo so, com cada batida no instante da letra
+    y=np.zeros((int(dur*SR),2),np.float32)
+    for t,x in evs: i=int(t*SR); x=x[:max(0,len(y)-i)]; y[i:i+len(x)]+=x
+    f=P+f'som/feito/{nome}.wav'; sf.write(f,y/max(1,np.abs(y).max()/.97),SR); return f
+OL=lo('maq_olivetti'); AT=[.65,5.58,6.19,6.79,7.87,8.2,8.62,8.88,9.23,9.69,10.11,11.28,12.39,13.61]; TC=[pre(OL[int((a-.012)*SR):int((a+.17)*SR)],-1,.06) for a in AT]
+def digita(nome,texto,passo,g=0): return pista(nome,[(k*passo,pre(TC[(k*5+len(texto))%len(TC)].copy(),g-2.5*((k*7)%3)/2)) for k,c in enumerate(texto) if c!=' '],len(texto)*passo+.4)
+# a data: cada algarismo e uma alavanca de metal que bate; os quatro de 2026 pesam mais
+AL=lo('alavanca',.47,.9); BM=lo('boom_036'); ME=lo('bzbc0238_impact_002'); a0=np.abs(BM).max(1).argmax(); BM=BM[max(0,a0-400):a0+int(.5*SR)]
+def bate(k): 
+    f=k>=6; x=np.zeros((int(.75*SR),2),np.float32)
+    for y,g in((tom(TC[k%len(TC)],.72),0),(tom(AL,.8 if f else 1.05),-5),(BM,-3 if f else -12)): y=pre(y.copy(),g,.05)[:len(x)]; x[:len(y)]+=y
+    return x*db(0 if f else -3)
+data=pista('data',[(k*.112,bate(k)) for k in range(10)],2.2)
+t1=digita('ninguem','Ninguém sabe',.062); t2=digita('amanha','o dia de amanhã',.058); t3=digita('nesteano','E, neste ano,',.058); t4=digita('ano1100','1100 a.C.',.07)
+# tunel: um aro passa pela camera, um estalo de relogio com o ar; os tempos saem da mesma conta da animacao
+aro=[52.6+3.5*((34+13*i)/230)**(1/2.3) for i in range(16) if 34+13*i<230]; W1=lo('whoosh_short_06'); pk=np.abs(W1).max(1).argmax(); W1=W1[max(0,pk-int(.12*SR)):pk+int(.16*SR)]; T1=lo(TK); T1=T1[max(0,np.abs(T1).max(1).argmax()-200):][:int(.12*SR)]
+tun=pista('tunel',[(t-52.6-.12,pre(tom(W1,.8+.03*k),-6+.4*k,.08)) for k,t in enumerate(aro)]+[(t-52.6,pre(tom(T1,.7+.02*k),-3+.2*k)) for k,t in enumerate(aro)],4)
+# mostrador: trava de metal + tique grave a cada passo
+TR=lo('trinco',.08,.6); passo=lambda k:pista(f'passo{k}',[(0,pre(tom(TR,.62+.03*k),-2)),(.02,pre(tom(T1,.55),-1)),(.0,pre(BM.copy(),-5+k,.1))],.9)
+logo=pista('logo',[(i*.045,pre(tom(AL,.9+.05*(i%5)),-9+.5*i,.1)) for i in range(12)],1.4)
+g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='6_big_metal_hit',subida='swell_mixed_002',subida_dur=1.6,vazio=.28,porque='o aro de cobre abre e a igreja cheia aparece'),
  dict(t=28.08,tam='grande',corpo='bzbc0224_impact_003',grave='downer_049',brilho='long_metal_005',vazio=.34,porque='parada seca: tela preta antes da historia'),
  dict(t=37.78,tam='pequeno',corpo='boom_036',porque='o recado de Deus comeca'),
- dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='3_fast_hit_trailer_dry',subida='112_stringssectionriser',subida_dur=1.5,vazio=.5,porque='1100 a.C. chega em 2026: a palavra HONRAR ocupa a tela'),
- dict(t=bt(24),tam='medio',corpo='boom_040',brilho='glow_med_c_002',vazio=.12,porque='as horas somem e a promessa aparece no ceu'),
- dict(t=bt(36),tam='grande',corpo='bzbc0237_impact_017',grave='downer_049',brilho='long_metal_005',subida='riser_9',subida_dur=3.0,vazio=.30,porque='CLIMAX: a contagem zera e 2027 estoura')]
-g+=[dict(t=bt(30+k),tam='pequeno',corpo=['boom_036','boom_040','bzbc0224_impact_003','bzbc0238_impact_002','boom_091'][k],db=[0,1,-3,-4,-2][k],porque=f'contagem: {5-k}') for k in range(5)]
-s=[dict(t=round((6+k)*nb,3),som=TK,db=-14+k*1.0,sala=1.2,porque='o ano passando, um segundo por imagem') for k in range(6)]
-s+=[dict(t=17.16,som='metal_passa_1',db=-13,marca='pico',porque='ponteiro varre a tela'),dict(t=bt(8.1),som='metal_passa_2',db=-15,marca='pico',porque='ponteiro varre a tela de volta'),
- dict(t=28.95,som='ping_010',db=-15,sala=2.5,porque='SILO aparece'),dict(t=31.05,som='porta_abre_1',db=-19,dur=2.2,porque='Eli entra pela porta'),
- dict(t=53.0,som='riser_078',db=-22,marca='inicio',dur=2.9,porque='anos correndo pelo tunel de aros'),
- dict(t=bt(21)+.05,som='airy_whoosh_wind_gust_11',db=-14,marca='pico',porque='as 12 fotos voam para o lugar das horas'),
- dict(t=bt(36)+.5,som='fogos_1',db=-17,marca='inicio',dur=4.5,porque='fogos na tela'),dict(t=bt(36)+.15,som='torcida_1',db=-20,marca='inicio',dur=4.,porque='o povo comemora a virada'),
- dict(t=87.6,som='glow_med_l_to_r_002',db=-15,marca='inicio',porque='brilho passa no logo')]
-s+=[dict(t=bt(n),som=TK,db=-9,sala=1.0,porque='o anel de fotos anda uma hora') for n in (22,23)]+[dict(t=bt(30+k),som=TK,db=-8+k,sala=1.0,porque='ponteiro completa a volta') for k in range(5)]
-c=[dict(som='vento_1',ini=0,fim=4.7,db=-25,entra=1.0),dict(som='bzbc0238_rumble_004',ini=4.4,fim=9.2,db=-23),dict(som='pessoas_1',ini=9.4,fim=17,db=-26,entra=.05),
- dict(som='vento_1',ini=28.4,fim=31.3,db=-22,entra=.4),dict(som='drone_007_a',ini=28.6,fim=44.5,db=-20,entra=1.2,sai=2.5),dict(som='fogo_1',ini=43.6,fim=46.2,db=-27),dict(som='vento_1',ini=47.2,fim=52.4,db=-29),
- dict(som='pessoas_1',ini=D,fim=bt(8),db=-28,entra=.05)]
-json.dump(dict(video=P+'mudo3.mp4',voz='voz.wav',musica=[dict(arq='musica.wav',ini=0,fim=p.FIM,como_esta=True)],camas=c,golpes=g,sons=s,golpes_db=-1),open(P+'som/cinema3.json','w'),ensure_ascii=False,indent=1)
+ dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='3_fast_hit_trailer_dry',subida='112_stringssectionriser',subida_dur=1.5,vazio=.5,porque='1100 a.C. chega em 2026: HONRAR de metal bate na tela'),
+ dict(t=74.62,tam='medio',corpo='bzbc0238_impact_002',grave='boom_091',vazio=.0,db=-2,porque='HONRAR de metal chega no centro das fotos'),
+ dict(t=bt(24),tam='medio',corpo='boom_040',brilho='glow_med_c_002',vazio=.2,porque='a luz toma as fotos e a promessa acende no ceu'),
+ dict(t=bt(36),tam='grande',corpo='bzbc0237_impact_017',grave='downer_049',brilho='long_metal_005',subida='riser_9',subida_dur=3.0,vazio=.30,porque='CLIMAX: o mostrador trava em 2027'),
+ dict(t=87.55,tam='medio',corpo='boom_040',grave='boom_091',brilho='glow_med_c_002',vazio=0,db=-1,porque='a logo assenta')]
+g+=[dict(t=bt(n),tam='pequeno',corpo=c,db=d,porque=f'a frase projetada troca de parede: {w}') for n,c,d,w in((2,'boom_036',-2,'ouvir'),(3,'boom_040',-4,'se curvar'),(4,'boom_036',-3,'abracar'),(5,'boom_040',-4,'adorar'),(6,'boom_091',0,'Deus primeiro'))]
+S=lambda t,som,d,q,**k:dict(t=round(t,3),som=som,db=d,porque=q,**k)
+s=[S(.45,data,4,'cada algarismo da data bate como tipo de metal',marca='inicio',sala=1.6),S(1.98,t1,-18,'a frase e digitada letra por letra',marca='inicio',sala=.5),S(3.02,t2,-13,'a frase e digitada letra por letra',marca='inicio',sala=.5),
+ S(4.62,'whoosh_low_07',-5,'a camera entra pelo zero de 2026',marca='pico'),S(4.98,t3,-14,'a frase e digitada letra por letra',marca='inicio',sala=.4),
+ S(5.48,TK,-8,'close no relogio de pulso',sala=.6),S(5.72,TK,-10,'close no relogio de pulso',sala=.6),S(6.27,'notas',-7,'mao contando dinheiro',marca='inicio'),
+ S(9.20,'metal_passa_1',-10,'o aro passa pela camera',marca='pico'),S(17.16,'metal_passa_1',-6,'ponteiro varre a tela',marca='pico'),S(24.2,'whoosh_air_steady_smooth_02',-6,'chicote de camera de um take para o outro',marca='pico',dur=1.),
+ S(29.35,t4,-21,'a data da historia e digitada',marca='inicio',sala=.8),S(31.05,'porta_abre_1',-19,'Eli entra pela porta',dur=2.2),
+ S(37.77,'fogo_3',-18,'queima de filme entre as cenas',marca='inicio'),S(43.8,'fogo_3',-10,'queima de filme entre as cenas',marca='inicio'),
+ S(52.6,tun,1,'cada aro do tunel passa pela camera',marca='inicio',sala=1.0),S(56.5,'metal_passa_2',-10,'o ultimo aro abre a cena',marca='pico'),
+ S(58.2,'whoosh_low_07',0,'a camera entra pelo O de HONRAR',marca='pico'),S(bt(8.1),'metal_passa_2',-13,'ponteiro varre a tela de volta',marca='pico'),
+ S(73.08,'foto_clique',-7,'o take congela e vira fotografia',sala=.5),S(73.42,'airy_whoosh_wind_gust_11',-9,'as fotos voam para a roda',marca='pico'),
+ S(bt(36)+.03,'trinco',-5,'o mostrador trava em 2027',sala=1.8),S(bt(36)+.25,'torcida_1',-17,'o povo comemora a virada',marca='inicio',dur=5.,sai=2.),
+ S(86.75,'glow_med_l_to_r_002',1,'a camera recua do numero e a luz sobe',marca='pico'),S(86.95,logo,3,'as letras da logo assentam uma a uma',marca='inicio',sala=1.6)]
+s+=[S(bt(30+k),passo(k),2+k*1.1,'o mostrador anda um passo',marca='inicio',sala=1.2) for k in range(5)]+[S(bt(n),TK,-10,'a roda de fotos anda',sala=1.) for n in (22,23)]
+C=lambda som,a,b,d,e=.35,x=.45:dict(som=som,ini=a,fim=b,db=d,entra=e,sai=x)
+c=[C('vento_1',0,3.3,-24,.8),C('mar_1',2.8,4.75,-24),C('cidade_1',4.5,5.6,-15,.15,.2),C('faixa_pedestre',5.7,6.4,-14,.12,.2),C('teclado_pc',6.5,7.15,-13,.1,.15),C('noite_1',6.95,7.6,-20,.15,.2),C('passaros_1',7.3,8.8,-25),
+ C('nave_igreja',8.4,17.4,-22,.5,.6),C('saguao',9.36,17.0,-19,.03,.7),C('nave_igreja',17.1,28.08,-24,.5,.04),
+ C('capim_vento',28.35,31.3,-15,.5),C('ovelhas',28.5,31.2,-17,.6),C('drone_007_a',30.6,44.5,-20,1.2,2.5),C('sala_2',30.8,43.9,-28),C('fogo_1',43.5,46.2,-23),C('capim_vento',47.0,52.7,-18,.5),
+ C('saguao',D,62.9,-19,.03,.6),C('nave_igreja',58,62.9,-22),C('vento_1',62.7,68.1,-23,.5),C('nave_igreja',67.8,73.1,-25),C('vento_1',75.3,80.3,-23,.6),C('saguao',79.8,bt(36)-.05,-20,2.5,.05)]
+json.dump(dict(video=P+'mudo.mp4',voz='voz.wav',musica=[dict(arq='musica.wav',ini=0,fim=p.FIM,como_esta=True)],camas=c,golpes=g,sons=s,golpes_db=-1),open(P+'som/cinema.json','w'),ensure_ascii=False,indent=1)

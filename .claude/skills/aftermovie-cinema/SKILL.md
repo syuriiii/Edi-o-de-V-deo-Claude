@@ -12,14 +12,21 @@ Projeto fora do Git (`~/projetos/<nome>/`), com um `plano.py`. Modelo comentado:
 "Tá horrível": relógio aparecendo em tela cheia várias vezes; serifa dourada em degradê; telas de motion separadas da imagem; filtro bege lavado; take tremido; "passa a cena, troca".
 Ele quer **imersão no tema do começo ao fim, clímax de verdade e uma edição que faça milagre com take fraco**.
 
+Na v3 (mesmo dia): Anton condensada em tudo "dá agonia", jogada por cima da imagem; texto grande demais e sem ligação com o take; fogos atrás do 2027 "tipo umas bombas";
+letra sem som próprio. "70% do aftermovie é a inteligência de colocar o efeito sonoro certo na hora certa, sem abusar, mas certo." E a direção: "a gente tem a fonte da própria logo, olha o contraste que ela tem".
+
 ## Direção (a ideia, não a fórmula)
 1. **Um fio só: o tema do evento.** Escreva em uma frase a pergunta que o vídeo faz e a resposta que ele dá. Virada da Honra: "neste ano, quem você honrou?" →
    Eli honrou os filhos mais do que a Deus → "nesta noite, nós escolhemos honrar" → "… honrarei aqueles que me honram, …" → a contagem vira 2027.
 2. **O objeto do evento cruza a cena em doses pequenas** (o véu da referência; aqui, o aro e o ponteiro de cobre da arte): passa pela câmera, varre a tela trocando o take,
    vira túnel. Inteiro, só no clímax e no fecho. Nunca a mesma passagem duas vezes seguidas.
-3. **Clímax**: contagem 5-4-3-2-1 em cima da batida, o ponteiro dá uma volta por batida e descobre o take seguinte; no zero, golpe, fogos, número gigante, logo em arco como na arte.
-4. **Texto de cartaz**: Anton gigante branca, **uma** cor de destaque (cobre `#ffb066`) só na palavra do tema; legenda pequena em Bricolage 500. A serifa fica só na logo.
-   Gigante abaixo do rosto (y ~800); atrás da pessoa quando houver recorte.
+3. **Clímax na identidade, sem fogos**: o mostrador da arte anda um passo por batida (5 a 1, algarismo de metal), trava no ano novo, a câmera recua e a logo oficial nasce letra por letra em metal 3D sob o arco de cobre, com o azul e o brilho dourado da arte.
+4. **A letra é a da logo**: linha FINA espaçada + linha FORTE, as duas na mesma largura, coladas (aqui Cinzel 400 × 900). Três jeitos de usar, conforme o take:
+   - **mora na cena** (`letras.py` + `textos.py`; modelo em `exemplos/`): projetada (`luz`) ou pintada (`tinta`) na parede ou no céu, com o relevo da parede, atrás da pessoa e andando com a câmera. Fica na parede vazia do take, nunca no rosto. Take sem parede livre: troque o take ou não ponha texto;
+   - **metal 3D** (`metal.tsx`) só nos momentos grandes: data, palavra do tema, contagem, logo. A imagem de baixo perde opacidade;
+   - **digitada** (Montserrat leve) para a frase do narrador na abertura, com a tecla batendo no mesmo quadro (`TEC` no `filme.tsx` = `digita()` no `som.py`: mudou um, mude o outro).
+   Legenda de fala: Montserrat 400 pequena, com a palavra que importa em 800.
+   **A passagem nasce do motion**: a câmera entra pelo "0" da data e pelo "O" de HONRAR (`Porta`), o aro abre a cena seguinte por dentro (`AroAbre`), o ponteiro varre, o take encolhe e vira foto na roda (`Roda`). Dentro do buraco vai o 1º quadro do take seguinte (`public/corte/*.jpg`: refaça se o take mudar).
 5. **Banco de imagem de cinema** (`estilo-tac/scripts/broll_stock.py`) para o que não é a igreja: o ano passando, dinheiro, celular, céu, glória, fogos. Nunca show nem outra igreja no lugar da nossa.
    Coverr com marca "coverr+": fora. Clipe antigo do Mixkit só existe em 720p (troque 1080 por 720 no link).
 6. **Tratamento que salva take ruim**: `noite()` no `motor.py` (a parede clara desce e esfria, a pele fica; sem máscara, sem contorno; em foto, `rosto()` devolve a cor da pele ao brilho da testa, senão ele fica azul: confira um rosto em tamanho cheio) + trama de LED da `estilo-doc-led` (`remotion/tela.py`) + clarão no corte.
@@ -41,8 +48,12 @@ Ele quer **imersão no tema do começo ao fim, clímax de verdade e uma edição
 5. **Base** (takes, cor, cortes, sem texto): `motor.py cache`, `motor.py foto folha.jpg 1 5 9.4 ...`, **olhe**, `motor.py pessoa` (recorte do pastor de costas) e `motor.py render INI FIM parte.mp4` em 8 partes.
 6. **Motions em Remotion** (`remotion/`, copie para `$PROJETO/rm`, `npm i`): a base entra em `public/base.mp4`; `node stills.mjs 9.3 17.2 80.5` mostra quadros soltos, `node video.mjs INI FIM saida.mp4` renderiza;
    `python3 tela.py entrada.mp4 saida.mp4 N` dá o acabamento de LED. Refez só um trecho? Passe a lista `arquivo:primeiro_quadro:quantos,...` no lugar da entrada. Passagens da `transicoes-gl` em trechos curtos cortados à parte (queima de filme na chegada do profeta, dissolução no menino → Samuel), nunca no vídeo inteiro.
+   Letra com degradê que muda de cor no meio da cena: use `backgroundImage`, nunca `background` (vira um retângulo cheio). Trocou a base num trecho que tinha passagem da `transicoes-gl`? Refaça a passagem ali.
    Textura de foto no 3D: só monte a cena depois que todas carregarem, senão ela sai vazia.
+   Antes do Remotion: `python3 glifos.py` (letras e logo viram contorno 3D) e `letras.py filme LISTA base6.mp4 N` (`letras.py foto ...` confere). A saída é o `public/base.mp4`.
    Som: `som.py` → `efeitos-sonoros/scripts/cinema.py montar $PROJETO/som/cinema.json --saida final.mp4` → leia `som/prova.md`. Os tempos são os do teste: refaça, cada som com o porquê.
+   `audivel.py` mostra som por som se ele se ouve ou se some na música.
+   Som deste tipo de vídeo: o lugar de cada cena o tempo todo (capim e ovelhas em Siló, rua, igreja cheia, noite), tipo de metal em cada algarismo da data, tecla em cada letra digitada, clique de câmera quando o take vira foto, trava de metal em cada passo do mostrador, ar e tique em cada aro do túnel (tempos calculados pela mesma conta da animação). A música desce nesses pontos para eles aparecerem.
    `python3 $S/cobertura_voz.py final.mp4` diz quanto a voz está à frente em cada frase (mínimo ~13 dB).
 7. `revisao-final` e só então entregue. Em aftermovie ela acusa cada pausa com música como silêncio (é de propósito); os outros avisos,
    como fim de palavra cortado, prove um por um na gravação original e conte ao usuário.

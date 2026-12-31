@@ -16,13 +16,13 @@ def f3(n,l,ft,**k): b3(n,l,ft.pop('a'),0,**{**ft,**k})
 V=lambda n:P+f'banco/v/{n}.mp4'
 # ATO 0: a pergunta
 s(0,3.12,V('ceu2'),1.5,look='azul',mov='in'); s(3.12,4.68,V('sol27'),3,look='azul',mov='in')
-for a,b,n,i,k in [(4.68,5.46,'cidade1',.3,dict(sp=2.2)),(5.46,5.85,'mult16',12,dict(sp=2)),(5.85,6.24,'gente5',1,{}),(6.24,6.63,'grana3',2,{}),(6.63,7.02,'trab22',9,{}),(7.02,7.41,'fone10',3,dict(luz=1.7)),(7.41,7.80,'eu18',3,{}),(7.80,8.58,'abraco0',4,{})]: s(a,b,V(n),i,look='arq',clarao=.55,**k)
+for a,b,n,i,k in [(4.68,5.46,'cidade1',.3,dict(sp=2.2)),(5.46,5.85,'eu18',3,{}),(5.85,6.24,'gente5',1,{}),(6.24,6.63,'grana3',2,{}),(6.63,7.02,'trab22',9,{}),(7.02,7.41,'fone10',3,dict(luz=1.7)),(7.41,8.58,'abraco0',3.6,{})]: s(a,b,V(n),i,look='arq',clarao=.55,**k)
 b1(11,1,R('072100'),.4,fy=.36,mov='in',look='noite')
 b1(12,1,R('073609'),2.2,fy=.47,clarao=1)
-f1(13,1,foto('0087',fy=.42),clarao=.5); b1(14,1,R('073951'),.6,fy=.27,mov='in'); f1(15,.5,foto('0011',fy=.42),clarao=.5); f1(15.5,.5,foto('0020',fy=.4)); b1(16,1,R('072021'),.9,fy=.32,mov='dir'); f1(17,.5,foto('0102',fy=.5),clarao=.5); f1(17.5,.5,foto('0023',fy=.45)); b1(18,1,R('072138'),2,fy=.56,mov='dir'); b1(19,1.5,R('074137'),.5,fy=.42,mov='in',clarao=.5); b1(20.5,1.5,R('074008'),2.2,fy=.29,mov='in')
+b1(13,2,R('073951'),.6,fy=.27,mov='in',clarao=.5); f1(15,.5,foto('0087',fy=.42),clarao=.5); f1(15.5,.5,foto('0020',fy=.4)); b1(16,1,R('072021'),.9,fy=.32,mov='dir'); f1(17,.5,foto('0102',fy=.5),clarao=.5); f1(17.5,.5,foto('0023',fy=.45)); b1(18,1,R('072138'),2,fy=.56,mov='dir'); b1(19,1.5,R('074137'),.5,fy=.42,mov='in',clarao=.5); b1(20.5,1.5,R('074008'),2.2,fy=.29,mov='in')
 b1(22,3.2,R('071933'),19.42,fy=.40,fx=.42,z=1.45)
 b1(25.2,3.0,R('072119'),1.7,fy=.41,look='palco')
-s(28.2*B,22.52,R('072042'),1.2,fy=.33,mov='in',look='noite2',clarao=.4); s(22.52,22.88,R('072100'),3,fy=.6,mov='in',look='noite2',clarao=.4); s(22.88,24.18,R('072012'),1.5,fy=.55,mov='in',look='noite2',clarao=.6)
+s(28.2*B,22.88,R('072042'),1.2,fy=.33,mov='in',look='noite2',clarao=.4); s(22.88,24.18,R('072051'),4.2,fy=.33,mov='in',look='noite2',clarao=.6)
 b1(31,.5,R('073526'),1,fy=.42,clarao=.5); f1(31.5,.5,foto('0004',fy=.4)); f1(32,.5,foto('0015',fy=.4)); b1(32.5,.5,R('072250'),9,fy=.5); f1(33,.5,foto('0024',fy=.5),clarao=.4)
 for k,(n,fy) in enumerate([('abril',.6),('0017',.4),('0012',.4),('0089',.5),('0092',.62),('0011',.42),('0023',.45),('0020',.4)]): f1(33.5+k*.3125,.3125,foto(n,fy=fy,z=1.0+.08*(k%3)))
 # ATO 2: 1 Samuel (fx/z tiram a marca do canal do quadro)
@@ -43,7 +43,7 @@ for k,(a,i,f) in enumerate(rap):
     d=max(.13,.72*.82**k); s(t,min(t+d,56.2),a,i,**(dict(fx=f) if a==H else dict(fy=f)),look='historia' if a==H else 'noite',cont=1); t+=d
 T[-1]['t1']=56.2
 # ATO 3: honrar e...
-f3(0,1,foto('0087',fy=.42),clarao=1); b3(1,1,R('072739'),1,fy=.52,mov='in'); b3(2,1,R('072051'),2,fy=.33,mov='dir',clarao=.4); b3(3,1,R('072100'),1.6,fy=.6,mov='in'); b3(4,1,R('072012'),3,fy=.33,mov='in',clarao=.4); b3(5,1,R('072033'),3.6,fy=.33,mov='in'); b3(6,1,R('073951'),1.4,fy=.27,mov='in'); b3(7,1.1,R('073609'),4,fy=.47,mov='in')
+f3(0,1,foto('0087',fy=.42),clarao=1); b3(1,1,R('072739'),1,fy=.52,mov='in'); b3(2,1,R('072051'),2,fy=.33,mov='dir',clarao=.4); b3(3,1,R('072100'),1.6,fy=.6,mov='in'); b3(4,1,R('072012'),3,fy=.33,mov='in',clarao=.4); b3(5,1,R('072042'),2.6,fy=.33,mov='in'); b3(6,2.1,R('073951'),1.4,fy=.27,mov='in')
 b3(8.1,2.1,V('ceu4'),4,look='azul',sp=2,mov='in'); b3(10.2,1.4,V('sol17'),2,look='ouro',mov='in'); b3(11.6,1.6,V('sol0'),12,look='ouro',mov='in')
 b3(13.2,1.3,R('072012'),.6,fy=.33,mov='in'); b3(14.5,.8,V('abraco15'),2.2,look='azul',clarao=.5); f3(15.3,.5,foto('0017',fy=.4),clarao=.4); f3(15.8,.5,foto('0024',fy=.5)); f3(16.3,.5,foto('0004',fy=.4)); f3(16.8,.5,foto('0092',fy=.62,z=1.2)); b3(17.3,1.2,R('072235'),3,fy=.45,mov='in')
 b3(18.5,1.2,R('072138'),4,fy=.55,mov='dir'); b3(19.7,1.3,R('074008'),4.4,fy=.29,mov='in')
