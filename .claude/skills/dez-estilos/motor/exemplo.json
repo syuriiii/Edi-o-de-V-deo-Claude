@@ -1,0 +1,12 @@
+{"cores":{"camisa":"2fae8f","cachecol":"ffb52e"},
+ "cenas":[
+ {"estilo":"floresta","acao":"triste","dur":2},
+ {"estilo":"caderno","acao":"andar","dur":2,"textos":{"caderno":"capítulo 1: sozinho"}},
+ {"estilo":"plateia","acao":"triste","dur":2},
+ {"estilo":"jornal","acao":"andar","dur":2,"textos":{"jornal":["NINGUÉM","ACREDITAVA"],"etiqueta":"ano passado"}},
+ {"estilo":"anime","acao":"orar","dur":2},
+ {"estilo":"dia1","acao":"falar","dur":2,"textos":{"placar":["DIA","30","FÉ","80%"],"placa":"NOVO PLANO"}},
+ {"estilo":"cidade","acao":"andar","dur":2,"textos":{"balao":"um passo por dia"}},
+ {"estilo":"paint","acao":"comemorar","dur":2,"textos":{"rabisco":["e não é que","deu certo?"]}},
+ {"estilo":"quadrinho","acao":"comemorar","dur":2,"textos":{"grito":"VENCEU!"}},
+ {"estilo":"corrida","acao":"parado","dur":2,"textos":{"led":["FÉ","FORÇA","FOCO","VAI"],"corredor":"ELE","marca":"dia 365"}}]}

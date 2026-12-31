@@ -102,3 +102,5 @@
   Parecido com o **arquivo-ensaio**: notícia, negócio, dinheiro e tema atual = `estilo-doc-led` (textura de LED, matéria real com marca-texto); história e passado = `arquivo-ensaio` (foto e filme antigos).
 - Pessoa falando + telas de papel quadriculado amarelo, palavra gigante gasta que estica, desenhos à mão num círculo ("estilo caderno amarelo", "estilo da Mari", "igual ao vídeo do círculo"): use a skill **`estilo-caderno-amarelo`** (`.claude/skills/estilo-caderno-amarelo/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
   Regras fixas: nunca desenho de diabinho ou boneco "do mal"; batida só entra na virada; tudo em corte seco na palavra.
+- História animada em 10 estilos feitos em código (anime, colagem de jornal, plateia vermelha, desenho "Dia 1", cidade de brinquedo, quadrinho neon, rabisco no Paint, corrida neon, caderno, floresta pintada; "os 10 estilos", "igual ao vídeo da vaca correndo"): use a skill **`dez-estilos`** (`.claude/skills/dez-estilos/`). Leia o `SKILL.md` dela inteiro.
+  Um `roteiro.json` com estilo, ação, tempo e textos de cada cena gera o vídeo (`produzir.py`), sem gastar crédito de IA.

@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { corredor } from './corredor.js';
+import * as THREE from 'three'; import { mats } from './pessoa.js'; import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { corredor, ACOES } from './corredor.js';
 const W=1080,H=1920,P=12; let sd=11; const R=(a,b)=>{sd=(sd*1664525+1013904223)%4294967296;return a+(b-a)*sd/4294967296}; const esc=a=>a[Math.floor(R(0,a.length))];
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NeutralToneMapping; r.toneMappingExposure=1.0; document.body.append(r.domElement);
 const S=new THREE.Scene(); S.background=new THREE.Color(0xcfeaf6); S.fog=new THREE.Fog(0xdcecf2,11,26); S.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; S.environmentIntensity=.62;
@@ -16,8 +16,8 @@ const tile=()=>{ const g=new THREE.Group(); sd=11; const chao=(w,d,c,y,z)=>{cons
  for(let i=0;i<8;i++) arv(i*1.5+1.3,-1.62,.85); for(let i=0;i<6;i++){arv(i*2+.7,2.95+R(0,.3),.62)} for(let i=0;i<4;i++) casa(i*3+1.9,3.3,.4);
  carro(1.8,-.78,0xffc93c,1); carro(6.9,-.78,0xff7a7a,1); carro(4.2,-6.1,0x6ab0f0,1); carro(10.5,-6.1,0xffc93c,1);
  return g; };
-const ts=[-2,-1,0,1,2].map(k=>{const g=tile();g.position.x=k*P;cen.add(g);return g});
-const h=corredor(); h.root.rotation.y=Math.PI/2-.42; h.root.traverse(o=>{if(o.isMesh&&o.material.roughness!==undefined){o.material.roughness=Math.max(.5,o.material.roughness);}}); S.add(h.root);
+const ts=[-2,-1,0,1,2,3].map(k=>{const g=tile();g.position.x=k*P;cen.add(g);return g});
+const Q=new URLSearchParams(location.search), hx=k=>Q.get(k)?{[k]:parseInt(Q.get(k),16)}:{}, A=Q.get('acao')||'correr'; const h=corredor({...hx('pele'),...hx('camisa')}); if(Q.get('calca')) mats().jeans.color.set(parseInt(Q.get('calca'),16)); if(Q.get('cachecol')) h.verm.color.set(parseInt(Q.get('cachecol'),16)); h.root.rotation.y=Math.PI/2-ACOES[A].giro; h.root.traverse(o=>{if(o.isMesh&&o.material.roughness!==undefined){o.material.roughness=Math.max(.5,o.material.roughness);}}); S.add(h.root);
 const cam=new THREE.PerspectiveCamera(24,W/H,.1,60);
-window.quadro=f=>{ const u=f/72; cen.position.x=-u*P+P*.0; h.corre(f/18); cam.position.set(.6+Math.sin(u*2*Math.PI)*.12,4.3,8.0); cam.lookAt(-.02,1.0,0); r.render(S,cam); return r.domElement.toDataURL('image/png'); };
+window.quadro=f=>{ const u=f/72; cen.position.x=-u*P*ACOES[A].vel; h.agir(A,f/ACOES[A].quadros); cam.position.set(.6+Math.sin(u*2*Math.PI)*.12,4.3,8.0); cam.lookAt(-.02,1.0,0); r.render(S,cam); return r.domElement.toDataURL('image/png'); };
 window.pronto=true;
