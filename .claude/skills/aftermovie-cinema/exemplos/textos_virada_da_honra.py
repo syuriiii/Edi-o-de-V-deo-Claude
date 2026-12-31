@@ -12,7 +12,7 @@ EV=[
  ev(22.00,24.18, 60,150,540,[('FAZER A TUA','fina',22.0),('VONTADE','forte',22.88)],alvo=.75,**MULHER),
  ev(29.00,31.00,700,165,520,[('SILÓ','forte',29.0)],mat='ceu',ceu=(.30,.46),modo='tinta',tinta=(.05,.12,.2),op=.88,desf=1.,my=110),
  ev(48.92,49.65,840,190,980,[('SAMUEL','forte',48.95)],modo='tinta',mat='parede',parede=[(1000,130,1900,420)],gente=[(300,200,700,800)],tinta=(.04,.10,.18),op=.78,desf=1.4),
- MO(g(2),g(3), 60,300,520,'OUVIR',**MULHER), MO(g(3),g(4),60,64,490,'SE CURVAR',mat='parede',parede=[(20,20,680,260)],gente=[(900,60,1500,900),(260,420,560,900)]),
+ MO(g(2),g(3), 60,185,520,'OUVIR',**MULHER), MO(g(3),g(4),60,64,490,'SE CURVAR',mat='parede',parede=[(20,20,680,260)],gente=[(900,60,1500,900),(260,420,560,900)]),
  MO(g(4),g(5),60,48,470,'ABRAÇAR',mat='parede',parede=[(20,20,560,220),(1450,20,1900,200)],gente=[(760,60,1300,900)],desf=.8), MO(g(5),g(6),60,200,470,'ADORAR',**MULHER),
  ev(g(6),62.94,1190,150,650,[('DEUS','forte',g(6)),('PRIMEIRO','fina',g(6.5))],mat='parede',parede=[(1100,60,1900,620)],gente=[(480,120,860,480)]),
 ]

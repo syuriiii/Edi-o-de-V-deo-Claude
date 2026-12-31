@@ -1,5 +1,5 @@
 # acabamento: a trama de LED do estilo doc-led em tudo, menos na historia (la so grao e vinheta)
-import sys,subprocess,numpy as np,cv2; from concurrent.futures import ProcessPoolExecutor as X
+import os,sys,subprocess,numpy as np,cv2; from concurrent.futures import ProcessPoolExecutor as X
 W,H,FPS=1920,1080,30; TARJA=106; cv2.setNumThreads(1)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); R=np.hypot((xx-W/2)/(W/2),(yy-H/2)/(H/2))/1.414; BO=(np.clip((R-.52)/.48,0,1)**1.4)[...,None]
 _l=lambda n,d:np.clip(np.cos(2*np.pi*(np.arange(n)+d)/4.6),0,1)**1.6
@@ -32,4 +32,4 @@ if __name__=='__main__':
         for f,a,b in L:
             for q in range(0,b,350): m=min(350,b-q); J.append((f,s,o,o+m,len(J),a+q)); o+=m
         with X(4) as ex: l=list(ex.map(ped,J))
-        open(s+'.txt','w').write(''.join(f"file '{o}'\n" for o in l)); subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',s+'.txt','-c','copy',s],check=True)
+        open(s+'.txt','w').write(''.join(f"file '{os.path.abspath(o)}'\n" for o in l)); subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',s+'.txt','-c','copy',s],check=True)

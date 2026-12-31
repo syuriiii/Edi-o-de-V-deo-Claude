@@ -22,7 +22,7 @@ letra sem som próprio. "70% do aftermovie é a inteligência de colocar o efeit
    vira túnel. Inteiro, só no clímax e no fecho. Nunca a mesma passagem duas vezes seguidas.
 3. **Clímax na identidade, sem fogos**: o mostrador da arte anda um passo por batida (5 a 1, algarismo de metal), trava no ano novo, a câmera recua e a logo oficial nasce letra por letra em metal 3D sob o arco de cobre, com o azul e o brilho dourado da arte.
 4. **A letra é a da logo**: linha FINA espaçada + linha FORTE, as duas na mesma largura, coladas (aqui Cinzel 400 × 900). Três jeitos de usar, conforme o take:
-   - **mora na cena** (`letras.py` + `textos.py`; modelo em `exemplos/`): projetada (`luz`) ou pintada (`tinta`) na parede ou no céu, com o relevo da parede, atrás da pessoa e andando com a câmera. Fica na parede vazia do take, nunca no rosto. Take sem parede livre: troque o take ou não ponha texto;
+   - **mora na cena** (`letras.py` + `textos.py`; modelo em `exemplos/`): projetada (`luz`) ou pintada (`tinta`) na parede ou no céu, com o relevo da parede, atrás da pessoa e andando com a câmera. Fica na parede vazia do take, nunca no rosto. Parede de duas cores engana o recorte (come metade da letra): ponha a frase inteira numa cor só. Take sem parede livre: troque o take ou não ponha texto;
    - **metal 3D** (`metal.tsx`) só nos momentos grandes: data, palavra do tema, contagem, logo. A imagem de baixo perde opacidade;
    - **digitada** (Montserrat leve) para a frase do narrador na abertura, com a tecla batendo no mesmo quadro (`TEC` no `filme.tsx` = `digita()` no `som.py`: mudou um, mude o outro).
    Legenda de fala: Montserrat 400 pequena, com a palavra que importa em 800.
