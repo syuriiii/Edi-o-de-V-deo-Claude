@@ -13,8 +13,8 @@ EQ=dict(n='highpass=f=55,equalizer=f=110:t=q:w=1:g=1.5,equalizer=f=300:t=q:w=1:g
  p='highpass=f=75,equalizer=f=280:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=2:attack=10:release=180')
 for t,f,a,b,q in p.F:
     x=rd(f)[int(a*SR):int(b*SR)]; sf.write('/tmp/n.wav',x,SR); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/n.wav','-af',EQ[q],'/tmp/n2.wav'],check=True); x=rd('/tmp/n2.wav')
-    x*=db(-17-niv(x)); r=int(.012*SR); x[:r]*=np.linspace(0,1,r); r=int(.04*SR); x[-r:]*=np.linspace(1,0,r)
-    if abs(t-60.25)<.01: x*=db(2.5)   # 'a escolha e a mesma' cai em cima da subida da musica
+    x*=db(-17-niv(x)); r=int(.004*SR); x[:r]*=np.linspace(0,1,r); r=int(.04*SR); x[-r:]*=np.linspace(1,0,r)
+    if abs(t-60.18)<.01: x*=db(2.5)   # 'a escolha e a mesma' cai em cima da subida da musica
     h,g=SALA[q]; w=np.stack([fftconvolve(x,h[:,c]) for c in (0,1)],1)*db(g); i=int(t*SR); voz[i:i+len(x)]+=x[:,None]; w=w[:len(voz)-i]; voz[i:i+len(w)]+=w; mask[i:i+len(x)]=1; print(q,round(t,2),round(t+len(x)/SR,2),f.split('/')[-1][:24])
 voz=voz[:N]; 
 sf.write(P+'som/voz.wav',np.clip(voz,-.98,.98),SR)

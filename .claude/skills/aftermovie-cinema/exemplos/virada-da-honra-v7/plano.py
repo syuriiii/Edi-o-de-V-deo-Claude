@@ -64,7 +64,7 @@ import glob
 def N(p,n): return sorted(glob.glob(p+n+'*.wav'))[0]
 import json
 NG=P+'v7/nar/gemini.wav'; PB=P+'v7/voz/pastor_final.wav'   # voz nova: narrador do Gemini; pastor reconstruido (v7/pastor.py), nos mesmos segundos do pastor_pro
-F=[(t,NG,a,b,'n') for t,a,b in json.load(open(P+'v7/nar/falas.json'))]
+F=[(round(t-min(a,.07),3),NG,a-min(a,.07),b,'n') for t,a,b in json.load(open(P+'v7/nar/falas.json'))]
 F.append((18.08,PB,4.98,10.92,'p')); q=56.7+DL1+8*G
 for a,b in [(11.95,13.62),(14.55,16.7),(17.4,18.95),(19.6,22.15),(22.35,24)]: F.append((round(q-.07,3),PB,a-.07,b,'p')); q+=b-a+.12   # 0,07 s de folga: o comeco da palavra nunca encosta no corte
 F.sort(key=lambda x:x[0])
