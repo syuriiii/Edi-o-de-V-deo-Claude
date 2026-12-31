@@ -66,6 +66,7 @@ Use a transcrição e a instalação do `instalar.sh` do repositório.
 | `ideia-literal` | pessoa falando e cada frase vira uma cena ao pé da letra ("tipo Todo Mundo Odeia o Chris"): falou dinheiro, cai dinheiro; vermelho e preto, palavra gigante atrás da pessoa, 11 cenas e 8 trocas (Reel da Barsol Media) | composição `Ideia` + roteiro JSON |
 | `tipografia-cinetica` | frase curta e forte (15 a 40 s), de podcast ou fala: branco e vermelho, serifa pixelada, contador, recorte P&B com palavra gigante; 9:16 ou 16:9 | composição `Cinetica` + roteiro JSON |
 | `letreiro-seriado` | ensaio narrado ou fala com cenas inteiras: letra gorda anos 70 com contorno, na cor da própria cena, crescendo letra por letra atrás da pessoa; contorno de adesivo, colagem (vídeo do "Todo Mundo Odeia o Chris"; 16:9 ou 9:16) | composição `Letreiro` + roteiro JSON |
+| `manifesto-cinema` | fala inspiradora ou de marca em clima de trailer: arquivo, rajada de imagens, clarão de 1 quadro, tela preta, som de cinema em camadas (Reels da Lightyear) | sem composição própria ainda: `Arquivo` + `efeitos-sonoros/CINEMA.md` |
 | `editorial-serif-stack` | pessoa falando para a câmera, destaque em serifada itálica | `HeroStack`, `Captions`, `Scenes` |
 
 Para aplicar um estilo salvo, leia o `STYLE.md` dele inteiro e pule a Parte A.
