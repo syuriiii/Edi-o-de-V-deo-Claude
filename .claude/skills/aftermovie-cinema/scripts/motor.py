@@ -42,7 +42,7 @@ class Ler:
 AB={}
 class Foto:   # foto em alta como take: empurra devagar
     def __init__(s,x):
-        q=cv2.imread(x['a']); h,w=q.shape[:2]; e=max(OW/w,OH/h)*x.get('z',1); cw,ch=OW/e,OH/e; a=min(max(x.get('fx',.5)*w-cw/2,0),w-cw); b=min(max(x.get('fy',.5)*h-ch/2,0),h-ch); s.q=cv2.resize(q[int(b):int(b+ch),int(a):int(a+cw)],(OW,OH),interpolation=cv2.INTER_CUBIC); s.q=rosto(s.q)
+        q=cv2.imread(x['a']); h,w=q.shape[:2]; e=max(OW/w,OH/h)*x.get('z',1); cw,ch=OW/e,OH/e; a=min(max(x.get('fx',.5)*w-cw/2,0),w-cw); b=min(max(x.get('fy',.5)*h-ch/2,0),h-ch); s.q=cv2.resize(q[int(b):int(b+ch),int(a):int(a+cw)],(OW,OH),interpolation=cv2.INTER_CUBIC); pass
     def em(s,i): return s.q
 def ler(s,tw=OW,th=OH):
     if s['a'].endswith('.jpg'):
@@ -78,8 +78,31 @@ def noite(q,k=1.):   # dia vira noite pela curva: so a luz alta e sem cor desce 
     f=f*(1-m)+az*m
     f=np.where(f<.5,2*f*f*.62+f*.38,f*.38+.62*(1-2*(1-f)**2)); b=1-y; f+=np.array([.030,.008,-.004],np.float32)*b*b   # contraste em S + sombra azul
     y=f.mean(2,keepdims=True); f=y+(f-y)*.98; return np.clip(f*275,0,255).astype(np.uint8)
-def acaba(f,i,gr=1.):
-    f=f.astype(np.float32); f*=VIN3; f+=(GR[i%6]*gr*.5)[...,None]; return np.clip(f,0,255)
+# cor natural: a imagem do take como ela e, so acertada. Exposicao pelo proprio take (uma vez, para nao piscar), luz alta com ombro, contraste leve, pele intocada
+EXPO={}
+def natural(q,s,ex=1.):
+    f=q.astype(np.float32)/255; k=(s['a'],s['i'],s['t0'])
+    if k not in EXPO:
+        y=f@np.array([.11,.59,.30],np.float32); m=float(np.percentile(y,32)); g=float(np.clip((.30/max(m,.05))**.40,.97,1.30))   # mede pela parte escura (rosto, roupa): parede clara nao pode escurecer a pessoa
+        v=f.reshape(-1,3); L=v.max(1); c=v[(L>.45)&(L<.97)&((L-v.min(1))<.16)]; wb=np.ones(3,np.float32)
+        if len(c)>8000: a=c.mean(0); wb=np.clip((a.mean()/a)**.45,.94,1.06).astype(np.float32)   # cor da lampada: corrige so metade, para nao apagar o clima do lugar
+        EXPO[k]=(g,wb)
+    g,wb=EXPO[k]; f=f*wb*g*ex
+    if s.get('contraluz'): y=(f@np.array([.11,.59,.30],np.float32))[...,None].clip(0,1); f=f*(1+s['contraluz']*(1-y)**3)   # contraluz: abre so a sombra (rosto), a janela fica como esta
+    f=np.where(f>.72,.72+.28*(1-np.exp(-(f-.72)/.28)),f)
+    y=(f@np.array([.11,.59,.30],np.float32))[...,None]; c=y+.24*(y-.5)*4*y*(1-y); f=f*(c/np.maximum(y,1e-3))   # contraste so na luz: a cor nao escorrega
+    f=c+(f-c)*1.07; b=np.clip(1-c*2.4,0,1)**2; f+=np.array([.012,.003,-.003],np.float32)*b; return np.clip(f*255,0,255).astype(np.uint8)
+# desfoque de lente: nitido no assunto e caindo devagar para as bordas. E um degrade de distancia, sem recorte de pessoa. foco=(x,y,raio) em fracao da tela
+_D=lambda r:(lambda k:k/k.sum())(cv2.GaussianBlur(cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)).astype(np.float32),(0,0),.8)); FM={}
+def lente(q,fo):
+    if fo not in FM:
+        x,y,r=fo[:3]; X=(xx/W-x)*16/9; Y=(yy/HT-y); Y=np.where(Y>0,Y*.42,Y*.95); d=np.sqrt(X*X+Y*Y)/r; u=np.clip((d-1)/1.35,0,1); FM[fo]=(u*u*(3-2*u)).astype(np.float32)
+    m=FM[fo]; l=np.power(cv2.resize(q,(W//2,HT//2),interpolation=cv2.INTER_AREA).astype(np.float32)/255,2.2); a,b=[cv2.resize(np.power(np.maximum(cv2.filter2D(l,-1,_D(r),borderType=cv2.BORDER_REFLECT),0),1/2.2),(W,HT))*255 for r in (3,8)]
+    f=q.astype(np.float32); m1=np.clip(m*2.2,0,1)[...,None]; m2=np.clip(m*2-1,0,1)[...,None]; f=f*(1-m1)+a*m1; f=f*(1-m2)+b*m2; return np.clip(f,0,255).astype(np.uint8)
+IGREJA=lambda a:a.startswith((p.R('')[:-4].rsplit('/',1)[0],p.FT)) or a==p.K
+VLEVE=1-(1-VIN3)*.30
+def acaba(f,i,gr=1.,v=None):
+    f=f.astype(np.float32); f*=VIN3 if v is None else v; f+=(GR[i%6]*gr*.5)[...,None]; return np.clip(f,0,255)
 def bloom(q,k=.28):
     m=cv2.resize(q,(W//6,HT//6),interpolation=cv2.INTER_AREA); m=cv2.subtract(m,(178,178,178)); m=cv2.GaussianBlur(m,(0,0),9); return cv2.addWeighted(q,1,cv2.resize(m,(q.shape[1],q.shape[0])),k*2.2,0)
 # ---------- texto e pecas
@@ -161,7 +184,9 @@ def take(s,t):
     elif m=='dir': dx=-14+28*u
     if s['a'].endswith('.jpg'): k=int(s['t0']*7)%3; e=[.948+.05*u,.998-.05*u,.965][k]; dx=[0,0,-28+56*u][k]
     M=np.float32([[e,0,W/2-OW/2*e+dx],[0,e,HT/2-OH/2*e]]); q=cv2.warpAffine(q,M,(W,HT),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-    l=s.get('look','foto' if s['a'].endswith('.jpg') else 'virada'); q=grade(q,l); q=noite(q,s.get('nt',.95)) if l in ('foto','virada','noite','noite2','palco') else q; return bloom(q)
+    l=s.get('look','foto' if s['a'].endswith('.jpg') else 'virada')
+    if IGREJA(s['a']): q=natural(q,s,s.get('ex',1.)); q=lente(q,s['foco']) if s.get('foco') else q; return bloom(q,.10)
+    q=grade(q,l); q=noite(q,s.get('nt',.95)) if l in ('foto','virada','noite','noite2','palco') else q; return bloom(q)
 TR={}
 def tripla(s,t):   # takes em pe viram tres paineis que entram um a um
     f=np.zeros((HT,W,3),np.uint8); u=t-s['t0']; d=s['t1']-s['t0']; w=636
@@ -229,7 +254,7 @@ def quadro(i):
             q=take(s,t); f=q.astype(np.float32)
         u=t-s['t0']
         if s.get('luz'): f*=s['luz']
-        if s.get('clarao'): e=s['clarao']*math.exp(-u*13); f=f*(1+1.6*e)+(255-f)*.55*e*np.array([.72,.90,1.],np.float32)
+        if s.get('clarao'): e=s['clarao']*math.exp(-u*13)*(.4 if IGREJA(s['a']) else 1); f=f*(1+1.6*e)+(255-f)*.55*e*np.array([.72,.90,1.],np.float32)
         for tc,sg in PASSA:   # o ponteiro varre a tela e descobre o take seguinte
             v=(t-tc)/.6+.5
             if 0<v<1:
@@ -239,12 +264,12 @@ def quadro(i):
         u=(t-p.D)/p.G-30; k=int(u); g=u-k; A=take(p.CONTA[k],t).astype(np.float32); f=A
         if k<5:
             B=take(p.CONTA[k+1],t).astype(np.float32); an=(np.arctan2(xx-960,540-yy)/(2*math.pi))%1; m=np.clip((g-an)*300,0,1)[...,None]; f=A*(1-m)*.80+B*m
-        f=f*.72; gr=1.
+        f=f*.62; gr=1.
     # tarja de cinema so na historia: abre e fecha como cortina
     b=int(106*min(suave((t-28.6)/.9),suave((56.2-t)/.5))) if 28.6<=t<56.2 else 0
     if t<.8: f*=ease(t/.8)
     if t<28.6 and t>=28.08: f*=0
-    f=acaba(f,i,gr*(1.25 if s and (s['a'] or '').startswith((p.H,p.E)) else .9))
+    f=acaba(f,i,gr*(1.25 if s and (s['a'] or '').startswith((p.H,p.E)) else .5 if s and IGREJA(s['a'] or '') else .9),VLEVE if s and IGREJA(s['a'] or '') else None)
     if b: f[:b]=0; f[HT-b:]=0
     return np.clip(f,0,255).astype(np.uint8)
 _,_m=logo(); _y=np.where(_m.max(1)>.3)[0]; LY=(_y[0]+_y[-1])/2; _x=np.where(_m.max(0)>.3)[0]; LCX=(_x[0]+_x[-1])/2; LX=1050/(_x[-1]-_x[0])

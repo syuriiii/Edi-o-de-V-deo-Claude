@@ -15,17 +15,28 @@ for t,f,a,b,q in p.F:
         sf.write('/tmp/n.wav',x,SR); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/n.wav','-af','rubberband=tempo=0.96,highpass=f=70,equalizer=f=130:t=q:w=1:g=2.5,equalizer=f=350:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1:g=2,treble=g=2:f=9000,acompressor=threshold=-20dB:ratio=3:attack=6:release=120','/tmp/n2.wav'],check=True); x=rd('/tmp/n2.wav')
     x*=db(-17-niv(x)); r=int(.015*SR); x[:r]*=np.linspace(0,1,r); r=int(.05*SR); x[-r:]*=np.linspace(1,0,r)
     h,g=SALA[q]; w=np.stack([fftconvolve(x,h[:,c]) for c in (0,1)],1)*db(g); i=int(t*SR); voz[i:i+len(x)]+=x[:,None]; voz[i:i+len(w)]+=w[:len(voz)-i]; mask[i:i+len(x)]=1; print(q,round(t,2),round(t+len(x)/SR,2),f.split('/')[-1][:24])
-voz=voz[:N]; sf.write(P+'som/voz.wav',np.clip(voz,-.98,.98),SR)
-# --- musica: uma faixa so, tres pedacos dela; baixa e sobe devagar sob a fala
-M,_=sf.read(P+'trilha/598.wav',dtype='float32'); mus=np.zeros((N+SR*8,2),np.float32)
-def por(de,ini,fim,g,entra,sai):
-    x=M[int(de*SR):int((de+fim-ini)*SR)].copy(); a=int(entra*SR); b=int(sai*SR); x[:a]*=np.linspace(0,1,a)[:,None]**1.5; x[-b:]*=np.linspace(1,0,b)[:,None]**2
-    G=g if np.isscalar(g) else np.interp(np.arange(len(x))/SR+ini,*zip(*g)); x*=np.atleast_1d(db(np.asarray(G,float)))[:,None]; i=int(ini*SR); mus[i:i+len(x)]+=x
-D=p.D; G=p.G
-por(43.62,0,28.4,[(0,-6),(1.6,-5),(3,2),(8,4),(9.3,1),(9.36,4),(28.5,4)],.6,.42)
-por(9.6,43.3,56.62,[(43.3,4),(50,0),(56,-1)],2.2,.22)
-por(183.87,D,D+35*G+.1,[(D,3.5),(D+21*G,3.5),(D+24*G,0),(D+29*G,-1),(D+31*G,-4),(D+36*G,-3)],.004,.1)
-por(183.87+36*G,D+36*G,p.FIM,0,.004,3.6)
+voz=voz[:N]; tt=np.arange(N)/SR; sob=np.interp(tt,[1.80,1.95,2.80,2.93],[0,9,9,0]); voz=voz*(10**(sob/20)).astype(np.float32).reshape((-1,)+(1,)*(voz.ndim-1))   # 'Ninguem sabe' sai quase sussurrado na narracao: sobe so essas palavras
+sf.write(P+'som/voz.wav',np.clip(voz,-.98,.98),SR)
+# --- musica: oito momentos, como na referencia: piano, abertura, cinzas (historia escura), esperanca, auge, respiro, contagem, virada e acorde final
+# "Passage Of Time" + "Ashes Of A Fallen Year" (Scott Buckley, CC BY 4.0: credito no post), as duas em si menor/re maior. A 1a foi levada de 80 para 77 bpm: a batida dela e a batida dos cortes
+D=p.D; G=p.G; RT=.96216; PT,_=sf.read(P+'trilha/passagem.wav',dtype='float32'); CZ,_=sf.read(P+'trilha/cinzas.wav',dtype='float32'); mus=np.zeros((N+SR*8,2),np.float32)
+def eco(x,s=2.2,g=-9): h=ir(s,14); n=len(x); return np.stack([fftconvolve(x[:,c],h[:,c])[:n+int(s*SR)] for c in (0,1)],1)*db(g)
+def por(M,de,ini,fim,alvo,entra=.012,sai=.30,rabo=0,cresce=0):   # de = segundo da faixa ja no andamento do video; alvo = forca media (dB); rabo = a sala continua soando depois do corte
+    a0=int(entra*SR); i=int(round(ini*SR)); n=int(round((fim-ini)*SR)); b=int(sai*SR); z=int(round(de*SR)); x=M[z:z+n+b].copy(); q=20*np.log10(np.sqrt((x[:n]**2).mean())+1e-9)
+    x*=db(alvo-q+np.linspace(-cresce/2,cresce/2,len(x)))[:,None]; x[:a0]*=np.linspace(0,1,a0)[:,None]; x[-b:]*=(np.cos(np.linspace(0,np.pi/2,b))**2)[:,None]; mus[i:i+len(x)]+=x
+    if rabo:
+        y=x[max(0,n-int(1.2*SR)):n].copy(); y[:SR//10]*=np.linspace(0,1,SR//10)[:,None]; e=eco(y,rabo); o=i+n-len(y); e[:len(y)]*=np.linspace(0,1,len(y))[:,None]**2; e=e[:len(mus)-o]; mus[o:o+len(e)]+=e
+pt=lambda o:o/RT; HIT=D+36*G
+por(PT,pt(28.5),0,9.36,-22,entra=.5,sai=.12,cresce=5)                       # piano: a pergunta
+por(PT,pt(109.5),9.36,28.08,-15.5,sai=.05,rabo=1.8,cresce=2)                # a igreja cheia: cordas abertas, e para seca
+por(CZ,30.2-(37.8-28.6),28.6,44.23,-22,entra=1.2,sai=2.2,cresce=3)          # Eli: cordas escuras; o grave entra no recado de Deus
+por(PT,pt(157.5),44.23,D+8*G,-15.5,entra=.05,sai=.5,rabo=2.0)               # "um menino escolheu ouvir": a esperanca entra, sobe pelo tunel e abre no HONRAR
+por(PT,pt(145.5),D+8*G,D+24*G,-18,sai=.25,rabo=2.4)                         # respiro: a oracao do pastor
+por(PT,pt(133.5),D+24*G,D+30*G,-21,sai=.12)                                 # o versiculo, quase so a melodia
+por(PT,pt(165),D+30*G,HIT,-19,sai=.03,cresce=7)                           # contagem: a subida
+por(PT,pt(217.5),HIT,HIT+4*G,-11.5,entra=.004,sai=.8)                       # 2027
+por(PT,pt(241.5),HIT+4*G,p.FIM-.2,-15,entra=.06,sai=.2)                     # a logo: o acorde que resolve e a sala apagando
+f0=int((p.FIM-2.2)*SR); mus[f0:N]*=np.linspace(1,0,N-f0)[:,None]**1.5
 # duck: comeca a baixar 0,45 s antes da fala, volta em 0,9 s; pausa curta entre frases nao sobe
 al=np.zeros(N,np.float32); idx=np.flatnonzero(np.diff(np.r_[0,mask,0])); pares=[list(x) for x in zip(idx[::2],idx[1::2])]; j=[]
 for a,b in pares:
@@ -33,11 +44,13 @@ for a,b in pares:
     else: j.append([a,b])
 for a,b in j:
     a0,b1=int(a-.45*SR),int(b+.9*SR); e=np.interp(np.arange(max(a0,0),min(b1,N)),[a0,a,b,b1],[0,1,1,0]); e=e*e*(3-2*e); al[max(a0,0):min(b1,N)]=np.maximum(al[max(a0,0):min(b1,N)],e)
-prof=np.where(np.arange(N)/SR<28.6,11,np.where(np.arange(N)/SR<56.4,4,15)); mus=mus[:N]*db(-al*prof)[:,None]
+mus=mus[:N]; prof=np.zeros(N,np.float32)   # quanto baixar: o que falta para a musica ficar em -29 dB sob a fala. Trecho ja baixo quase nao mexe, trecho cheio abre espaco
+for a,b in j: m=20*np.log10(np.sqrt((mus[a:b]**2).mean())+1e-9); prof[max(0,a-SR):b+SR]=np.clip(m+31,0,17)
+mus=mus[:N]*db(-al*prof)[:,None]
 # espaco para a voz: tira 1-4 kHz do meio da musica so enquanto ha fala
 from scipy.signal import butter,sosfiltfilt
 bp=sosfiltfilt(butter(2,[900,4200],'bandpass',fs=SR,output='sos'),mus,axis=0).astype(np.float32); mus-=bp*(al*.42)[:,None]
-mus*=db(-3.5); sf.write(P+'som/musica.wav',np.clip(mus,-.99,.99),SR)
+sf.write(P+'som/musica.wav',np.clip(mus,-.99,.99),SR)
 nb=.78; bt=lambda n:round(D+n*G,3); TK='clocktick_insj_clock_07_ticking_single_0'; SP=os.path.expanduser('~/.cache/sons-pro/')
 import os; os.makedirs(P+'som/feito',exist_ok=True); BB=''
 def lo(n,a=0,b=None): x,_=sf.read((SP+n+'.flac') if os.path.exists(SP+n+'.flac') else n,dtype='float32',always_2d=True); x=x if x.shape[1]==2 else np.repeat(x,2,1); return x[int(a*SR):int(b*SR) if b else None].copy()
@@ -61,33 +74,31 @@ t1=digita('ninguem','Ninguém sabe',.062); t2=digita('amanha','o dia de amanhã'
 aro=[52.6+4.1*((34+13*i)/250)**(1/2.3) for i in range(17)]; aro=[t for k,t in enumerate(aro) if k<9 or k%2]; W1=lo('whoosh_short_06'); pk=np.abs(W1).max(1).argmax(); W1=W1[max(0,pk-int(.12*SR)):pk+int(.16*SR)]; T1=lo(TK); T1=T1[max(0,np.abs(T1).max(1).argmax()-200):][:int(.12*SR)]
 tun=pista('tunel',[(t-52.6-.12,pre(tom(W1,.8+.03*k),-6+.4*k,.08)) for k,t in enumerate(aro)]+[(t-52.6,pre(tom(T1,.7+.02*k),-3+.2*k)) for k,t in enumerate(aro)],4.6)
 # mostrador: trava de metal + tique grave a cada passo
-TR=lo('trinco',.08,.6); passo=lambda k:pista(f'passo{k}',[(0,pre(tom(TR,.62+.03*k),-2)),(.02,pre(tom(T1,.55),-1)),(.0,pre(BM.copy(),-5+k,.1))],.9)
-logo=pista('logo',[(i*.045,pre(tom(AL,.9+.05*(i%5)),-9+.5*i,.1)) for i in range(12)],1.4)
-g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='6_big_metal_hit',subida='swell_mixed_002',subida_dur=1.6,vazio=.28,porque='o aro de cobre abre e a igreja cheia aparece'),
- dict(t=28.08,tam='grande',corpo='bzbc0224_impact_003',grave='downer_049',brilho='long_metal_005',vazio=.34,porque='parada seca: tela preta antes da historia'),
+TR=lo('trinco',.08,.6); passo=lambda k:pista(f'passo{k}',[(0,pre(tom(T1,.50),-1)),(G/2,pre(tom(T1,.62),-9)),(.0,pre(tom(BM.copy(),.85),-4+k,.12))],.9)
+g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='glow_med_c_002',subida='swell_mixed_002',subida_dur=1.8,vazio=.16,porque='o aro de cobre abre e a igreja cheia aparece'),
+ dict(t=28.08,tam='grande',corpo='bzbc0224_impact_003',grave='downer_049',vazio=.10,porque='parada seca: tela preta antes da historia'),
  dict(t=37.78,tam='pequeno',corpo='boom_036',porque='o recado de Deus comeca'),
- dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='3_fast_hit_trailer_dry',subida='112_stringssectionriser',subida_dur=1.9,vazio=.12,porque='1100 a.C. chega em 2026: HONRAR de metal bate na tela'),
+ dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='glow_med_c_002',subida='112_stringssectionriser',subida_dur=1.9,vazio=.22,porque='1100 a.C. chega em 2026: HONRAR de metal bate na tela'),
  dict(t=74.62,tam='medio',corpo='bzbc0238_impact_002',grave='boom_091',vazio=.0,db=-2,porque='HONRAR de metal chega no centro das fotos'),
  dict(t=bt(24),tam='medio',corpo='boom_040',brilho='glow_med_c_002',vazio=.2,porque='a luz toma as fotos e a promessa acende no ceu'),
- dict(t=bt(36),tam='grande',corpo='bzbc0237_impact_017',grave='downer_049',brilho='long_metal_005',subida='riser_9',subida_dur=3.0,vazio=.30,porque='CLIMAX: o mostrador trava em 2027'),
- dict(t=87.55,tam='medio',corpo='boom_040',grave='boom_091',brilho='glow_med_c_002',vazio=0,db=-1,porque='a logo assenta')]
+ dict(t=bt(36),tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='glow_med_c_002',subida='112_stringssectionriser',subida_dur=2.6,vazio=.26,porque='CLIMAX: o ano vira, a luz abre no 2027'),
+ dict(t=bt(40),tam='medio',corpo='boom_091',grave='boom_036',brilho='glow_med_l_to_r_002',subida='swell_mixed_002',subida_dur=1.1,vazio=.0,db=-1,porque='a camera sai do zero e a logo oficial assenta no centro')]
 g+=[dict(t=bt(n),tam='pequeno',corpo=c,db=d,porque=f'a frase projetada troca de parede: {w}') for n,c,d,w in((2,'boom_036',-2,'ouvir'),(3,'boom_040',-4,'se curvar'),(4,'boom_036',-3,'abracar'),(5,'boom_040',-4,'adorar'),(6,'boom_091',0,'Deus primeiro'))]
 S=lambda t,som,d,q,**k:dict(t=round(t,3),som=som,db=d,porque=q,**k)
-s=[S(.45,data,4,'cada algarismo da data bate como tipo de metal',marca='inicio',sala=1.6),S(1.98,t1,-18,'a frase e digitada letra por letra',marca='inicio',sala=.5),S(3.02,t2,-13,'a frase e digitada letra por letra',marca='inicio',sala=.5),
- S(4.62,'whoosh_low_07',-5,'a camera entra pelo zero de 2026',marca='pico'),S(4.98,t3,-17,'a frase e digitada letra por letra',marca='inicio',sala=.4),
- S(5.48,TK,-8,'close no relogio de pulso',sala=.6),S(5.72,TK,-10,'close no relogio de pulso',sala=.6),S(6.27,'notas',-7,'mao contando dinheiro',marca='inicio'),
- S(9.20,'metal_passa_1',-10,'o aro passa pela camera',marca='pico'),S(17.16,'metal_passa_1',-6,'ponteiro varre a tela',marca='pico'),S(24.2,'whoosh_air_steady_smooth_02',-6,'chicote de camera de um take para o outro',marca='pico',dur=1.),
+s=[S(.45,data,4,'cada algarismo da data bate como tipo de metal',marca='inicio',sala=1.6),S(1.98,t1,-21,'a frase e digitada letra por letra',marca='inicio',sala=.5),S(3.02,t2,-18,'a frase e digitada letra por letra',marca='inicio',sala=.5),
+ S(4.62,'whoosh_low_07',-8,'a camera entra pelo zero de 2026',marca='pico'),S(4.98,t3,-19,'a frase e digitada letra por letra',marca='inicio',sala=.4),
+ S(5.48,TK,-8,'close no relogio de pulso',sala=.6),S(5.72,TK,-10,'close no relogio de pulso',sala=.6),S(6.27,'notas',-13,'mao contando dinheiro',marca='inicio'),
+ S(9.20,'w_a_p_epic_whoosh_8',-6,'o aro passa pela camera',marca='pico'),S(17.16,'whoosh_transition_049',1,'ponteiro varre a tela',marca='pico'),S(24.2,'whoosh_air_steady_smooth_02',-6,'chicote de camera de um take para o outro',marca='pico',dur=1.),
  S(29.35,t4,-21,'a data da historia e digitada',marca='inicio',sala=.8),S(31.05,'porta_abre_1',-19,'Eli entra pela porta',dur=2.2),
  S(37.77,'fogo_3',-18,'queima de filme entre as cenas',marca='inicio'),S(43.8,'fogo_3',-10,'queima de filme entre as cenas',marca='inicio'),
- S(52.6,tun,-7.5,'cada aro do tunel passa pela camera',marca='inicio',sala=1.0),S(56.50,'whoosh_low_07',-3,'o 2026 de metal passa por cima da camera',marca='pico'),S(56.68,'metal_passa_2',-9,'a camera atravessa o ultimo aro',marca='pico'),
- S(58.2,'whoosh_low_07',0,'a camera entra pelo O de HONRAR',marca='pico'),S(bt(8.1),'metal_passa_2',-13,'ponteiro varre a tela de volta',marca='pico'),
- S(73.08,'foto_clique',-7,'o take congela e vira fotografia',sala=.5),S(75.38,'metal_passa_1',-9,'a camera entra no aro das fotos e sai no ceu',marca='pico'),S(79.95,'airy_whoosh_wind_gust_11',-15,'o mostrador vem chegando pelo ceu',marca='pico'),S(73.42,'airy_whoosh_wind_gust_11',-9,'as fotos voam para a roda',marca='pico'),
- S(bt(36)+.03,'trinco',-5,'o mostrador trava em 2027',sala=1.8),S(bt(36)+.25,'torcida_1',-17,'o povo comemora a virada',marca='inicio',dur=5.,sai=2.),
- S(86.75,'glow_med_l_to_r_002',1,'a camera recua do numero e a luz sobe',marca='pico'),S(86.95,logo,3,'as letras da logo assentam uma a uma',marca='inicio',sala=1.6)]
+ S(52.6,tun,-7.5,'cada aro do tunel passa pela camera',marca='inicio',sala=1.0),S(56.50,'whoosh_low_07',-3,'o 2026 de metal passa por cima da camera',marca='pico'),S(56.68,'w_a_p_epic_whoosh_8',-6,'a camera atravessa o ultimo aro',marca='pico'),
+ S(58.2,'whoosh_low_07',5,'a camera entra pelo O de HONRAR',marca='pico'),S(bt(8.1),'whoosh_transition_049',-13,'ponteiro varre a tela de volta',marca='pico'),
+ S(73.08,'foto_clique',-7,'o take congela e vira fotografia',sala=.5),S(75.38,'whoosh_low_07',-4,'a camera entra no aro das fotos e sai no ceu',marca='pico'),S(79.95,'airy_whoosh_wind_gust_11',-15,'o mostrador vem chegando pelo ceu',marca='pico'),S(73.42,'airy_whoosh_wind_gust_11',-9,'as fotos voam para a roda',marca='pico'),
+ S(bt(40)-.04,'whoosh_low_07',4,'a camera entra pelo zero de 2027',marca='pico')]
 s+=[S(bt(30+k),passo(k),2+k*1.1,'o mostrador anda um passo',marca='inicio',sala=1.2) for k in range(5)]+[S(bt(n),TK,-10,'a roda de fotos anda',sala=1.) for n in (22,23)]
 C=lambda som,a,b,d,e=.35,x=.45:dict(som=som,ini=a,fim=b,db=d,entra=e,sai=x)
-c=[C('vento_1',0,3.3,-24,.8),C('mar_1',2.8,4.75,-24),C('cidade_1',4.5,5.6,-15,.15,.2),C('faixa_pedestre',5.7,6.4,-14,.12,.2),C('teclado_pc',6.5,7.15,-13,.1,.15),C('noite_1',6.95,7.6,-20,.15,.2),C('passaros_1',7.3,8.8,-25),
+c=[C('vento_1',0,3.3,-24,.8),C('mar_1',2.8,4.75,-24),C('cidade_1',4.5,5.6,-20,.15,.2),C('faixa_pedestre',5.7,6.4,-19,.12,.2),C('teclado_pc',6.5,7.15,-16,.1,.15),C('noite_1',6.95,7.6,-20,.15,.2),C('passaros_1',7.3,8.8,-25),
  C('nave_igreja',8.4,17.4,-22,.5,.6),C('saguao',9.36,17.0,-19,.03,.7),C('nave_igreja',17.1,28.08,-24,.5,.04),
- C('capim_vento',28.35,31.3,-15,.5),C('ovelhas',28.5,31.2,-17,.6),C('drone_007_a',30.6,44.5,-20,1.2,2.5),C('sala_2',30.8,43.9,-28),C('fogo_1',43.5,46.2,-23),C('capim_vento',47.0,52.7,-18,.5),
- C('saguao',D,62.9,-19,.03,.6),C('nave_igreja',58,62.9,-22),C('vento_1',62.7,68.1,-23,.5),C('nave_igreja',67.8,73.1,-25),C('vento_1',75.3,80.3,-23,.6),C('saguao',79.8,bt(36)-.05,-20,2.5,.05)]
+ C('capim_vento',28.35,31.3,-15,.5),C('ovelhas',28.5,31.2,-17,.6),C('sala_2',30.8,43.9,-28),C('fogo_1',43.5,46.2,-23),C('capim_vento',47.0,52.7,-18,.5),
+ C('saguao',D,62.9,-19,.03,.6),C('nave_igreja',58,62.9,-22),C('vento_1',62.7,68.1,-23,.5),C('nave_igreja',67.8,73.1,-25),C('vento_1',75.3,80.3,-23,.6),C('saguao',79.8,bt(36)-.05,-20,2.5,.05),C('nave_igreja',bt(36),p.FIM-.4,-26,.3,2.2)]
 json.dump(dict(video=P+'mudo.mp4',voz='voz.wav',musica=[dict(arq='musica.wav',ini=0,fim=p.FIM,como_esta=True)],camas=c,golpes=g,sons=s,golpes_db=-1),open(P+'som/cinema.json','w'),ensure_ascii=False,indent=1)

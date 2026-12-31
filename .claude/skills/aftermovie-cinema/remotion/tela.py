@@ -10,16 +10,16 @@ COPIA=[np.clip((_x+.10*(_x-.5)*4*_x*(1-_x)+a*_s+b*_a)*255,0,255).astype(np.float
 def copia(F): return np.stack([np.interp(F[...,c],np.arange(256),COPIA[c]).astype(np.float32) for c in range(3)],2)
 def tela(q,i):
     if 1080<=i<1451: q=q.copy(); q[:TARJA]=0; q[H-TARJA:]=0   # a luz da passagem nao vaza na tarja
-    t=i/FPS; k=1. if t<28 or t>=56.7 else 0.
-    if t>=86.9: k=max(.35,1-(t-86.9)/.6)
+    t=i/FPS; k=1. if t<8.58 else 0.   # trama de LED so na abertura (o ano la fora). A igreja entra limpa: a qualidade do take fica como veio
+    ig=(8.58<=t<28.08) or (54.9<=t<62.94) or (66.99<=t<73.07); q0=.35 if ig else 1.   # em cima dos takes a copia de cinema entra leve: nada de preset
     F=q.astype(np.float32); p=cv2.resize(q,(W//4,H//4),interpolation=cv2.INTER_AREA); F=F*(1-BO*.8*k)+cv2.resize(cv2.GaussianBlur(p,(0,0),1.5),(W,H))*BO*.8*k
-    h=cv2.resize(cv2.GaussianBlur(cv2.subtract(p,(165,165,165)),(0,0),7),(W,H)); F+=h.astype(np.float32)*HAL
+    h=cv2.resize(cv2.GaussianBlur(cv2.subtract(p,(165,165,165)),(0,0),7),(W,H)); F+=h.astype(np.float32)*HAL*(.30 if ig else 1)
     if k>0:
         for c,s in((0,-1),(2,1)): e=1+s*.0013*k; F[...,c]=cv2.warpAffine(F[...,c],np.float32([[e,0,W/2*(1-e)+s*.7*k],[0,e,H/2*(1-e)]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
         L=np.clip(F,0,255).mean(2,keepdims=True)/255; F*=1+k*(.12-(.34-.20*L)*LED)
-    F=copia(np.clip(F,0,255)); 
+    F=np.clip(F,0,255); F=F+(copia(F)-F)*q0
     if 1080<=i<1451: F[:TARJA]=0; F[H-TARJA:]=0
-    n=np.random.default_rng(i).normal(0,2.4,(H//2,W//2)).astype(np.float32); return np.clip(F+cv2.resize(n,(W,H))[...,None],0,255).astype(np.uint8)
+    n=np.random.default_rng(i).normal(0,1.4 if ig else 2.4,(H//2,W//2)).astype(np.float32); return np.clip(F+cv2.resize(n,(W,H))[...,None],0,255).astype(np.uint8)
 def ped(a):
     e,s,x,y,k,z=a; o=f'{s}.{k}.mp4'; r=subprocess.Popen(['ffmpeg','-v','error','-ss',str(z/FPS),'-i',e,'-frames:v',str(y-x),'-vf','scale=in_range=auto:out_range=pc','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE); w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','veryfast','-crf','17','-threads','1','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o],stdin=subprocess.PIPE)
     for i in range(x,y):

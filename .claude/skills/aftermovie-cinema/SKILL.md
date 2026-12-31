@@ -19,12 +19,16 @@ letra sem som próprio. "70% do aftermovie é a inteligência de colocar o efeit
 
 Na v4: gostou do túnel do tempo ("incrível"), mas a saída dele travava (sumia, tela preta, cena nova); e a letra presa à parede, andando com a câmera e jogada no canto, "não é profissional nem bonito".
 
+Na v5: o relógio que vira o ano, "top um montão". Reprovou: a música "não traz emoção" (uma faixa só, sempre no mesmo clima; ele quer "algo que vai variando, tipo a referência"),
+os sons do final (torcida, trava, tilintar de metal: "nada a ver"), a logo baixa e em 3D (quer a logo original, como ela é) e o "preset escuro" nos takes ("chega a ficar estranho").
+
 ## Direção (a ideia, não a fórmula)
 1. **Um fio só: o tema do evento.** Escreva em uma frase a pergunta que o vídeo faz e a resposta que ele dá. Virada da Honra: "neste ano, quem você honrou?" →
    Eli honrou os filhos mais do que a Deus → "nesta noite, nós escolhemos honrar" → "… honrarei aqueles que me honram, …" → a contagem vira 2027.
 2. **O objeto do evento cruza a cena em doses pequenas** (o véu da referência; aqui, o aro e o ponteiro de cobre da arte): passa pela câmera, varre a tela trocando o take,
    vira túnel. Inteiro, só no clímax e no fecho. Nunca a mesma passagem duas vezes seguidas.
-3. **Clímax na identidade, sem fogos**: o mostrador da arte anda um passo por batida (5 a 1, algarismo de metal), trava no ano novo, a câmera recua e a logo oficial nasce letra por letra em metal 3D sob o arco de cobre, com o azul e o brilho dourado da arte.
+3. **Clímax na identidade, sem fogos**: o mostrador da arte anda um passo por batida (5 a 1, algarismo de metal), um respiro de silêncio (~0,25 s) e trava no ano novo. A câmera entra pelo "0" (como entrou na data da abertura), sai na luz
+   e a **logo oficial** chega inteira, no centro da tela, reta, com as cores originais e ~6 s de tela. Nunca a logo redesenhada em 3D, nunca pedaço de logo aparecendo por um buraco. Logo pequena na arte? Use o contorno do arquivo grande com o degradê do original.
 4. **A letra é a da logo**: linha FINA espaçada + linha FORTE, as duas na mesma largura, coladas (aqui Cinzel 400 × 900). Três jeitos de usar, conforme o take:
    - **reta e parada na tela, sempre.** Nunca tracking: letra que anda com a câmera entrega o truque. O movimento é só o da entrada (sobe da própria linha ou vira como placa de relógio, e um brilho corre uma vez) e a saída é limpa;
    - **atrás da pessoa** quando há parede ou céu livre e a frase continua legível (`letras.py` + `textos.py`; modelo em `exemplos/`): grande, perto da pessoa ou centralizada nela, com o relevo da parede. Parede de duas cores engana o recorte: ponha a frase numa cor só;
@@ -37,7 +41,11 @@ Na v4: gostou do túnel do tempo ("incrível"), mas a saída dele travava (sumia
    **A passagem nasce do motion**: a câmera entra pelo "0" da data e pelo "O" de HONRAR (`Porta`), o aro abre a cena seguinte por dentro (`AroAbre`), o ponteiro varre, o take encolhe e vira foto na roda (`Roda`). Dentro do buraco vai o 1º quadro do take seguinte (`public/corte/*.jpg`: refaça se o take mudar).
 5. **Banco de imagem de cinema** (`estilo-tac/scripts/broll_stock.py`) para o que não é a igreja: o ano passando, dinheiro, celular, céu, glória, fogos. Nunca show nem outra igreja no lugar da nossa.
    Coverr com marca "coverr+": fora. Clipe antigo do Mixkit só existe em 720p (troque 1080 por 720 no link).
-6. **Tratamento que salva take ruim**: `noite()` no `motor.py` (a parede clara desce e esfria, a pele fica; sem máscara, sem contorno; em foto, `rosto()` devolve a cor da pele ao brilho da testa, senão ele fica azul: confira um rosto em tamanho cheio) + trama de LED da `estilo-doc-led` (`remotion/tela.py`) e cópia de cinema no filme inteiro (halação quente, sombra azul, luz cobre): é o que costura take, foto e motion.
+6. **Cor natural nos takes da igreja** (`natural()` no `motor.py`): a qualidade do take fica como veio. Só acerta a exposição pela parte escura (rosto e roupa, não a parede), a luz alta com ombro, contraste leve só na luz e metade do balanço de branco. Pele real.
+   Nada de preset escuro, trama de LED ou vinheta pesada em cima deles: a trama fica só na abertura, e a cópia de cinema cheia (`tela.py`), na história e nos motions. `noite()` só para cena de clima que não seja a igreja.
+   **Desfoque de lente** (`foco=(x, y, raio)` no take): nítido no assunto e caindo devagar até a borda, sem recorte de pessoa. Só em alguns takes (fundo que distrai, close de emoção), nunca em plano geral. Confira que o rosto inteiro ficou nítido.
+   Rosto escuro contra janela: `contraluz=.6` abre só a sombra. Parede clara pede sombra macia no rodapé enquanto há legenda (`Rodape` no `filme.tsx`) e letra atrás da pessoa em azul-marinho.
+   Não aproxime mais do que o take pede: rosto ocupando a tela toda incomoda. Gravação na horizontal resolve.
 7. Imagem literal a cada 0,4 a 0,8 s nos trechos rápidos (`arquivo-ensaio`); a história bíblica respira mais, sem LED.
 8. **Palavra e imagem dizem a mesma coisa**: "É ABRAÇAR" pede abraço na tela, "É OUVIR" pede ouvido. Brasa e faísca só onde há fogo na cena.
 **Nunca deixe um trecho cair em "take + voz + música".**
@@ -49,9 +57,10 @@ Na v4: gostou do túnel do tempo ("incrível"), mas a saída dele travava (sumia
    muito: `borra=[(seg, x, y, raio), ...]` no take desfoca só o rosto, acompanhando.
 2. Falas: transcreva, escolha 4 a 6 frases completas. Limpeza: `audio-profissional/scripts/separar_musica.py` (tira música e
    ambiente) e depois `python3 $S/voz.py voz.wav voz_pro.wav`. Transcreva de novo: se perdeu palavra, use menos limpeza.
-3. Música: **uma faixa só, em pedaços** (sobe, some, explode), assim tudo fica no mesmo tom. Meça a batida com `beat_this` no trecho
-   usado; meio centésimo de erro por batida aparece no fim. Trilha do teste: "We Will Get It" (Mixkit 598): cai até
-   52,9 s, abre em 52,98 s, some em ~178 s, explode em 183,87 s; 0,78 s por batida. Outro vídeo da mesma série = outra música.
+3. Música: **trilha em movimentos, que conta a história junto** (a referência vai de piano sozinho a orquestra, quase some, volta maior, aperta, explode e resolve). Uma ou duas faixas **do mesmo tom**, cortadas por frase musical (`por(...)` no `som.py`):
+   piano na pergunta → cordas quando a igreja aparece → parada seca → cordas escuras na história → a esperança entra na frase da virada ("um menino escolheu ouvir") → auge na palavra do tema → respiro na oração → quase nada no versículo → subida na contagem → orquestra cheia no ano novo → acorde final que se apaga na logo.
+   Emende sempre no começo de frase e no tempo forte, com ~0,3 s de cruzamento e a sala da anterior soando. Meça a batida com `beat_this` e leve a faixa ao andamento do vídeo (`rubberband`, até ~4%). A força da música muda ~10 dB entre o respiro e o auge.
+   Trilha do teste v6: "Passage Of Time" (80 bpm, levada a 77) + "Ashes Of A Fallen Year", de Scott Buckley, CC BY 4.0 (**crédito obrigatório no post**), via free-stock-music.com. Outro vídeo da mesma série = outra música.
 4. `plano.py`: tempos sempre em batidas (`b1`, `b3`); boca aparecendo = `ini` calculado para a fala casar com a imagem.
 5. **Base** (takes, cor, cortes, sem texto): `motor.py cache`, `motor.py foto folha.jpg 1 5 9.4 ...`, **olhe**, `motor.py pessoa` (recorte do pastor de costas) e `motor.py render INI FIM parte.mp4` em 8 partes.
 6. **Motions em Remotion** (`remotion/`, copie para `$PROJETO/rm`, `npm i`): a base entra em `public/base.mp4`; `node stills.mjs 9.3 17.2 80.5` mostra quadros soltos, `node video.mjs INI FIM saida.mp4` renderiza;
@@ -61,7 +70,7 @@ Na v4: gostou do túnel do tempo ("incrível"), mas a saída dele travava (sumia
    Antes do Remotion: `python3 glifos.py` (letras e logo viram contorno 3D) e `letras.py filme LISTA base6.mp4 N` (`letras.py foto ...` confere). A saída é o `public/base.mp4`.
    Som: `som.py` → `efeitos-sonoros/scripts/cinema.py montar $PROJETO/som/cinema.json --saida final.mp4` → leia `som/prova.md`. Os tempos são os do teste: refaça, cada som com o porquê.
    `audivel.py` mostra som por som se ele se ouve ou se some na música.
-   Som deste tipo de vídeo: o lugar de cada cena o tempo todo (capim e ovelhas em Siló, rua, igreja cheia, noite), tipo de metal em cada algarismo da data, tecla em cada letra digitada, clique de câmera quando o take vira foto, trava de metal em cada passo do mostrador, ar e tique em cada aro do túnel (tempos calculados pela mesma conta da animação). A música desce nesses pontos para eles aparecerem.
+   Som deste tipo de vídeo: o lugar de cada cena o tempo todo (capim e ovelhas em Siló, rua, igreja cheia, noite), tipo de metal em cada algarismo da data, tecla em cada letra digitada, clique de câmera quando o take vira foto, relógio grave e sala em cada passo do mostrador (sem trava de metal), um golpe fundo no ano novo e só ar e grave na chegada da logo (sem torcida, sem tilintar), ar e tique em cada aro do túnel (tempos calculados pela mesma conta da animação). A música desce nesses pontos para eles aparecerem.
    `python3 $S/cobertura_voz.py final.mp4` diz quanto a voz está à frente em cada frase (mínimo ~13 dB).
 7. `revisao-final` e só então entregue. Em aftermovie ela acusa cada pausa com música como silêncio (é de propósito); os outros avisos,
    como fim de palavra cortado, prove um por um na gravação original e conte ao usuário.
@@ -77,4 +86,4 @@ Corte, texto, motion e som não mudam.
 - Cena de série: corte que deixe a marca do canal fora do quadro (`fx`, `z`) e evite trecho com legenda queimada.
 - Versículo: confira o texto e a versão na fonte. Trecho com reticências e referência completa.
 - Voz do narrador no teste: Chatterbox pt-BR (Voice Studio). O narrador final pode vir do Gemini (`VOZ-GEMINI.md`). Troque o arquivo em `F` e acerte `C`.
-- Nada de zoom de entrada em todo take, efeito sem motivo na imagem ou desfoque de fundo atrás de pessoa.
+- Nada de zoom de entrada em todo take, efeito sem motivo na imagem ou pessoa recortada para desfocar o fundo (o desfoque de lente do item 6 pode).
