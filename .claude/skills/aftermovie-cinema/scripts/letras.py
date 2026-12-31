@@ -1,4 +1,4 @@
-"""Letra que mora na cena. Projeta (luz) ou pinta (tinta) o texto na parede do take: herda textura, luz e grao do quadro, anda junto com a camera
+"""Letra que mora na cena. Projeta (luz) ou pinta (tinta) o texto na parede do take: herda textura, luz e grao do quadro, mas fica RETA E PARADA na tela (pedido do usuario: nada de letra andando com a camera)
 e passa por tras de quem esta na frente. Tipografia da logo: linha FINA espacada + linha FORTE, as duas na mesma largura (Cinzel 400 x 900).
   letras.py foto OUT t ...        confere quadros
   letras.py filme LISTA OUT N     LISTA = arq:quadro:quantos,...  (mesma sintaxe do tela.py)
@@ -64,22 +64,27 @@ def anda(p0,p1,mt,M):
     T,_=cv2.estimateAffinePartial2D(v[o]*2,n[o]*2,ransacReprojThreshold=1.5)
     if T is None or abs(np.hypot(T[0,0],T[1,0])-1)>.03 or np.abs(T[:,2]).max()>90: return M
     return np.vstack([T,[0,0,1]])@M
+_X,_Y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32))
+def brilho(ev,t):
+    a=max(l[3] for l in ev['L'])+ev.get('luz_em',.12); u=(t-a)/.75
+    if not 0<u<1: return 1.
+    c=ev['x']-200+(ev['w']+400)*u; return (1+1.5*np.sin(np.pi*u)*np.exp(-((_X+_Y*.35-ev['y']*.35-c)/85)**2))[...,None]
 def poe(q,ev,mt,M,t):
     F=(q.astype(np.float32)/255)**2.2; out=F; m=np.zeros((H,W),np.float32)
     for c,x,y,ti,_ in ev['L']:
         e=eo((t-ti)/.22)
         if e<=0: continue
-        x+=ev['x']; y+=ev['y']+int((1-e)*ev.get('sobe',0)); h,w=c.shape; X0,Y0,X1,Y1=max(x,0),max(y,0),min(x+w,W),min(y+h,H)
+        h,w=c.shape; d=int(round((1-e)*h*ev.get('sobe',.55))); c=c[:h-d] if d else c; h=h-d; x+=ev['x']; y+=ev['y']+d; X0,Y0,X1,Y1=max(x,0),max(y,0),min(x+w,W),min(y+h,H)
         if X1<=X0 or Y1<=Y0: continue
         k=c[Y0-y:Y1-y,X0-x:X1-x]*e; m[Y0:Y1,X0:X1]=np.maximum(m[Y0:Y1,X0:X1],k)
     if m.max()<=0: return q
-    foc=eo((t-min(l[3] for l in ev['L']))/.3); s=ev.get('desf',.7)+(1-foc)*9; m=cv2.warpAffine(m,M[:2],(W,H)) if M is not None else m; m=cv2.GaussianBlur(m,(0,0),s)
+    s=ev.get('desf',.7); m=cv2.warpAffine(m,M[:2],(W,H)) if M is not None else m; m=cv2.GaussianBlur(m,(0,0),s)
     if 'sai' in ev: m*=1-sm((t-ev['sai'])/.2)
     g=F.mean(2); lo=cv2.GaussianBlur(cv2.resize(g,(W//4,H//4)),(0,0),5); lo=cv2.resize(lo,(W,H)); tx=np.clip((g+.004)/(lo+.004),.35,1.9)**ev.get('tex',1.3)      # relevo da parede
     if 'foco' in ev: fx,fy,r=ev['foco']; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); m=m*(.18+.95*np.exp(-np.hypot(xx-fx,yy-fy)/r))
     op=m if mt is None else m*(1-mt); cor=np.float32(ev.get('cor',(.62,.84,1.)))    # BGR da luz
     if ev['modo']=='luz':
-        alvo=ev.get('alvo',.86); base=np.clip(tx,0,1.6)[...,None]*cor*alvo*(.55+.45*np.clip(lo/max(1e-4,np.percentile(lo[m>.3],70) if (m>.3).any() else .1),0,1.4))[...,None]
+        alvo=ev.get('alvo',.86); base=np.clip(tx,0,1.6)[...,None]*cor*alvo*brilho(ev,t)*(.55+.45*np.clip(lo/max(1e-4,np.percentile(lo[m>.3],70) if (m>.3).any() else .1),0,1.4))[...,None]
         k=ev.get('op',.88); out=F*(1-op[...,None]*k)+base*op[...,None]*k
         hal=cv2.resize(cv2.GaussianBlur(cv2.resize(op,(W//8,H//8)),(0,0),9),(W,H))[...,None]; out=out*(1+hal*ev.get('halo',.9)*cor)+hal*cor*.012           # a luz da palavra espalha na parede
         if mt is not None: out+=(cv2.GaussianBlur(mt,(0,0),9)*mt*(1-mt)*4)[...,None]*hal*cor*.10
@@ -104,7 +109,7 @@ def trecho(ler,a,b):
             K=[z for z in buf if n in z[2]]; g=[]
             for z in K+[None]:
                 if g and (z is None or z[0] in C):
-                    for y,T in zip(g,ancora(ev,[y[2][n][2] for y in g])): y[1]=poe(y[1],ev,y[2][n][1],T,y[0]/FPS+1e-6)
+                    for y,T in zip(g,ancora(ev,[y[2][n][2] for y in g]) if ev.get('anda') else [None]*len(g)): y[1]=poe(y[1],ev,y[2][n][1],T,y[0]/FPS+1e-6)
                     g=[]
                 if z is not None: g.append(z)
         for z in buf: yield z[0],z[1]
@@ -116,7 +121,7 @@ def trecho(ler,a,b):
             z=buf[-1][2].get(n) if buf else None
             if p is None: p=cv2.resize(cv2.cvtColor(q,cv2.COLOR_BGR2GRAY),(960,540),interpolation=cv2.INTER_AREA)
             if z is None or i in C: mt=recorte(q,ev,None,i); M=np.eye(3)
-            else: mt=recorte(q,ev,z[1],i); M=anda(z[0],p,mt,z[2]) if ev.get('anda',1) else z[2]
+            else: mt=recorte(q,ev,z[1],i); M=anda(z[0],p,mt,z[2]) if ev.get('anda') else z[2]
             st[n]=(p,mt,M)
         if not st:
             yield from solta(); yield i,q

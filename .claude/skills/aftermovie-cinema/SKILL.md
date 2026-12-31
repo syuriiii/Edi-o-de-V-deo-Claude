@@ -5,6 +5,8 @@ description: Aftermovie de cinema 16:9 para evento da igreja (vigília, reunião
 
 # Aftermovie de cinema (fala + história + motion)
 
+**Estilo oficial dos aftermovies da igreja** (o usuário pediu para defini-lo em 31/12/2026, depois do teste v4: "top, gostei bem mais"). O oficial é a direção, não a sequência do exemplo.
+
 Horizontal 1920x1080, 30 qps. Nasceu do teste da Virada da Honra (31/12/2026), feito a partir da referência "Família ao Pé da Cruz".
 Projeto fora do Git (`~/projetos/<nome>/`), com um `plano.py`. Modelo comentado: `exemplos/plano_virada_da_honra.py`.
 
@@ -15,6 +17,8 @@ Ele quer **imersão no tema do começo ao fim, clímax de verdade e uma edição
 Na v3 (mesmo dia): Anton condensada em tudo "dá agonia", jogada por cima da imagem; texto grande demais e sem ligação com o take; fogos atrás do 2027 "tipo umas bombas";
 letra sem som próprio. "70% do aftermovie é a inteligência de colocar o efeito sonoro certo na hora certa, sem abusar, mas certo." E a direção: "a gente tem a fonte da própria logo, olha o contraste que ela tem".
 
+Na v4: gostou do túnel do tempo ("incrível"), mas a saída dele travava (sumia, tela preta, cena nova); e a letra presa à parede, andando com a câmera e jogada no canto, "não é profissional nem bonito".
+
 ## Direção (a ideia, não a fórmula)
 1. **Um fio só: o tema do evento.** Escreva em uma frase a pergunta que o vídeo faz e a resposta que ele dá. Virada da Honra: "neste ano, quem você honrou?" →
    Eli honrou os filhos mais do que a Deus → "nesta noite, nós escolhemos honrar" → "… honrarei aqueles que me honram, …" → a contagem vira 2027.
@@ -22,14 +26,18 @@ letra sem som próprio. "70% do aftermovie é a inteligência de colocar o efeit
    vira túnel. Inteiro, só no clímax e no fecho. Nunca a mesma passagem duas vezes seguidas.
 3. **Clímax na identidade, sem fogos**: o mostrador da arte anda um passo por batida (5 a 1, algarismo de metal), trava no ano novo, a câmera recua e a logo oficial nasce letra por letra em metal 3D sob o arco de cobre, com o azul e o brilho dourado da arte.
 4. **A letra é a da logo**: linha FINA espaçada + linha FORTE, as duas na mesma largura, coladas (aqui Cinzel 400 × 900). Três jeitos de usar, conforme o take:
-   - **mora na cena** (`letras.py` + `textos.py`; modelo em `exemplos/`): projetada (`luz`) ou pintada (`tinta`) na parede ou no céu, com o relevo da parede, atrás da pessoa e andando com a câmera. Fica na parede vazia do take, nunca no rosto. Parede de duas cores engana o recorte (come metade da letra): ponha a frase inteira numa cor só. Take sem parede livre: troque o take ou não ponha texto;
+   - **reta e parada na tela, sempre.** Nunca tracking: letra que anda com a câmera entrega o truque. O movimento é só o da entrada (sobe da própria linha ou vira como placa de relógio, e um brilho corre uma vez) e a saída é limpa;
+   - **atrás da pessoa** quando há parede ou céu livre e a frase continua legível (`letras.py` + `textos.py`; modelo em `exemplos/`): grande, perto da pessoa ou centralizada nela, com o relevo da parede. Parede de duas cores engana o recorte: ponha a frase numa cor só;
+   - **na frente** quando não há (`FRENTE` no `filme.tsx`): eixo central, sempre na mesma linha de base, sobre a roupa ou o peito, nunca no rosto. Em lista ("honrar é ouvir, se curvar, abraçar"), a linha fina fica cravada e só a palavra forte troca, na batida. Margem mínima de 110 px;
    - **metal 3D** (`metal.tsx`) só nos momentos grandes: data, palavra do tema, contagem, logo. A imagem de baixo perde opacidade;
    - **digitada** (Montserrat leve) para a frase do narrador na abertura, com a tecla batendo no mesmo quadro (`TEC` no `filme.tsx` = `digita()` no `som.py`: mudou um, mude o outro).
    Legenda de fala: Montserrat 400 pequena, com a palavra que importa em 800.
+   **Um motion entrega o próximo, sem quebra** (o que mais incomoda o usuário): nada de tela preta, clarão, tela chapada ou motion que surge pronto entre duas cenas. A cena seguinte já existe no fundo da anterior e a câmera nunca para: o último aro do túnel já é a multidão e o HONRAR chega no mesmo voo; a câmera entra no aro das fotos e sai no céu do versículo; o mostrador chega antes da 1ª batida e, na última, a câmera sobe até o ano novo no mesmo enquadramento que abre o final. A única parada seca é a de propósito, antes da história.
+   Confira **toda** passagem com `costuras.py final.mp4 folha.jpg 9.36 52.6 56.7 ...`, quadro a quadro.
    **A passagem nasce do motion**: a câmera entra pelo "0" da data e pelo "O" de HONRAR (`Porta`), o aro abre a cena seguinte por dentro (`AroAbre`), o ponteiro varre, o take encolhe e vira foto na roda (`Roda`). Dentro do buraco vai o 1º quadro do take seguinte (`public/corte/*.jpg`: refaça se o take mudar).
 5. **Banco de imagem de cinema** (`estilo-tac/scripts/broll_stock.py`) para o que não é a igreja: o ano passando, dinheiro, celular, céu, glória, fogos. Nunca show nem outra igreja no lugar da nossa.
    Coverr com marca "coverr+": fora. Clipe antigo do Mixkit só existe em 720p (troque 1080 por 720 no link).
-6. **Tratamento que salva take ruim**: `noite()` no `motor.py` (a parede clara desce e esfria, a pele fica; sem máscara, sem contorno; em foto, `rosto()` devolve a cor da pele ao brilho da testa, senão ele fica azul: confira um rosto em tamanho cheio) + trama de LED da `estilo-doc-led` (`remotion/tela.py`) + clarão no corte.
+6. **Tratamento que salva take ruim**: `noite()` no `motor.py` (a parede clara desce e esfria, a pele fica; sem máscara, sem contorno; em foto, `rosto()` devolve a cor da pele ao brilho da testa, senão ele fica azul: confira um rosto em tamanho cheio) + trama de LED da `estilo-doc-led` (`remotion/tela.py`) e cópia de cinema no filme inteiro (halação quente, sombra azul, luz cobre): é o que costura take, foto e motion.
 7. Imagem literal a cada 0,4 a 0,8 s nos trechos rápidos (`arquivo-ensaio`); a história bíblica respira mais, sem LED.
 8. **Palavra e imagem dizem a mesma coisa**: "É ABRAÇAR" pede abraço na tela, "É OUVIR" pede ouvido. Brasa e faísca só onde há fogo na cena.
 **Nunca deixe um trecho cair em "take + voz + música".**

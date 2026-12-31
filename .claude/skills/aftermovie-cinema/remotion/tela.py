@@ -4,15 +4,21 @@ W,H,FPS=1920,1080,30; TARJA=106; cv2.setNumThreads(1)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); R=np.hypot((xx-W/2)/(W/2),(yy-H/2)/(H/2))/1.414; BO=(np.clip((R-.52)/.48,0,1)**1.4)[...,None]
 _l=lambda n,d:np.clip(np.cos(2*np.pi*(np.arange(n)+d)/4.6),0,1)**1.6
 LED=np.stack([1-(1-_l(H,d)[:,None])*(1-_l(W,d)[None,:]) for d in(-.25,0,.25)],2).astype(np.float32)
+# copia de cinema: brilho quente em volta da luz (halacao), sombra puxando pro azul da arte e luz pro cobre, ombro macio no branco. Igual no filme inteiro: e o que costura take, foto e motion
+HAL=np.array([.26,.40,.62],np.float32); _x=np.linspace(0,1,256,dtype=np.float32); _s=(1-_x)**2.2; _a=_x**1.6*(1-_x)*4
+COPIA=[np.clip((_x+.10*(_x-.5)*4*_x*(1-_x)+a*_s+b*_a)*255,0,255).astype(np.float32) for a,b in((.030,-.030),(.010,.004),(.000,.030))]
+def copia(F): return np.stack([np.interp(F[...,c],np.arange(256),COPIA[c]).astype(np.float32) for c in range(3)],2)
 def tela(q,i):
     if 1080<=i<1451: q=q.copy(); q[:TARJA]=0; q[H-TARJA:]=0   # a luz da passagem nao vaza na tarja
-    t=i/FPS; k=1. if t<28 or t>=56.3 else 0.
+    t=i/FPS; k=1. if t<28 or t>=56.7 else 0.
     if t>=86.9: k=max(.35,1-(t-86.9)/.6)
     F=q.astype(np.float32); p=cv2.resize(q,(W//4,H//4),interpolation=cv2.INTER_AREA); F=F*(1-BO*.8*k)+cv2.resize(cv2.GaussianBlur(p,(0,0),1.5),(W,H))*BO*.8*k
-    h=cv2.resize(cv2.GaussianBlur(cv2.subtract(p,(165,165,165)),(0,0),7),(W,H)); F+=h*.40
+    h=cv2.resize(cv2.GaussianBlur(cv2.subtract(p,(165,165,165)),(0,0),7),(W,H)); F+=h.astype(np.float32)*HAL
     if k>0:
         for c,s in((0,-1),(2,1)): e=1+s*.0013*k; F[...,c]=cv2.warpAffine(F[...,c],np.float32([[e,0,W/2*(1-e)+s*.7*k],[0,e,H/2*(1-e)]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
         L=np.clip(F,0,255).mean(2,keepdims=True)/255; F*=1+k*(.12-(.34-.20*L)*LED)
+    F=copia(np.clip(F,0,255)); 
+    if 1080<=i<1451: F[:TARJA]=0; F[H-TARJA:]=0
     n=np.random.default_rng(i).normal(0,2.4,(H//2,W//2)).astype(np.float32); return np.clip(F+cv2.resize(n,(W,H))[...,None],0,255).astype(np.uint8)
 def ped(a):
     e,s,x,y,k,z=a; o=f'{s}.{k}.mp4'; r=subprocess.Popen(['ffmpeg','-v','error','-ss',str(z/FPS),'-i',e,'-frames:v',str(y-x),'-vf','scale=in_range=auto:out_range=pc','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE); w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','veryfast','-crf','17','-threads','1','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o],stdin=subprocess.PIPE)

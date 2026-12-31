@@ -23,7 +23,7 @@ def por(de,ini,fim,g,entra,sai):
     G=g if np.isscalar(g) else np.interp(np.arange(len(x))/SR+ini,*zip(*g)); x*=np.atleast_1d(db(np.asarray(G,float)))[:,None]; i=int(ini*SR); mus[i:i+len(x)]+=x
 D=p.D; G=p.G
 por(43.62,0,28.4,[(0,-6),(1.6,-5),(3,2),(8,4),(9.3,1),(9.36,4),(28.5,4)],.6,.42)
-por(9.6,43.3,56.12,[(43.3,4),(50,0),(56,-1)],2.2,.06)
+por(9.6,43.3,56.62,[(43.3,4),(50,0),(56,-1)],2.2,.22)
 por(183.87,D,D+35*G+.1,[(D,3.5),(D+21*G,3.5),(D+24*G,0),(D+29*G,-1),(D+31*G,-4),(D+36*G,-3)],.004,.1)
 por(183.87+36*G,D+36*G,p.FIM,0,.004,3.6)
 # duck: comeca a baixar 0,45 s antes da fala, volta em 0,9 s; pausa curta entre frases nao sobe
@@ -58,15 +58,15 @@ def bate(k):
 data=pista('data',[(k*.112,bate(k)) for k in range(10)],2.2)
 t1=digita('ninguem','Ninguém sabe',.062); t2=digita('amanha','o dia de amanhã',.058); t3=digita('nesteano','E, neste ano,',.058); t4=digita('ano1100','1100 a.C.',.07)
 # tunel: um aro passa pela camera, um estalo de relogio com o ar; os tempos saem da mesma conta da animacao
-aro=[52.6+3.5*((34+13*i)/230)**(1/2.3) for i in range(16) if 34+13*i<230]; W1=lo('whoosh_short_06'); pk=np.abs(W1).max(1).argmax(); W1=W1[max(0,pk-int(.12*SR)):pk+int(.16*SR)]; T1=lo(TK); T1=T1[max(0,np.abs(T1).max(1).argmax()-200):][:int(.12*SR)]
-tun=pista('tunel',[(t-52.6-.12,pre(tom(W1,.8+.03*k),-6+.4*k,.08)) for k,t in enumerate(aro)]+[(t-52.6,pre(tom(T1,.7+.02*k),-3+.2*k)) for k,t in enumerate(aro)],4)
+aro=[52.6+4.1*((34+13*i)/250)**(1/2.3) for i in range(17)]; aro=[t for k,t in enumerate(aro) if k<9 or k%2]; W1=lo('whoosh_short_06'); pk=np.abs(W1).max(1).argmax(); W1=W1[max(0,pk-int(.12*SR)):pk+int(.16*SR)]; T1=lo(TK); T1=T1[max(0,np.abs(T1).max(1).argmax()-200):][:int(.12*SR)]
+tun=pista('tunel',[(t-52.6-.12,pre(tom(W1,.8+.03*k),-6+.4*k,.08)) for k,t in enumerate(aro)]+[(t-52.6,pre(tom(T1,.7+.02*k),-3+.2*k)) for k,t in enumerate(aro)],4.6)
 # mostrador: trava de metal + tique grave a cada passo
 TR=lo('trinco',.08,.6); passo=lambda k:pista(f'passo{k}',[(0,pre(tom(TR,.62+.03*k),-2)),(.02,pre(tom(T1,.55),-1)),(.0,pre(BM.copy(),-5+k,.1))],.9)
 logo=pista('logo',[(i*.045,pre(tom(AL,.9+.05*(i%5)),-9+.5*i,.1)) for i in range(12)],1.4)
 g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',brilho='6_big_metal_hit',subida='swell_mixed_002',subida_dur=1.6,vazio=.28,porque='o aro de cobre abre e a igreja cheia aparece'),
  dict(t=28.08,tam='grande',corpo='bzbc0224_impact_003',grave='downer_049',brilho='long_metal_005',vazio=.34,porque='parada seca: tela preta antes da historia'),
  dict(t=37.78,tam='pequeno',corpo='boom_036',porque='o recado de Deus comeca'),
- dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='3_fast_hit_trailer_dry',subida='112_stringssectionriser',subida_dur=1.5,vazio=.5,porque='1100 a.C. chega em 2026: HONRAR de metal bate na tela'),
+ dict(t=D,tam='grande',corpo=['cht2_cinematic_hit_214','bzbc0238_impact_002'],grave='boom_091',brilho='3_fast_hit_trailer_dry',subida='112_stringssectionriser',subida_dur=1.9,vazio=.12,porque='1100 a.C. chega em 2026: HONRAR de metal bate na tela'),
  dict(t=74.62,tam='medio',corpo='bzbc0238_impact_002',grave='boom_091',vazio=.0,db=-2,porque='HONRAR de metal chega no centro das fotos'),
  dict(t=bt(24),tam='medio',corpo='boom_040',brilho='glow_med_c_002',vazio=.2,porque='a luz toma as fotos e a promessa acende no ceu'),
  dict(t=bt(36),tam='grande',corpo='bzbc0237_impact_017',grave='downer_049',brilho='long_metal_005',subida='riser_9',subida_dur=3.0,vazio=.30,porque='CLIMAX: o mostrador trava em 2027'),
@@ -74,14 +74,14 @@ g=[dict(t=9.36,tam='grande',corpo='cht2_cinematic_hit_096',grave='sub_drop_2',br
 g+=[dict(t=bt(n),tam='pequeno',corpo=c,db=d,porque=f'a frase projetada troca de parede: {w}') for n,c,d,w in((2,'boom_036',-2,'ouvir'),(3,'boom_040',-4,'se curvar'),(4,'boom_036',-3,'abracar'),(5,'boom_040',-4,'adorar'),(6,'boom_091',0,'Deus primeiro'))]
 S=lambda t,som,d,q,**k:dict(t=round(t,3),som=som,db=d,porque=q,**k)
 s=[S(.45,data,4,'cada algarismo da data bate como tipo de metal',marca='inicio',sala=1.6),S(1.98,t1,-18,'a frase e digitada letra por letra',marca='inicio',sala=.5),S(3.02,t2,-13,'a frase e digitada letra por letra',marca='inicio',sala=.5),
- S(4.62,'whoosh_low_07',-5,'a camera entra pelo zero de 2026',marca='pico'),S(4.98,t3,-14,'a frase e digitada letra por letra',marca='inicio',sala=.4),
+ S(4.62,'whoosh_low_07',-5,'a camera entra pelo zero de 2026',marca='pico'),S(4.98,t3,-17,'a frase e digitada letra por letra',marca='inicio',sala=.4),
  S(5.48,TK,-8,'close no relogio de pulso',sala=.6),S(5.72,TK,-10,'close no relogio de pulso',sala=.6),S(6.27,'notas',-7,'mao contando dinheiro',marca='inicio'),
  S(9.20,'metal_passa_1',-10,'o aro passa pela camera',marca='pico'),S(17.16,'metal_passa_1',-6,'ponteiro varre a tela',marca='pico'),S(24.2,'whoosh_air_steady_smooth_02',-6,'chicote de camera de um take para o outro',marca='pico',dur=1.),
  S(29.35,t4,-21,'a data da historia e digitada',marca='inicio',sala=.8),S(31.05,'porta_abre_1',-19,'Eli entra pela porta',dur=2.2),
  S(37.77,'fogo_3',-18,'queima de filme entre as cenas',marca='inicio'),S(43.8,'fogo_3',-10,'queima de filme entre as cenas',marca='inicio'),
- S(52.6,tun,-4,'cada aro do tunel passa pela camera',marca='inicio',sala=1.0),S(56.5,'metal_passa_2',-10,'o ultimo aro abre a cena',marca='pico'),
+ S(52.6,tun,-7.5,'cada aro do tunel passa pela camera',marca='inicio',sala=1.0),S(56.50,'whoosh_low_07',-3,'o 2026 de metal passa por cima da camera',marca='pico'),S(56.68,'metal_passa_2',-9,'a camera atravessa o ultimo aro',marca='pico'),
  S(58.2,'whoosh_low_07',0,'a camera entra pelo O de HONRAR',marca='pico'),S(bt(8.1),'metal_passa_2',-13,'ponteiro varre a tela de volta',marca='pico'),
- S(73.08,'foto_clique',-7,'o take congela e vira fotografia',sala=.5),S(73.42,'airy_whoosh_wind_gust_11',-9,'as fotos voam para a roda',marca='pico'),
+ S(73.08,'foto_clique',-7,'o take congela e vira fotografia',sala=.5),S(75.38,'metal_passa_1',-9,'a camera entra no aro das fotos e sai no ceu',marca='pico'),S(79.95,'airy_whoosh_wind_gust_11',-15,'o mostrador vem chegando pelo ceu',marca='pico'),S(73.42,'airy_whoosh_wind_gust_11',-9,'as fotos voam para a roda',marca='pico'),
  S(bt(36)+.03,'trinco',-5,'o mostrador trava em 2027',sala=1.8),S(bt(36)+.25,'torcida_1',-17,'o povo comemora a virada',marca='inicio',dur=5.,sai=2.),
  S(86.75,'glow_med_l_to_r_002',1,'a camera recua do numero e a luz sobe',marca='pico'),S(86.95,logo,3,'as letras da logo assentam uma a uma',marca='inicio',sala=1.6)]
 s+=[S(bt(30+k),passo(k),2+k*1.1,'o mostrador anda um passo',marca='inicio',sala=1.2) for k in range(5)]+[S(bt(n),TK,-10,'a roda de fotos anda',sala=1.) for n in (22,23)]

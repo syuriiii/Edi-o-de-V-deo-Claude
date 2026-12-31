@@ -17,7 +17,7 @@
 - **Escolha automática dos takes (vídeo com retake/takes separados): skill `decupagem`**, via `editar.py decupar-auto` → `decupar`
   (só a fala principal, sem retake/erro/voz de fundo/repetição, take até a última sílaba, sem travada, conferência
   automática do decupado). Leia o `decupagem.md` que ele grava; não decupe "no olho".
-- **Aftermovie de cinema 16:9 com fala + mini-história bíblica + motion do evento** (vigília, Virada da Honra, "igual ao Família ao Pé da Cruz"): skill **`aftermovie-cinema`**. Leia o `SKILL.md` dela inteiro; aftermovie da igreja é **horizontal**.
+- **Aftermovie de cinema 16:9 com fala + mini-história bíblica + motion do evento** (vigília, Virada da Honra, "igual ao Família ao Pé da Cruz"): skill **`aftermovie-cinema`**. É o **estilo oficial** dos aftermovies da igreja: letra reta e parada (sem tracking), um motion entrega o próximo sem tela preta nem clarão (`costuras.py`). Leia o `SKILL.md` dela inteiro; aftermovie da igreja é **horizontal**.
 - B-roll de filme/série/meme ("imagem de filme", tela dividida com cena de filme): skill **`viral-cinematic-broll`**.
   As cenas vêm da `broll-viral` (YouTube, Pinterest, TikTok, Instagram, Dailymotion), do archive.org ou de arquivos do cliente.
   Troca de tela cheia ↔ dividida sempre num corte do bruto (ou ≥0,7 s longe dele).
