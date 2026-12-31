@@ -31,7 +31,8 @@ Projeto fora do Git (`~/projetos/<nome>/`), com um `plano.py`. Modelo comentado:
 5. `python3 $S/motor.py cache`, depois `foto folha.jpg 1 5 9.4 ...` e **olhe** antes de `python3 $S/motor.py video`.
 6. `python3 $S/som.py` → `efeitos-sonoros/scripts/cinema.py montar $PROJETO/som/cinema.json --saida final.mp4` → leia `som/prova.md`.
    Os tempos dos golpes e das camas no `som.py` são os do teste: refaça para o vídeo novo, cada um com o porquê.
-7. `revisao-final` e só então entregue.
+7. `revisao-final` e só então entregue. Em aftermovie ela acusa cada pausa com música como silêncio (é de propósito); os outros avisos,
+   como fim de palavra cortado, prove um por um na gravação original e conte ao usuário.
 
 ## Regras que valem sempre
 - Voz ~13 dB à frente; a música começa a baixar 0,45 s antes da fala e volta em 0,9 s. Corte brusco só nas duas paradas de propósito.
