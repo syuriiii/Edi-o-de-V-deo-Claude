@@ -52,8 +52,8 @@ for a,b in pares:
     else: j.append([a,b])
 for a,b in j:
     a0,b1=int(a-.45*SR),int(b+.9*SR); e=np.interp(np.arange(max(a0,0),min(b1,N)),[a0,a,b,b1],[0,1,1,0]); e=e*e*(3-2*e); al[max(a0,0):min(b1,N)]=np.maximum(al[max(a0,0):min(b1,N)],e)
-mus=mus[:N]; prof=np.zeros(N,np.float32)   # quanto baixar: o que falta para a musica ficar em -29 dB sob a fala. Trecho ja baixo quase nao mexe, trecho cheio abre espaco
-for a,b in j: m=20*np.log10(np.sqrt((mus[a:b]**2).mean())+1e-9); prof[max(0,a-SR):b+SR]=np.clip(m+28.5,0,17)
+mus=mus[:N]; prof=np.zeros(N,np.float32)   # quanto baixar: o que falta para a musica ficar perto de -25 dB sob a fala (~10 dB abaixo da voz). Trecho ja baixo quase nao mexe, trecho cheio abre espaco
+for a,b in j: m=20*np.log10(np.sqrt((mus[a:b]**2).mean())+1e-9); prof[max(0,a-SR):b+SR]=np.clip(m+24.5,0,17)
 mus=mus[:N]*db(-al*prof)[:,None]
 # espaco para a voz: tira 1-4 kHz do meio da musica so enquanto ha fala
 from scipy.signal import butter,sosfiltfilt

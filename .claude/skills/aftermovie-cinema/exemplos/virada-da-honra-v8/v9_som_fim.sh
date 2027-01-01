@@ -1,0 +1,4 @@
+cd /root/projetos/noite-da-honra/motor8; export PYTHONPATH=/root/np2; python3 som.py > ../v9/som.out 2>&1; cd ..
+python3 /home/user/Edi-o-de-V-deo-Claude/.claude/skills/efeitos-sonoros/scripts/cinema.py montar som8/cinema8.json --saida final9.mp4 > v9/mix.log 2>&1
+ffmpeg -v error -y -i final9.mp4 -c:v libx264 -preset medium -crf 21 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart entrega/aftermovie-virada-da-honra-FINAL.mp4; echo EXPORT $?
+cd /tmp; PYTHONPATH=/root/np2 python3 -W ignore /home/user/Edi-o-de-V-deo-Claude/.claude/skills/revisao-final/scripts/revisar.py /root/projetos/noite-da-honra/entrega/aftermovie-virada-da-honra-FINAL.mp4 > /root/projetos/noite-da-honra/v9/rev.txt 2>&1; echo REV $?

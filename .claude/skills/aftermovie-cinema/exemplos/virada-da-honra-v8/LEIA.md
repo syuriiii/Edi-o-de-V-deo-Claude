@@ -15,3 +15,6 @@ Vídeo, áudio e fotos ficam fora do Git.
 - `pente.py`: folha com começo, meio e fim de todos os takes, mais as medidas. Rode e OLHE antes do render final; take escuro, torto, estourado, de costas ou com texto de outra hora sai.
 - Ordem: `falas.py` → `motor.py render` → `som.py` → `v9_mont.sh` → `v9_render.sh` → `v9_fim.sh`.
 - Pedaço de base que começa um quadro antes do take dá quadro preto: varra o vídeo pronto inteiro com blackdetect.
+- Música: medir `musica.wav` contra `voz.wav` só onde há fala. A versão final ficou 9 a 11 dB abaixo da voz (13 a 15 estava baixo demais).
+- Disco: cada render do Remotion deixa ~550 MB em /tmp; o `v9_render.sh` dá uma pasta temporária a cada trecho e apaga ao acabar.
+- Só confira o arquivo exportado depois que o ffmpeg terminar (MP4 pela metade abre com erro).
