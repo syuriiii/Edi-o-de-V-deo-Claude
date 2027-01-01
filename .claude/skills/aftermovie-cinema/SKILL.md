@@ -86,6 +86,7 @@ Corte, texto, motion e som não mudam.
 - Take em pé de baixa qualidade: três painéis lado a lado (`tri=[...]`), nunca esticado na tela toda. Take 4K em pé: corta 16:9 com `fy`.
 - Cena de série: corte que deixe a marca do canal fora do quadro (`fx`, `z`) e evite trecho com legenda queimada.
 - Versículo: confira o texto e a versão na fonte. Trecho com reticências e referência completa.
+- **Takes reais do evento**: `exemplos/virada-da-honra-v8/` (leia o `LEIA.md`): horizontal na base, verticais em trio lado a lado, `falas.py` como única fonte de tempo para legenda e som.
 - Exemplo completo com narração do Gemini e cenas alongadas: `exemplos/virada-da-honra-v7/`. No Remotion, `local()` e `video()` alongam um trecho sem mexer no resto.
 - **Narrador: voz grave e reverente do Gemini**, gerada pelo usuário (`VOZ-GEMINI.md`, modelo "trailer bíblico"; aprovada em 31/12/2026). Não acelere: se ela respira mais, alongue a cena. As falas e os cortes moram num `falas.json` (início no vídeo, de, até).
 - Voz do narrador nunca em cima de lábio mexendo: no recado de Deus, mostre quem **ouve** (boca fechada, olhos fechados).
