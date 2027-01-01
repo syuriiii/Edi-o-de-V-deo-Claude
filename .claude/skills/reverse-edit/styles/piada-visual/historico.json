@@ -1,0 +1,28 @@
+[
+ {
+  "nome": "Café fiado (demo)",
+  "ideia": "o café é um agiota do sono: tudo vira dívida",
+  "cenas": [
+   "midia",
+   "claro:parado",
+   "claro:parado+video",
+   "claro:maleta+papel+parado+relogio",
+   "claro:raios+relogio",
+   "claro:bebe+estante+xicara",
+   "midia",
+   "claro:bateria+texto",
+   "claro:moita+video",
+   "cartela",
+   "escuro:caido+parado+porta",
+   "escuro:costas+papel",
+   "escuro:pensa",
+   "escuro:bebe+mesa+xicara",
+   "memoria",
+   "escuro:ombros",
+   "liso",
+   "escuro:oferece",
+   "liso"
+  ],
+  "musica": "musica.mp3"
+ }
+]

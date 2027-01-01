@@ -26,6 +26,7 @@
 - Gravação com alguém lendo o roteiro fora de câmera: use **só a voz da apresentadora**. O `preparar` marca 🔈VOZ BAIXA
   (voz do roteiro) e 🗣 (fala dela sem transcrição); confira no quadro (boca fechada = não é ela).
 - Vídeo do iPhone (HDR): skill **`conversao-hdr`** antes de decupar (já está no fluxo do manual).
+- **Narração de vídeo sem gravação: o usuário gera a voz no Gemini e manda o arquivo.** Leia o `VOZ-GEMINI.md`: entregue roteiro + prompt, espere o áudio e só então anime. Nunca a voz Kokoro `pf_dora`.
 - **Música: buscar pronta, nunca gerar** (exceto trilha própria que o cliente mandar): internet com licença livre para uso comercial, anotando a fonte
   (`fluxo-rapido/scripts/buscar_musica.py --estilo lofi` ou `buscar_trilha.py listar`), ou a busca do Magnific
   (`estilo-sin/scripts/audio_search.py music "<clima>"`; se der erro 401, avise o editor).
@@ -58,8 +59,10 @@
   (cores, fontes, movimento) nem das regras fixas do cliente. Não repita a sequência do exemplo ou do último vídeo.
 - Áudio: para deixar a voz em nível profissional (ruído, chiado, eco, voz abafada) use a skill **`audio-profissional`**
   (`restaurar.py` na voz montada, antes de mixar a música). Ela valida original × tratado e mantém o original se a IA piorar.
-- Copiar o estilo de um vídeo de referência, ou editar no estilo **papel-reticula** (colagem P&B com mostarda e retícula), **palavra-no-espaco** (texto branco e amarelo em volta da pessoa, quadrinho, jornal, investigação; Reel Df88tV5hVmE) ou **arquivo-ensaio** (ensaio narrado com arquivo cortado a cada ~0,6 s, legenda mínima no centro; "estilo do Reel do xadrez"): use a skill **`reverse-edit`** (`.claude/skills/reverse-edit/`). Leia o `SKILL.md` e o `styles/<estilo>/STYLE.md` inteiros antes de editar.
-- Vídeos de história/curiosidade em motion retrô (sem gravação, estilo da referência da escova de dentes): use a skill **`estilo-retro-motion`** (`.claude/skills/estilo-retro-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
+- Copiar o estilo de um vídeo de referência, ou editar no estilo **papel-reticula** (colagem P&B com mostarda e retícula), **palavra-no-espaco** (texto branco e amarelo em volta da pessoa, quadrinho, jornal, investigação, perfil do Instagram, polaroids na mesa verde, bloco de notas; Reel Df88tV5hVmE, "estilo do Zache"; o rascunho sai do `espaco_plano.py`), **depoimento-cinema** (corte de podcast ou testemunho com cenas de filme escuras, legenda serifada no centro e destaque dourado/vermelho; "estilo Deep Story"), **arquivo-ensaio** (ensaio narrado com arquivo cortado a cada ~0,6 s, legenda mínima no centro; "estilo do Reel do xadrez") ou **tipografia-cinetica** (branco e vermelho, serifa pixelada, contador de número, recorte P&B com palavra gigante atrás) ou **impacto-pb** (fala curta com virada, Helvetica pesada no centro, fundo preto ↔ branco, estrobo negativo; "estilo do Pressure") ou **ideia-literal** (cada frase vira uma cena ao pé da letra, vermelho e preto, palavra gigante atrás da pessoa; "estilo Todo Mundo Odeia o Chris", "estilo Barsol") ou **letreiro-seriado** (cenas inteiras com letra gorda anos 70 na cor da cena, crescendo atrás da pessoa; "letreiro do Chris") ou **piada-visual** (narração séria sem apresentador e cada frase vira uma piada na tela: boneco de traço, meme, manchete, jogo, texto seco na palavra-chave; "estilo do dólar"): use a skill **`reverse-edit`** (`.claude/skills/reverse-edit/`). Leia o `SKILL.md` e o `styles/<estilo>/STYLE.md` inteiros antes de editar.
+  "Estilo do Chris" sem mais detalhe: cena montada mostrando a frase ao pé da letra = `ideia-literal`; cena real ou de filme com a palavra virando letreiro colorido = `letreiro-seriado`;
+  narração sem apresentador, com desenho e meme tirando sarro da fala = `piada-visual`.
+- Vídeos de história/curiosidade em motion retrô (sem gravação, estilo da referência da escova de dentes ou da história do Lego com texto em cacos): use a skill **`estilo-retro-motion`** (`.claude/skills/estilo-retro-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
 - Vídeos 100% motion graphics (sem filmagem, "estilo motion", "motion nesse estilo"): use a skill **`estilo-motion`** (`.claude/skills/estilo-motion/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de criar.
   Tem comandos próprios (não usa o `editar.py`); música ~11 dB abaixo da voz.
 - Animação 3D explicativa com personagem ("vídeo 3D", "estilo Zack D Films", "/zach-d-films", "e se..."): use a skill **`estilo-3d`** (`.claude/skills/estilo-3d/`). Leia o `SKILL.md` dela inteiro antes de criar.
@@ -77,8 +80,14 @@
   Regras fixas: texto sempre logo abaixo do queixo e acima de 78% da altura; cenas escolhidas pelo conteúdo, nunca em ordem fixa
   (`planejar.py --conferir` acusa fórmula); B-roll mostra exatamente o que é falado (cliente → fotos → Mixkit → motion próprio).
 - Vídeo da Noite da Salvação (fotos + motion): use a skill **`estilo-noite-salvacao`**. Leia o `SKILL.md` dela inteiro antes de editar.
-- Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**. Efeito sonoro que o estilo não tem: skill **`efeitos-sonoros`**.
+- Legenda animada pedida por nome ou "legenda viral" (42 modelos: Neon Pincel, Carmim, Roxo Gigante, Cartaz, Marca-Texto, Etiqueta, Ouro, Carimbo...): skill **`legendas-virais`** (`legendar.py roteiro → previa → render`).
+  Leia o `SKILL.md`. Em vídeo de cliente com manual próprio, vale a legenda do manual. Em anúncio/cliente use `SO_LIVRES=1` se não houver licença da serifa.
+- Transição entre cenas: skill **`transicoes-gl`** (499 prontas; não mexe na fala). Zoom na palavra falada: skill **`zoom-enfase`**.
   Ordem: decupagem → zoom → transição → legenda → som. Se o manual do cliente já define transição, zoom ou som, vale o do cliente.
+- **Direção sonora: skill `efeitos-sonoros`** (leia o `DIRECAO.md`): entenda o roteiro antes, todo efeito com um porquê escrito, som da cena antes de som genérico,
+  um só grande momento, silêncio de propósito, nunca um som em cada corte.
+  Vídeo de emoção, fé, história ou aftermovie = **modo cinema** (`cama.py`): som do lugar contínuo, chegando antes do corte; efeito só para ação que se vê, nunca para palavra. Sem mini zoom de entrada em todo take. O rascunho do `som.py propor` nunca vai direto. Sons e volumes do manual do cliente ganham.
+- **Direção musical: skill `direcao-musical`**: a virada da faixa cai no grande momento; música sempre pronta. Faixa do catálogo local (CC BY) exige crédito no post.
 - Antes de baixar skill ou ferramenta de fora: veja `FERRAMENTAS-AVALIADAS.md` (o que já foi comparado e por quê) e registre lá a decisão nova.
 - Ao montar qualquer vídeo em Remotion: consulte a skill `remotion-best-practices`.
 - Chamada de evento/futebol com legenda 3D que atravessa a câmera e bola voando ("estilo do festival", "Festinal"): skill **`estilo-festival`**.
@@ -92,3 +101,5 @@
 - Vídeo de boneco-palito / stickman ("palitinho", estilos A1 a A10 e B1 a B10): use a skill **`estilo-stickman`** (`.claude/skills/estilo-stickman/`). Leia o `SKILL.md` dela inteiro; os 20 estilos estão no `ESTILOS.md`. "Lista os estilos de animação" = listar esses 20; roteiro com "faz numa animação que combina" = escolher o estilo pela tabela da skill e produzir.
 - Mini-documentário narrado com textura de tela de LED, imagens rápidas, mosaico e matéria com marca-texto ("estilo dopemotion", "igual ao vídeo do IPO"): use a skill **`estilo-doc-led`** (`.claude/skills/estilo-doc-led/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de montar.
   Parecido com o **arquivo-ensaio**: notícia, negócio, dinheiro e tema atual = `estilo-doc-led` (textura de LED, matéria real com marca-texto); história e passado = `arquivo-ensaio` (foto e filme antigos).
+- Pessoa falando + telas de papel quadriculado amarelo, palavra gigante gasta que estica, desenhos à mão num círculo ("estilo caderno amarelo", "estilo da Mari", "igual ao vídeo do círculo"): use a skill **`estilo-caderno-amarelo`** (`.claude/skills/estilo-caderno-amarelo/`). Leia o `SKILL.md` e o `MANUAL.md` dela inteiros antes de editar.
+  Regras fixas: nunca desenho de diabinho ou boneco "do mal"; batida só entra na virada; tudo em corte seco na palavra.

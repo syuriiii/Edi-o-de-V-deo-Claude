@@ -1,0 +1,7 @@
+{"roteiro": {"formato": "16:9", "dur": 6, "direcao": {"tema": "sintaxe", "ideia": "exemplo sem mídia, só para o projeto abrir; não é molde"},
+ "cenas": [
+  {"de": 0, "ate": 1.6, "fala": "Este é o Cláudio.", "piada": "etiqueta de jogo no nome", "fundo": {"tipo": "desenho", "mundo": "claro", "pecas": [{"p": "sombra", "x": 0, "y": 353}, {"p": "boneco", "pose": "parado", "x": 0, "y": -235}, {"p": "placa", "texto": "Cláudio_CLT", "x": 0, "y": -385, "em": 0.6}]}},
+  {"de": 1.6, "ate": 2.8, "fundo": {"tipo": "cartela", "linhas": ["TRÊS HORAS", "DEPOIS"]}, "entra": "acende", "durEntra": 0.25},
+  {"de": 2.8, "ate": 4.2, "fundo": {"tipo": "desenho", "mundo": "escuro", "virar": 3.5, "pecas": [{"p": "boneco", "pose": "ombros", "x": 0, "y": -120, "s": 2.1, "esp": 5}]}},
+  {"de": 4.2, "ate": 6, "fundo": {"tipo": "liso"}}],
+ "textos": [{"de": 4.2, "ate": 6, "linhas": [{"estilo": "grossa", "escala": 0.62, "dx": -0.12, "palavras": [{"w": "não", "at": 4.2}, {"w": "era", "at": 4.45}]}, {"estilo": "serifa", "escala": 1.1, "cor": "limao", "palavras": [{"w": "energia.", "at": 4.8}]}]}]}}

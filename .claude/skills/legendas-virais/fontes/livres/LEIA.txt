@@ -1,0 +1,4 @@
+Fontes do Google Fonts, licença SIL Open Font License 1.1 (uso comercial liberado). Texto da licença: https://openfontlicense.org (o mesmo de ../OFL-Inter.txt).
+Anton (The Anton Project Authors), Oswald (The Oswald Project Authors), Unbounded (The Unbounded Project Authors), Caveat (The Caveat Project Authors),
+Kaushan Script (Pablo Impallari, Igino Marini), Playfair Display e Itálica (The Playfair Display Project Authors), Bodoni Moda Itálica (The Bodoni Moda Project Authors).
+ViraisTubo.ttf é a Unbounded peso 700 com as sobreposições internas removidas, para o contorno neon sair limpo; por ser versão alterada, tem outro nome.

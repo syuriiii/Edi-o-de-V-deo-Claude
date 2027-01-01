@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>42 legendas virais</title>
+<meta name="claude:search" content="Catálogo das legendas animadas virais, numeradas de 1 a 42 e com nome. Um mural escuro mostra cada legenda se mexendo; dá para buscar, filtrar por clima, marcar favoritas, trocar a diagramação e copiar a frase pronta para pedir. Também serve como mostruário de tipografia e galeria de estilos de legenda.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#111113;--ink:#f6f5f1;--soft:#b3b2ad;--line:#35353a;--panel:#212125;--hot:#ffe814;--on:#121216}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(14px,3vw)}
+header{background:var(--hot);color:var(--on);padding-block:24px 22px}
+h1{font:400 clamp(40px,9vw,52px)/1.05 Anton,Impact,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:56ch;font-weight:500}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+nav .in{display:grid;gap:8px}
+input{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+input::placeholder{color:var(--soft)}
+.tp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tp button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--panel);font-size:15px}
+.tp button[aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:600}
+.qt{margin:14px 0 6px;color:var(--soft);font-size:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 18px}
+.card{position:relative;border-bottom:1px solid var(--line);padding-bottom:12px}
+.ab{display:block;width:100%;padding:0;text-align:left}
+.md{display:block;position:relative;aspect-ratio:77/60;background:#111113}
+.md img,.md video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.md{overflow:hidden}.md video{opacity:0}.md.on video{opacity:1}
+.nm{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;padding-right:48px}
+.nm b{grid-row:span 2;font:400 34px/1 Anton,Impact,sans-serif;color:var(--hot);min-width:36px}
+.nm strong{font-size:18px;font-weight:600;line-height:1.2}
+.nm small{font-size:14px;color:var(--soft);line-height:1.35}
+.fv{position:absolute;right:0;bottom:12px;width:46px;height:46px;display:grid;place-items:center}
+.fv svg{width:24px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linejoin:round}
+.fv[aria-pressed=true] svg{fill:var(--hot);stroke:var(--hot)}
+.no{padding:40px 0;color:var(--soft)}
+dialog{border:0;padding:0;margin:auto;width:min(920px,100%);max-width:100%;max-height:96dvh;border-radius:16px;background:var(--bg);color:var(--ink);outline:1px solid var(--line)}
+dialog::backdrop{background:#000c}
+.d{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.pv{display:grid;align-content:center;border-right:1px solid var(--line)}
+.bd{padding:22px}
+.bd h2{font:400 34px/1.1 Anton,Impact,sans-serif;margin:0 48px 4px 0}
+.bd h2 span{color:var(--hot)}
+.bd h3{font-size:15px;font-weight:600;margin:18px 0 6px}
+.bd p{margin:0;color:var(--soft);font-size:15px}
+.vr{display:flex;flex-wrap:wrap;gap:6px}
+.vr button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--panel)}
+.vr button[aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:600}
+.bd .say{background:var(--panel);color:var(--ink);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.cp{margin-top:8px;min-height:50px;width:100%;border-radius:10px;background:var(--hot);color:var(--on);font-weight:600}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on);font-size:22px;z-index:1}
+.pn{display:flex;gap:8px;margin-top:14px}.pn button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line)}
+footer{margin-top:34px;padding-block:22px 40px;background:var(--panel)}
+footer h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0 0 8px}
+footer ul{margin:0;padding-left:20px;max-width:70ch}footer li{margin-bottom:6px}
+@media(max-width:700px){.d{grid-template-columns:minmax(0,1fr)}.pv{border:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.nm{gap:0 8px;padding-right:36px}.nm b{font-size:26px;min-width:26px}.nm strong{font-size:15px}.nm small{display:none}.fv{right:-8px;bottom:6px;width:44px}}
+</style></head><body>
+<header><div class="in"><h1>42 legendas virais</h1>
+<p>Cada uma tem nome e número. Toque na que gostar, copie a frase e cole no chat junto com o vídeo.</p></div></header>
+<nav><div class="in"><input id="q" type="search" placeholder="Buscar nome, número, cor ou clima" aria-label="Buscar legenda"><div class="tp" id="tp"></div></div></nav>
+<main class="in"><p class="qt" id="qt" aria-live="polite"></p><div class="g" id="g"></div></main>
+<footer><div class="in"><h2>Bom saber</h2><ul>
+<li>Abra a conversa com o repositório Edi-o-de-V-deo-Claude. Basta dizer o nome ou o número.</li>
+<li>Diagramação é o jeito de encaixar as linhas. Se você não escolher, ela varia sozinha ao longo do vídeo.</li>
+<li>A cor se ajusta ao fundo do seu vídeo, então pode sair um pouco diferente daqui.</li>
+<li>Em cliente ou anúncio, prefira o filtro “Fonte livre”. As outras usam fonte com licença própria: peça “com fontes livres” e a letra muda um pouco.</li>
+</ul></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+{
+// número, nome, clima, diagramações, apelidos e fonte livre vêm do modelos.json da skill
+const D=/*DADOS*/[];
+// clima de cada legenda nos botões, e a cor para a busca
+const C={
+ 'Impacto':'carmim brasa amarelo cartaz etiqueta carimbo impulso placar circulo bloco3d escada',
+ 'Elegante':'roxo ouro revista cinema sopro triplo lilas nevoa ciano',
+ 'Beleza':'rosa lilas roxo revista assinado sopro lima',
+ 'Negócios':'ciano triplo azul verde menta expandida subida placar etiqueta centro',
+ 'Aula e dica':'marcatexto anotado circulo trio verde menta centro escada triplo descida',
+ 'Fé e emoção':'nevoa sopro laranja carmim assinado ouro nuvem cinema',
+ 'Jovem e festa':'neon cool tubo pordosol bloco3d contorno placar impulso cromo',
+ 'Base branca':'subida impulso descida lateral nevoa nuvem escada sopro triplo'};
+const COR={neon:'verde',escada:'branca',lilas:'roxa lilas',cool:'laranja',verde:'verde',carmim:'vermelha',subida:'branca',azul:'azul',impulso:'branca',lima:'verde',roxo:'roxa',descida:'branca',lateral:'branca',rosa:'rosa pink',nevoa:'branca',menta:'verde',nuvem:'branca',trio:'amarela verde',laranja:'laranja',centro:'branca vermelha',brasa:'laranja vermelha',amarelo:'amarela',sopro:'branca',placar:'branca verde',ciano:'azul',triplo:'branca',cartaz:'amarela branca',marcatexto:'amarela',etiqueta:'vermelha',contorno:'verde',anotado:'amarela',assinado:'coral laranja',revista:'creme',ouro:'dourada',bloco3d:'amarela laranja',expandida:'azul',circulo:'vermelha branca',cinema:'creme branca',cromo:'prata cinza',pordosol:'laranja rosa',carimbo:'vermelha',tubo:'roxa lilas'};
+const DG={encaixe:['Encaixe','Linhas coladinhas, bordas alinhadas.'],camada:['Camada','Uma linha pisa na outra, com sombra.'],bloco:['Bloco','Linhas na mesma largura, como carimbo.'],degrau:['Degrau','Escadinha em diagonal.'],lado:['Lado','Apoio ao lado de uma palavra curta.']};
+const $=i=>document.getElementById(i),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fav=[];try{fav=JSON.parse(localStorage.getItem('legendas-fav'))||[]}catch{}
+let ft='',at=null,dg='',lista=D;
+const est='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4 6.4 20.4l1.1-6.3L3 9.7l6.2-.9z"/></svg>';
+const md=(o,d,big)=>`<span class="md"><img src="i/${o.id}.jpg" alt="Legenda ${o.nome}, diagramação ${DG[d][0]}" ${big?'':'loading="lazy"'}>${calmo&&!big?'':`<video ${big?`src="x/${o.id}.mp4" style="height:${o.diag.length*100}%;top:-${o.diag.indexOf(d)*100}%"`:`data-v="v/${o.id}.mp4" preload="none"`} muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`}</span>`;
+const liga=v=>v.addEventListener('playing',()=>v.parentNode.classList.add('on'),{once:true});
+// só toca o que está na tela
+const io=new IntersectionObserver(L=>L.forEach(({target:v,isIntersecting:on})=>{if(on&&!$('dlg').open){if(!v.src){v.src=v.dataset.v;liga(v)}v.play().catch(()=>{})}else v.pause()}),{threshold:.3});
+const toca=()=>{io.disconnect();document.querySelectorAll('.g video').forEach(v=>io.observe(v))};
+function filtros(){$('tp').innerHTML=['','fav','livre',...Object.keys(C)].map(k=>`<button data-t="${k}" aria-pressed="${ft==k}">${k==''?'Todas':k=='fav'?`Favoritas (${fav.length})`:k=='livre'?'Fonte livre':k}</button>`).join('')}
+function draw(){
+ filtros();const q=norm($('q').value.trim()),num=/^\d+$/.test(q);
+ lista=D.filter(o=>(!ft||(ft=='fav'?fav.includes(o.id):ft=='livre'?o.livre:C[ft].split(' ').includes(o.id)))&&(!q||(num?String(o.n)==q:q.split(/\s+/).every(w=>norm([o.nome,o.clima,COR[o.id],...o.ap,...Object.keys(C).filter(k=>C[k].split(' ').includes(o.id))].join(' ')).includes(w)))));
+ $('qt').textContent=lista.length?`${lista.length} ${lista.length==1?'legenda':'legendas'}`:'';
+ $('g').innerHTML=lista.map(o=>`<div class="card"><button class="ab" data-id="${o.id}">${md(o,o.diag[0])}<span class="nm"><b>${o.n}</b><strong>${o.nome}</strong><small>${o.clima}</small></span></button><button class="fv" data-f="${o.id}" aria-pressed="${fav.includes(o.id)}" aria-label="Favoritar ${o.nome}">${est}</button></div>`).join('')||`<p class="no">${ft=='fav'&&!q?'Toque na estrela de uma legenda para guardar aqui.':'Nenhuma legenda assim. Tente outra palavra ou toque em Todas.'}</p>`;
+ toca();
+}
+const frase=()=>`Legenda esse vídeo com a ${at.nome} (número ${at.n})${dg?' em '+DG[dg][0].toLowerCase():''}, da skill legendas-virais: [link do vídeo]`;
+function pinta(){
+ const d=dg||at.diag[0];let v=$('pv').querySelector('video');if(!v){$('pv').innerHTML=md(at,d,1);v=$('pv').querySelector('video');liga(v)}v.style.top=-at.diag.indexOf(d)*100+'%';if(calmo){v.currentTime=2.5;v.parentNode.classList.add('on')}else{v.currentTime=0;v.play().catch(()=>{})}
+ $('vr').innerHTML=['',...at.diag].map(k=>`<button data-d="${k}" aria-pressed="${dg==k}">${k?DG[k][0]:'Variar sozinha'}</button>`).join('');
+ $('dd').textContent=dg?DG[dg][1]:'A skill alterna os encaixes conforme a frase.';$('say').textContent=frase();$('cp').textContent='Copiar frase';
+}
+function open(id){
+ at=D.find(o=>o.id==id);if(!at)return;dg='';
+ $('dlg').innerHTML=`<button class="x" aria-label="Fechar">×</button><div class="d"><div class="pv" id="pv"></div><div class="bd"><h2 id="dt"><span>${at.n}</span> ${at.nome}</h2><p>Combina com ${at.clima}.</p>
+ <h3>Diagramação</h3><div class="vr" id="vr"></div><p id="dd" style="margin-top:6px"></p>
+ <h3>Frase para pedir</h3><p class="say" id="say"></p><button class="cp" id="cp">Copiar frase</button>
+ <h3>Fonte</h3><p>${at.livre?'Livre para cliente e anúncio.':'Usa fonte com licença própria. Em cliente ou anúncio, peça “com fontes livres”.'}</p>
+ <div class="pn"><button data-p="-1">Anterior</button><button data-p="1">Próxima</button></div></div></div>`;
+ document.querySelectorAll('.g video').forEach(v=>v.pause());if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;pinta();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(e.target==$('dlg')||b?.className=='x'){$('dlg').close();return}
+ if(!b)return;const s=b.dataset;
+ if('t' in s){ft=s.t;if(!ft)$('q').value='';draw();$('tp').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+ else if(s.f){fav=fav.includes(s.f)?fav.filter(x=>x!=s.f):[...fav,s.f];try{localStorage.setItem('legendas-fav',JSON.stringify(fav))}catch{}if(ft=='fav')draw();else{b.setAttribute('aria-pressed',fav.includes(s.f));filtros()}}
+ else if(s.id)location.hash=s.id;
+ else if('d' in s){dg=s.d;pinta()}
+ else if(s.p){const L=lista.length?lista:D,i=L.indexOf(at);location.hash=L[(i+ +s.p+L.length)%L.length].id}
+ else if(b.id=='cp')Promise.resolve().then(()=>navigator.clipboard.writeText($('say').textContent)).then(()=>b.textContent='Copiado',()=>{getSelection().selectAllChildren($('say'));b.textContent='Selecionei o texto, é só copiar'});
+});
+$('dlg').addEventListener('close',()=>{$('dlg').innerHTML='';toca();if(location.hash.length>1)location.hash='todas'});
+$('q').addEventListener('input',draw);
+const rota=()=>{const h=location.hash.slice(1);D.some(o=>o.id==h)?open(h):$('dlg').open&&$('dlg').close()};
+addEventListener('hashchange',rota);draw();rota();
+}
+</script></body></html>
