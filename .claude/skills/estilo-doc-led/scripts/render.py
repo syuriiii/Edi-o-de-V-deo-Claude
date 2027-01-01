@@ -47,7 +47,7 @@ if V.get("escritas"): LEG[-1]["ate"] = LEG[-1]["fim"] + .5
 for e in V.get("escritas", []):  # texto que NÃO é falado (pergunta final, referência): {"em","ate","texto","modo"}; mesmas letras da legenda
     m = e.get("modo", "N"); ws = e["texto"].split(); c = None
     if m == "P": i = ws.index(">"); ws.pop(i); c = (i, ws[i].startswith("~")); ws[i] = ws[i].lstrip("~")
-    t0 = tempo(e["em"]); LEG.append({"modo": m, "corta": c, "ws": ws, "t": [t0 + j * e.get("passo", .12) for j in range(len(ws))], "fim": 0, "ate": tempo(e["ate"]) if "ate" in e else DUR, "y": e.get("y"), "escuro": e.get("escuro")})
+    t0 = tempo(e["em"]); LEG.append({"modo": m, "corta": c, "ws": ws, "t": [t0 + j * e.get("passo", .12) for j in range(len(ws))], "fim": 0, "ate": tempo(e["ate"]) if "ate" in e else DUR, "y": e.get("y"), "escuro": e.get("escuro"), **({"tam": e["tam"], "ytop": H * e.get("y", .8)} if e.get("tam") else {})})
 _f = {}
 def fonte(n, t):
     if (n, t) not in _f: _f[n, t] = ImageFont.truetype(f"{FT}/{n}", t)
@@ -155,17 +155,22 @@ def cor(F, c):
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); R = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)) / 1.414
 BORDA = np.clip((R - .42) / .42, 0, 1)[..., None] ** 1.3; VIN = (1 - .20 * np.clip(R - .45, 0, 1) ** 1.5 * 1.8)[..., None]
+SOMB = (1 - V.get("fundo_texto", 0) * np.exp(-((yy / H - V.get("altura_legenda", .5)) / .105) ** 2))[..., None].astype(np.float32)
 _l = lambda n, d: np.clip(np.cos(2 * np.pi * (np.arange(n) + d) / 4.6), 0, 1) ** 1.6
+TX = float(V.get("textura", 1))  # força da tela de LED: 1 = referência; 0 = imagem limpa (depoimento, oração, emoção)
 LED = np.stack([1 - (1 - _l(H, d)[:, None]) * (1 - _l(W, d)[None, :]) for d in (-.25, 0, .25)], 2).astype(np.float32)
 def tela(F, f, borra=1., vin=1):
     """tudo que faz parecer filmado de uma tela: borda desfocada, cor separada, trama de LED."""
+    borra = max(.02, borra * (TX if borra <= 1 else 1))
     F = np.clip(F, 0, 255); p = cv2.resize(F, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     B = cv2.resize(cv2.GaussianBlur(p, (0, 0), 1.9 * borra), (W, H)); m = np.clip(BORDA * min(1.6, borra), 0, 1); F = F * (1 - m) + B * m
-    halo = cv2.resize(cv2.GaussianBlur(np.clip(p - 175, 0, 80), (0, 0), 7), (W, H)); F = F + halo * .35
+    halo = cv2.resize(cv2.GaussianBlur(np.clip(p - 175, 0, 80), (0, 0), 7), (W, H)); F = F + halo * (.35 if TX else .15)
     for c, s in ((0, -1), (2, 1)):  # azul para um lado, vermelho para o outro, mais forte na borda
-        e = 1 + s * .0016; F[..., c] = cv2.warpAffine(F[..., c], np.float32([[e, 0, W / 2 * (1 - e) + s * .9], [0, e, H / 2 * (1 - e)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+        
+        if not TX: break
+        e = 1 + s * .0016 * TX; F[..., c] = cv2.warpAffine(F[..., c], np.float32([[e, 0, W / 2 * (1 - e) + s * .9 * TX], [0, e, H / 2 * (1 - e)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
     F = np.clip(F, 0, 255) * (VIN if vin else 1) * (CLARO / 243); L = F.mean(2, keepdims=True) / 255
-    F = F * (1.07 - (.46 - .27 * L) * LED); n = np.random.default_rng(f).normal(0, 2.2, (H // 2, W // 2)).astype(np.float32)
+    F = F * (1 + TX * (.07 - (.46 - .27 * L) * LED)); n = np.random.default_rng(f).normal(0, 2.2, (H // 2, W // 2)).astype(np.float32)
     return np.clip(F + cv2.resize(n, (W, H))[..., None], 0, 255).astype(np.uint8)
 
 # ---------- cenas ----------
@@ -174,6 +179,13 @@ def cena(c, so=None):
     n = c["f1"] - c["f0"]; tipo = c.get("tipo", "cheia"); foco = c.get("foco", [.5, .5]); z = c.get("zoom") or ([1.03, 1.10] if c["i"] % 2 else [1.10, 1.03]); fs = {}
     abre = lambda a, de=0, w=W, h=H, fo=foco, zz=z, vel=1.: Fonte(a, de, n, w, h, fo, vel, zz)
     if tipo == "cheia": fs["a"] = abre(c["midia"], c.get("de", 0), vel=c.get("vel", 1.))
+    if tipo == "faixas":  # 2 ou 3 takes deitados empilhados, um de cada vez (`passo` segundos entre eles)
+        it = c["itens"]; nf = len(it); fh = [round(H * j / nf) for j in range(nf + 1)]
+        for j, m in enumerate(it): fs[j] = abre(m["midia"], m.get("de", 0), W, fh[j + 1] - fh[j], m.get("foco", [.5, .5]), m.get("zoom", (1.02, 1.08)))
+    mix = round(c.get("mix", .4) * FPS) if c.get("entrada") == "fusao" and c["i"] and CEN[c["i"] - 1].get("tipo", "cheia") == "cheia" else 0
+    if mix:  # fusão natural: a cena anterior continua andando por baixo
+        an = CEN[c["i"] - 1]; na = an["f1"] - an["f0"]; zf = (an.get("zoom") or ([1.03, 1.10] if an["i"] % 2 else [1.10, 1.03]))[1]
+        fs["ant"] = Fonte(an["midia"], an.get("de", 0) + na / FPS * an.get("vel", 1.), mix, W, H, an.get("foco", [.5, .5]), an.get("vel", 1.), (zf, zf))
     if tipo == "mosaico":
         fs["a"] = abre(c["midia"], c.get("de", 0)); cs = [(l, k) for l in range(3) for k in range(3) if (l, k) != (1, 1)]
         for (l, k), m in zip(cs, c["itens"]):
@@ -190,6 +202,13 @@ def cena(c, so=None):
         if so is not None and f not in so: continue
         borra = 1.; claro = tipo == "claro"
         if tipo == "cheia": F = cor(fs["a"].q(k), c)
+        elif tipo == "faixas":
+            F = np.zeros((H, W, 3), np.float32)
+            for j in range(nf):
+                kj = k - round(j * c.get("passo", .35) * FPS)
+                if kj < 0: continue
+                T = cor(fs[j].q(k), {**c, **it[j]}); p = suave((kj + 1) / 9); dx = round((1 - p) * W * .12) * (-1 if j % 2 else 1); F[fh[j]:fh[j + 1]] = np.roll(T, dx, 1) * p
+            for v in fh[1:-1]: F[v - 3:v + 3] = 0
         elif tipo == "claro": F = np.full((H, W, 3), CLARO, np.float32) * 1.02
         elif tipo == "preto": F = np.zeros((H, W, 3), np.float32)
         elif tipo == "mosaico":
@@ -211,8 +230,9 @@ def cena(c, so=None):
                 q = min(w, falta); falta -= q
                 if q > 0: a = np.s_[int(max(0, y)):int(y + h), int(max(0, x)):int(max(0, x) + q)]; T = pint[a]; pint[a] = T * MARCA + (12 if T.mean() < 90 else 0) + (MARCA * 90 if T.mean() < 90 else 0)
             ox = np.clip(cx, W / 2 / e, max(W / 2 / e, pw - W / 2 / e)) if pw * e > W else pw / 2
-            F = cv2.warpAffine(pint if e >= .7 else cv2.GaussianBlur(pint, (0, 0), .45 / e), np.float32([[e, 0, W / 2 - ox * e], [0, e, H * .5 - cy * e]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=np.median(pg[int(LR[0][1]):int(LR[0][1] + LR[0][3]), :6], (0, 1)).tolist())
+            F = cv2.warpAffine(pint if e >= .7 else cv2.GaussianBlur(pint, (0, 0), .45 / e), np.float32([[e, 0, W / 2 - ox * e], [0, e, H * (.34 if c.get("legenda") else .5) - cy * e]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=np.median(pg[int(LR[0][1]):int(LR[0][1] + LR[0][3]), :6], (0, 1)).tolist())
             borra = 1.5 + 4 * max(0, 1 - abs(k - corte) / 4); 
+            if c.get("legenda"): F = F * (1 - .86 * np.clip((yy / H - .46) / .14, 0, 1))[..., None]  # "legenda": 1 = página em cima e fala legendada embaixo
             if borra > 2: F = cv2.GaussianBlur(F, (0, 0), (borra - 1.5) * .9)
         if c.get("grade"):
             for v in range(1, 18): cv2.line(F, (round(W * v / 18), 0), (round(W * v / 18), H), (18, 22, 26), 2, cv2.LINE_AA)
@@ -221,10 +241,14 @@ def cena(c, so=None):
             p = suave((k - 2 - j * 3) / 5)
             if p > 0: cv2.circle(F, (round(x * W), round(y * H)), round(38 * U * p), VERDE, -1, cv2.LINE_AA)
         ent = c.get("entrada", "suave")
+        if k < mix:
+            p = (k + 1) / (mix + 1); p = p * p * (3 - 2 * p); G = cor(fs["ant"].q(k), an); F = F * p + G * (1 - p)
+            if c.get("brilho"): F = F + np.array([40, 95, 150], np.float32) * c["brilho"] * 4 * p * (1 - p) * np.clip(1.2 - R, 0, 1)[..., None]  # luz quente passando na troca
         if ent == "clarao": F = F * (1 + 1.9 * max(0, 1 - k / 7) ** 1.6) + 55 * max(0, 1 - k / 5)
         elif ent == "suave" and tipo != "claro": F = F * (1 + .45 * max(0, 1 - k / 6))
         elif ent == "inverte" and k < 2: F[H // 2:] = 255 - F[H // 2:]; F[:H // 2] *= 1.7
         if c["saida"] == "inverte" and k >= n - 2: F[H // 2:] = 255 - F[H // 2:]
+        if V.get("fundo_texto") and tipo in ("cheia", "faixas"): F = F * SOMB  # sombra larga e suave na altura da legenda: letra branca lê em roupa clara
         F = np.ascontiguousarray(np.clip(F, 0, 255), dtype=np.float32); legenda(F, f, claro, W * .335 if tipo == "mosaico" and not (vira and k >= vira[1, 1]) else None); yield f, tela(F, f, borra, 0 if tipo in ("claro", "pagina") else 1)
     for s in fs.values(): s.fim()
 

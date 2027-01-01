@@ -37,4 +37,8 @@ Leia o `MANUAL.md` antes, principalmente "Direção". `K=<repo>/.claude/skills`,
   `zoom` [de,até], `luz` (0.6 escurece, 1.4 clareia), `cor` (`pb`, `termico`, `azul`, `verde`, `negativo`, `crua`),
   `entrada` (`suave` padrão, `clarao`, `inverte`, `seco`), `grade` e `pontos` [[x,y],...].
 - `tipo`: `cheia` (padrão) · `mosaico` (`itens`: 8 mídias; `vira`: a imagem em que os quadros se transformam) · `pagina` · `claro` (chamada final) · `preto`.
+- **Pregação com takes da igreja** (usado em 01/01/2027, 3 cortes da Virada da Honra): no topo do JSON, `textura` (0 = sem LED, 1 = padrão; .35 a .5 com take real) e
+  `fundo_texto` (.35: sombra larga atrás da legenda, para letra branca ler em roupa clara). `entrada: "fusao"` com `mix` (segundos) e `brilho` (0 a 1, passagem com luz);
+  `tipo: "faixas"` (`itens`: 2 ou 3 takes deitados empilhados, `passo` = atraso entre eles, 0 = juntos); `pagina` com `"legenda": 1` (matéria em cima, fala embaixo);
+  `escritas` com `tam` e `y` para versículo e referência. Cor `crua` nos takes da igreja. Nunca bebida alcoólica em imagem de comida; logo escondida quando o letreiro da igreja está atrás.
 - `sons`: extras `[{"t":1.2,"nome":"pop","vol":1}]`. Os do estilo entram sozinhos. `nome` aceita caminho completo sem `.mp3` (efeito próprio do projeto).
