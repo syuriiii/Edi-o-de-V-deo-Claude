@@ -80,7 +80,15 @@ def noite(q,k=1.):   # dia vira noite pela curva: so a luz alta e sem cor desce 
     y=f.mean(2,keepdims=True); f=y+(f-y)*.98; return np.clip(f*275,0,255).astype(np.uint8)
 # cor natural: a imagem do take como ela e, so acertada. Exposicao pelo proprio take (uma vez, para nao piscar), luz alta com ombro, contraste leve, pele intocada
 EXPO={}
-def natural(q,s,ex=1.):
+AJ={}
+def natural(q,s,ex=1.):   # depois de acertado, cada take e medido UMA vez e levado para perto do meio da turma: luz, contraste e saturacao
+    o=_natural(q,s,ex); k=(s['a'],s['i'],s['t0'])
+    if k not in AJ:
+        m=cv2.resize(o,(320,180),interpolation=cv2.INTER_AREA); g=cv2.cvtColor(m,cv2.COLOR_BGR2GRAY).astype(float); S=cv2.cvtColor(m,cv2.COLOR_BGR2HSV)[...,1].mean(); noite_=g.mean()<75
+        AJ[k]=(1. if noite_ else float(np.clip((128/max(np.median(g),1))**.22,.90,1.08))*(.96 if (g>244).mean()>.03 else 1),1. if noite_ else float(np.clip((72/max(g.std(),1))**.55,.88,1.10)),float(np.clip((74/max(S,1))**.6,.80,1.10)))
+    l,c,t=AJ[k]; f=o.astype(np.float32); y=(f@np.array([.11,.59,.30],np.float32))[...,None]; y2=np.where(y<118,118*(y/118)**(c if c<1 else c),118+(y-118)*c)*l
+    f=y2+(f-y)*t*np.clip(y2/np.maximum(y,1),.6,1.25); f=np.where(f>225,225+30*(1-np.exp(-(f-225)/30)),f); return np.clip(f,0,255).astype(np.uint8)
+def _natural(q,s,ex=1.):
     f=q.astype(np.float32)/255; k=(s['a'],s['i'],s['t0'])
     if k not in EXPO:
         y=f@np.array([.11,.59,.30],np.float32); m=float(np.percentile(y,32)); g=float(np.clip((.30/max(m,.05))**.40,.97,1.30))   # mede pela parte escura (rosto, roupa): parede clara nao pode escurecer a pessoa

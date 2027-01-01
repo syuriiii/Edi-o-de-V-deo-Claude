@@ -1,4 +1,4 @@
-# v8: a Virada da Honra com os takes reais (141,8 s)
+# Virada da Honra com os takes reais (versão final v9, 163,6 s)
 - `plano.py`: que take entra em cada segundo. Horizontal é a base; takes em pé entram em trio (`tri()`), cada painel com ponto de enquadramento próprio, subindo por cima do take anterior (nunca sobre fundo preto).
 - `falas.py`: cada frase com arquivo, começo, fim e legenda. É a única fonte de tempo da fala: gera `caps8.json` e `frentes8.json` e o som lê a mesma lista.
 - `som.py`: trilha por momento, um ganho de voz por bloco de fala (palavra solta não salta).
@@ -8,3 +8,10 @@
 Erros pegos aqui: corte que cai exatamente em cima do quadro deixa 1 quadro preto (por isso o recuo de 0,0005 s no fim do `plano.py`);
 letra sobre o 2027 de balões (a frase subiu e o take foi desacelerado para o número aparecer depois); letra atravessando o ventilador da parede.
 Vídeo, áudio e fotos ficam fora do Git.
+
+## v9 (final): o que mudou
+- Ato final depois do 2027: a câmera entra no zero e sai no relógio real da parede à meia-noite, bênção do pastor, fachada à noite com "Um feliz 2027", anel abre na logo. Falas em `falas_fim.py`, contadas a partir de `LV`.
+- `motor.py natural()`: cada take é medido uma vez (luz mediana, contraste, saturação) e levado para perto do meio da turma, com limite curto. Cena noturna fica como está.
+- `pente.py`: folha com começo, meio e fim de todos os takes, mais as medidas. Rode e OLHE antes do render final; take escuro, torto, estourado, de costas ou com texto de outra hora sai.
+- Ordem: `falas.py` → `motor.py render` → `som.py` → `v9_mont.sh` → `v9_render.sh` → `v9_fim.sh`.
+- Pedaço de base que começa um quadro antes do take dá quadro preto: varra o vídeo pronto inteiro com blackdetect.

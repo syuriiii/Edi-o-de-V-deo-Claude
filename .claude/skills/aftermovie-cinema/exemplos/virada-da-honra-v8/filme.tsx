@@ -7,9 +7,9 @@ import CAPS from './caps8.json';import FR8 from './frentes8.json';import TQ from
 const FPS=30,D=56.7,G=.7795,b3=(n:number)=>D+n*G,HIT=b3(36),Q=TQ as number[];
 // v7: a narracao nova alongou a historia. As animacoes seguem no relogio antigo ('local'); so estas duas contas sabem do tempo do video.
 // a historia inteira vive em 1000 + tempo do video, para nao cruzar com o resto
-const DL1=164/30,DL2=47/30,DS=693/30,DR=1371/30,VS=3680/30,E1=28.1+DS,TN=51.8+DL1+DS,OR=62.70+DL1+DS,RO=73.05+DR;
+const DL1=164/30,DL2=47/30,DS=693/30,DR=1371/30,VS=3680/30,E1=28.1+DS,TN=51.8+DL1+DS,OR=62.70+DL1+DS,RO=73.05+DR,LV=b3(40)+DR+DL2,DF=655/30;
 // relogios: abertura, tunel/HONRAR, roda e final seguem no tempo antigo; o que e novo (pregacao e oracao) vive em 2000 + tempo do video
-const local=(v:number)=>{v+=1e-4;const l=v<9.36?v:v<E1?2000+v:v<TN?1000+v-DS:v<OR?v-DL1-DS:v<RO?2000+v:v<VS?v-DR:v-DR-DL2;return l-1e-4},video=(l:number)=>l>=2000?l-2000:l>=1000?l-1000+DS:l<28.7?l:l<62.75?l+DL1+DS:l<75.39?l+DR:l+DR+DL2;
+const local=(v:number)=>{v+=1e-4;const l=v<9.36?v:v<E1?2000+v:v<TN?1000+v-DS:v<OR?v-DL1-DS:v<RO?2000+v:v<VS?v-DR:v<LV?v-DR-DL2:v<LV+DF?2000+v:v-DR-DL2-DF;return l-1e-4},video=(l:number)=>l>=2000?l-2000:l>=1000?l-1000+DS:l<28.7?l:l<62.75?l+DL1+DS:l<75.39?l+DR:l<b3(40)?l+DR+DL2:l+DR+DL2+DF;
 const useT=()=>local(useCurrentFrame()/FPS)+1e-6;
 const BR='#fffaf0',OURO='linear-gradient(180deg,#fff3dc 0%,#ffd9a0 38%,#e39a52 70%,#ffcf94 100%)';
 const Em:React.FC<{a:number;b:number;children:React.ReactNode}>=({a,b,children})=>{const t=useT();return t>=a&&t<b?<>{children}</>:null};
@@ -28,7 +28,7 @@ type FR={dy?:number;a:number;b:number;fina:[number,string][];forte:[number,numbe
 const FRENTE:FR[]=[
  {a:6.29,b:8.52,fina:[[6.29,'QUEM FOI QUE'],[7.38,'QUEM FOI QUE VOCÊ']],forte:[[7.04,7.38,'VOCÊ'],[7.38,9,'HONROU?']]},
  ...(FR8 as any),
- {a:b3(2)+.06,b:62.68,fina:[[b3(2)+.06,'HONRAR É']],forte:[[b3(2)+.12,b3(3),'OUVIR'],[b3(3),b3(4),'SE CURVAR'],[b3(4),b3(5),'ENTREGAR'],[b3(5),b3(6),'ADORAR'],[b3(6),63,'DEUS PRIMEIRO']]}];
+ {a:b3(2)+.06,b:62.68,fina:[[b3(2)+.06,'HONRAR É']],forte:[[b3(2)+.12,b3(3),'OUVIR'],[b3(3),b3(4),'BUSCAR'],[b3(4),b3(5),'ENTREGAR'],[b3(5),b3(6),'ADORAR'],[b3(6),63,'DEUS PRIMEIRO']]}];
 const Frase:React.FC<{f:FR}>=({f})=>{const t=useT();if(t<f.a||t>=f.b)return null;const s=cl((f.b-t)/.16),fi=[...f.fina].reverse().find(q=>t>=q[0])!,fo=f.forte.find(q=>t>=q[0]&&t<q[1]),n0=f.fina.indexOf(fi);const TF=176;
   return <AbsoluteFill style={{opacity:s}}><AbsoluteFill style={{background:f.dy?'radial-gradient(ellipse 60% 42% at 50% 36%,rgba(1,5,18,.62),rgba(1,5,18,.34) 55%,transparent)':'linear-gradient(180deg,transparent 46%,rgba(1,5,18,.40) 68%,rgba(1,5,18,.78) 100%)',opacity:n0?1:eo((t-f.a)/.25)}}/>
     <div style={{position:'absolute',left:0,right:0,top:694+(f.dy??0),textAlign:'center',fontFamily:'Cinzel',fontWeight:500,fontSize:62,lineHeight:1,letterSpacing:'.30em',paddingLeft:'.30em',color:'#ffeccb',whiteSpace:'pre',filter:'drop-shadow(0 2px 10px rgba(0,3,14,.8))'}}>{fi[1].split('').map((c,i)=>{const velho=n0>0&&i<f.fina[n0-1][1].length,e=velho?1:eo((t-fi[0]-i*.016)/.24);return <span key={i} style={{opacity:e,filter:e<1?`blur(${(1-e)*8}px)`:undefined}}>{c}</span>})}</div>
@@ -36,7 +36,7 @@ const Frase:React.FC<{f:FR}>=({f})=>{const t=useT();if(t<f.a||t>=f.b)return null
 // ---------- palavra de metal
 const Pal:React.FC<{x:string;est:Est;w?:number;corpo?:number;tr?:number;esp?:number;y?:number;xx?:number;m:any;e:(i:number)=>{p?:number[];r?:number[];s?:number}|null}>=({x,est,w,corpo,tr,esp,y=0,xx=0,m,e})=>{const p=palavra(x,est,{w,corpo,tr,esp});return <group position={[xx,y,0]}>{p.l.map((l:any,i:number)=>{const k=e(i);if(!k)return null;const q=k.p??[0,0,0];return <mesh key={i} geometry={l.g} material={m} position={[l.x+q[0],q[1],q[2]]} rotation={(k.r??[0,0,0]) as any} scale={k.s??1}/>})}</group>};
 // ---------- 1. data em metal no ceu; a camera entra pelo 0 de 2026 e cai na cidade
-const T0=.45,TD=.112;
+const T0=.12,TD=.112;
 const Data:React.FC=()=>{const t=useT(),o=useOuro();const f=palavra('31.12.','fina',{corpo:5.2,tr:.02}),g=palavra('2026','forte',{corpo:5.2,tr:-.01}),tot=f.w+g.w+.5,xf=-tot/2+f.w/2,xg=tot/2-g.w/2,sol=sm((t-3.1)/1.2);
   o.fina.emissiveIntensity=.12+.2*sol;const z=g.l[1],b=buraco('0','forte',g.k),fov=34,alvo=[xg+z.x+b.cx,-1.9+b.cy,-.7],A=[mix(-2.2,1.1,cl(t/4.4)),mix(-1.5,.4,cl(t/4.4)),mix(36,31.5,cl(t/4.4))],u=(t-4.14)/.54,c=u>0?mergulho(u,A,alvo,dist(b.lw,fov)):A;
   const bate=(i:number)=>{const k=t-T0-i*TD;if(k<0)return null;const e=1-Math.exp(-k*26)*Math.cos(k*34);return {p:[0,0,(1-e)*3.2],r:[(1-e)*-.9,0,0]}};
@@ -91,7 +91,7 @@ const Conta:React.FC=()=>{const t=useT(),g=useAro(),o=useOuro();const w=(t-b3(30
 // ---------- 2027 e a marca: a camera entra no zero (como entrou no de 2026, na abertura) e dentro dele esta a logo oficial
 const LOGO=HIT+4*G,FIM=94.5;
 const Marca:React.FC=()=>{const t=useT(),u=Math.max(0,t-LOGO),ch=1-Math.exp(-Math.max(0,u-.03)*6.5),z=mix(.62,1.03,ch)+.006*u,al=cl((u-.03)/.28),b=cl((t-LOGO-.75)/1.5),sai=cl((FIM-.15-t)/1.1);
-  return <AbsoluteFill style={{opacity:sai}}><Fundo u={u} chao={.75}/><AbsoluteFill style={{background:'radial-gradient(ellipse 46% 34% at 50% 50%,rgba(255,206,130,.26),transparent)',mixBlendMode:'screen',opacity:1+.35*Math.sin(Math.PI*b)}}/><Vid n="luz2" a={LOGO-.1} op={.34*cl(u/1.2)}/>
+  return <AbsoluteFill style={{opacity:sai}}><Fundo u={u} chao={.75}/><AbsoluteFill style={{background:'radial-gradient(ellipse 46% 34% at 50% 50%,rgba(255,206,130,.26),transparent)',mixBlendMode:'screen',opacity:1+.35*Math.sin(Math.PI*b)}}/><Vid n="luz2" a={LOGO+.001} op={.34*cl(u/1.2)}/>
     <AbsoluteFill style={{alignItems:'center',justifyContent:'center',opacity:al,filter:al<1?`blur(${(1-al)*14}px)`:undefined,transform:`scale(${z})`}}><div style={{position:'relative',width:1140}}><Img src={staticFile('logo_oficial.png')} style={{width:'100%',display:'block',filter:'drop-shadow(0 10px 34px rgba(0,3,16,.65))'}}/>
       <div style={{position:'absolute',inset:0,WebkitMaskImage:`url(${staticFile('logo_oficial.png')})`,WebkitMaskSize:'100% 100%',background:`linear-gradient(105deg,transparent ${b*130-26}%,rgba(255,255,255,.85) ${b*130-15}%,transparent ${b*130-4}%)`}}/></div></AbsoluteFill>
     {u>0&&<AbsoluteFill style={{opacity:cl(u/.8)*.8}}><Tela fov={34}><Camera p={[0,0,20]} a={[0,0,0]}/><Poeira t={t} al={.8}/></Tela></AbsoluteFill>}</AbsoluteFill>};
@@ -99,14 +99,15 @@ const Final:React.FC=()=>{const t=useT(),g=useAro(),o=useOuro(),u=t-HIT;if(t>=LO
   const A=[mix(-2.2,.5,sm(u/2.6)),mix(7.2,7.75,cl(u/2.2)),mix(6.6,8.0,1-Math.pow(1-cl(u/2.6),2))],alvo=[l.x+b.cx,7.45+b.cy,-.02],m=cl((t-LOGO+.78)/.78),c=m>0?mergulho(m,A,alvo,dist(b.lw,34)):A,q=cl(m*2.4);
   return <AbsoluteFill><Fundo u={u} chao={.75*sm(u/1.6)}/><Vid n="luz2" a={84.7} op={.38*cl(u/.5)}/>
     <Tela fov={34}><Ambiente i={mix(1.9,2,cl(u))}/><LuzGira y={-.13+.85*Math.exp(-u*1.3)}/><Camera p={c} a={[mix(0,c[0],q),mix(7.95,c[1],q),-50*q]}/><Mostrador rot={rot} g={g} o={o} aceso={Math.exp(-u*1.1)*1.6+.35}/><mesh geometry={g.lam} material={g.fino} position={[0,0,-.4]} scale={[1.2,.93,1]}/>
-      <Porta c="0" est="forte" k={w.k} x={l.x} y={7.45} z={-.02} img="corte/logo.jpg" hv={vis(c[2]+.02,34)} op={sm((u-.9)/1.2)}/><Poeira t={t} al={1}/></Tela>
+      <Porta c="0" est="forte" k={w.k} x={l.x} y={7.45} z={-.02} img="corte8/ato.jpg" hv={vis(c[2]+.02,34)} op={sm((u-.9)/1.2)}/><Poeira t={t} al={1}/></Tela>
     <AbsoluteFill style={{background:'radial-gradient(ellipse 60% 70% at 50% 42%,rgba(255,226,180,1),rgba(255,160,80,.5) 45%,transparent)',mixBlendMode:'screen',opacity:.5*cl(u/.05)*Math.exp(-u*3.6)}}/></AbsoluteFill>};
 const Pulso:React.FC<{n:string;a:number;b:number;op:number;de?:number;p?:number[]}>=({n,a,b,op,de=0,p})=>{const t=useT();if(t<a||t>=b)return null;const e=p?Math.max(...p.map(q=>Math.exp(-Math.pow((t-q)/.16,2)))):Math.min(1,(t-a)/.5,(b-t)/.5);return <Vid n={n} a={a} de={de} op={op*e} st={{clipPath:(a>1000&&a<2000)?'inset(106px 0)':undefined}}/>};
-const TX=['corte/cidade.jpg','corte8/igreja.jpg','corte8/honrar.jpg','corte8/ouvir.jpg','corte8/fim.jpg','corte/ceu.jpg','corte/logo.jpg',...Array.from(new Set([...FOT.filter(f=>f!='fim'),...FUN])).map(f=>`fotos/${f}.jpg`)].map(pub);
+const TX=['corte/cidade.jpg','corte8/igreja.jpg','corte8/honrar.jpg','corte8/ouvir.jpg','corte8/fim.jpg','corte8/ato.jpg','corte/ceu.jpg','corte/logo.jpg',...Array.from(new Set([...FOT.filter(f=>f!='fim'),...FUN])).map(f=>`fotos/${f}.jpg`)].map(pub);
 export const Filme:React.FC=()=>{const quadro=useCurrentFrame();return <Carrega l={TX}><AbsoluteFill style={{background:'#000'}}>
   <Base/>
   {[[2009.4,2016],[2048,2051.1],[2092,2107],[2109,2118]].map(([a,b],i)=><Pulso key={i} n="luz21" a={a} b={b} op={.26} de={4+i*3} p={[a+1.6,a+4.7,b-.8]}/>)}
-  <Em a={.3} b={4.68}><Data/></Em><Tecla k={0} y={800} tam={50} fim={3.0}/><Tecla k={1} y={800} tam={50} fim={4.28}/><Tecla k={2} y={900} tam={46} fim={6.27}/><Tecla k={3} y={420} tam={44} fim={1031.0}/>
+  <Em a={.04} b={4.68}><Data/></Em><Tecla k={0} y={800} tam={50} fim={3.0}/><Tecla k={1} y={800} tam={50} fim={4.28}/><Tecla k={2} y={900} tam={46} fim={6.27}/><Tecla k={3} y={420} tam={44} fim={1031.0}/>
+  <Em a={2000+LV+DF-.55} b={2000+LV+DF}><AroAbre tc={2000+LV+DF} img="corte/logo.jpg"/></Em>
   <Em a={8.80} b={9.36}><AroAbre tc={9.36} img="corte8/igreja.jpg"/></Em>
   <Em a={2022.65} b={2023.25}><Varre tc={2022.95} sg={1}/></Em><Em a={2091.28} b={2091.88}><Varre tc={2091.5806} sg={-1}/></Em>
   <Em a={52.25} b={D}><Tunel/></Em>

@@ -9,7 +9,7 @@ HAL=np.array([.26,.40,.62],np.float32); _x=np.linspace(0,1,256,dtype=np.float32)
 COPIA=[np.clip((_x+.10*(_x-.5)*4*_x*(1-_x)+a*_s+b*_a)*255,0,255).astype(np.float32) for a,b in((.030,-.030),(.010,.004),(.000,.030))]
 def copia(F): return np.stack([np.interp(F[...,c],np.arange(256),COPIA[c]).astype(np.float32) for c in range(3)],2)
 def tela(q,i):   # v8: m = quadro equivalente na v7 (o comeco cresceu 693 quadros e a oracao 678)
-    m=i if i<281 else 600 if i<1536 else i-693 if i<2747 else 2264 if i<3563 else i-1207
+    m=i if i<281 else 600 if i<1536 else i-693 if i<2747 else 2264 if i<3563 else i-1207 if i<4055 else 600 if i<4710 else i-1862
     if 1150<=m<1525: q=q.copy(); q[:TARJA]=0; q[H-TARJA:]=0   # a luz da passagem nao vaza na tarja
     j=m if m<858 else 1200 if m<1732 else m-164 if m<2473 else m-211   # v7: o video ganhou 164 quadros na historia e 47 na roda; as faixas abaixo seguem o tempo antigo
     t=j/FPS; k=1. if t<8.58 else 0.   # trama de LED so na abertura (o ano la fora). A igreja entra limpa: a qualidade do take fica como veio
