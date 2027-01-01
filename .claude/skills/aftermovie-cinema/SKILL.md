@@ -91,3 +91,4 @@ Corte, texto, motion e som não mudam.
 - **Narrador: voz grave e reverente do Gemini**, gerada pelo usuário (`VOZ-GEMINI.md`, modelo "trailer bíblico"; aprovada em 31/12/2026). Não acelere: se ela respira mais, alongue a cena. As falas e os cortes moram num `falas.json` (início no vídeo, de, até).
 - Voz do narrador nunca em cima de lábio mexendo: no recado de Deus, mostre quem **ouve** (boca fechada, olhos fechados).
 - Nada de zoom de entrada em todo take, efeito sem motivo na imagem ou pessoa recortada para desfocar o fundo (o desfoque de lente do item 6 pode).
+- **Imagem (v10, 01/01/2027):** só take de qualidade: sem estouro, mão no rosto, cabeça cortada, TV listrada ou zoom digital no pastor; torto se endireita, tremida se estabiliza de leve. Entre takes, fusão suave de cinema; entrar e sair da história bíblica sempre com motion do evento, sem tela preta. Ferramentas e medidas: seção v10 do `exemplos/virada-da-honra-v8/LEIA.md`.

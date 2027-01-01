@@ -58,6 +58,22 @@ const Tunel:React.FC=()=>{const t=useT(),g=useAro(),o=useOuro(),tx=useTex(pub('c
     {t>52.9&&t<56.52&&<group position={[0,0,cz+nz]} rotation={[0,0,-gi]} scale={eo((t-52.9)/.4)*(1+.10*ba)}><Pal x={String(Math.abs(n))} est="forte" corpo={fim?6.6:6} esp={.2} y={-1.9} m={fim?o.forte:o.fina} e={()=>({})}/>{n<0&&<Pal x="A.C." est="fina" corpo={2} tr={.1} y={-4.1} m={o.fina} e={()=>({})}/>}</group>}
     <group position={[0,0,cz-12]}><Poeira t={t} al={.7}/></group></Tela></AbsoluteFill></AbsoluteFill>};
 
+// ---------- a volta no tempo: a cena da igreja recua e fica dentro do aro do relogio; o ponteiro gira para tras, os anos descem de 2026 a 1100 a.C. e a camera entra de novo no aro, ja em Silo. Espelho do Tunel. Sem corte e sem preto
+const VA=48.85,VB=1552/30;
+const Volta:React.FC=()=>{const t=useCurrentFrame()/FPS,g=useAro(),o=useOuro(),ig=useTex(pub(`corte8/volta/${Math.min(Math.max(0,Math.round(t*FPS)-1466),68)}.jpg`)),si=useTex(pub('corte8/silo.jpg'));const fov=40,lw=15.6,d0=dist(lw,fov),u=cl((t-VA)/(VB-VA));
+  const sai=sm(cl((t-VA)/1.15)),en=Math.pow(cl((t-VB+.92)/.92),2.1),L0=Math.log(d0),L1=Math.log(39),r=Math.exp(mix(mix(L0,L1,sai),L0,en))+1.2*Math.sin(Math.PI*u)*(1-en);
+  const v=sm(cl((t-VA-.35)/1.75)),giro=-v*Math.PI*2*3.2,n=Math.round(mix(2026,-1100,v))||-1,tr=sm(cl((t-VA-.95)/.75)),sub=sm(cl((t-VB+.62)/.34)),num=eo((t-VA-.28)/.3);
+  const disco=useMemo(()=>{const q=new THREE.CircleGeometry(9.3,90),p=q.attributes.position,w=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){w[i*2]=p.getX(i)/lw+.5;w[i*2+1]=p.getY(i)/(lw*9/16)+.5}q.setAttribute('uv',new THREE.BufferAttribute(w,2));return q},[]);
+  if(!ig||!si)return null;const V=vis(r,fov);enche(ig,lw,18.7,V,18.7);enche(si,lw,18.7,V,18.7);const esc=mix(1,.5,num*(1-sub));o.forte.emissiveIntensity=.3;o.fina.emissiveIntensity=.4;
+  return <AbsoluteFill style={{background:'radial-gradient(ellipse 75% 80% at 50% 50%,#0c3274,#04102c 58%,#01040e)'}}><Vid n="luz2" a={2000+VA} op={.5*sai*(1-en)}/>
+    <Tela fov={fov}><Ambiente i={1.9}/><LuzGira y={.9-u*1.9}/><Camera p={[0,0,r]} a={[0,0,0]}/>
+      <mesh geometry={disco} position={[0,0,-.06]}><meshBasicMaterial map={ig} toneMapped={false} color={new THREE.Color(esc,esc,esc)}/></mesh>
+      <mesh geometry={disco} position={[0,0,-.03]}><meshBasicMaterial map={si} toneMapped={false} transparent opacity={tr} color={new THREE.Color(esc,esc,esc)}/></mesh>
+      <Aro g={g} rz={giro*.10} marcas={60}/>
+      {[[1.42,5,.35,0],[1.9,10,-.5,60],[2.5,16,.7,0],[1.75,-9,.9,60],[2.7,-20,-.6,0]].map(([s,z,k,m],i)=><Aro key={i} g={g} s={s} z={z} rz={-giro*k*.28+i} marcas={m}/>)}
+      {num>0&&sub<1&&<group position={[0,0,.5+sub*sub*30]} scale={num}><Pal x={String(Math.abs(n))} est="forte" corpo={5.4} esp={.2} y={-1.7} m={o.forte} e={()=>({})}/>{n<0&&<Pal x="A.C." est="fina" corpo={1.7} tr={.1} y={-3.9} m={o.fina} e={()=>({})}/>}</group>}
+      <group rotation={[0,0,-giro]}><mesh geometry={g.lam} material={g.fino} position={[0,0,.25]} scale={[.8*num*(1-sub)+.0001,.8,.8]}/></group>
+      <group position={[0,0,Math.max(0,r-26)]}><Poeira t={-t*2.2} al={.8*sai*(1-en)}/></group></Tela></AbsoluteFill>};
 // ---------- 2. HONRAR: chega na batida, na frente da multidao apagada; a camera entra pelo O e sai no take seguinte
 const Honrar:React.FC=()=>{const t=useT(),o=useOuro(),u=t-D,p=palavra('HONRAR','forte',{w:25,tr:-.01,esp:.2}),z=p.l[1],b=buraco('O','forte',p.k),fov=36,alvo=[z.x+b.cx,-.9+b.cy,-1.3],A=[mix(1.6,-.8,u/1.2),mix(-1.6,.3,u/1.2),mix(29,27.4,u/1.2)],v=(t-b3(2)+.46)/.46,c=v>0?mergulho(v,A,alvo,dist(b.lw,fov)):A;
   return <AbsoluteFill><AbsoluteFill style={{background:'radial-gradient(ellipse 75% 75% at 50% 50%,rgba(2,9,28,.42),rgba(1,4,14,.86))',opacity:sm(u/.3)}}/><Vid n="luz2" a={56.6} op={.4*cl(u/.3)}/><AbsoluteFill style={{filter:'drop-shadow(0 22px 46px rgba(0,2,10,.85))'}}><Tela fov={fov}><Ambiente i={1.9}/><LuzGira y={-1.1+u*1.25}/><Camera p={c} a={[mix(0,c[0],cl(v*3)),mix(0,c[1],cl(v*3)),-50*cl(v*3)]}/><Pal x="HONRAR" est="forte" w={25} tr={-.01} esp={.2} y={-.9} m={o.forte} e={i=>{const e=1-Math.exp(-(u+.035)*9.5)*Math.cos((u+.035)*8);return {p:[-(1-e)*(i-2.5)*.6,0,(1-e)*-70],r:[0,(1-e)*(i-2.5)*.3,0]}}}/>{v>-.2&&<Porta c="O" est="forte" k={p.k} x={z.x} y={-.9} z={-1.3} img="corte8/ouvir.jpg" hv={vis(c[2]+1.3,fov)} op={cl(v*4)}/>}<Poeira t={t} al={.9} z={[-10,20]}/></Tela></AbsoluteFill></AbsoluteFill>};
@@ -102,15 +118,16 @@ const Final:React.FC=()=>{const t=useT(),g=useAro(),o=useOuro(),u=t-HIT;if(t>=LO
       <Porta c="0" est="forte" k={w.k} x={l.x} y={7.45} z={-.02} img="corte8/ato.jpg" hv={vis(c[2]+.02,34)} op={sm((u-.9)/1.2)}/><Poeira t={t} al={1}/></Tela>
     <AbsoluteFill style={{background:'radial-gradient(ellipse 60% 70% at 50% 42%,rgba(255,226,180,1),rgba(255,160,80,.5) 45%,transparent)',mixBlendMode:'screen',opacity:.5*cl(u/.05)*Math.exp(-u*3.6)}}/></AbsoluteFill>};
 const Pulso:React.FC<{n:string;a:number;b:number;op:number;de?:number;p?:number[]}>=({n,a,b,op,de=0,p})=>{const t=useT();if(t<a||t>=b)return null;const e=p?Math.max(...p.map(q=>Math.exp(-Math.pow((t-q)/.16,2)))):Math.min(1,(t-a)/.5,(b-t)/.5);return <Vid n={n} a={a} de={de} op={op*e} st={{clipPath:(a>1000&&a<2000)?'inset(106px 0)':undefined}}/>};
-const TX=['corte/cidade.jpg','corte8/igreja.jpg','corte8/honrar.jpg','corte8/ouvir.jpg','corte8/fim.jpg','corte8/ato.jpg','corte/ceu.jpg','corte/logo.jpg',...Array.from(new Set([...FOT.filter(f=>f!='fim'),...FUN])).map(f=>`fotos/${f}.jpg`)].map(pub);
+const TX=['corte/cidade.jpg','corte8/igreja.jpg','corte8/honrar.jpg','corte8/ouvir.jpg','corte8/fim.jpg','corte8/ato.jpg','corte8/silo.jpg','corte/ceu.jpg','corte/logo.jpg',...Array.from(new Set([...FOT.filter(f=>f!='fim'),...FUN])).map(f=>`fotos/${f}.jpg`)].map(pub);
 export const Filme:React.FC=()=>{const quadro=useCurrentFrame();return <Carrega l={TX}><AbsoluteFill style={{background:'#000'}}>
   <Base/>
   {[[2009.4,2016],[2048,2051.1],[2092,2107],[2109,2118]].map(([a,b],i)=><Pulso key={i} n="luz21" a={a} b={b} op={.26} de={4+i*3} p={[a+1.6,a+4.7,b-.8]}/>)}
   <Em a={.04} b={4.68}><Data/></Em><Tecla k={0} y={800} tam={50} fim={3.0}/><Tecla k={1} y={800} tam={50} fim={4.28}/><Tecla k={2} y={900} tam={46} fim={6.27}/><Tecla k={3} y={420} tam={44} fim={1031.0}/>
   <Em a={2000+LV+DF-.55} b={2000+LV+DF}><AroAbre tc={2000+LV+DF} img="corte/logo.jpg"/></Em>
   <Em a={8.80} b={9.36}><AroAbre tc={9.36} img="corte8/igreja.jpg"/></Em>
-  <Em a={2022.65} b={2023.25}><Varre tc={2022.95} sg={1}/></Em><Em a={2091.28} b={2091.88}><Varre tc={2091.5806} sg={-1}/></Em>
+  <Em a={2022.65} b={2023.25}><Varre tc={2022.95} sg={1}/></Em>
   <Em a={52.25} b={D}><Tunel/></Em>
+  {quadro>=Math.ceil(VA*FPS)&&quadro<1552&&<Volta/>}
   <Rodape/>
   {(CAPS as any[]).filter(c=>c[0]>5).map(([a,b,x]:any,i:number)=><Leg key={i} x={x} a={a} b={b} {...((a>1000&&a<2000)||(a>50&&a<57)?{y:914,tam:44}:{})}/>)}
   {FRENTE.map((f,i)=><Frase key={i} f={f}/>)}

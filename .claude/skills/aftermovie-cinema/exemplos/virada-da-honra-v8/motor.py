@@ -21,15 +21,23 @@ def info(a):
     st=s['streams'][0]; w,h=st['width'],st['height']; r=[x.get('rotation',0) for x in st.get('side_data_list',[])]
     if r and abs(r[0])%180==90: w,h=h,w
     return w,h
-def cache(s,tw=OW,th=OH):
-    d=s['t1']-s['t0']; sp=s.get('sp',1); n=int(math.ceil(d*FPS))+3
-    k=hashlib.md5(repr((s['a'],s['i'],round(d,3),sp,s.get('z',1),s.get('fx',.5),s.get('fy',.5),tw,th)).encode()).hexdigest()[:12]; f=CA+k+'.mp4'
+def cache(s,tw=OW,th=OH):   # recorta, tira a tremida (vidstab suave), endireita (rot, em graus) e deixa 0,5 s de sobra para a fusao
+    d=s['t1']-s['t0']; sp=s.get('sp',1); n=int(math.ceil(d*FPS))+15; est=s.get('est',1) and IGREJA(s['a']); rot=s.get('rot',0)
+    k=hashlib.md5(repr(('v10',s['a'],s['i'],round(d,3),sp,s.get('z',1),s.get('fx',.5),s.get('fy',.5),tw,th,est,rot)+(('mci',) if sp!=1 else ())).encode()).hexdigest()[:12]; f=CA+k+'.mp4'
     if os.path.exists(f): return f,n
     w,h=info(s['a']); y0=0
     if s['a']==p.HO: y0,h=62,h-124      # tarja preta do trailer
     z=s.get('z',1); e=max(tw/w,th/h)*z; cw,ch=tw/e,th/e; x=min(max(s.get('fx',.5)*w-cw/2,0),w-cw); y=y0+min(max(s.get('fy',.5)*h-ch/2,0),h-ch)
-    vf=f"crop={int(cw)//2*2}:{int(ch)//2*2}:{int(x)}:{int(y)},scale={tw}:{th}:flags=lanczos,setpts=(PTS-STARTPTS)/{sp},fps={FPS},tpad=stop_mode=clone:stop_duration=1,format=yuv420p"
-    subprocess.run(['ffmpeg','-v','error','-y','-ss',str(s['i']),'-t',str(d*sp+.3),'-i',s['a'],'-an','-vf',vf,'-frames:v',str(n),'-c:v','libx264','-preset','veryfast','-crf','13','-threads','2',f+'.t.mp4'],check=True); os.rename(f+'.t.mp4',f); return f,n
+    cr=f"crop={int(cw)//2*2}:{int(ch)//2*2}:{int(x)}:{int(y)}"; ent=['-ss',str(s['i']),'-t',str(d*sp+1.0),'-i',s['a'],'-an']; v=[cr]
+    if est:
+        tf=f+'.trf'; pw=int(tw*1.08)//2*2; cr+=f",scale={pw}:-2:flags=lanczos"; v=[cr]
+        subprocess.run(['ffmpeg','-v','error','-y',*ent,'-vf',f"{cr},vidstabdetect=shakiness=5:accuracy=10:stepsize=6:mincontrast=.2:result={tf}",'-f','null','-'],check=True)
+        v.append(f"vidstabtransform=input={tf}:smoothing={s.get('sua',18)}:optzoom=1:maxshift={int(pw*.03)}:maxangle=.03:interpol=bicubic:crop=keep")
+    if rot: r=math.radians(rot); q=math.cos(abs(r))+math.sin(abs(r))*max(tw/th,th/tw); v.append(f"scale=iw*{q:.5f}:-2:flags=lanczos,rotate={r:.5f}:ow=iw/{q:.5f}:oh=ih/{q:.5f}:bilinear=1")
+    v+=[f"scale={tw}:{th}:flags=lanczos",f"setpts=(PTS-STARTPTS)/{sp}",f"fps={FPS}" if sp==1 else f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none","tpad=stop_mode=clone:stop_duration=1","format=yuv420p"]
+    subprocess.run(['ffmpeg','-v','error','-y',*ent,'-vf',','.join(v),'-frames:v',str(n),'-c:v','libx264','-preset','veryfast','-crf','12','-threads','2',f+'.t.mp4'],check=True); os.rename(f+'.t.mp4',f)
+    if est: os.remove(f+'.trf')
+    return f,n
 class Ler:
     def __init__(s,f): s.c=cv2.VideoCapture(f); s.i=-1; s.q=None
     def em(s,i):
@@ -80,26 +88,24 @@ def noite(q,k=1.):   # dia vira noite pela curva: so a luz alta e sem cor desce 
     y=f.mean(2,keepdims=True); f=y+(f-y)*.98; return np.clip(f*275,0,255).astype(np.uint8)
 # cor natural: a imagem do take como ela e, so acertada. Exposicao pelo proprio take (uma vez, para nao piscar), luz alta com ombro, contraste leve, pele intocada
 EXPO={}
-AJ={}
-def natural(q,s,ex=1.):   # depois de acertado, cada take e medido UMA vez e levado para perto do meio da turma: luz, contraste e saturacao
-    o=_natural(q,s,ex); k=(s['a'],s['i'],s['t0'])
-    if k not in AJ:
-        m=cv2.resize(o,(320,180),interpolation=cv2.INTER_AREA); g=cv2.cvtColor(m,cv2.COLOR_BGR2GRAY).astype(float); S=cv2.cvtColor(m,cv2.COLOR_BGR2HSV)[...,1].mean(); noite_=g.mean()<75
-        AJ[k]=(1. if noite_ else float(np.clip((128/max(np.median(g),1))**.22,.90,1.08))*(.96 if (g>244).mean()>.03 else 1),1. if noite_ else float(np.clip((72/max(g.std(),1))**.55,.88,1.10)),float(np.clip((74/max(S,1))**.6,.80,1.10)))
-    l,c,t=AJ[k]; f=o.astype(np.float32); y=(f@np.array([.11,.59,.30],np.float32))[...,None]; y2=np.where(y<118,118*(y/118)**(c if c<1 else c),118+(y-118)*c)*l
-    f=y2+(f-y)*t*np.clip(y2/np.maximum(y,1),.6,1.25); f=np.where(f>225,225+30*(1-np.exp(-(f-225)/30)),f); return np.clip(f,0,255).astype(np.uint8)
-def _natural(q,s,ex=1.):
-    f=q.astype(np.float32)/255; k=(s['a'],s['i'],s['t0'])
+def gf(y,g=None,r=24,e=.012):   # filtro guiado: separa a luz do ambiente (base) do detalhe, sem halo na borda da pessoa
+    B=lambda x:cv2.blur(x,(r,r),borderType=cv2.BORDER_REFLECT); m=B(y); v=B(y*y)-m*m; a=v/(v+e); b=m-a*m; return B(a),B(b)
+def natural(q,s,ex=1.):   # v10: a luz do lugar e comprimida (parede e lampada descem, rosto sobe) e o detalhe fica inteiro. Medido UMA vez por take, para nao piscar
+    f=q.astype(np.float32)/255; w3=np.array([.11,.59,.30],np.float32); k=(s['a'],s['i'],s['t0']); Y=(f@w3).clip(1e-3,1); h,w=Y.shape
+    p_=cv2.resize(np.log2(Y+.02),(480,int(480*h/w)),interpolation=cv2.INTER_AREA); A,B=gf(p_,r=max(8,int(480*.05))); base=cv2.resize(A,(w,h),interpolation=cv2.INTER_LINEAR)*np.log2(Y+.02)+cv2.resize(B,(w,h),interpolation=cv2.INTER_LINEAR)
     if k not in EXPO:
-        y=f@np.array([.11,.59,.30],np.float32); m=float(np.percentile(y,32)); g=float(np.clip((.30/max(m,.05))**.40,.97,1.30))   # mede pela parte escura (rosto, roupa): parede clara nao pode escurecer a pessoa
-        v=f.reshape(-1,3); L=v.max(1); c=v[(L>.45)&(L<.97)&((L-v.min(1))<.16)]; wb=np.ones(3,np.float32)
-        if len(c)>8000: a=c.mean(0); wb=np.clip((a.mean()/a)**.45,.94,1.06).astype(np.float32)   # cor da lampada: corrige so metade, para nao apagar o clima do lugar
-        EXPO[k]=(g,wb)
-    g,wb=EXPO[k]; f=f*wb*g*ex
-    if s.get('contraluz'): y=(f@np.array([.11,.59,.30],np.float32))[...,None].clip(0,1); f=f*(1+s['contraluz']*(1-y)**3)   # contraluz: abre so a sombra (rosto), a janela fica como esta
-    f=np.where(f>.72,.72+.28*(1-np.exp(-(f-.72)/.28)),f)
-    y=(f@np.array([.11,.59,.30],np.float32))[...,None]; c=y+.15*(y-.5)*4*y*(1-y); f=f*(c/np.maximum(y,1e-3))   # contraste so na luz: a cor nao escorrega
-    f=c+(f-c)*1.07; b=np.clip(1-c*2.4,0,1)**2; f+=np.array([.012,.003,-.003],np.float32)*b; return np.clip(f*255,0,255).astype(np.uint8)
+        b2=A*p_+B; lo,mi,hi=[float(np.percentile(b2,z)) for z in (12,50,92)]; noite_=mi<-3.2
+        v=cv2.resize(f,(320,180),interpolation=cv2.INTER_AREA).reshape(-1,3); L=v.max(1); c=v[(L>.45)&(L<.97)&((L-v.min(1))<.16)]; wb=np.ones(3,np.float32)
+        if len(c)>1500: a=c.mean(0); wb=np.clip((a.mean()/a)**.45,.94,1.06).astype(np.float32)
+        EXPO[k]=(lo,hi,noite_,wb)
+    lo,hi,nt,wb=EXPO[k]; AL,BX=-.30,-2.75      # alvo: parede clara em ~75% (nunca branco puro); sombra de gente em ~15%
+    if nt: g=np.where(base>-.6,-.6+(base+.6)*.55,base)-base
+    else:
+        c=float(np.clip((AL-BX)/max(hi-lo,.8),.62,1.0)); g=(AL+(base-hi)*c)-base; g=np.clip(g,-.75,.85)
+        g+=-.5*np.clip(base-AL,0,None)*0
+    G=np.exp2(g*.92+np.log2(ex))[...,None]; o=f*wb*G
+    y=(o@w3)[...,None]; y2=np.where(y>.74,.74+.23*(1-np.exp(-(y-.74)/.23)),y); y2=y2+.20*(y2-.42)*4*y2*(1-y2).clip(0,1); o=y2+(o-y)*(y2/np.maximum(y,1e-3)).clip(.5,1.2)*(1.14 if not nt else 1.)
+    m=o.max(2,keepdims=True); o=np.where(m>.985,o*(.985/np.maximum(m,1e-3)),o); return np.clip(o*255,0,255).astype(np.uint8)
 # desfoque de lente: nitido no assunto e caindo devagar para as bordas. E um degrade de distancia, sem recorte de pessoa. foco=(x,y,raio) em fracao da tela
 _D=lambda r:(lambda k:k/k.sum())(cv2.GaussianBlur(cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)).astype(np.float32),(0,0),.8)); FM={}
 def lente(q,fo):
@@ -257,7 +263,7 @@ def contador(f,t,t0,t1):
 # ---------- quadro
 TB=[(6+k)*p.B for k in range(6)]; AN=[-30,-26.6,-21,-16,-11,-6.5,-3]
 c3=lambda n:p.D+n*p.G
-PASSA=[(22.95,1),(round(p.q0,3),-1)]
+PASSA=[(22.95,1)]
 def quadro(i):
     t=i/FPS+1e-6; s=next((x for x in p.T if x['t0']<=t<x['t1']),None); f=None; gr=1.
     if s:
@@ -265,8 +271,12 @@ def quadro(i):
         else:
             q=take(s,t); f=q.astype(np.float32)
         u=t-s['t0']
+        fu=s.get('fus',0)
+        if fu and u<fu:   # fusao de cinema, somada na luz (gama 2): o take novo acende por dentro do velho, sem corte e sem clarao
+            an=next((x for x in p.T if abs(x['t1']-s['t0'])<.002),None)
+            if an: m=suave((u+.5/FPS)/fu); A=take(an,t).astype(np.float32); f=np.sqrt(A*A*(1-m)+f*f*m)
         if s.get('luz'): f*=s['luz']
-        if s.get('clarao'): e=s['clarao']*math.exp(-u*13)*(.4 if IGREJA(s['a']) else 1); f=f*(1+1.6*e)+(255-f)*.55*e*np.array([.72,.90,1.],np.float32)
+        if s.get('clarao') and not IGREJA(s['a']): e=s['clarao']*math.exp(-u*13)*(.4 if IGREJA(s['a']) else 1); f=f*(1+1.6*e)+(255-f)*.55*e*np.array([.72,.90,1.],np.float32)
         for tc,sg in PASSA:   # o ponteiro varre a tela e descobre o take seguinte
             v=(t-tc)/.6+.5
             if 0<v<1:
