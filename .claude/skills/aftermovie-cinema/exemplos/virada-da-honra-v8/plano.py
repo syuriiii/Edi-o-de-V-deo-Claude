@@ -10,7 +10,7 @@ T=[]
 def s(t0,t1,a,i,**k): T.append(dict(t0=round(t0,4),t1=round(t1,4),a=a,i=i,**k))
 H='@h'; E='@e'; K='@k'; R=lambda n:n; FT=P+'rm/public/fotos/'
 def A(n):   # iPhone (HDR) entra ja convertido; Samsung entra direto em 4K
-    return HR+f'sdr/IMG_{n}.mp4' if len(n)==4 else HR+f'bruto/d2/20261231_{n}.mp4'
+    return HR+f'sdr/IMG_{n}.mp4' if len(n)==4 else HR+f"bruto/d2/{'20270101' if n[0]=='0' else '20261231'}_{n}.mp4"
 def b(n,l,a,i,**k): s(n*B,(n+l)*B,A(a),i,**k)
 def tri(t0,t1,*q,**k): T.append(dict(t0=round(t0,4),t1=round(t1,4),a='',i=0,tri=[(A(a),i,fy) for a,i,fy in q],**k))
 c=dict(clarao=.5)
@@ -47,17 +47,17 @@ T[-1]['t1']=round(D,4)
 g=lambda n:D+n*G
 def b3(n,l,a,i,**k): s(g(n),g(n+l),A(a),i,**k)
 b3(0,2,'221229',1.0,mov='in')
-b3(2,1,'223030',2.4,contraluz=.7,z=1.25,fx=.33,fy=.62,mov='in'); b3(3,1,'221934',1.3,mov='in'); b3(4,1,'221001',1.2,mov='in'); b3(5,1,'221218',1.2,mov='in',clarao=.4); b3(6,2.1,'221152',2.2,mov='in')
+b3(2,1,'223030',2.4,contraluz=.7,z=1.25,fx=.33,fy=.62,mov='in'); b3(3,1,'221934',1.3,mov='in'); b3(4,1,'221001',1.2,mov='in'); b3(5,1,'001257',.5,mov='in',clarao=.4); b3(6,2.1,'221152',2.2,mov='in')
 # a oracao: 'pessoas que nao querem mais viver longe de Ti'
 q0=g(8.1)
 s(q0,94.5,A('221200'),.6,mov='in')
 tri(94.5,97.3,('5451',.5,.55),('5455',1.6,.45),('5468',.3,.42))
 s(97.3,99.9,A('221934'),3.2,mov='in')
 tri(99.9,102.6,('5471',.6,.42),('5465',5.0,.42),('5480',1.5,.45))
-s(102.6,104.9,A('221132'),2.6,mov='in'); s(104.9,107.2,A('5452'),6.0,mov='dir')
+s(102.6,104.9,A('5515'),.1,mov='in'); s(104.9,107.2,A('5516'),.5,mov='in')   # a Santa Ceia
 s(107.2,109.2,A('5448'),14.0,z=1.45,fx=.60,fy=.60,mov='in')
-s(109.2,111.3,A('221022'),1.9,contraluz=.5,mov='in'); tri(111.3,114.1,('5469',10.6,.55),('224030',19.2,.62),('5470',.1,.55))
-s(114.1,116.3,A('221208'),2.9,mov='in'); s(116.3,RS,A('224116'),.5,mov='in',**c)
+s(109.2,111.3,A('5514'),.2,mov='in'); tri(111.3,114.1,('5469',10.6,.55),('224030',19.2,.62),('5470',.1,.55))
+s(114.1,116.3,A('001257'),4.3,mov='in'); s(116.3,RS,A('224116'),.5,mov='in',**c)
 # contagem: o ponteiro da uma volta por batida e descobre o take seguinte
 CONTA=[]; G0=81-0  # local 80.085 = b3(30)
 C0=56.7+30*G+DR+DL2
